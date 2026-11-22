@@ -1,6 +1,8 @@
 # スポットアーム（折れる足つきミニスポットライト）3D 制作資料
 
-2026-11-22。オーナー指示による。依頼主はオーナー、資料作成は Claude。イメージ画像の生成は Codex、Blender でのモデリングはこの資料をもとに行う。
+2026-11-22。オーナー指示による。依頼主はオーナー、資料作成は Claude。
+
+**進め方（オーナー決定 2026-11-22）**：先に Codex が画像を2枚（第7章）作り、それで完成形を決める。Blender でのモデリングは、決まった画像に合わせてこの資料を直してから始める。第2〜6章・第8〜9章の寸法や形は、画像が出来るまでの仮の案。
 
 ## 1. 何を作るか
 
@@ -105,11 +107,11 @@ Codex が作るイメージ画像は `design-ref/spotlight-arm/` に置く（第
 
 ## 7. Codex への画像生成の依頼
 
-Codex のクレジットを節約するため、まず 1枚で全方向が分かる「三面図の一覧（ターンアラウンド）」を作り、必要なら 2枚目に部品の分解図を作る。
+完成形を決めるために、Codex が先に次の 2枚を作る（オーナー決定）。1枚目で全方向の見た目、2枚目で部品の作りを決める。Codex のクレジットを節約するため、この 2枚から始め、直しが要る時だけ追加する。
 
 置き場所：`design-ref/spotlight-arm/`
 - `spotlight-arm-turnaround.v1.png`（1枚目）
-- `spotlight-arm-exploded.v1.png`（2枚目、必要な場合）
+- `spotlight-arm-exploded.v1.png`（2枚目）
 
 ### 1枚目：ターンアラウンド（プロンプト）
 
@@ -123,7 +125,7 @@ Materials: matte black powder-coated steel arm and yoke, satin dark gunmetal hea
 Layout: six views of the same object in a 3 x 2 grid, all at the same scale and the same pose (arm extended, head facing forward): front, back, left side, right side, three-quarter front view from above-left, three-quarter back view from above-right. Plus one small extra view in the corner of the arm fully folded down inside its open mounting box.
 ```
 
-### 2枚目：分解図（プロンプト、必要な場合）
+### 2枚目：分解図（プロンプト）
 
 ```
 Exploded-view technical illustration of the same miniature folding-arm spotlight, photorealistic render on a neutral mid-grey background, no text, no logos. Parts separated along their assembly axes in this order from bottom to top: recessed mounting box with two hinged flaps, round turret, shoulder clevis with axle, lower arm (two parallel rods with two tension springs), elbow knuckle with knurled knobs, upper arm (two parallel rods), wrist knuckle, U-shaped yoke with knobs, spotlight head housing, lens bezel ring, glass lens, reflector cup, LED disc, cable with clips. Same materials and design as the turnaround sheet.
@@ -134,7 +136,7 @@ Exploded-view technical illustration of the same miniature folding-arm spotlight
 - 1枚目のヘッドとアームのデザインを 2枚目でも変えない（2枚目は 1枚目を参照画像として渡す）。
 - 文字・ロゴ・製品名を入れない。
 - 実在の製品にそっくりにしない（参考はあくまで形の雰囲気）。
-- 生成後、どの画像を使うかはオーナーが決める。
+- 2枚がそろったらオーナーに見せ、完成形をオーナーが決める。決まったら Claude がこの資料の寸法・部品・材質を画像に合わせて直し、それから Blender で作る。
 
 ## 8. 材質（Blender の Principled BSDF の目安）
 
@@ -169,5 +171,5 @@ Exploded-view technical illustration of the same miniature folding-arm spotlight
 ## 11. 未決定・確認待ち
 
 - Poly Haven「Desk Lamp Arm 01」（CC0、約 23MB）をアームの下地に使うか（ダウンロードにはオーナーの許可が要る）。
-- Codex の画像のどれを正式なデザインにするか（オーナーが選ぶ）。
+- 完成形（Codex の 2枚を見てオーナーが決める）。決まったら第2〜6章・第8〜9章を画像に合わせて直す。
 - ゲームへの入れ方（第10章）。
