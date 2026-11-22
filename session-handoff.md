@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・オーナー確認待ち】根元を固定してライトヘッドを角へ寄せる ／ Codex ／ 2026-11-22
+- design-ref/spotlight-arm/spotlight-arm-battle-mockup.v5.png を内蔵image_genで生成。v4の根元配置を基準に4つのヘッドを赤丸の角寄りへ移動。
+- 全文プロンプト：outputs/spotlight-refs/codex-battle-mockup-v5-prompt.txt。4つの根元とヘッドを目視。生成によるUI・形状細部の差はある。オーナーの外観確認待ち。
+
 ### 【完了・オーナー確認待ち】筐体外側の隙間から伸びるライト仮画像 ／ Codex ／ 2026-11-22
 - design-ref/spotlight-arm/spotlight-arm-battle-mockup.v4.png を内蔵image_genで生成。上は側面パネルとの隙間、下はテーブル横の隙間から、ベゼルの手前へアームが回り込む配置。
 - 全文プロンプト：outputs/spotlight-refs/codex-battle-mockup-v4-prompt.txt。目視で画面外の4つの根元を確認。アームの曲がりや金色の根元装飾は生成された仮デザイン。モデリングの形状はオーナー確認待ち。
