@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・オーナー確認待ち】バトル画面四隅のスポットアーム完成イメージ ／ Codex ／ 2026-11-22
+- design-ref/spotlight-arm/spotlight-arm-battle-mockup.v1.png を内蔵image_genで作成。現行バトル画面とターンアラウンドを参照し、四隅の埋め込み隙間から伸びる4台を配置。
+- 元スクリーンショットと全文プロンプトは outputs/spotlight-refs/ に保存。目視で4台と隙間の取付位置を確認。生成でUI細部が変わっているほか、左下のライトがR1に一部重なる。実装位置はオーナー確認後に調整。
+
 ### 【完了・オーナー確認待ち】スポットアームのデザイン画像2枚 ／ Codex ／ 2026-11-22
 - 新規：design-ref/spotlight-arm/spotlight-arm-turnaround.v1.png と spotlight-arm-exploded.v1.png。内蔵 image_gen で各1回生成。1枚目を参照して2枚目を制作。
 - docs/spotlight-arm-3d-spec.md 第7章をもとに、ヘッド・アームの参考画像、視点間の一貫性と部品の軸の指定を追加。実行した全文プロンプトは outputs/spotlight-refs/codex-generation-prompts-2026-11-22.txt（Git管理外）。
