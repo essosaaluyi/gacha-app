@@ -1,6 +1,7 @@
 "use client";
 import { TWO_STEP_DEAL_MS as CABINET_EJECT3D_DURATION_MS } from "@/components/battle/cabinet/CabinetTwoStepCards";
 import { CABINET_DRAW_CHARGE_MS } from "@/components/battle/cabinet/CabinetPlayerDock.geometry";
+import { endDrawLamp, lightDrawLamp } from "@/components/battle/slotfx/drawLampStore";
 import { getPendingBattleHand, savePendingBattleHand, clearPendingBattleHand } from "@/lib/battle-pixi/state/pendingBattleHandStore";
 import { activeDelay, createPresentationClock, type CabinetDealPhase } from "@/lib/battle-pixi/presentation/cabinetDealSequence";
 import { isDrawSequenceActive } from "@/lib/battle-pixi/state/drawSequenceGuard";
@@ -1013,6 +1014,8 @@ export default function BattlePixiStage({
           );
         }
         cardPhase = next;
+        // The hand is cleared: the cabinet's spotlights lit at DRAW go out.
+        if (next === "idle") endDrawLamp();
         if (CARD_STATE_DEBUG && typeof window !== "undefined") {
           (window as typeof window & {
             __battleCardDebug?: {
@@ -4505,9 +4508,10 @@ const globalY = cardGroup.y + card.y;
 
         if (cabinetMode) {
           dealBusy=true;dealPhase="setting";setCount=0;emitCabinetPile("set");
+          lightDrawLamp(); // the spotlights come on white at DRAW (owner 2026-11-22)
           // The dock frame charges for CABINET_DRAW_CHARGE_MS after DRAW; the backs only come out once it is full.
           const chargedAt=performance.now()+CABINET_DRAW_CHARGE_MS;
-          if(!runDrawRequest()){dealBusy=false;dealPhase="idle";emitCabinetPile("consumed");return;}
+          if(!runDrawRequest()){dealBusy=false;dealPhase="idle";endDrawLamp();emitCabinetPile("consumed");return;}
           const awaitCommitted=()=>{if(cancelled)return;if(!cardsAreOut){setTimeout(awaitCommitted,25);return;}
             const wait=Math.max(0,chargedAt-performance.now());
             setCount=0;[1,2,3].forEach((count,index)=>handTimeout(()=>{setCount=count;if(index===0)playSfx("discard");emitCabinetPile("set");},wait+index*160));

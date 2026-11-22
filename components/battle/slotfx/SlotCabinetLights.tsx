@@ -8,6 +8,7 @@ import { getBarChanceState, subscribeBarChance } from "@/lib/battle-pixi/state/b
 import { isFatalModeActive, subscribeFatalMode } from "@/lib/battle-pixi/state/fatalModeStore";
 import { getSlotJudge, subscribeSlotJudge, type SlotJudge } from "./slotJudgeStore";
 import { SLOT_FX, getSlotStop, getSlotTelop, subscribeSlotFx, type SlotTelop } from "./slotFxStore";
+import { getDrawLamp, subscribeDrawLamp } from "./drawLampStore";
 import css from "./SlotCabinetLights.module.css";
 
 // PROVISIONAL — see slotFxStore.ts.
@@ -81,7 +82,9 @@ export function useCabinetPlace() {
 
 type BarChance = ReturnType<typeof getBarChanceState>;
 
-function sceneOf(judge: SlotJudge, bar: BarChance, telop: SlotTelop | null, fatal: boolean): Scene | null {
+type DrawLamp = ReturnType<typeof getDrawLamp>;
+
+function sceneOf(judge: SlotJudge, bar: BarChance, telop: SlotTelop | null, fatal: boolean, draw: DrawLamp): Scene | null {
   // The judge. Silver and blue only: nothing here may promise a result.
   if (SLOT_FX.judge && judge.phase !== "idle") {
     const id = `judge-${judge.key}-${judge.phase}`;
@@ -107,6 +110,9 @@ function sceneOf(judge: SlotJudge, bar: BarChance, telop: SlotTelop | null, fata
       : { id, colour: telop.tone, pattern: "glow" };
   }
 
+  // The hand's own lamps: white from DRAW, then the colour of what it turned up (drawLampStore).
+  if (draw) return { id: `draw-${draw.key}-${draw.colour}`, colour: draw.colour, pattern: "glow" };
+
   if (fatal) return { id: "fatal", colour: "violet", pattern: "breathe", low: true };
   return null;
 }
@@ -126,10 +132,11 @@ export default function SlotCabinetLights() {
   const telop = useWatch(subscribeSlotFx, getSlotTelop);
   const stop = useWatch(subscribeSlotFx, getSlotStop);
   const fatal = useWatch(subscribeFatalMode, isFatalModeActive);
+  const draw = useWatch(subscribeDrawLamp, getDrawLamp);
 
   if (!SLOT_FX.enabled || !SLOT_FX.cabinet) return null;
 
-  const scene = sceneOf(judge, bar, telop, fatal);
+  const scene = sceneOf(judge, bar, telop, fatal, draw);
   const lit = scene && scene.pattern !== "hush" && scene.pattern !== "dark" ? scene : null;
   const dimmed = scene && !lit ? scene : null;
   // A BAR landing is a stop too: one flash for each.
