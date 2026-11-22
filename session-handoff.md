@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・オーナー確認待ち】下側ライトを側面隙間へ移して上下対称化 ／ Codex ／ 2026-11-22
+- design-ref/spotlight-arm/spotlight-arm-battle-mockup.v6.png を内蔵image_genで生成。下2台を側面の縦隙間へ移し、上2台と上下対称の短いアームに変更。
+- 全文プロンプト：outputs/spotlight-refs/codex-battle-mockup-v6-prompt.txt。4台と下の旧アームの除去を目視確認。生成による部品・UI細部の差あり。
+
 ### 【完了・オーナー確認待ち】根元を固定してライトヘッドを角へ寄せる ／ Codex ／ 2026-11-22
 - design-ref/spotlight-arm/spotlight-arm-battle-mockup.v5.png を内蔵image_genで生成。v4の根元配置を基準に4つのヘッドを赤丸の角寄りへ移動。
 - 全文プロンプト：outputs/spotlight-refs/codex-battle-mockup-v5-prompt.txt。4つの根元とヘッドを目視。生成によるUI・形状細部の差はある。オーナーの外観確認待ち。
