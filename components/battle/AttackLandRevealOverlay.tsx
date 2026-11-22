@@ -12,6 +12,7 @@ import {
   getEnemyAttackFaceoffTransform,
   getPlayerAttackFaceoffTransform,
 } from "@/lib/battle-pixi/presentation/attackFaceoffTransforms";
+import AttackLandCallout from "@/components/battle/AttackLandCallout";
 
 type AttackLandRevealOverlayProps = {
   previewWinner?: "player" | "enemy" | null;
@@ -260,6 +261,8 @@ export default function AttackLandRevealOverlay({
       </div>
 
       <div className="attack-land-impact-divider" aria-hidden="true" />
+
+      {phase === "resolve" && winnerIsPlayer && <AttackLandCallout />}
 
       <div className="attack-land-white-flash" aria-hidden="true" />
     </div>

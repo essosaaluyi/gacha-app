@@ -1,0 +1,89 @@
+/* "PLAYER'S ATTACK" over the face-off's empty right half (AttackLandCallout.tsx). The lettering is
+   the slot layer's steel glyphs (SlotGlyphs, tone "silver"); `font-size` is the height of a capital.
+   It slams in as the resolve flash peaks (about 1000ms into the 1300ms resolve), then glitters. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  container-type: size;
+}
+
+.callout {
+  position: absolute;
+  right: 3cqw;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3cqh;
+  rotate: -4deg;
+  animation: calloutSlam 520ms cubic-bezier(.2, 1.4, .4, 1) 960ms both;
+}
+
+.line {
+  display: flex;
+  align-items: flex-end;
+  font-size: 14cqh;
+}
+.second { font-size: 17.5cqh; }
+
+/* The one mark the steel sheet lacks, cut from the same polished steel. */
+.apostrophe {
+  flex: none;
+  align-self: flex-start;
+  width: 0.16em;
+  height: 0.34em;
+  margin: 0 0.06em 0 0.04em;
+  background: linear-gradient(170deg, #ffffff 0%, #cfd8e4 38%, #7d8796 62%, #e8eef6 100%);
+  clip-path: polygon(18% 0, 100% 0, 82% 62%, 30% 100%, 44% 62%, 0 62%);
+  filter: drop-shadow(0 0 0.012em #000) drop-shadow(0 0 0.2em rgba(120, 180, 255, 0.7));
+}
+
+@keyframes calloutSlam {
+  0% { opacity: 0; scale: 1.7; filter: brightness(3) blur(6px); }
+  55% { opacity: 1; scale: 0.96; filter: brightness(1.6) blur(0); }
+  100% { opacity: 1; scale: 1; filter: none; }
+}
+
+/* Star glints on the lettering, as on the other telops. */
+.glint {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(closest-side, #fff 0 5%, rgba(220, 236, 255, 0.6) 13%, transparent 42%),
+    linear-gradient(90deg, transparent, #fff 50%, transparent) center / 100% 2.6% no-repeat,
+    linear-gradient(0deg, transparent, #fff 50%, transparent) center / 2.6% 100% no-repeat;
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  animation: calloutGlint 700ms ease-out both;
+}
+@keyframes calloutGlint {
+  0% { opacity: 0; scale: 0.2; rotate: 0deg; }
+  35% { opacity: 1; scale: 1.15; rotate: 18deg; }
+  100% { opacity: 0; scale: 0.45; rotate: 45deg; }
+}
+
+/* Small twinkles that keep the steel glittering while it is on screen. */
+.sparkle {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(200, 225, 255, 0.5) 45%, transparent);
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  animation: calloutTwinkle 1100ms ease-in-out infinite both;
+}
+@keyframes calloutTwinkle {
+  0%, 100% { opacity: 0; scale: 0.3; }
+  45% { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .callout { animation: none; }
+  .glint, .sparkle { display: none; }
+}
