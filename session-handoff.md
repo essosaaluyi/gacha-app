@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・オーナー確認待ち】筐体外側の隙間から伸びるライト仮画像 ／ Codex ／ 2026-11-22
+- design-ref/spotlight-arm/spotlight-arm-battle-mockup.v4.png を内蔵image_genで生成。上は側面パネルとの隙間、下はテーブル横の隙間から、ベゼルの手前へアームが回り込む配置。
+- 全文プロンプト：outputs/spotlight-refs/codex-battle-mockup-v4-prompt.txt。目視で画面外の4つの根元を確認。アームの曲がりや金色の根元装飾は生成された仮デザイン。モデリングの形状はオーナー確認待ち。
+
 ### 【完了・オーナー確認待ち】内蔵型の小型スポットアーム仮画像 ／ Codex ／ 2026-11-22
 - design-ref/spotlight-arm/spotlight-arm-battle-mockup.v3.png。矢印の四隅へ移動し、細いアーム・小さいヘッドと四隅の収納ふたを生成。光は内側へ向けた。
 - 内蔵image_gen使用。全文プロンプト：outputs/spotlight-refs/codex-battle-mockup-v3-prompt.txt。4台と収納ふたを目視。左下は味方に一部重なる。寸法・照射方向は実装で検証が必要。
