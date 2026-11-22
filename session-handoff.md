@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・オーナー確認待ち】赤丸位置にスポットアームの根元を移動 ／ Codex ／ 2026-11-22
+- design-ref/spotlight-arm/spotlight-arm-battle-mockup.v2.png を内蔵image_genで生成。上の縦隙間2か所とテーブル左右の隙間2か所に取付位置を変更。
+- 全文プロンプトは outputs/spotlight-refs/codex-battle-mockup-v2-prompt.txt。4台と赤い注釈の除去を確認。位置は生成画像上の概略で、実装の座標は未確定。
+
 ### 【完了・オーナー確認待ち】バトル画面四隅のスポットアーム完成イメージ ／ Codex ／ 2026-11-22
 - design-ref/spotlight-arm/spotlight-arm-battle-mockup.v1.png を内蔵image_genで作成。現行バトル画面とターンアラウンドを参照し、四隅の埋め込み隙間から伸びる4台を配置。
 - 元スクリーンショットと全文プロンプトは outputs/spotlight-refs/ に保存。目視で4台と隙間の取付位置を確認。生成でUI細部が変わっているほか、左下のライトがR1に一部重なる。実装位置はオーナー確認後に調整。
