@@ -24,7 +24,7 @@ export function allyPresentationKey(character: string, side: "player" | "enemy" 
 export function defaultAllyPresentation(character: string, side: "player" | "enemy" = "player"): AllyPresentation {
   if (side === "enemy") return { ...DEFAULT_ALLY_PRESENTATION, x: 0, y: 0, scale: character === "1" ? 118 : 100 };
   if (character === "R3") return { ...DEFAULT_ALLY_PRESENTATION, x: 1, y: 28, scale: 138 };
-  if (character === "R4") return { ...DEFAULT_ALLY_PRESENTATION, x: 3, y: 11, scale: 109, summonMs: 1200, summonRise: 8, summonScale: 59 };
+  if (character === "R4") return { ...DEFAULT_ALLY_PRESENTATION, x: 3, y: 11, scale: 109, summonEnabled: true, summonMs: 1200, summonRise: 8, summonScale: 59 };
   return character === "R2" ? { ...DEFAULT_ALLY_PRESENTATION, x: -3, scale: 96 } : DEFAULT_ALLY_PRESENTATION;
 }
 
@@ -33,7 +33,7 @@ export function readAllyPresentation(character: string, side: "player" | "enemy"
   try {
     const shared = side === "enemy" || character === "R2" || character === "R3" || character === "R4" ? null : window.localStorage.getItem(ALLY_PRESENTATION_KEY);
     const saved = JSON.parse(window.localStorage.getItem(allyPresentationKey(character, side)) ?? shared ?? "null");
-    const placement = { ...defaults, summonEnabled: saved?.summonEnabled === true };
+    const placement = { ...defaults, summonEnabled: typeof saved?.summonEnabled === "boolean" ? saved.summonEnabled : defaults.summonEnabled };
     for (const { key, min, max } of [...ALLY_IDLE_CONTROLS, ...ALLY_SUMMON_CONTROLS]) {
       const value = saved?.[key];
       if (Number.isFinite(value)) placement[key] = Math.max(min, Math.min(max, value));

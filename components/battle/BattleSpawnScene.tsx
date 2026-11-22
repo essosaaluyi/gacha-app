@@ -1150,11 +1150,17 @@ function CharacterSequence({
   preset,
   persistent = false,
   onInspect,
+  summoning = false,
+  summonCardImage,
 }: {
   name: string;
   preset: RevealPreset;
   persistent?: boolean;
   onInspect?: (origin: HTMLElement) => void;
+  /** The ally's summon is running: show the card and light behind/around it, and a white silhouette. */
+  summoning?: boolean;
+  /** The card the ally is summoned from (the battle's own card art). */
+  summonCardImage?: string;
 }) {
   const [phase, setPhase] = useState<"hidden" | "stand" | "idle">("hidden");
   const [frameIndex, setFrameIndex] = useState(0);
@@ -1273,7 +1279,66 @@ function CharacterSequence({
           style={{ filter: "none", imageRendering: "auto" }}
         />
       )}
+      {summoning && !preset.sequenceVideo && (
+        <AllySummonFx frame={frame} cardImage={summonCardImage ?? preset.cardImage} />
+      )}
     </div>
+  );
+}
+
+const SUMMON_SPARKS = Array.from({ length: 14 }, (_, i) => ({
+  angle: Math.round((360 / 14) * i + (i % 3) * 9),
+  distance: 46 + (i * 37) % 34,
+  delay: (i * 23) % 90,
+}));
+
+/**
+ * Ally summon (owner, 2026-11-22): the character comes out of its own card. The card sits behind the
+ * character, the light, starburst and sparks are centred on it, and the character itself grows as a
+ * pure-white silhouette that then fades back to its own colours. Everything is placed on the centre of
+ * the frame's visible pixels inside the character slot, so it follows the ally's position and size.
+ */
+function AllySummonFx({ frame, cardImage }: { frame: string; cardImage: string }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = rootRef.current, slot = root?.parentElement;
+    if (!root || !slot) return;
+    let cancelled = false, art: ArtCentre | null = null;
+    const place = () => {
+      if (!art || cancelled) return;
+      const W = slot.clientWidth, H = slot.clientHeight;
+      if (!W || !H) return;
+      // Same drawing rule as the cabinet's character: object-fit contain, object-position center top.
+      const s = Math.min(W / art.w, H / art.h), dw = art.w * s, dh = art.h * s;
+      root.style.setProperty("--summon-x", `${((W - dw) / 2 + art.cx * dw).toFixed(1)}px`);
+      root.style.setProperty("--summon-y", `${(art.cy * dh).toFixed(1)}px`);
+      root.style.setProperty("--summon-size", `${(dh * 0.46).toFixed(1)}px`);
+      root.dataset.placed = "true";
+    };
+    void measureArtCentre(frame).then((a) => { art = a; place(); });
+    const ro = new ResizeObserver(place);
+    ro.observe(slot);
+    return () => { cancelled = true; ro.disconnect(); };
+    // The centre is measured once per summon; later frames of the loop do not move the card.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      <img className={allyStyles.summonWhite} src={frame} alt="" aria-hidden="true" />
+      <div ref={rootRef} className={allyStyles.summonFx} aria-hidden="true">
+        <div className={allyStyles.summonCard}>
+          <img className={allyStyles.summonCardBack} src={PLAYER_CARD_BACK_IMAGE} alt="" />
+          <img className={allyStyles.summonCardFront} src={cardImage} alt="" />
+        </div>
+        <div className={allyStyles.summonBurst} />
+        <div className={allyStyles.summonRays} />
+        <div className={allyStyles.summonLight} />
+        {SUMMON_SPARKS.map(({ angle, distance, delay }) => (
+          <i key={angle} className={allyStyles.summonSpark}
+            style={{ "--spark-angle": `${angle}deg`, "--spark-distance": distance, "--spark-delay": `${delay}ms` } as CSSProperties} />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -1412,7 +1477,7 @@ function SpawnActor({
       </>}
       <div className="battle-spawn-character-shadow" />
 
-      <CharacterSequence name={name} preset={preset} persistent={persistent} onInspect={onInspect} />
+      <CharacterSequence name={name} preset={preset} persistent={persistent} onInspect={onInspect} summoning={animateSummon} summonCardImage={cardImage} />
     </div>
   );
 }
@@ -1455,7 +1520,10 @@ function FighterPresentation({
   const [preset, setPreset] = useState(() => r1 ? basePreset : loadSavedPreset(basePreset));
   const character = side === "enemy" ? String(enemyId) : basePreset.cardImage.split("/").at(-2) ?? basePreset.id;
   const [placement, setPlacement] = useState(() => readAllyPresentation(character, side));
-  const customSummon = side === "player" && placement?.summonEnabled === true && !isIdleOnlyPreset(basePreset);
+  // The ally summon (card behind, white silhouette, light) runs whenever the workstation's
+  // "use the shared summon in battle" box is ticked for that ally (R4 by default). Otherwise the
+  // reveal below plays its card and light and the idle-only allies drop straight into their loop.
+  const customSummon = side === "player" && placement?.summonEnabled === true;
   const duration = customSummon ? placement.summonMs : preset.durationMs;
 
   useEffect(() => {
