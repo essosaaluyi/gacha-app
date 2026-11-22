@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・オーナー確認待ち】スポットアームのデザイン画像2枚 ／ Codex ／ 2026-11-22
+- 新規：design-ref/spotlight-arm/spotlight-arm-turnaround.v1.png と spotlight-arm-exploded.v1.png。内蔵 image_gen で各1回生成。1枚目を参照して2枚目を制作。
+- docs/spotlight-arm-3d-spec.md 第7章をもとに、ヘッド・アームの参考画像、視点間の一貫性と部品の軸の指定を追加。実行した全文プロンプトは outputs/spotlight-refs/codex-generation-prompts-2026-11-22.txt（Git管理外）。
+- 確認：どちらも1536×1024 PNG。文字・ロゴなし、展開形・収納形・分解部品を目視。視点間でノブや部品形状に生成上の差があるため、モデリング時に整合が必要。収納寸法や干渉は未検証。
+- 次の担当への依頼：オーナーが外観を承認後、Claudeが画像に合わせて寸法・部品・材質を整理し、Blenderで制作。既存の未push8コミットがあるため、今回は自分の画像と記録をローカルコミット。
+
 ### 【完了】キャラアニメーション制作資料の転記 ／ Codex ／ 2026-11-17
 - docs/character-animation-sources.md にSR1〜UR3の11体を記載。元リストは outputs/master-pack-roster-audit/MASTER_PACK_ROSTER_AUDIT.md と lib/battle-pixi/config/characterNames.ts。
 - カード目視、待機・フェイスオフの参照、過去プロンプト39件を収録。参照パスの存在を確認。専用の制作順、資料がない攻撃・寸前の進捗は不明。Claudeの計画書は取得不可。
