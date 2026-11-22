@@ -1190,7 +1190,9 @@ export default function BattleScreen() {
             </div>}
           </div>
 
-          {audioReady && handSelectionVisible && !collectionActive && !openingActive && (
+          {/* The hand is on screen from the start of the battle (owner 2026-11-22), not popped in once the
+              enemy has arrived; until then it is shown but cannot be used. */}
+          {audioReady && summonPending && !collectionActive && !openingActive && (
             <BattleSummonPanel
               enemy={enemy}
               // Hand of 3 (owner, 2026-11-15): the next three unused cards in deck order; the rest of the
@@ -1199,7 +1201,8 @@ export default function BattleScreen() {
               selectedIndex={selectedCardIndex}
               onSelect={handleHandSelect}
               onSummon={handleSummon}
-              disabled={!stageReady || !enemy}
+              disabled={!stageReady || !enemy || !handSelectionVisible}
+              waiting={!handSelectionVisible}
               dropTargetRef={dockRef}
               onDropActiveChange={setDockDropActive}
               getCardOverview={getCardOverview}

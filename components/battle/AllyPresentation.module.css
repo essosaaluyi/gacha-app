@@ -148,7 +148,7 @@
   background: #fff;
   box-shadow: 0 0 6px 2px #fff, 0 0 14px 4px #bfe6ffaa;
   rotate: var(--spark-angle);
-  animation: allySpark var(--ally-summon-time) ease-out var(--spark-delay) both;
+  animation: allySpark var(--ally-summon-time) ease-out calc(var(--ally-summon-time) * var(--spark-delay)) both;
 }
 @keyframes allySpark {
   0%, 25% { opacity: 0; transform: translateY(0) scale(.4); }

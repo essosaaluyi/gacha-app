@@ -19,6 +19,8 @@ export type BattleSummonPanelProps = {
   onSelect: (index: number) => void;
   onSummon: () => void;
   disabled?: boolean;
+  /** Shown before summoning opens (the enemy is still arriving): the cards look ready but cannot be used yet. */
+  waiting?: boolean;
   fieldRef?: RefObject<HTMLElement | null>;
   dropTargetRef?: RefObject<HTMLElement | null>;
   onDropActiveChange?: (active: boolean) => void;
@@ -45,7 +47,7 @@ export default function BattleSummonPanel(props: BattleSummonPanelProps) {
   return <SummonHand key={context} {...props} />;
 }
 
-function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled = false, fieldRef, dropTargetRef, onDropActiveChange, getCardOverview }: BattleSummonPanelProps) {
+function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled = false, waiting = false, fieldRef, dropTargetRef, onDropActiveChange, getCardOverview }: BattleSummonPanelProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
@@ -193,7 +195,7 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
     ability: "未設定", expectedReward: "未設定", wRate: "未設定",
   } : null;
   return (
-    <div ref={root} className={styles.overlay} onKeyDown={keyboard}>
+    <div ref={root} className={styles.overlay} onKeyDown={keyboard} data-waiting={waiting || undefined}>
       <section className={styles.hand} aria-labelledby={`${id}-title`}>
         <div className={styles.cards} ref={scroll} role="group" aria-label="召喚する手札" aria-describedby={`${id}-help`}>
           {cards.map((choice, position) => {

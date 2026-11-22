@@ -8,26 +8,41 @@
 .dock::after { content: ""; position: absolute; left: -8px; top: -8px; width: 276px; height: 618px; border-radius: 10px; pointer-events: none; --dock-light: #c9cfd8; box-shadow: 0 0 0 2px #0a0d11, 0 0 0 6px var(--dock-light), 0 0 0 8px #3d434d, 0 0 0 10px #05080b, 0 0 22px 6px color-mix(in srgb, var(--dock-light) 55%, transparent), 0 16px 34px rgba(0, 0, 0, 0.72); animation: dockLight 9s linear infinite; }
 /* 囲みの光は白のストライプ（オーナー指示 2026-11-22。以前の色が移り変わる光は廃止）。
    光そのものは DockFrameLight の SVG が ::after の光の帯の上に描く。帯は白、斜めの縞がゆっくり流れる。 */
-.dock::after { --dock-light: #dfe6ef; animation: none; }
-.frameLight { position: absolute; z-index: 1; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #d8ecffaa); }
-.frameBase { fill: none; stroke: url(#dockStripes); stroke-width: 4; }
-/* ドロー中（抽選中）：上の真ん中から左右へ光が伸び、縁をゆっくり下り、下で両側から挟んで閉じる。
-   段階ごとに一瞬止まり、閉じると全体が一度強く光って、また上から繰り返す。 */
-.frameSweep { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 100; animation: dockSweep 1.2s cubic-bezier(.45, 0, .3, 1) infinite; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px #bfe6ff); }
-@keyframes dockSweep {
-  0% { stroke-dashoffset: 100; opacity: 1; }
-  14% { stroke-dashoffset: 84; }
-  22% { stroke-dashoffset: 84; }
-  56% { stroke-dashoffset: 16; }
-  64% { stroke-dashoffset: 16; }
-  78% { stroke-dashoffset: 0; opacity: 1; }
-  86% { stroke-dashoffset: 0; opacity: 1; stroke-width: 9; }
-  100% { stroke-dashoffset: 0; opacity: 0; stroke-width: 6; }
+.dock::after { --dock-light: #dfe6ef; animation: none; box-shadow: 0 0 0 2px #0a0d11, 0 0 0 6px color-mix(in srgb, var(--dock-light) 70%, #3d434d), 0 0 0 8px #3d434d, 0 0 0 10px #05080b, 0 0 10px 1px color-mix(in srgb, var(--dock-light) 26%, transparent), 0 16px 34px rgba(0, 0, 0, 0.72); }
+/* 光の強さはオーナー指示（2026-11-22）で二回り弱めた。 */
+.frameLight { position: absolute; z-index: 1; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 2px #ffffffb0) drop-shadow(0 0 5px #d8ecff55); }
+.frameBase { fill: none; stroke: url(#dockStripes); stroke-width: 3; }
+/* ドローのチャージ（オーナー指示 2026-11-22）：SF のビーム砲のエネルギーが溜まるように、3本の光が
+   1、2、3 の順に上の真ん中から左右の縁を下りて下で閉じ、3本とも満ちると一度光って消える。
+   全体で --charge-ms（2秒）。カードはそのあと排出口から出る（CABINET_DRAW_CHARGE_MS）。 */
+.charge { animation: dockCharge var(--charge-ms, 2000ms) linear both; }
+.railFill, .railHead { fill: none; stroke-linecap: round; }
+.railFill {
+  stroke: #ffffffd0; stroke-width: 2.2; stroke-dasharray: 100 100; stroke-dashoffset: 100;
+  animation: railFill calc(var(--charge-ms, 2000ms) * .45) cubic-bezier(.42, 0, .4, 1) calc(var(--charge-ms, 2000ms) * .16 * var(--rail)) both;
 }
-.frameLight[data-loading] .frameBase { opacity: .45; transition: opacity .2s; }
+.railHead {
+  stroke: #fff; stroke-width: 3; stroke-dasharray: 4 200; stroke-dashoffset: 4;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #bfe6ff);
+  animation: railHead calc(var(--charge-ms, 2000ms) * .45) cubic-bezier(.42, 0, .4, 1) calc(var(--charge-ms, 2000ms) * .16 * var(--rail)) both;
+}
+@keyframes railFill { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes railHead {
+  0% { stroke-dashoffset: 4; opacity: 1; }
+  92% { opacity: 1; }
+  100% { stroke-dashoffset: -96; opacity: 0; }
+}
+/* 0–77%：溜まっていく（3本目が満ちるのは約77%）。満ちたら一度だけ明るくなり、最後に消える。 */
+@keyframes dockCharge {
+  0%, 77% { opacity: 1; filter: none; }
+  86% { opacity: 1; filter: brightness(1.6) drop-shadow(0 0 4px #fff); }
+  100% { opacity: 0; filter: none; }
+}
+.frameLight[data-loading] .frameBase { opacity: .4; transition: opacity .2s; }
 @media (prefers-reduced-motion: reduce) {
   .frameBase animateTransform { display: none; }
-  .frameSweep { animation: none; stroke-dashoffset: 0; opacity: .8; }
+  .charge, .railFill { animation: none; stroke-dashoffset: 0; opacity: .8; }
+  .railHead { display: none; }
 }
 .target { position: absolute; left: 8px; top: 12px; width: 244px; height: 456px; border: 1px solid #9a855749; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .label { position: absolute; top: 12px; font: 700 12px/1.2 sans-serif; letter-spacing: .2em; color: #b9a477; }

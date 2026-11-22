@@ -40,3 +40,9 @@ export const CABINET_PLAYER_DOCK_BACK_RECTS = [0, 1, 2].map((index) => ({
  * The same projected corners are used by DRAW1 and the first DRAW2 frame. */
 export const CABINET_PLAYER_DOCK_BACK_QUADS = CABINET_PLAYER_DOCK_BACK_RECTS.map(rect =>
   [rect.x+4,rect.y,rect.x+rect.width-4,rect.y,rect.x+rect.width,rect.y+rect.height,rect.x,rect.y+rect.height] as const);
+
+/**
+ * After DRAW the dock frame charges for this long (three lights fill it from the top, owner 2026-11-22),
+ * and the three card backs only come out of the outlet once it is full. The stage waits on it.
+ */
+export const CABINET_DRAW_CHARGE_MS = 2000;

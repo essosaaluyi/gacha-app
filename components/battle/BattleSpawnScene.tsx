@@ -1289,7 +1289,7 @@ function CharacterSequence({
 const SUMMON_SPARKS = Array.from({ length: 14 }, (_, i) => ({
   angle: Math.round((360 / 14) * i + (i % 3) * 9),
   distance: 46 + (i * 37) % 34,
-  delay: (i * 23) % 90,
+  delay: ((i * 23) % 90) / 1200, // fraction of the summon time
 }));
 
 /**
@@ -1335,7 +1335,7 @@ function AllySummonFx({ frame, cardImage }: { frame: string; cardImage: string }
         <div className={allyStyles.summonLight} />
         {SUMMON_SPARKS.map(({ angle, distance, delay }) => (
           <i key={angle} className={allyStyles.summonSpark}
-            style={{ "--spark-angle": `${angle}deg`, "--spark-distance": distance, "--spark-delay": `${delay}ms` } as CSSProperties} />
+            style={{ "--spark-angle": `${angle}deg`, "--spark-distance": distance, "--spark-delay": delay } as CSSProperties} />
         ))}
       </div>
     </>
@@ -1389,7 +1389,12 @@ function measureArtCentre(src: string): Promise<ArtCentre> {
  * --battle-spawn-fx-x/y, measured before the effects start and kept in step with resizes. The cabinet
  * CSS centres every effect on it. A hidden probe slot gives the slot box before the character shows.
  */
-function useCharacterFxAnchor(preset: RevealPreset, enabled: boolean) {
+/** How far the enemy's card backs away, as a fraction of its own box (matches enemyCardRecede in globals.css). */
+const ENEMY_CARD_RECEDE = { x: 0.3, y: -0.03 } as const;
+/** The enemy's size, relative to the slot, as it starts coming out of the card (matches enemyEmerge). */
+const ENEMY_EMERGE_START_SCALE = 0.3;
+
+function useCharacterFxAnchor(preset: RevealPreset, enabled: boolean, side: "player" | "enemy") {
   const actorRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -1404,8 +1409,28 @@ function useCharacterFxAnchor(preset: RevealPreset, enabled: boolean) {
       const s = Math.min(W / art.w, H / art.h), dw = art.w * s;
       const x = probe.offsetLeft + (W - dw) / 2 + art.cx * dw;
       const y = probe.offsetTop + art.cy * art.h * s;
-      actor.style.setProperty("--battle-spawn-fx-x", `${x.toFixed(1)}px`);
-      actor.style.setProperty("--battle-spawn-fx-y", `${y.toFixed(1)}px`);
+      const card = side === "enemy" && actor.closest(".battle-cabinet-screen")
+        ? actor.querySelector<HTMLElement>(".battle-spawn-card") : null;
+      if (card && card.offsetWidth) {
+        // Enemy (owner, 2026-11-22): the card turns face up, then backs away (moves right and shrinks,
+        // see enemyCardRecede in globals.css) and the enemy comes out of it, growing and moving left to
+        // where it stands. The effects burst in front of the backed-away card.
+        const kx = card.offsetLeft + card.offsetWidth * (0.5 + ENEMY_CARD_RECEDE.x);
+        const ky = card.offsetTop + card.offsetHeight * (0.5 + ENEMY_CARD_RECEDE.y);
+        // Where the enemy finally stands: the slot moved by its placement and scaled from 50% 82%.
+        const cs = getComputedStyle(actor), pct = (name: string) => (parseFloat(cs.getPropertyValue(name)) || 0) / 100;
+        const dx = pct("--ally-idle-x") * actor.clientWidth, dy = pct("--ally-idle-y") * actor.clientHeight;
+        const ox = probe.offsetLeft + dx + W * 0.5, oy = probe.offsetTop + dy + H * 0.82;
+        const k0 = ENEMY_EMERGE_START_SCALE;
+        actor.style.setProperty("--enemy-emerge-x", `${(kx - ox - k0 * (x + dx - ox)).toFixed(1)}px`);
+        actor.style.setProperty("--enemy-emerge-y", `${(ky - oy - k0 * (y + dy - oy)).toFixed(1)}px`);
+        actor.style.setProperty("--battle-spawn-fx-x", `${kx.toFixed(1)}px`);
+        actor.style.setProperty("--battle-spawn-fx-y", `${ky.toFixed(1)}px`);
+        actor.dataset.enemyEmerge = "true";
+      } else {
+        actor.style.setProperty("--battle-spawn-fx-x", `${x.toFixed(1)}px`);
+        actor.style.setProperty("--battle-spawn-fx-y", `${y.toFixed(1)}px`);
+      }
       actor.dataset.fxAnchored = "true";
     };
     const src = isIdleOnlyPreset(preset) ? preset.idleFrameSrc(0)
@@ -1413,7 +1438,7 @@ function useCharacterFxAnchor(preset: RevealPreset, enabled: boolean) {
     if (src) void measureArtCentre(src).then((a) => { art = a; place(); });
     const ro = new ResizeObserver(place); ro.observe(actor);
     return () => { cancelled = true; ro.disconnect(); };
-  }, [preset, enabled]);
+  }, [preset, enabled, side]);
   return { actorRef, probeRef };
 }
 
@@ -1436,7 +1461,7 @@ function SpawnActor({
   placement?: AllyPresentation;
   animateSummon?: boolean;
 }) {
-  const { actorRef, probeRef } = useCharacterFxAnchor(preset, !persistent);
+  const { actorRef, probeRef } = useCharacterFxAnchor(preset, !persistent, side);
   return (
     <div
       ref={actorRef}

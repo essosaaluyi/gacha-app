@@ -9537,3 +9537,91 @@ body.page-video-active .trust-page {
   height: 512px;
   margin: -256px 0 0 -256px;
 }
+
+/* --- Enemy summon in depth (owner, 2026-11-22). The enemy's card enters and turns face up as before,
+   then backs away into the field (moves right and shrinks), and the enemy comes out of that card:
+   it starts small and white inside the card's frame, grows and moves left to where it stands, then
+   its own colours fade back in. The light, burst and particles go off in front of the backed-away card
+   (BattleSpawnScene puts --battle-spawn-fx-x/y there and works out --enemy-emerge-x/y). Card timing is
+   on the 7600ms reveal; the enemy starts at the preset's stand time. --- */
+.battle-cabinet-screen .battle-spawn-actor-enemy[data-enemy-emerge] .battle-spawn-card {
+  animation-name: enemyCardRecede;
+}
+.battle-cabinet-screen .battle-spawn-actor-enemy[data-enemy-emerge] .battle-spawn-card-front {
+  animation-name: enemyCardFrontFace;
+}
+.battle-cabinet-screen .battle-spawn-actor-enemy[data-enemy-emerge] .battle-spawn-light { animation-delay: 350ms; }
+.battle-cabinet-screen .battle-spawn-actor-enemy[data-enemy-emerge] .battle-spawn-particle-sprite { animation-delay: 2760ms, 2760ms; }
+.battle-cabinet-screen .battle-spawn-actor-enemy[data-enemy-emerge] .battle-spawn-character-stand:not([data-ally-settled]) {
+  left: calc(44% + var(--ally-idle-x, 0%));
+  top: calc(25% + var(--ally-idle-y, 0%));
+  transform-origin: 50% 82%;
+  transform: scale(var(--ally-idle-scale, 1));
+  animation: enemyEmerge 1800ms linear 100ms both;
+}
+
+@keyframes enemyCardRecede {
+  0% {
+    opacity: 0;
+    transform: perspective(720px) translate(0, 92%) rotateY(-10deg) rotateZ(-5deg) scale(0.72);
+    filter: brightness(0.72) drop-shadow(0 16px 18px rgba(0, 0, 0, 0.72));
+  }
+  6.58% { opacity: 1; transform: perspective(720px) translate(0, 0) rotateY(5deg) rotateZ(2deg) scale(1.04); }
+  18% { opacity: 1; transform: perspective(720px) translate(0, 4%) rotateY(0deg) rotateZ(0deg) scale(1); }
+  22.36% {
+    opacity: 1;
+    transform: perspective(720px) translate(0, 0) rotateY(90deg) rotateZ(0deg) scale(1.03);
+    filter: brightness(1) drop-shadow(0 18px 20px rgba(0, 0, 0, 0.72));
+  }
+  29% {
+    opacity: 1;
+    transform: perspective(720px) translate(0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+    filter: brightness(1.8) drop-shadow(0 18px 20px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 22px rgba(255, 255, 255, 0.8));
+    animation-timing-function: cubic-bezier(.45, 0, .25, 1);
+  }
+  /* Backs away: to the right and smaller (ENEMY_CARD_RECEDE in BattleSpawnScene.tsx). */
+  37%, 50% {
+    opacity: 1;
+    transform: perspective(720px) translate(30%, -3%) rotateY(-14deg) rotateZ(0deg) scale(0.74);
+    filter: brightness(0.92) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 16px rgba(191, 230, 255, 0.7));
+  }
+  58%, 100% {
+    opacity: 0;
+    transform: perspective(720px) translate(34%, -3%) rotateY(-14deg) rotateZ(0deg) scale(0.68);
+    filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+  }
+}
+@keyframes enemyCardFrontFace {
+  0%, 22.36% { opacity: 0; }
+  22.37%, 100% { opacity: 1; }
+}
+/* contrast(0) brightness(2) draws the frame pure white without touching its transparency. */
+@keyframes enemyEmerge {
+  /* Lights up small inside the card's frame, then grows and moves left to where it stands. */
+  0% {
+    opacity: 0;
+    transform: translate(var(--enemy-emerge-x, 0px), var(--enemy-emerge-y, 0px)) scale(0.3);
+    filter: contrast(0) brightness(2) drop-shadow(0 0 10px #fff);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(var(--enemy-emerge-x, 0px), var(--enemy-emerge-y, 0px)) scale(0.34);
+    filter: contrast(0) brightness(2) drop-shadow(0 0 12px #fff);
+    animation-timing-function: cubic-bezier(.45, 0, .2, 1);
+  }
+  64% {
+    opacity: 1;
+    transform: translate(0, 0) scale(calc(var(--ally-idle-scale, 1) * 1.04));
+    filter: contrast(0) brightness(2) drop-shadow(0 0 14px #cfeaff);
+    animation-timing-function: ease-in-out;
+  }
+  80% { transform: translate(0, 0) scale(calc(var(--ally-idle-scale, 1) * 0.99)); }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(var(--ally-idle-scale, 1));
+    filter: contrast(1) brightness(1) drop-shadow(0 0 0 #cfeaff00);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-cabinet-screen .battle-spawn-actor-enemy[data-enemy-emerge] .battle-spawn-character-stand:not([data-ally-settled]) { animation: none; }
+}

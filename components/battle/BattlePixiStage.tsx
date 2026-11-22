@@ -1,5 +1,6 @@
 "use client";
 import { TWO_STEP_DEAL_MS as CABINET_EJECT3D_DURATION_MS } from "@/components/battle/cabinet/CabinetTwoStepCards";
+import { CABINET_DRAW_CHARGE_MS } from "@/components/battle/cabinet/CabinetPlayerDock.geometry";
 import { getPendingBattleHand, savePendingBattleHand, clearPendingBattleHand } from "@/lib/battle-pixi/state/pendingBattleHandStore";
 import { activeDelay, createPresentationClock, type CabinetDealPhase } from "@/lib/battle-pixi/presentation/cabinetDealSequence";
 import { isDrawSequenceActive } from "@/lib/battle-pixi/state/drawSequenceGuard";
@@ -4504,10 +4505,13 @@ const globalY = cardGroup.y + card.y;
 
         if (cabinetMode) {
           dealBusy=true;dealPhase="setting";setCount=0;emitCabinetPile("set");
+          // The dock frame charges for CABINET_DRAW_CHARGE_MS after DRAW; the backs only come out once it is full.
+          const chargedAt=performance.now()+CABINET_DRAW_CHARGE_MS;
           if(!runDrawRequest()){dealBusy=false;dealPhase="idle";emitCabinetPile("consumed");return;}
           const awaitCommitted=()=>{if(cancelled)return;if(!cardsAreOut){setTimeout(awaitCommitted,25);return;}
-            setCount=0;[1,2,3].forEach((count,index)=>handTimeout(()=>{setCount=count;if(index===0)playSfx("discard");emitCabinetPile("set");},index*160));
-            handTimeout(()=>{dealPhase="set";dealBusy=false;persistPendingHand();emitCabinetPile("set");},650);
+            const wait=Math.max(0,chargedAt-performance.now());
+            setCount=0;[1,2,3].forEach((count,index)=>handTimeout(()=>{setCount=count;if(index===0)playSfx("discard");emitCabinetPile("set");},wait+index*160));
+            handTimeout(()=>{dealPhase="set";dealBusy=false;persistPendingHand();emitCabinetPile("set");},wait+650);
           };setTimeout(awaitCommitted,0);
           return;
         }

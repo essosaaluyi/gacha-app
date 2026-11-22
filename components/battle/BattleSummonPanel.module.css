@@ -25,6 +25,8 @@
 .card:hover, .card:focus-visible, .card[aria-pressed="true"] { z-index: 200; }
 .card[aria-pressed="true"] > .handArt { transform: translateY(-34px); filter: drop-shadow(-6px 6px 8px #000b); }
 .card:disabled { opacity: .5; cursor: default; }
+/* Before summoning opens the hand is already dealt (owner 2026-11-22): full colour, just not usable yet. */
+.overlay[data-waiting] .card:disabled { opacity: 1; }
 .card:focus-visible { outline: 2px solid #8ddfff; outline-offset: 4px; }
 .card:focus-visible > .handArt { transform: translateY(-34px); }
 .handLabel { position: absolute; right: 26px; bottom: calc(var(--card-h) * 0.8 + 82px); display: flex; align-items: baseline; gap: 10px; }

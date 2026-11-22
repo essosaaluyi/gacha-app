@@ -1,10 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Existing local card backs. */
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import CardFrame from "@/components/gacha/CardFrame";
 import { resolvePlayerCardBack } from "@/lib/cards/cardAssets";
 import styles from "./CabinetPlayerDock.module.css";
-import { CABINET_PLAYER_DOCK_BACK_QUADS, CABINET_PLAYER_DOCK_OUTLET } from "./CabinetPlayerDock.geometry";
+import { CABINET_DRAW_CHARGE_MS, CABINET_PLAYER_DOCK_BACK_QUADS, CABINET_PLAYER_DOCK_OUTLET } from "./CabinetPlayerDock.geometry";
 import { cardQuadCssMatrix, type CardQuad } from "@/lib/battle-pixi/presentation/cardQuadProjection";
 
 export type CabinetPlayerDockProps = {
@@ -17,7 +17,7 @@ export type CabinetPlayerDockProps = {
   preparedCount?: 0 | 1 | 2 | 3;
   onPull?: () => void;
   backImages?: readonly string[];
-  /** A draw is being decided: the frame's light runs a loading sweep. */
+  /** DRAW was pressed: the frame charges (three lights fill it from the top) before the cards come out. */
   loading?: boolean;
 };
 
@@ -26,53 +26,56 @@ export type CabinetPlayerDockProps = {
 const RING = { x: -12, y: -12, w: 284, h: 626, r: 14 };
 const SVG_ORIGIN = { x: -16, y: -16 };
 const rx = (x: number) => x - SVG_ORIGIN.x, ry = (y: number) => y - SVG_ORIGIN.y;
-// One half of the ring, from the top centre round one side to the bottom centre (dir -1 = left).
-function halfRing(dir: 1 | -1) {
-  const { x, y, w, h, r } = RING, cx = x + w / 2, edge = dir === 1 ? x + w : x, inner = edge - dir * r;
+// One half of a ring (the frame ring grown by `out` px), from the top centre round one side to the
+// bottom centre (dir -1 = left).
+function halfRing(dir: 1 | -1, out = 0) {
+  const x = RING.x - out, y = RING.y - out, w = RING.w + out * 2, h = RING.h + out * 2, r = RING.r + out;
+  const cx = x + w / 2, edge = dir === 1 ? x + w : x, inner = edge - dir * r;
   const sweep = dir === 1 ? 1 : 0;
   return `M ${rx(cx)} ${ry(y)} H ${rx(inner)} A ${r} ${r} 0 0 ${sweep} ${rx(edge)} ${ry(y + r)} V ${ry(y + h - r)} A ${r} ${r} 0 0 ${sweep} ${rx(inner)} ${ry(y + h)} H ${rx(cx)}`;
 }
 
-/** One loading sweep, in ms. Must match the dockSweep animation in CabinetPlayerDock.module.css. */
-const SWEEP_MS = 1200;
+/** The three charge rails, outer to inner, in px outside the frame ring; they fill one after another. */
+const CHARGE_RAILS = [6, 0, -6] as const;
 
 /**
- * The draw's decision is shorter than a sweep (about 0.75s), so once started the sweep always runs to
- * the end of its current lap instead of being cut off half way round.
+ * DRAW charges the frame once for CABINET_DRAW_CHARGE_MS (the stage holds the cards until it is full).
+ * Starts on each new draw and always runs its full length, however long the draw is being decided.
  */
-function useLatchedLoading(loading: boolean) {
+function useCharge(loading: boolean) {
+  const [charge, setCharge] = useState(0);
   const [shown, setShown] = useState(false);
-  const startedAt = useRef(0);
+  const was = useRef(false);
   useEffect(() => {
-    if (loading) {
-      const frame = requestAnimationFrame(() => {
-        setShown((was) => { if (!was) startedAt.current = performance.now(); return true; });
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-    const elapsed = performance.now() - startedAt.current;
-    const timer = window.setTimeout(() => setShown(false), SWEEP_MS - (elapsed % SWEEP_MS));
-    return () => window.clearTimeout(timer);
+    const rising = loading && !was.current;
+    was.current = loading;
+    if (!rising) return;
+    const frame = requestAnimationFrame(() => { setCharge((n) => n + 1); setShown(true); });
+    const timer = window.setTimeout(() => setShown(false), CABINET_DRAW_CHARGE_MS);
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [loading]);
-  return shown;
+  return shown ? charge : 0;
 }
 
-function DockFrameLight({ loading: requested }: { loading: boolean }) {
-  const loading = useLatchedLoading(requested);
-  return <svg className={styles.frameLight} data-loading={loading || undefined} aria-hidden="true"
-    style={{ left: SVG_ORIGIN.x, top: SVG_ORIGIN.y }} width={RING.w + 8} height={RING.h + 8}>
+function DockFrameLight({ loading }: { loading: boolean }) {
+  const charge = useCharge(loading);
+  return <svg className={styles.frameLight} data-loading={charge > 0 || undefined} aria-hidden="true"
+    style={{ left: SVG_ORIGIN.x - 8, top: SVG_ORIGIN.y - 8, "--charge-ms": `${CABINET_DRAW_CHARGE_MS}ms` } as CSSProperties}
+    width={RING.w + 24} height={RING.h + 24} viewBox={`-8 -8 ${RING.w + 24} ${RING.h + 24}`}>
     <defs>
       <pattern id="dockStripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width="14" height="14" fill="#ffffff70" />
-        <rect width="7" height="14" fill="#ffffff" />
+        <rect width="14" height="14" fill="#ffffff40" />
+        <rect width="7" height="14" fill="#ffffffc0" />
         <animateTransform attributeName="patternTransform" type="translate" additive="sum" from="0 0" to="14 0" dur="1.6s" repeatCount="indefinite" />
       </pattern>
     </defs>
     <rect className={styles.frameBase} x={rx(RING.x)} y={ry(RING.y)} width={RING.w} height={RING.h} rx={RING.r} />
-    {loading && <>
-      <path className={styles.frameSweep} d={halfRing(-1)} pathLength={100} />
-      <path className={styles.frameSweep} d={halfRing(1)} pathLength={100} />
-    </>}
+    {charge > 0 && <g key={charge} className={styles.charge}>
+      {CHARGE_RAILS.map((out, rail) => ([-1, 1] as const).map((dir) => <g key={`${rail}${dir}`} style={{ "--rail": rail } as CSSProperties}>
+        <path className={styles.railFill} d={halfRing(dir, out)} pathLength={100} />
+        <path className={styles.railHead} d={halfRing(dir, out)} pathLength={100} />
+      </g>))}
+    </g>}
   </svg>;
 }
 export default function CabinetPlayerDock({ dropTargetRef, activeCard, acceptingDrop, dropActive = false, onInspect, outletPhase, preparedCount = 3, onPull, backImages, loading = false }: CabinetPlayerDockProps) {
