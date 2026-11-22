@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・オーナー確認待ち】内蔵型の小型スポットアーム仮画像 ／ Codex ／ 2026-11-22
+- design-ref/spotlight-arm/spotlight-arm-battle-mockup.v3.png。矢印の四隅へ移動し、細いアーム・小さいヘッドと四隅の収納ふたを生成。光は内側へ向けた。
+- 内蔵image_gen使用。全文プロンプト：outputs/spotlight-refs/codex-battle-mockup-v3-prompt.txt。4台と収納ふたを目視。左下は味方に一部重なる。寸法・照射方向は実装で検証が必要。
+
 ### 【完了・オーナー確認待ち】赤丸位置にスポットアームの根元を移動 ／ Codex ／ 2026-11-22
 - design-ref/spotlight-arm/spotlight-arm-battle-mockup.v2.png を内蔵image_genで生成。上の縦隙間2か所とテーブル左右の隙間2か所に取付位置を変更。
 - 全文プロンプトは outputs/spotlight-refs/codex-battle-mockup-v2-prompt.txt。4台と赤い注釈の除去を確認。位置は生成画像上の概略で、実装の座標は未確定。
