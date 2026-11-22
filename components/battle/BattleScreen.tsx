@@ -302,6 +302,11 @@ export default function BattleScreen() {
   const startCollectionPreview =
     process.env.NODE_ENV !== "production" &&
     searchParams.get("start") === "collection";
+  // Dev entry point: ?start=summon sets up the hand (&ally=R4, &enemy=1) and
+  // leaves the summon to the player, so the summon scene can be watched.
+  const startSummonPreview =
+    process.env.NODE_ENV !== "production" &&
+    searchParams.get("start") === "summon";
   // Dev entry point: ?start=fatal summons R1 and opens on the first draw of
   // the player's Fatal Mode, shutter insert armed.
   const startFatalModePreview =
@@ -641,7 +646,7 @@ export default function BattleScreen() {
       // Check for a saved session to resume. The "resume" flag is set by the
       // menu page's Continue button; without it a direct /battle visit always
       // starts fresh (the old behaviour).
-      const resumeRequested = !fatalPreview && !startFatalModePreview &&
+      const resumeRequested = !fatalPreview && !startFatalModePreview && !startSummonPreview &&
         localStorage.getItem("battle_resume_requested") === "true";
       const savedSession = resumeRequested ? loadBattleSession() : null;
 
@@ -658,7 +663,7 @@ export default function BattleScreen() {
       }
 
       resetBattleRun({ preview: fatalPreview !== null });
-      if (startFatalModePreview) {
+      if (startFatalModePreview || startSummonPreview) {
         // Optional: &ally=R4 puts that card first, &enemy=1 fixes the opponent.
         const ally = searchParams.get("ally")?.toUpperCase();
         const names = ally && /^[A-Z]+\d+$/.test(ally) ? [ally, ...["R1", "R2", "R3"].filter((name) => name !== ally)] : ["R1", "R2", "R3"];
@@ -691,7 +696,7 @@ export default function BattleScreen() {
         armPlayerFatalModeOpening();
       }
       // The Fatal Mode preview must not overwrite the player's saved run.
-      if (!fatalPreview && !startFatalModePreview) startAutoSave();
+      if (!fatalPreview && !startFatalModePreview && !startSummonPreview) startAutoSave();
 
       if (fatalPreview) {
         setOpeningChecked(true);
@@ -743,7 +748,7 @@ export default function BattleScreen() {
       // has left the battle.
       stopAutoSave();
     };
-  }, [audioReady, startBonusRound, startCollectionPreview, previewSuperMax, fatalPreview, startFatalModePreview, finishBattleOpening]);
+  }, [audioReady, startBonusRound, startCollectionPreview, previewSuperMax, fatalPreview, startFatalModePreview, startSummonPreview, finishBattleOpening]);
 
   const toggleBgm = async () => {
     if (bgmPlaying) {

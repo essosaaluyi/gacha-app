@@ -17,8 +17,14 @@ export default function AllyPresentationWorkstation() {
   const [preview, setPreview] = useState({ take: 0, animate: false });
   const [message, setMessage] = useState("");
 
+  // ?character=R4 opens that ally directly (R3 when absent or unknown).
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setPlacement(readAllyPresentation("R3")));
+    const wanted = new URLSearchParams(window.location.search).get("character")?.toUpperCase();
+    const start = wanted && ALLY_PREVIEW_CHARACTERS.some(({ id }) => id === wanted) ? wanted : "R3";
+    const frame = requestAnimationFrame(() => {
+      setCharacter(start);
+      setPlacement(readAllyPresentation(start));
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
 
