@@ -1,7 +1,7 @@
 "use client";
 import { TWO_STEP_DEAL_MS as CABINET_EJECT3D_DURATION_MS } from "@/components/battle/cabinet/CabinetTwoStepCards";
 import { CABINET_DRAW_CHARGE_MS } from "@/components/battle/cabinet/CabinetPlayerDock.geometry";
-import { endDrawLamp, lightDrawLamp } from "@/components/battle/slotfx/drawLampStore";
+import { endDrawLamp, planDrawLamp } from "@/components/battle/slotfx/drawLampStore";
 import { getPendingBattleHand, savePendingBattleHand, clearPendingBattleHand } from "@/lib/battle-pixi/state/pendingBattleHandStore";
 import { activeDelay, createPresentationClock, type CabinetDealPhase } from "@/lib/battle-pixi/presentation/cabinetDealSequence";
 import { isDrawSequenceActive } from "@/lib/battle-pixi/state/drawSequenceGuard";
@@ -36,6 +36,7 @@ import { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
 import { FACE_FRAME_RADIUS, battleSymbolFaceRim, battleSymbolImage } from "@/lib/battle-pixi/presentation/battleSymbolImages";
 import { arrangeBarChanceCards } from "@/lib/battle-pixi/core/barChanceReveal";
 import { rollDrawTell } from "@/lib/battle-pixi/presentation/drawTell";
+import { rollSpotlightPlan } from "@/lib/battle-pixi/presentation/spotlightPlan";
 import { recordDrawOutcome } from "@/lib/battle-pixi/state/drawCostStore";
 import {
   animateTo,
@@ -1014,8 +1015,8 @@ export default function BattlePixiStage({
           );
         }
         cardPhase = next;
-        // The hand is cleared: the cabinet's spotlights lit at DRAW go out.
-        if (next === "idle") endDrawLamp();
+        // The cabinet's spotlights outlive the hand: they stay until the next turn's DRAW
+        // (drawLampStore), so the hand's "idle" no longer puts them out.
         if (CARD_STATE_DEBUG && typeof window !== "undefined") {
           (window as typeof window & {
             __battleCardDebug?: {
@@ -1938,6 +1939,8 @@ export default function BattlePixiStage({
         );
 
         let shouldStopBattleEvaluation = false;
+        // A fakeout cycle that pays off on this very hand (read for the spotlights below).
+        let cyclePaidOff = false;
         let enemyFatalRoll: FatalPlan["enemy"] = null;
         let playerFatalAttack = false;
 
@@ -2093,6 +2096,7 @@ export default function BattlePixiStage({
             pendingStruggleWinner = cycleSucceeded ? "player" : "enemy";
 
             if (cycleSucceeded) {
+              cyclePaidOff = true;
               addBattleLog("Attack Success Revealed!", "success");
               clearAttackFakeout();
 
@@ -2324,6 +2328,15 @@ export default function BattlePixiStage({
             enemy: enemyFatalRoll, playerAttack: playerFatalAttack,
             enemyDefeat: pendingEnemyDefeatPresentation, result: currentBattleResult, settledSlots, tripleDefenseGrade: pendingTripleDefenseGrade });
           saveBattleSession(buildBattleSnapshot());
+        }
+        // The cabinet spotlights (owner 2026-11-23). Rolled once the hand and its attack roll are
+        // settled; "won" is everything that has already won internally, including a fakeout cycle
+        // that looks ordinary but is predetermined to succeed.
+        if (cabinetMode) {
+          const fakeout = getAttackFakeoutState();
+          const internalWin = isTripleBarWin || playerFatalAttack || cyclePaidOff ||
+            Boolean(pendingEnemyDefeatPresentation) || (fakeout.active && fakeout.predeterminedSuccess);
+          planDrawLamp(rollSpotlightPlan(currentBattleResult, internalWin));
         }
         drawCardsFromHolder();
       };
@@ -4060,6 +4073,8 @@ export default function BattlePixiStage({
               chanceCount: result.cards.filter((card, index) => settledSlots[index] && card === "Chance").length,
               // An Attack on its target whose roll was won (handAttackWon).
               attackWon: isAttackOnTarget && handAttackWon,
+              // How many of the hand's cards are face up, this one included.
+              settledCount: settledSlots.filter(Boolean).length,
             } }));
           }
           setCardPhase("placed", `settle-card-${cardIndex + 1}`);
@@ -4508,7 +4523,6 @@ const globalY = cardGroup.y + card.y;
 
         if (cabinetMode) {
           dealBusy=true;dealPhase="setting";setCount=0;emitCabinetPile("set");
-          lightDrawLamp(); // the spotlights come on white at DRAW (owner 2026-11-22)
           // The dock frame charges for CABINET_DRAW_CHARGE_MS after DRAW; the backs only come out once it is full.
           const chargedAt=performance.now()+CABINET_DRAW_CHARGE_MS;
           if(!runDrawRequest()){dealBusy=false;dealPhase="idle";endDrawLamp();emitCabinetPile("consumed");return;}

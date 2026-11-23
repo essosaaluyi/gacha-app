@@ -1,30 +1,53 @@
-// The cabinet's spotlights during a hand (owner, 2026-11-22). They come on white the moment DRAW is
-// pressed and take the colour of what the hand turns up: an Attack on target red, a Replay (Reply)
-// blue, a Chance violet. A stronger colour is never replaced by a weaker one within the hand
-// (Chance > Attack on target > Replay > white). They go out when the hand is cleared.
+// The cabinet's spotlights during a hand (owner, 2026-11-23). The stage rolls a plan at the turn's
+// first DRAW (lib/battle-pixi/presentation/spotlightPlan.ts): on some hands the four machines emerge,
+// dark, and stay until the hand is cleared. They light when the hand tells — an Attack landing on
+// the target red, a Chance card violet, on whichever card it is — or else when the third card is
+// face up, in the hand's own colour. A brighter colour is never replaced by a dimmer one within the
+// hand. A rare plan has them emerge already lit. They stay out for the rest of the turn: the next
+// turn's DRAW replaces them, and a round change, bonus or defeat puts them away.
 // Presentation only: it decides nothing.
 
-export type DrawLampColour = "white" | "blue" | "red" | "violet";
+import { SPOTLIGHT_RANK, type SpotlightColour, type SpotlightPlan } from "@/lib/battle-pixi/presentation/spotlightPlan";
+import { getBattlePresentationFlow, subscribeBattlePresentationFlow } from "@/lib/battle-pixi/state/battlePresentationFlowStore";
 
-const RANK: Record<DrawLampColour, number> = { white: 0, blue: 1, red: 2, violet: 3 };
+export type DrawLampColour = SpotlightColour;
 
-let lamp: { key: number; colour: DrawLampColour } | null = null;
+export type DrawLamp = {
+  key: number;
+  /** The colour the hand ends on. */
+  final: DrawLampColour;
+  /** What the lamps show now; null while the machines stand dark. */
+  colour: DrawLampColour | null;
+};
+
+let lamp: DrawLamp | null = null;
 let key = 0;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
-/** DRAW was pressed: the spotlights come on white. */
-export function lightDrawLamp() {
+const brighter = (a: DrawLampColour | null, b: DrawLampColour) =>
+  a === null || SPOTLIGHT_RANK[b] > SPOTLIGHT_RANK[a] ? b : a;
+
+/** The first DRAW: the hand's plan. Null leaves the machines away. */
+export function planDrawLamp(plan: SpotlightPlan | null) {
   key += 1;
-  lamp = { key, colour: "white" };
+  lamp = plan ? { key, final: plan.colour, colour: plan.litAtDraw ? plan.colour : null } : null;
   notify();
 }
 
-/** A card landed: change colour if it tells more than what the lamps already show. */
+/** A telling card landed: light, or change colour if it tells more than the lamps show. */
 export function tintDrawLamp(colour: DrawLampColour) {
-  if (!lamp || RANK[colour] <= RANK[lamp.colour]) return;
-  lamp = { ...lamp, colour };
+  if (!lamp) return;
+  const next = brighter(lamp.colour, colour);
+  if (next === lamp.colour) return;
+  lamp = { ...lamp, colour: next };
   notify();
+}
+
+/** All three cards are face up: the hand's own colour. */
+export function revealDrawLamp() {
+  if (!lamp) return;
+  tintDrawLamp(lamp.final);
 }
 
 /** The hand is over (or never started). */
@@ -34,12 +57,19 @@ export function endDrawLamp() {
   notify();
 }
 
-/** The landing's colour for the lamps, or null when it does not change them. */
+/** A landing that lights the lamps before the third card, or null. */
 export function drawLampColourFor(symbol: string, onTarget: boolean): DrawLampColour | null {
   if (symbol === "Chance") return "violet";
   if (symbol === "Attack" && onTarget) return "red";
-  if (symbol === "Reply") return "blue";
   return null;
+}
+
+/** Phases that are no longer the turn the lamps belong to. */
+const TURN_OVER = new Set(["round_intro", "bonus_video", "bonus_result", "collection", "defeat", "game_over"]);
+if (typeof window !== "undefined") {
+  subscribeBattlePresentationFlow(() => {
+    if (TURN_OVER.has(getBattlePresentationFlow().phase)) endDrawLamp();
+  });
 }
 
 export function getDrawLamp() { return lamp; }

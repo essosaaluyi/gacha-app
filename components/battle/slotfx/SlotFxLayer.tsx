@@ -28,7 +28,7 @@ import {
   type SlotTelop,
   type SlotTone,
 } from "./slotFxStore";
-import { drawLampColourFor, tintDrawLamp } from "./drawLampStore";
+import { drawLampColourFor, revealDrawLamp, tintDrawLamp } from "./drawLampStore";
 
 // PROVISIONAL — see slotFxStore.ts. This component draws the layer and, when
 // `live` is set, listens to what the battle already announces.
@@ -59,7 +59,7 @@ const STOP_TONES: Record<string, SlotStop["tone"]> = {
   Reply: "violet",
 };
 
-type CardLanded = { symbol?: string; onTarget?: boolean };
+type CardLanded = { symbol?: string; onTarget?: boolean; settledCount?: number };
 
 /** Wires the layer to the running battle. Presentation only. */
 function useBattleSignals(live: boolean) {
@@ -72,11 +72,13 @@ function useBattleSignals(live: boolean) {
     let order = 0;
     let idle = 0;
     const onLanded = (event: Event) => {
-      const { symbol = "Empty", onTarget = false } = (event as CustomEvent<CardLanded>).detail ?? {};
+      const { symbol = "Empty", onTarget = false, settledCount = 0 } = (event as CustomEvent<CardLanded>).detail ?? {};
       order = order >= 3 ? 1 : order + 1;
       const tier = landingTier(symbol, onTarget, getBarChanceState().phase === "active");
       const lampColour = drawLampColourFor(symbol, onTarget);
       if (lampColour) tintDrawLamp(lampColour);
+      // All three face up: the spotlights take the hand's own colour.
+      if (settledCount >= 3) revealDrawLamp();
       if (tier === "telling" || tier === "climax") {
         showSlotStop({ order, tone: STOP_TONES[symbol] ?? "plain", strong: tier === "climax" });
       }

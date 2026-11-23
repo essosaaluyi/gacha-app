@@ -110,8 +110,8 @@ function sceneOf(judge: SlotJudge, bar: BarChance, telop: SlotTelop | null, fata
       : { id, colour: telop.tone, pattern: "glow" };
   }
 
-  // The hand's own lamps: white from DRAW, then the colour of what it turned up (drawLampStore).
-  if (draw) return { id: `draw-${draw.key}-${draw.colour}`, colour: draw.colour, pattern: "glow" };
+  // The hand's own lamps (drawLampStore). Machines standing dark throw no beam.
+  if (draw?.colour) return { id: `draw-${draw.key}-${draw.colour}`, colour: draw.colour, pattern: "glow" };
 
   if (fatal) return { id: "fatal", colour: "violet", pattern: "breathe", low: true };
   return null;
