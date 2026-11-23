@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【資料作成完了・オーナー確認待ち】承認済み下段デザインの可動構造資料 ／ Codex ／ 2026-11-23
+- 新規：`design-ref/lower-deck/lower-deck-turnaround.v1.png`（6方向と消灯・傾斜・反転）、`lower-deck-exploded.v1.png`（分解図）、`docs/lower-deck-3d-design-spec.md`。承認済み外観を参照して内蔵画像生成で制作。全文プロンプトは `outputs/lower-deck-design/functional-prompts-v1.txt`（Git管理外）。
+- オーナー指示：左右消灯、3ソケット個別反転、手前横軸でテーブル前後傾斜。中央のみ可動・左右と台座固定、±10°、後部伸縮支持具は制作上の仮案。Blenderと現行Three.jsの軸の対応、カード・影・クリック判定の追従を仕様に記録。
+- 確認：両画像を目視、既存3D仕様と反転軸を照合。図は概念図で一部の留め具・積層・井戸に生成上の不整合があるため、承認済み外観と文章仕様を優先。未確認：3Dモデルの干渉・可動・実機表示。ゲームコード変更なし。
+- 次の担当への依頼：Claude側で可動モデルと通常姿勢・消灯・反転・傾斜の試写を制作。既存の先行ローカルコミット27件を一括公開しないため、この作業もローカルコミットのみ・push保留。
+
 ### 【完了】SR1（Necro Runner）の待機ループをオーナーの After Effects 版に差し替え ／ Claude ／ 2026-11-23 ／ ブランチ main
 - 元素材：`Downloads\dreamina-2026-11-15-3862-Seamless 5-second idle loop from identic\` の `sr1...` 連番（121枚、0〜120、960x960 透過 PNG）。同フォルダの接頭辞なし66枚（36〜101）は未使用。
 - 追加：`public/images/battle-characters/necro-runner/idle.v2/0000〜0120.webp`（libwebp quality 90、透過あり、計8.6MB）。
