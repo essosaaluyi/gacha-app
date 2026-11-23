@@ -183,9 +183,21 @@ Exploded-view technical illustration of the same miniature folding-arm spotlight
 - テクスチャは最大 1024 px、WebP でも PNG でもよい（ゲームに入れる時に WebP に変換する）。
 - 元のファイル（.blend）と Poly Haven 等からダウンロードした素材は `D:\asset-sources\gacha-app` に置き、Git に入れない。
 
-## 10. ゲームへの入れ方（未決定）
+## 10. ゲームへの入れ方（2026-11-23 決定：Three.js と GLB）
 
-次の 2つのどちらにするか、モデルが出来てから決める。
+**Three.js で表示する**ことにした（下の1）。実装：
+- GLB：`public/models/spotlight-arm/spotlight-arms-emerge.v1.glb`（265KB）。Blender の試し動画 v2 の 4台を、位置と出てくる動きごと書き出した。
+  - 隠れたままの箱とふたは除いた。
+  - 座標はステージの px ÷ 1000（ステージは 1920×1080）。
+- 表示の部品：`lib/spotlight-arm/runtime.ts`、`components/battle/slotfx/CabinetSpotlightArms.tsx`。
+  - 画面の枠の内側だけを描くキャンバスなので、枠の外にある部分は見えない。そのため、何もない所から出てくるように見える。
+  - 光の筋は、ヘッドに付けた円すいで、ページに足し算で重ねる。
+  - 点く時はちらつく。レインボーは色が回る。
+  - 機械がしまわれる時は、出てくる動きを 2.5 倍速で逆に再生する。
+- ライトの状態（`drawLampStore`）に従って動く。今までの 2D のライトのうち、手番のライトはこの 3D に置き換えた。テロップ・BAR CHANCE などの 2D のライトはそのまま残した。
+- 動いていない間は描き直さない（出てくる途中、ちらつき、レインボーの時だけ毎コマ描く）。
+
+（決める前の検討）次の 2つのどちらにするか、モデルが出来てから決める。
 
 1. **Three.js でそのまま動かす（GLB で書き出し）**：LED の色、ヘッドの向き、4台の時間差をゲーム側で自由に変えられる。描画は少し重くなる。
 2. **Blender で連番画像にする（WebP の連番かスプライトシート）**：軽い。ただし LED の色は 4色分の画像か、色を後から乗せる工夫が要る。
@@ -194,7 +206,7 @@ Exploded-view technical illustration of the same miniature folding-arm spotlight
 
 ## 11. 未決定・確認待ち
 
-- ゲームへの入れ方（第10章）。
+- ~~ゲームへの入れ方（第10章）~~ → Three.js と GLB に決定。
 
 ## 12. 制作状況（2026-11-23、Claude）
 

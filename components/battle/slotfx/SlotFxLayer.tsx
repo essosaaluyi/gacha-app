@@ -9,6 +9,7 @@ import {
   subscribeEnemyDefeatPresentation,
 } from "@/lib/battle-pixi/state/enemyDefeatPresentationStore";
 import SlotBackdrop, { TONE_BACKDROP, warmSlotBackdrops } from "./SlotBackdrop";
+import CabinetSpotlightArms from "./CabinetSpotlightArms";
 import SlotCabinetLights from "./SlotCabinetLights";
 import SlotCardImpact from "./SlotCardImpact";
 import SlotGlyphs, { slotGlyphSheets } from "./SlotGlyphs";
@@ -229,6 +230,7 @@ export default function SlotFxLayer({ live = true }: { live?: boolean }) {
       <SlotJudge live={live} />
       {/* Draws on the cabinet round the screen, not in this layer. */}
       <SlotCabinetLights />
+      <CabinetSpotlightArms />
       {live && <SlotCardImpact />}
     </div>
   );
