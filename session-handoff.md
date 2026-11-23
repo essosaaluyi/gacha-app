@@ -1,5 +1,18 @@
 # Session Handoff
 
+### 【完了】SR1（Necro Runner）の待機ループをオーナーの After Effects 版に差し替え ／ Claude ／ 2026-11-23 ／ ブランチ main
+- 元素材：`Downloads\dreamina-2026-11-15-3862-Seamless 5-second idle loop from identic\` の `sr1...` 連番（121枚、0〜120、960x960 透過 PNG）。同フォルダの接頭辞なし66枚（36〜101）は未使用。
+- 追加：`public/images/battle-characters/necro-runner/idle.v2/0000〜0120.webp`（libwebp quality 90、透過あり、計8.6MB）。
+- 変更：`components/battle/BattleSpawnScene.tsx` の necroRunner＝121フレーム・`idle.v2/NNNN.webp` を参照（40ms/枚、約4.8秒ループ）。
+- 確認：`/r1-position-workstation?character=SR1` で新しいフレームが再生されることを確認。位置はオーナー指示で R3 と同じ大きい手前配置に：`lib/battle-pixi/presentation/allyPresentation.ts` に SR1＝左右6・上下18・サイズ138 を初期値として追加し、共通キーの対象から除外（保存値を消して初期値で表示されることを確認）。
+- 未確認：実戦の表示。旧 `necro-runner/idle/*.png`（74枚）は残したまま。PNG 原本の `D:\asset-sources` への保管は未実施。
+
+### 【完了】SR3・SSR2 の新しい待機静止画をバトルに入れて位置を調整 ／ Claude ／ 2026-11-22
+- 2026-11-23 追記：SSR2 は Codex のコミット 13596bb で待機ループ `blood-man/idle.v2/` に置き換わった（SSR2 の初期位置はそのまま使用）。SSR2 の静止画 `blood-man/still.v1.webp` は未使用のためコミットしていない（作業ツリーに未追跡で残る）。コミットしたのは SR3 の静止画と SR1 の待機ループ。
+- 変更：`components/battle/BattleSpawnScene.tsx` の vigilante・bloodMan を、旧待機連番（119枚・100枚）から1枚の静止画へ差し替え（`characterFrameWidth` 1248、フレーム数1）。新規 `public/images/battle-characters/vigilante/still.v1.webp`（SR3-v10a）、`blood-man/still.v1.webp`（SSR2-v8a）。`lib/battle-pixi/presentation/allyPresentation.ts` に初期位置を追加（SR3：x3・y11・サイズ110、SSR2：x3・y6・サイズ110。R3 と同じく左下手前に大きく、腰から下は画面下で切れる）。SR3・SSR2 は共有の保存値を読まないようにした（R2〜R4 と同じ扱い）。
+- 確認：`/r1-position-workstation?character=SR3|SSR2` で R3 と並べて確認（`outputs/idle-animation-review/bg-check/workstation-R3-SR3-SSR2.png`）。`tsc --noEmit` エラーなし。
+- 未確認：実際のバトルで SR3・SSR2 を引いたときの表示（召喚演出・カードとの重なり）。旧待機連番のフォルダは残したまま（不要になったら `D:\archive` へ移動）。
+
 ### 【第1集完了・対象確認待ち】パチンコ・スロットSEの参考素材収集 ／ Codex（OD） ／ 2026-11-23
 - `outputs/audio-reference/2026-11-23/index.html` に参考動画3本と48kHz WAV9本を整理。リゼロ先バレ（ORIGIN）、リゼロ2先バレ（たぬパチ）、キュイン系短編（ニャンアシ）。出典・元時刻・音量調整量は `manifest.json`。
 - リゼロは全体、立ち上がり、下降音、余韻、400Hz以下、2kHz以上を作成。キュイン系は6.16秒と10.04秒付近の2発を切り分けた。低高域はフィルターによる試聴補助。原制作レイヤー分離は未実施。

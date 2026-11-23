@@ -770,8 +770,9 @@ const revealPresets = {
     name: "Necro Runner",
     storageKey: "necro-runner-layer-workstation-timeline-v1",
     cardImage: "/images/cards/player/SR1/card.webp",
-    standFrameCount: 74,
-    idleFrameCount: 74,
+    // 2026-11-23: the owner's After Effects back-view loop (121 frames, 960x960).
+    standFrameCount: 121,
+    idleFrameCount: 121,
     standFrameMs: 40,
     idleFrameMs: 40,
     standStartFrame: 0,
@@ -782,13 +783,13 @@ const revealPresets = {
     timeline: baseTimeline,
     layers: necroRunnerLayers,
     standFrameSrc: (index: number) =>
-      `/images/battle-characters/necro-runner/idle/${index
+      `/images/battle-characters/necro-runner/idle.v2/${index
         .toString()
-        .padStart(3, "0")}.png`,
+        .padStart(4, "0")}.webp`,
     idleFrameSrc: (index: number) =>
-      `/images/battle-characters/necro-runner/idle/${index
+      `/images/battle-characters/necro-runner/idle.v2/${index
         .toString()
-        .padStart(3, "0")}.png`,
+        .padStart(4, "0")}.webp`,
   },
   redTornDragon: {
     id: "red-torn-dragon",
@@ -817,26 +818,22 @@ const revealPresets = {
     name: "Vigilante",
     storageKey: "vigilante-layer-workstation-timeline-v9",
     cardImage: "/images/cards/player/SR3/card.v2.webp",
-    characterFrameWidth: 1280,
-    standFrameCount: 119,
-    idleFrameCount: 119,
+    // 2026-11-22: the owner-approved back-view still replaces the old idle
+    // sequence until the new idle animation is made from it.
+    characterFrameWidth: 1248,
+    standFrameCount: 1,
+    idleFrameCount: 1,
     standFrameMs: 40,
     idleFrameMs: 40,
-    standStartFrame: 29,
+    standStartFrame: 0,
     idleStartFrame: 0,
-    standTransformOrigin: "48.75% 50.28%",
-    idleTransformOrigin: "48.75% 50.28%",
+    standTransformOrigin: "50% 50%",
+    idleTransformOrigin: "50% 50%",
     durationMs: 7600,
     timeline: vigilanteTimeline,
     layers: vigilanteLayers,
-    standFrameSrc: (index: number) =>
-      `/images/battle-characters/vigilante/idle/${index
-        .toString()
-        .padStart(4, "0")}.png`,
-    idleFrameSrc: (index: number) =>
-      `/images/battle-characters/vigilante/idle/${index
-        .toString()
-        .padStart(4, "0")}.png`,
+    standFrameSrc: () => "/images/battle-characters/vigilante/still.v1.webp",
+    idleFrameSrc: () => "/images/battle-characters/vigilante/still.v1.webp",
   },
   nightCrawler: {
     id: "night-crawler",
