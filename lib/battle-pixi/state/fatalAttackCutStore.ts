@@ -22,6 +22,10 @@ const CUTS: Record<string, Partial<Record<CutNumber, string>>> = {
     1: "/videos/battle-assets/fatal-attack/r1a1.v2.mp4",
     2: "/videos/battle-assets/fatal-attack/r1a2.v3.mp4",
   },
+  R3: {
+    1: "/videos/battle-assets/fatal-attack/r3a1.v1.mp4",
+    2: "/videos/battle-assets/fatal-attack/r3a2.v1.mp4",
+  },
 };
 
 /**

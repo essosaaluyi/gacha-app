@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・見た目はオーナー確認待ち】SSR2・SR2待機とR3攻撃動画の差し替え ／ Codex ／ 2026-11-23
+- 指定の1707はSSR2（Blood Man）91枚、6135はSR2（Red Torn Dragon）95枚。透過WebP idle.v2（1280×720、24fps）へ変換し、BattleSpawnSceneで待機と召喚中の表示を差し替え。
+- 配置：SR2はx3・y11・110%、SSR2はx3・y6・110%。新素材を共通ワークステーションで目視確認。SR2の尾、SSR2の下半身は前景として画面下端で切れる。
+- R3攻撃をfatalAttackCutStoreの1・2回目に登録。r3a1.v1.mp4（6.21秒）・r3a2.v1.mp4（4.84秒）を追加。両方のデコードとゲーム内DRAW1でr3a1の表示・終端保持を確認。
+- 型チェック、Lintエラー0（既存画像警告6）、関連テスト15通過／ラウンド期待値2件不一致（既知）。未確認：R3の2回目をゲーム本編で通し再生、Safari実機。既存未pushコミットがあるためローカルコミットのみ。
+
 ### 【完了・オーナー確認待ち】下側ライトを側面隙間へ移して上下対称化 ／ Codex ／ 2026-11-22
 - design-ref/spotlight-arm/spotlight-arm-battle-mockup.v6.png を内蔵image_genで生成。下2台を側面の縦隙間へ移し、上2台と上下対称の短いアームに変更。
 - 全文プロンプト：outputs/spotlight-refs/codex-battle-mockup-v6-prompt.txt。4台と下の旧アームの除去を目視確認。生成による部品・UI細部の差あり。

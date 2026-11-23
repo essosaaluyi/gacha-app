@@ -795,10 +795,11 @@ const revealPresets = {
     name: "Red Torn Dragon",
     storageKey: "red-torn-dragon-layer-workstation-timeline-v5",
     cardImage: "/images/cards/player/SR2/card.v2.webp",
-    standFrameCount: 86,
-    idleFrameCount: 86,
-    standFrameMs: 40,
-    idleFrameMs: 40,
+    characterFrameWidth: 1280,
+    standFrameCount: 95,
+    idleFrameCount: 95,
+    standFrameMs: 1000 / 24,
+    idleFrameMs: 1000 / 24,
     standStartFrame: 0,
     idleStartFrame: 0,
     standTransformOrigin: "50% 82%",
@@ -807,13 +808,9 @@ const revealPresets = {
     timeline: redTornDragonTimeline,
     layers: redTornDragonLayers,
     standFrameSrc: (index: number) =>
-      `/images/battle-characters/red-torn-dragon/idle/${index
-        .toString()
-        .padStart(3, "0")}.png`,
+      `/images/battle-characters/red-torn-dragon/idle.v2/${index.toString().padStart(4, "0")}.webp`,
     idleFrameSrc: (index: number) =>
-      `/images/battle-characters/red-torn-dragon/idle/${index
-        .toString()
-        .padStart(3, "0")}.png`,
+      `/images/battle-characters/red-torn-dragon/idle.v2/${index.toString().padStart(4, "0")}.webp`,
   },
   vigilante: {
     id: "vigilante",
@@ -897,11 +894,11 @@ const revealPresets = {
     name: "Blood Man",
     storageKey: "blood-man-layer-workstation-timeline-v3",
     cardImage: "/images/cards/player/SSR2/card.v2.webp",
-    characterFrameWidth: 1120,
-    standFrameCount: 100,
-    idleFrameCount: 100,
-    standFrameMs: 40,
-    idleFrameMs: 40,
+    characterFrameWidth: 1280,
+    standFrameCount: 91,
+    idleFrameCount: 91,
+    standFrameMs: 1000 / 24,
+    idleFrameMs: 1000 / 24,
     standStartFrame: 0,
     idleStartFrame: 0,
     standTransformOrigin: "50% 50%",
@@ -910,13 +907,9 @@ const revealPresets = {
     timeline: bloodManTimeline,
     layers: bloodManLayers,
     standFrameSrc: (index: number) =>
-      `/images/battle-characters/blood-man/idle/${index
-        .toString()
-        .padStart(4, "0")}.png`,
+      `/images/battle-characters/blood-man/idle.v2/${index.toString().padStart(4, "0")}.webp`,
     idleFrameSrc: (index: number) =>
-      `/images/battle-characters/blood-man/idle/${index
-        .toString()
-        .padStart(4, "0")}.png`,
+      `/images/battle-characters/blood-man/idle.v2/${index.toString().padStart(4, "0")}.webp`,
   },
   ghostOfEmperor: {
     id: "ghost-of-emperor",
@@ -1140,6 +1133,8 @@ function getPresetStyle(preset: RevealPreset): SpawnStyle {
 // keep the whole summon (card flip, light, particles, burst) and simply
 // appear in the idle loop at the moment the stand-up used to begin.
 const isIdleOnlyPreset = (preset: RevealPreset) =>
+  preset.id === revealPresets.redTornDragon.id ||
+  preset.id === revealPresets.bloodMan.id ||
   preset.id === revealPresets.greenScaleDragon.id ||
   preset.id === revealPresets.r1TripletsBabyDragon.id ||
   preset.id === revealPresets.dragonRaider.id ||
