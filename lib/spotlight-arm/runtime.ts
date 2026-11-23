@@ -47,9 +47,10 @@ const HEX: Record<Exclude<ArmLampColour, "rainbow">, string> = {
 const CORNERS = ["TL", "TR", "BL", "BR"] as const;
 /** The preview's head-local beam (Blender units, scaled with the fixture by SCALE = 0.42). */
 const SCALE = 0.42;
-const BEAM = { start: 0.058, length: 0.3 / SCALE, r0: 0.014, r1: 0.06 / SCALE };
-const LED_INTENSITY = 7;
-const BEAM_STRENGTH = 0.9;
+// Owner 2026-11-23: 1.5x the preview's reach (the cone keeps its angle), twice its strength.
+const BEAM = { start: 0.058, length: 0.45 / SCALE, r0: 0.014, r1: 0.09 / SCALE };
+const LED_INTENSITY = 14;
+const BEAM_STRENGTH = 1.8;
 /** The lamps come on with a stutter: [seconds from switch-on, level]. */
 const FLICKER: [number, number][] = [[0, 1], [0.03, 0.1], [0.07, 1], [0.1, 0.25], [0.14, 1]];
 const RETRACT_SPEED = 2.5;

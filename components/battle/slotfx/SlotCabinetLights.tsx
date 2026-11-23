@@ -65,7 +65,6 @@ type Scene = {
 
 /** The frame of the screen stands this far outside the picture. */
 const FRAME = 9;
-const CORNERS = ["tl", "tr", "bl", "br"] as const;
 
 /** Finds the cabinet a component inside the screen stands in, and the screen's place on it. */
 export function useCabinetPlace() {
@@ -179,13 +178,8 @@ export default function SlotCabinetLights() {
                 style={{ ...frame, "--lamp": LAMP[lit.colour], "--run-ms": `${lit.runMs ?? 420}ms` } as CSSProperties}
               >
                 <div className={css.pulse}>
+                  {/* The corner spotlights are the 3D arms now (owner, 2026-11-23): only the spill remains. */}
                   <i className={css.ring} />
-                  {CORNERS.map((corner) => (
-                    <span key={corner} className={css.spot} data-corner={corner}>
-                      <i className={css.beam} />
-                      <i className={css.lens} />
-                    </span>
-                  ))}
                 </div>
               </div>
             )}
