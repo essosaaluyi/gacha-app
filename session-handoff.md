@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【第1集完了・対象確認待ち】パチンコ・スロットSEの参考素材収集 ／ Codex（OD） ／ 2026-11-23
+- `outputs/audio-reference/2026-11-23/index.html` に参考動画3本と48kHz WAV9本を整理。リゼロ先バレ（ORIGIN）、リゼロ2先バレ（たぬパチ）、キュイン系短編（ニャンアシ）。出典・元時刻・音量調整量は `manifest.json`。
+- リゼロは全体、立ち上がり、下降音、余韻、400Hz以下、2kHz以上を作成。キュイン系は6.16秒と10.04秒付近の2発を切り分けた。低高域はフィルターによる試聴補助。原制作レイヤー分離は未実施。
+- 確認済み：元動画静止画、波形・スペクトル、9本の長さ・48kHz・媒体リンク15件。未確認：主観的な聴感、ブラウザーの全編視聴、ゲーム利用許諾。ゲーム本編の素材登録は未実施。「とある」は機種・操作音のオーナー回答待ち。既存未push作業が多数あるためpushは保留。
+
 ### 【初稿完了・オーナー確認待ち】下パネルとカードテーブルの一体デザイン ／ Codex ／ 2026-11-23
 - design-ref/lower-deck/lower-deck-unified-concept.v1.png を内蔵image_genで制作。現行天板、左右LEDパネルの原画、筐体全景を参照。
 - 中央：深緑の微細織り面・真鍮の外周と3ベイの段付き枠。左右：印刷絵の発光層・透明カバー・白い縁の拡散光。全体を黒い低い共通台座へ統合。見えていない接合部・厚み・裏側は仮設計。
@@ -984,6 +989,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**SE参考資料（2026-11-23、OD）:** `outputs/audio-reference/2026-11-23/index.html` に元動画3本と試聴WAV9本、出典・切出区間を保存。映像静止画と周波数の初期分析まで実施。聴感とゲーム利用許諾は未確認。「とある」の機種・操作指定待ち。
 
 Owner is moving temporarily to Claude because Codex credits are running low. This file is the common handoff for BOTH tools; chat history is not required. This section overrides stale status below where they conflict. No new feature work is authorized by the transfer itself.
 
