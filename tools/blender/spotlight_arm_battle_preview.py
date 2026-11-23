@@ -4,9 +4,12 @@
 #   sap_build(r"<still.png>")       # scene SA_BattlePreview: screen still + four animated fixtures
 #   sap_audit()                     # pass-through check over every frame
 # The still is a 1920x1080 capture (capture_battle_still.mjs). World units: 1 = 1000 px, the screen
-# lies in the XZ plane facing an orthographic camera at -Y. Everything outside the battle viewport is
-# drawn again in front of the fixtures, so they appear to grow out of the seam between the frame and
-# the picture, from nothing. Beams and floor pools are flat additive shapes, as the game draws them.
+# lies in the XZ plane facing an orthographic camera at -Y. The side panels (left of SEAM_L, right of
+# SEAM_R) are drawn again in front of the fixtures, so each arm grows out of the frame from nothing.
+# Placement follows the owner reference (mockup v6, measured on a 20 px grid, 2026-11-23): the head
+# hangs just inside each corner of the battle viewport, the arm comes out of the frame at the corner
+# and runs along the top or bottom frame edge. The lower arm stays hidden inside the frame; only the
+# upper arm and the head come out. Beams are flat additive cones, as the game draws them.
 
 import math
 import bpy
@@ -18,12 +21,14 @@ SCENE = "SA_BattlePreview"
 PX = 0.001
 IMG_W, IMG_H = 1920, 1080
 VIEW = dict(left=337, right=1573, top=95, bottom=698)   # battle viewport inside the frame, px
-SCALE = 0.45                                             # head ~41 px wide, like mockup v6
+SCALE = 0.42                                             # head ~38 px wide (reference ~40 px)
+SEAM_L, SEAM_R = 318, 1592                               # where the arms come out of the frame, px
+HIDE_TOP, HIDE_BOTTOM = 86, 708                          # HUD bars above/below the frame, drawn in front too
 FPS, SECONDS, HOLD = 30, 1.5, 0.6
 UNIT_TIME = 1.30                                         # one fixture's emerge; staggered below
 STAGGER = (0.0, 0.06, 0.12, 0.18)
-AIM = {"TL": (820, 470), "TR": (1090, 470), "BL": (860, 400), "BR": (1050, 400)}  # px on the picture
-AIM_DEPTH = -0.01                                        # just in front of the picture plane
+AIM = {"TL": (640, 300), "TR": (1270, 300), "BL": (640, 493), "BR": (1270, 493)}  # px on the picture
+AIM_DEPTH = -0.40                                        # toward the viewer, so the lens face shows (as in the reference)
 
 def px(x, y, depth=0.0):
     return Vector((x * PX, depth, -y * PX))
@@ -91,10 +96,9 @@ def _picture_material(name, image, mask_viewport):
         c = nt.nodes.new("ShaderNodeMath"); c.operation = "MULTIPLY"
         nt.links.new(a.outputs[0], c.inputs[0]); nt.links.new(b.outputs[0], c.inputs[1])
         return c.outputs[0]
-    ix = inside(sep.outputs["X"], VIEW["left"] / IMG_W, VIEW["right"] / IMG_W)
-    iy = inside(sep.outputs["Y"], 1 - VIEW["bottom"] / IMG_H, 1 - VIEW["top"] / IMG_H)
     both = nt.nodes.new("ShaderNodeMath"); both.operation = "MULTIPLY"
-    nt.links.new(ix, both.inputs[0]); nt.links.new(iy, both.inputs[1])
+    nt.links.new(inside(sep.outputs["X"], SEAM_L / IMG_W, SEAM_R / IMG_W), both.inputs[0])
+    nt.links.new(inside(sep.outputs["Y"], 1 - HIDE_BOTTOM / IMG_H, 1 - HIDE_TOP / IMG_H), both.inputs[1])
     trans = nt.nodes.new("ShaderNodeBsdfTransparent")
     mix = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(both.outputs[0], mix.inputs[0])
@@ -148,12 +152,37 @@ def _glow_material(name, kind):
     return m
 
 # ---- fixtures ------------------------------------------------------------------------------------
-CORNERS = {  # name: side (+1 left pillar grows +X, -1 right grows -X), top (+1) / bottom (-1), root px
-    "TL": (+1, +1, (VIEW["left"], 205)),
-    "BL": (+1, -1, (VIEW["left"], 588)),
-    "TR": (-1, +1, (VIEW["right"], 205)),
-    "BR": (-1, -1, (VIEW["right"], 588)),
+CORNERS = {  # name: side (+1 left frame, grows +X; -1 right), top (+1) / bottom (-1), head centre px
+    "TL": (+1, +1, (395, 140)),
+    "BL": (+1, -1, (395, 653)),
+    "TR": (-1, +1, (1515, 140)),
+    "BR": (-1, -1, (1515, 653)),
 }
+# Deployed arm in the arm plane, angles from local +Z (inward) toward local +X. The fixture is turned
+# so local +X points toward the middle of the screen: the upper arm's parallel link (on its -X side)
+# then lies on the frame side, clear of the yoke. The upper arm leaves the frame level along the frame
+# edge, the yoke hangs the head toward the screen, the lower arm stays inside the frame.
+LAYOUT = dict(upper=0.0, yoke_up=90.0, lower=80.0)
+
+def _layout(ns, side, top, head_px):
+    """Root position and arm angles that put the head centre on head_px (spec chapter 5)."""
+    s = SCALE
+    def d(a):
+        return Vector((math.sin(math.radians(a)), math.cos(math.radians(a))))  # (local x, local z)
+    head_off = ns["YOKE_Z"] + ns["HEAD_Z"]
+    # Everything relative to the head centre, in model units of the root frame.
+    W = -head_off * d(LAYOUT["yoke_up"])
+    E = W - ns["L_UP"] * d(LAYOUT["upper"])
+    S = E - ns["L_LO"] * d(LAYOUT["lower"])
+    seam = SEAM_L if side > 0 else SEAM_R
+    head_lz = side * (head_px[0] - seam) * PX / s          # head depth from the seam, local z
+    rise = (head_lz + S.y) - (-ns["BOX_D"] + ns["WALL"] + ns["SHOULDER_Z"])
+    head_lx = ns["X_T"] - S.x                               # head local x when the shoulder sits on the turret
+    root_y = head_px[1] + top * head_lx * s / PX
+    elbow_lz = head_lz + E.y
+    angles = dict(rise=rise, shoulder=LAYOUT["lower"], elbow=LAYOUT["upper"] - LAYOUT["lower"],
+                  wrist=LAYOUT["yoke_up"] - LAYOUT["upper"])
+    return (seam, root_y), angles, {"rise_ok": 0 <= rise <= ns["RISE"], "elbow_hidden_px": round(-elbow_lz * s / PX, 1)}
 
 def _root_matrix(side, top, root_px):
     """Local Z (growth) -> world +-X; local X (the arm's bending direction) -> world up for the top
@@ -204,30 +233,53 @@ def _apply(ns, objs, pose):
 HEAD_LIMIT = 40   # past ~50 deg the head housing meets the yoke plate; keep room for the overshoot
 
 def _aim(ns, objs, pose, target):
-    """Wrist, yoke swivel and head tilt that point the lens (head -Y) at the target, preferring a
-    small head tilt (the head is what collides) and a wrist near its IK value."""
-    def err(wrist, yoke, head):
-        _apply(ns, objs, dict(pose, wrist=wrist, yoke=yoke, head=head))
+    """Yoke swivel and head tilt that point the lens (head -Y) at the target; the head stays where
+    the layout put it (the wrist is not touched), preferring a small head tilt."""
+    def err(yoke, head):
+        _apply(ns, objs, dict(pose, yoke=yoke, head=head))
         bpy.context.view_layer.update()
         h = objs["SA_Head"].matrix_world
         lens = (h.to_3x3() @ Vector((0, -1, 0))).normalized()
         return lens.angle((target - h.translation).normalized()) + 0.002 * abs(head)
-    best = min((err(w, y, h), w, y, h) for w in range(-90, 91, 10) for y in range(-180, 181, 10)
-               for h in range(-HEAD_LIMIT, HEAD_LIMIT + 1, 10))
-    _, w0, y0, h0 = best
-    best = min((err(w, y, h), w, y, h) for w in range(max(-90, w0 - 8), min(90, w0 + 8) + 1, 2)
-               for y in range(y0 - 8, y0 + 9, 2) for h in range(max(-HEAD_LIMIT, h0 - 8), min(HEAD_LIMIT, h0 + 8) + 1, 2))
-    return best[1], best[2], best[3], math.degrees(best[0])
+    def clear(yoke, head):
+        """No overlap between the parts that can meet at the tip (with a little margin for the
+        overshoot: the neighbouring angles must be clear too)."""
+        for dy, dh in ((0, 0), (8, 0), (-8, 0), (0, 6), (0, -6)):
+            _apply(ns, objs, dict(pose, yoke=yoke + dy, head=max(-50, min(50, head + dh))))
+            bpy.context.view_layer.update()
+            trees = {}
+            for n in ("SA_UpperArm", "SA_Yoke", "SA_Head", "SA_Wrist"):
+                ob = objs[n]
+                ob.data.calc_loop_triangles()
+                mw = ob.matrix_world
+                trees[n] = BVHTree.FromPolygons([mw @ v.co for v in ob.data.vertices],
+                                                [tuple(t.vertices) for t in ob.data.loop_triangles], epsilon=0.0)
+            for a, b in (("SA_UpperArm", "SA_Yoke"), ("SA_UpperArm", "SA_Head"), ("SA_Wrist", "SA_Head")):
+                if trees[a].overlap(trees[b]):
+                    return False
+        return True
+    coarse = sorted((err(y, h), y, h) for y in range(-180, 181, 6) for h in range(-HEAD_LIMIT, HEAD_LIMIT + 1, 4))
+    for _, y0, h0 in coarse[:400]:
+        if not clear(y0, h0):
+            continue
+        fine = sorted((err(y, h), y, h) for y in range(y0 - 6, y0 + 7)
+                      for h in range(max(-HEAD_LIMIT, h0 - 4), min(HEAD_LIMIT, h0 + 4) + 1))
+        for best in fine:
+            if clear(best[1], best[2]):
+                return best[1], best[2], math.degrees(best[0])
+    raise RuntimeError("no collision-free aim found")
 
 KEYS = {  # channel: list of (time in the unit, pose-name or ('mid', fraction), interpolation)
-    "rise": [(0.00, "folded", "BACK"), (0.28, "deployed", None)],
-    "shoulder": [(0.22, "folded", "BACK"), (0.80, "deployed", None)],
-    "elbow": [(0.22, "folded", "CUBIC"), (0.52, ("mid", 0.55), "CONSTANT"), (0.60, ("mid", 0.55), "BACK"), (0.90, "deployed", None)],
-    "wrist": [(0.30, "folded", "SINE"), (0.90, "deployed", None)],
-    "yoke": [(0.70, "folded", "BACK"), (1.10, "deployed", None)],
-    "head": [(0.75, "folded", "BACK"), (1.15, "deployed", None)],
+    # The lower arm and the rise stay inside the frame; what shows is the upper arm swinging out of
+    # the seam (elbow), so it starts at once: out to half, a click, then all the way.
+    "rise": [(0.00, "folded", "BACK"), (0.15, "deployed", None)],
+    "shoulder": [(0.00, "folded", "BACK"), (0.40, "deployed", None)],
+    "elbow": [(0.00, "folded", "SINE"), (0.36, ("mid", 0.75), "CONSTANT"), (0.42, ("mid", 0.75), "BACK"), (0.64, "deployed", None)],
+    "wrist": [(0.05, "folded", "SINE"), (0.64, "deployed", None)],
+    "yoke": [(0.52, "folded", "BACK"), (0.95, "deployed", None)],
+    "head": [(0.57, "folded", "BACK"), (1.00, "deployed", None)],
 }
-FLICKER = [(0.00, 0), (1.08, 0), (1.10, 1), (1.13, 0.1), (1.17, 1), (1.20, 0.25), (1.24, 1)]
+FLICKER = [(0.00, 0), (0.98, 0), (1.00, 1), (1.03, 0.1), (1.07, 1), (1.10, 0.25), (1.14, 1)]
 
 def _animate(ns, sc, objs, deployed, start):
     folded = ns["SA_POSES"]["folded"]
@@ -283,7 +335,7 @@ def _glow(objs, prefix, sc, start, beam_len_world):
     L = beam_len_world / SCALE
     me = bpy.data.meshes.new(f"{prefix}_Beam")
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=False, cap_tris=False, segments=24, radius1=0.012, radius2=0.16 / SCALE * 0.6,
+    bmesh.ops.create_cone(bm, cap_ends=False, cap_tris=False, segments=24, radius1=0.014, radius2=0.06 / SCALE,
                           depth=L, matrix=Matrix.Translation((0, -0.058 - L / 2, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X"),
                           calc_uvs=False)
     bm.to_mesh(me); bm.free()
@@ -292,22 +344,18 @@ def _glow(objs, prefix, sc, start, beam_len_world):
     beam = bpy.data.objects.new(f"{prefix}_Beam", me)
     _link(sc, beam)
     beam.parent = head
-    # Pool on the picture where the beam lands.
-    pool_mat = _glow_material(f"{prefix}_PoolMat", "pool")
-    pool = _plane(f"{prefix}_Pool", 1.0, 1.0, Vector((0, 0, 0)), pool_mat)
-    _link(sc, pool)
-    nodes = [(p.inputs["Emission Strength"], 25.0), (beam_mat.node_tree.nodes["Strength"].outputs[0], 0.22),
-             (pool_mat.node_tree.nodes["Strength"].outputs[0], 0.6)]
+    # No floor pool: the reference shows short soft beams only.
+    nodes = [(p.inputs["Emission Strength"], 25.0), (beam_mat.node_tree.nodes["Strength"].outputs[0], 0.8)]
     for t, k in FLICKER:
         frame = 1 + (start + t) * FPS
         for socket, full in nodes:
             socket.default_value = full * k
             socket.keyframe_insert("default_value", frame=frame)
-    for mat in (led, beam_mat, pool_mat):
+    for mat in (led, beam_mat):
         for fc in _all_fcurves(mat.node_tree):
             for kp in fc.keyframe_points:
                 kp.interpolation = "CONSTANT"
-    return beam, pool
+    return beam
 
 def _all_fcurves(idblock):
     ad = idblock.animation_data
@@ -355,32 +403,27 @@ def sap_build(still_path):
     key.rotation_euler = (px(IMG_W / 2, IMG_H / 2, 0) - key.location).to_track_quat("-Z", "Y").to_euler()
 
     report = {}
-    shoulder_rel = Vector((ns["X_T"], 0, -ns["BOX_D"] + ns["WALL"] + ns["RISE"] + ns["SHOULDER_Z"]))
-    for i, (prefix, (side, top, root_px)) in enumerate(CORNERS.items()):
+    for i, (prefix, (side, top, head_px)) in enumerate(CORNERS.items()):
         aim_target = px(*AIM[prefix], AIM_DEPTH)
         coll, objs = _copy_fixture(sc, prefix)
+        root_px, arm, checks = _layout(ns, side, -top, head_px)
         root = objs["SA_Root"]
-        root.matrix_world = _root_matrix(side, top, root_px)
+        root.matrix_world = _root_matrix(side, -top, root_px)
         root.matrix_parent_inverse = Matrix.Identity(4)
-        objs["SA_Box"].hide_render = objs["SA_FlapA"].hide_render = objs["SA_FlapB"].hide_render = False
-        wrist_root = Vector((-0.035, 0, 0.245))              # wrist target in root-local units
-        arm = _ik(ns, (wrist_root.x - shoulder_rel.x, wrist_root.z - shoulder_rel.z), 0.0)
         deployed = dict(ns["SA_POSES"]["extended"], **arm)
         _apply(ns, objs, deployed)
         bpy.context.view_layer.update()
-        wrist, yoke, head, err = _aim(ns, objs, deployed, aim_target)
-        deployed.update(wrist=wrist, yoke=yoke, head=head)
+        head_world = objs["SA_Head"].matrix_world.translation
+        yoke, head, err = _aim(ns, objs, deployed, aim_target)
+        deployed.update(yoke=yoke, head=head)
         start = STAGGER[i]
         _animate(ns, sc, objs, deployed, start)
         _apply(ns, objs, deployed)
         bpy.context.view_layer.update()
-        h = objs["SA_Head"].matrix_world
-        lens_pos = h.translation
-        hit = aim_target
-        beam, pool = _glow(objs, prefix, sc, start, (hit - lens_pos).length * 1.15)
-        pool.location = Vector((hit.x, -0.002, hit.z))
-        pool.scale = (0.30, 1, 0.12)
-        report[prefix] = {"deployed": {k: round(v, 1) for k, v in deployed.items()}, "aim_err_deg": round(err, 1)}
+        _glow(objs, prefix, sc, start, 0.30)
+        report[prefix] = {"deployed": {k: round(v, 1) for k, v in deployed.items()}, "aim_err_deg": round(err, 1),
+                          "root_px": [round(v, 1) for v in root_px], **checks,
+                          "head_px": [round(head_world.x / PX, 1), round(-head_world.z / PX, 1)]}
     sc.frame_set(sc.frame_end)
     bpy.context.window.scene = sc
     return report
