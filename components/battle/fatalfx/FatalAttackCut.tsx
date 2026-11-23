@@ -6,6 +6,7 @@ import {
   getFatalAttackCutSources,
   getFatalAttackCutState,
   hideFatalAttackCut,
+  hideFatalAttackCutIfCurrent,
   playFatalAttackCut,
   subscribeFatalAttackCut,
 } from "@/lib/battle-pixi/state/fatalAttackCutStore";
@@ -23,19 +24,28 @@ const PREVIEW_SOURCES: Record<string, string> = {
 const previewParam = () =>
   process.env.NODE_ENV === "production" ? null : new URLSearchParams(window.location.search).get("fatalAttackCut");
 
+/** Backup check for a first frame, should requestVideoFrameCallback stay silent. */
+const FIRST_FRAME_POLL_MS = 250;
+
+type Layer = { key: number; src: string };
+
 /**
  * Full-screen attack movie for the player's Fatal Mode draws.
  *
  * The cabinet stays playable underneath: the next draw cuts to the next scene.
  * If the movie runs out first it holds on its last frame, with soft-focus
  * edges, concentration lines and a small breathing zoom, until that draw.
+ *
+ * Cut to cut, the outgoing movie stays on screen (paused, silent) until the
+ * incoming one has painted its first frame. A fresh <video> is empty until it
+ * decodes, so swapping straight to it flashed the frame's black backing.
  */
 export default function FatalAttackCut() {
   const cut = useSyncExternalStore(subscribeFatalAttackCut, getFatalAttackCutState, getFatalAttackCutState);
   const fatalActive = useSyncExternalStore(subscribeFatalMode, isFatalModeActive, () => false);
   const windowOpen = useSyncExternalStore(subscribeFatalModeWindow, isFatalModeWindowOpen, () => false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [visibleKey, setVisibleKey] = useState(0);
+  const [layers, setLayers] = useState<Layer[]>([]);
+  const [readyKey, setReadyKey] = useState(0);
   const [frozenKey, setFrozenKey] = useState(0);
 
   // Buffer the movies as soon as Fatal Mode begins, so the first frame is
@@ -66,46 +76,112 @@ export default function FatalAttackCut() {
     if (!windowOpen && !previewParam()) hideFatalAttackCut();
   }, [windowOpen]);
 
-  // The shutter lead: the movie appears only once its delay has run out.
+  // The shutter lead: the movie joins the screen only once its delay has run
+  // out. The cut before it (if any) is kept as the one layer underneath.
+  const { active, key: cutKey, src: cutSrc, delayMs } = cut;
   useEffect(() => {
-    if (!cut.active) return;
-    const timer = window.setTimeout(() => setVisibleKey(cut.key), cut.delayMs);
+    if (!active || !cutSrc) return;
+    const timer = window.setTimeout(
+      () => setLayers((previous) => [...previous.filter((layer) => layer.key < cutKey).slice(-1), { key: cutKey, src: cutSrc }]),
+      delayMs,
+    );
     return () => window.clearTimeout(timer);
-  }, [cut.active, cut.key, cut.delayMs]);
+  }, [active, cutKey, cutSrc, delayMs]);
 
-  const showing = cut.active && visibleKey === cut.key && cut.src !== null;
+  // Only this run's cuts may show. Until the newest has a frame of its own,
+  // the one before it holds the screen underneath.
+  const live = active ? layers.filter((layer) => layer.key >= cut.runStart && layer.key <= cutKey) : [];
+  const newest = live.length > 0 ? live[live.length - 1] : null;
+  const newestReady = newest !== null && readyKey >= newest.key;
+  const shown = newest && newestReady ? [newest] : live.slice(-2);
 
+  if (shown.length === 0) return null;
+
+  return (
+    <>
+      {shown.map((layer) => (
+        <CutLayer
+          key={layer.key}
+          layer={layer}
+          playing={layer === newest}
+          ready={layer !== newest || newestReady}
+          frozen={frozenKey === layer.key}
+          onReady={() => setReadyKey((key) => Math.max(key, layer.key))}
+          onEnded={() => setFrozenKey(layer.key)}
+        />
+      ))}
+    </>
+  );
+}
+
+/**
+ * One cut's movie. It plays while it is the newest cut; once a newer one takes
+ * over it is paused at once (the draw cuts the sound) but stays painted until
+ * the newer one reports its first frame.
+ */
+function CutLayer({ layer, playing, ready, frozen, onReady, onEnded }: {
+  layer: Layer;
+  playing: boolean;
+  ready: boolean;
+  frozen: boolean;
+  onReady: () => void;
+  onEnded: () => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => { onReadyRef.current = onReady; });
+
+  // A video taken off the page keeps playing its sound, so leaving the page
+  // has to stop it by hand. The cleanup strips the source; a StrictMode re-run
+  // (setup, cleanup, setup on the same element) puts it back.
   useEffect(() => {
     const video = videoRef.current;
-    if (!showing || !video) return;
-    video.muted = getSfxMuted();
-    video.currentTime = 0;
-    // Autoplay can still be refused with sound; fall back to a silent run
-    // rather than leaving a frozen first frame over the battle.
-    video.play().catch(() => {
-      video.muted = true;
-      video.play().catch(hideFatalAttackCut);
-    });
-    // A video taken off the page keeps playing its sound, so a cut has to
-    // stop it by hand: the next draw cuts the picture and the audio together.
+    if (!video) return;
+    if (video.getAttribute("src") !== layer.src) {
+      video.setAttribute("src", layer.src);
+      video.load();
+    }
     return () => {
       video.pause();
       video.removeAttribute("src");
       video.load();
     };
-  }, [showing, cut.key]);
+  }, [layer.src]);
 
-  if (!showing || !cut.src) return null;
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!playing) { video.pause(); return; }
+    let cancelled = false;
+    const markReady = () => { if (!cancelled) onReadyRef.current(); };
+    video.muted = getSfxMuted();
+    video.currentTime = 0;
+    // The first frame actually presented, not merely "play() resolved".
+    if (typeof video.requestVideoFrameCallback === "function") video.requestVideoFrameCallback(markReady);
+    else video.addEventListener("playing", markReady, { once: true });
+    // Autoplay can still be refused with sound; fall back to a silent run
+    // rather than leaving a frozen first frame over the battle. A rejection
+    // that arrives after this cut was replaced belongs to no one.
+    video.play().catch(() => {
+      if (cancelled) return;
+      video.muted = true;
+      video.play().catch(() => { if (!cancelled) hideFatalAttackCutIfCurrent(layer.key); });
+    });
+    // Should the frame callback never come, a decoded frame is enough. Never
+    // reveal an element that has nothing to show: that is the black flash.
+    const poll = window.setInterval(() => { if (video.readyState >= 2) markReady(); }, FIRST_FRAME_POLL_MS);
+    return () => { cancelled = true; window.clearInterval(poll); video.pause(); };
+  }, [playing, layer.key]);
 
   return (
     <FatalMovieFrame
-      key={cut.key}
-      src={cut.src}
+      src={layer.src}
       settings={DEFAULT_FREEZE}
-      frozen={frozenKey === cut.key}
+      frozen={frozen}
+      ready={ready}
       videoRef={videoRef}
-      onEnded={() => setFrozenKey(cut.key)}
-      onError={hideFatalAttackCut}
+      onEnded={onEnded}
+      onError={() => hideFatalAttackCutIfCurrent(layer.key)}
     />
   );
 }

@@ -2135,7 +2135,13 @@ export default function BattlePixiStage({
           let entered = false;
           const protectedOutcome = pendingEnemyDefeatPresentation !== null || getGuaranteedFatalBonusType() !== null ||
             (isFatalModeActive() && getFatalModeGamesLeft() === 1 && hasFatalModeHit());
-          if (!isEnemyAttackModeActive() && getEnemyAttackCounter() <= 0) {
+          // The player's Fatal Mode owns its games: the enemy's window cannot
+          // open inside it. The fuse already stops burning there
+          // (handleDrawButtonPress), but a fuse that hit 0 just before the
+          // player's window would otherwise light on its first Empty. That
+          // stopped evaluation before consumeFatalModeTurn, so the player's
+          // turn count froze and the attack movie never moved on.
+          if (!isFatalModeActive() && !isEnemyAttackModeActive() && getEnemyAttackCounter() <= 0) {
             const roll = rollEnemyFatal(currentBattleResult.result, Math.random, protectedOutcome);
             enemyFatalRoll = { ...roll, kind: "entry", shield: null };
             if (roll.attack) { startEnemyAttackMode(); entered = true; }

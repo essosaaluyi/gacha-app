@@ -9,6 +9,11 @@ export type FatalMovieFrameProps = {
   settings: FreezeSettings;
   /** True once the movie has run out: hold the last frame with the effects. */
   frozen: boolean;
+  /**
+   * False while the movie has not painted its first frame: the whole frame,
+   * black backing included, stays invisible so whatever is beneath shows.
+   */
+  ready?: boolean;
   videoRef?: Ref<HTMLVideoElement>;
   onEnded?: () => void;
   onError?: () => void;
@@ -16,7 +21,7 @@ export type FatalMovieFrameProps = {
 };
 
 /** A Fatal Mode movie plus the "something is about to happen" hold effects. */
-export default function FatalMovieFrame({ src, settings: s, frozen, videoRef, onEnded, onError, onLoadedMetadata }: FatalMovieFrameProps) {
+export default function FatalMovieFrame({ src, settings: s, frozen, ready = true, videoRef, onEnded, onError, onLoadedMetadata }: FatalMovieFrameProps) {
   const vars = {
     "--fz-zoom-min": s.zoomMin,
     "--fz-zoom-max": s.zoomMax,
@@ -35,7 +40,7 @@ export default function FatalMovieFrame({ src, settings: s, frozen, videoRef, on
   } as CSSProperties;
 
   return (
-    <div className={styles.root} data-frozen={frozen} style={vars}>
+    <div className={styles.root} data-frozen={frozen} data-ready={ready} style={vars}>
       <video
         ref={videoRef}
         className={styles.video}

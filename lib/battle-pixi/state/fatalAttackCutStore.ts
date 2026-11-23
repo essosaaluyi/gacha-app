@@ -52,9 +52,15 @@ export type FatalAttackCutState = {
   key: number;
   src: string | null;
   delayMs: number;
+  /**
+   * The key of the first cut in this unbroken run. A cut that follows another
+   * without a hide in between may keep the previous one's last frame on screen
+   * until its own first frame is painted; a run that starts fresh may not.
+   */
+  runStart: number;
 };
 
-let state: FatalAttackCutState = { active: false, key: 0, src: null, delayMs: 0 };
+let state: FatalAttackCutState = { active: false, key: 0, src: null, delayMs: 0, runStart: 0 };
 let lastPlayed = "";
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
@@ -74,8 +80,18 @@ export function getFatalAttackCutSources(): string[] {
 }
 
 export function playFatalAttackCut(src: string, delayMs = 0) {
-  state = { active: true, key: state.key + 1, src, delayMs };
+  const key = state.key + 1;
+  state = { active: true, key, src, delayMs, runStart: state.active ? state.runStart : key };
   notify();
+}
+
+/**
+ * Hide only if `key` is still the cut on screen. A failure reported by an
+ * outgoing movie (its play() aborted because the next draw cut it) must not
+ * take down the movie that replaced it.
+ */
+export function hideFatalAttackCutIfCurrent(key: number) {
+  if (state.key === key) hideFatalAttackCut();
 }
 
 export function hideFatalAttackCut() {

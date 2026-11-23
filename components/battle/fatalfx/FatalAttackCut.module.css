@@ -9,6 +9,12 @@
   background: #000;
 }
 
+/* Not painted yet: invisible but still composited, so the browser presents
+   its first frame (requestVideoFrameCallback) while the cut before it holds. */
+.root[data-ready="false"] {
+  opacity: 0;
+}
+
 .video {
   position: absolute;
   inset: 0;
