@@ -155,6 +155,8 @@ import {
   startPlayerFatalModeOpening,
 } from "@/lib/battle-pixi/state/playerFatalModeOpeningStore";
 import { onFatalModeDraw } from "@/lib/battle-pixi/state/fatalAttackCutStore";
+import { showFatalCutIn } from "@/lib/battle-pixi/state/fatalCutInStore";
+import { fatalChildHitRate, rollFatalCutIn, type FatalCutInTier } from "@/lib/battle-pixi/presentation/fatalCutInPlan";
 import {
   getEnemyFaceoffImage,
   getPlayerFaceoffImage,
@@ -1515,6 +1517,8 @@ export default function BattlePixiStage({
       // presentation, which shows it only some of the time; decides nothing.
       let handAttackWon = false;
       let pendingFakeoutDialogue: PendingFakeoutDialogue | null = null;
+      // Fatal Mode 子役 cut-in rolled at the draw, shown on the first flip.
+      let pendingFatalCutIn: FatalCutInTier | null = null;
       let pendingTripleDefenseGrade: DefenseShieldGrade | null = null;
 
       const handleEnemyDefeated = (
@@ -1744,6 +1748,7 @@ export default function BattlePixiStage({
         resetCardsToGroup();
         fatalSequenceBusy = false;
         pendingFakeoutDialogue = null;
+        pendingFatalCutIn = null;
         pendingTripleDefenseGrade = null;
         // Last hand's target is stale the moment a new one is dealt; the new
         // one lights up when this hand's result is drawn.
@@ -2183,6 +2188,14 @@ export default function BattlePixiStage({
           if (fatalHit) {
             registerFatalModeHit();
           }
+
+          // 子役 cut-in: its colour is an expectancy for this very hit, so it
+          // is rolled from the decision just made (fatalCutInPlan.ts).
+          pendingFatalCutIn = rollFatalCutIn(currentBattleResult, fatalHit, fatalChildHitRate(
+            activePlayerCard?.name ?? "",
+            activePlayerCard?.rarity ?? "R",
+            getPlayerWinRateForRound(activePlayerCard?.name ?? "", getCurrentRound())
+          ));
 
           const fatalTurn = consumeFatalModeTurn();
 
@@ -4009,6 +4022,12 @@ export default function BattlePixiStage({
 
         if (isFirstFlip) {
           resumeFakeoutChanceReveal();
+        }
+
+        if (isFirstFlip && pendingFatalCutIn) {
+          playSfx("cutIn");
+          showFatalCutIn(pendingFatalCutIn, getCurrentPlayerBattleCard()?.image ?? null);
+          pendingFatalCutIn = null;
         }
 
         if (

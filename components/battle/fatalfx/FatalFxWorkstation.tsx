@@ -6,6 +6,7 @@ import FatalCutIn from "./FatalCutIn";
 import styles from "./FatalFxWorkstation.module.css";
 import {
   DEFAULT_FATAL_FX,
+  FATAL_TIERS,
   TIER_LABEL,
   mergeFatalFx,
   type BandSettings,
@@ -18,7 +19,7 @@ import {
 const STAGE_W = 1250;
 const STAGE_H = 618;
 const STORAGE_KEY = "fatalFxWorkstation.v1";
-const TIERS: FatalTier[] = ["blue", "red", "gold"];
+const TIERS: FatalTier[] = FATAL_TIERS;
 
 const BACKDROPS = {
   battle: { label: "バトル背景", style: { background: "#0b0d18 url(/images/battle-assets/stage-day-field-cabinet.v3.webp) center / cover no-repeat" } },

@@ -28,6 +28,8 @@ const { buildCollectionDeck } = await import("@/lib/battle-pixi/core/collectionD
 const { pickEnemyForRound } = await import("@/lib/battle-pixi/config/enemyConfig");
 const { patchConfig } = await import("@/lib/game-config/patchConfig");
 const { bonusRewards, battleResultOdds } = await import("@/lib/game-config/generated");
+const { FATAL_CUT_IN_TIERS, fatalCutInTable, fatalChildHitRate, fatalHandHitChance, isFatalChildRole, rollFatalCutIn } =
+  await import("@/lib/battle-pixi/presentation/fatalCutInPlan");
 
 // --- args -------------------------------------------------------------------
 
@@ -113,10 +115,6 @@ const CHANCE_POINTS_TIERS = [
   { points: 50, weight: 2 },
 ];
 
-// BattlePixiStage.tsx: outcomes that count as a hit inside the fatal window,
-// on top of an Attack on the target slot or any Chance card.
-const FATAL_HIT_RESULTS = new Set(["Bar", "Reply", "Defense"]);
-
 // defenseShieldStore.ts: a triple Defense stores a shield for the round. If one
 // is held when the enemy's window closes it REPLACES the natural escape -- the
 // window is settled by this roll instead of by counter/reset.
@@ -139,6 +137,17 @@ function rollShieldGrade() {
 // playerBattleCardStore.ts ships a three-card deck. --deck=R,SR,UR sets the
 // tiers card by card; --tier fills all three with one tier.
 const DECK = (args.deck ?? `${TIER},${TIER},${TIER}`).split(",");
+
+// The card fighting inside the player's Fatal Mode, for its W RATE:
+// --card=SR1. Defaults to the first card of the tier (R1, SR1, ...).
+const FATAL_CARD = args.card ?? `${TIER}1`;
+const FATAL_CARD_TIER = FATAL_CARD.replace(/d+$/, "");
+const FATAL_CARD_RATE = patchConfig.playerWinRate.ratesByCard[FATAL_CARD] ?? 0;
+const FATAL_CHILD_HIT_RATE = fatalChildHitRate(FATAL_CARD, FATAL_CARD_TIER, FATAL_CARD_RATE);
+const cutInKey = (tier, field) => `cutIn_${tier}_${field}`;
+const CUT_IN_STATS = Object.fromEntries(
+  FATAL_CUT_IN_TIERS.flatMap((tier) => [[cutInKey(tier, "shown"), 0], [cutInKey(tier, "hit"), 0]])
+);
 
 function weightedPick(entries) {
   const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
@@ -231,6 +240,10 @@ function runCollection(cap) {
 
 function runSession(games) {
   const stats = {
+    ...CUT_IN_STATS,
+    fatalHands: 0,
+    fatalChildHands: 0,
+    fatalChildHits: 0,
     coinIn: 0,
     coinOut: 0,
     games: 0,
@@ -470,6 +483,26 @@ function runSession(games) {
     const result = drawBattleResult();
     lastOutcome = result.result;
 
+    // BattlePixiStage.tsx fatal branch: inside the player's window a hand hits
+    // on a triple BAR, an attack card that wins its roll (on target at the
+    // card's W RATE, off target at half), a chance card that wins its roll,
+    // or a Bar / Reply / Defense. The 子役 cut-in is rolled from that hit.
+    let fatalHandHit = false;
+    if (fatalLeft > 0) {
+      const fatalEvaluation = evaluateResult(result, FATAL_CARD_TIER, FATAL_CARD, FATAL_CARD_RATE);
+      fatalHandHit = Math.random() < fatalHandHitChance(result, fatalEvaluation);
+      stats.fatalHands += 1;
+      const cutIn = rollFatalCutIn(result, fatalHandHit, FATAL_CHILD_HIT_RATE);
+      if (isFatalChildRole(result)) {
+        stats.fatalChildHands += 1;
+        if (fatalHandHit) stats.fatalChildHits += 1;
+      }
+      if (cutIn) {
+        stats[cutInKey(cutIn, "shown")] += 1;
+        if (fatalHandHit) stats[cutInKey(cutIn, "hit")] += 1;
+      }
+    }
+
     const chanceCount = result.cards.filter((card) => card === "Chance").length;
     if (chanceCount > 0) stats.chanceHands += 1;
 
@@ -582,13 +615,7 @@ function runSession(games) {
 
     // ---- the player's fatal window owns the game --------------------------
     if (fatalLeft > 0) {
-      if (
-        evaluation.attackOnTarget ||
-        evaluation.chanceAttack ||
-        FATAL_HIT_RESULTS.has(result.result)
-      ) {
-        fatalHit = true;
-      }
+      if (fatalHandHit) fatalHit = true;
 
       fatalLeft -= 1;
 
@@ -660,6 +687,10 @@ function percentile(sorted, p) {
 }
 
 const totals = {
+  ...CUT_IN_STATS,
+  fatalHands: 0,
+  fatalChildHands: 0,
+  fatalChildHits: 0,
   coinIn: 0,
   coinOut: 0,
   games: 0,
@@ -735,6 +766,21 @@ console.log(`fakeout cycle         ${rate(totals.fakeoutCycles)}  (${(totals.fak
 console.log(`  of those, a miss    ${pct(totals.fakeoutFailed, totals.fakeoutCycles)}`);
 console.log(`fatal window          ${(totals.fatalWindows / n).toFixed(1)} per session`);
 console.log(`  enemy survived      ${pct(totals.fatalSurvived, totals.fatalWindows)}`);
+console.log("");
+console.log("-- player fatal mode: 子役 cut-in (fatalCutInPlan.ts) --");
+console.log(`card ${FATAL_CARD} (W RATE ${FATAL_CARD_RATE})  fatal hands ${totals.fatalHands}  子役 ${pct(totals.fatalChildHands, totals.fatalHands)}  子役 hit ${pct(totals.fatalChildHits, totals.fatalChildHands)} (design ${(FATAL_CHILD_HIT_RATE * 100).toFixed(1)}%)`);
+console.log("colour     shown/子役 (design)   expectancy (design)   on hit (design)   on miss (design)");
+const childMisses = totals.fatalChildHands - totals.fatalChildHits;
+for (const row of fatalCutInTable(FATAL_CHILD_HIT_RATE)) {
+  const shown = totals[cutInKey(row.tier, "shown")];
+  const hit = totals[cutInKey(row.tier, "hit")];
+  const d = (value) => `${(value * 100).toFixed(1)}%`;
+  console.log(
+    `${row.tier.padEnd(10)} ${pct(shown, totals.fatalChildHands).padStart(6)} (${d(row.share)})      ` +
+    `${pct(hit, shown).padStart(6)} (${d(row.reliability)})        ` +
+    `${pct(hit, totals.fatalChildHits).padStart(6)} (${d(row.onHit)})    ${pct(shown - hit, childMisses).padStart(6)} (${d(row.onMiss)})`
+  );
+}
 console.log("");
 console.log("-- enemy fatal mode --");
 console.log(`window opens          ${(totals.enemyFatalWindows / n).toFixed(1)} per session (${normalRate(totals.enemyFatalWindows)} of normal games)`);

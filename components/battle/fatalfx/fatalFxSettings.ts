@@ -1,7 +1,11 @@
 // Tunable values for the Fatal Mode band (marquee) and the expectation cut-in.
 // Everything here is presentation only: no odds, no battle state.
 
-export type FatalTier = "blue" | "red" | "gold";
+// white/blue/green/red/rainbow are the 子役 cut-in ladder (fatalCutInPlan.ts); gold is the
+// workstation's original top colour, kept for its saved settings.
+export type FatalTier = "white" | "blue" | "green" | "red" | "gold" | "rainbow";
+
+export const FATAL_TIERS: FatalTier[] = ["white", "blue", "green", "red", "gold", "rainbow"];
 
 export type TierColors = {
   /** Body colour of the cut-in band and the tint laid over the picture. */
@@ -118,14 +122,18 @@ export const DEFAULT_FREEZE: FreezeSettings = {
 
 export type FatalFxSettings = { cutIn: CutInSettings; band: BandSettings };
 
-export const TIER_LABEL: Record<FatalTier, string> = { blue: "青", red: "赤", gold: "金" };
+export const TIER_LABEL: Record<FatalTier, string> = { white: "白", blue: "青", green: "緑", red: "赤", gold: "金", rainbow: "レインボー" };
 
 export const DEFAULT_FATAL_FX: FatalFxSettings = {
   cutIn: {
     colors: {
+      white: { main: "#dfe6ef", glow: "#ffffff", bolt: "#ffffff", shine: 0 },
       blue: { main: "#1f5cff", glow: "#6fc8ff", bolt: "#eaf7ff", shine: 0 },
+      green: { main: "#00b84a", glow: "#5dff9a", bolt: "#eafff0", shine: 0 },
       red: { main: "#ff001e", glow: "#ff0000", bolt: "#fff1e8", shine: 0 },
       gold: { main: "#b87400", glow: "#ffb81f", bolt: "#fff4c2", shine: 0.9 },
+      // Drawn as a moving spectrum (FatalCutIn.tsx); these are the fallbacks.
+      rainbow: { main: "#ff2fa0", glow: "#ffffff", bolt: "#ffffff", shine: 0.35 },
     },
     tiltDeg: -9,
     heightPct: 34,
@@ -186,11 +194,9 @@ export function mergeFatalFx(input: unknown): FatalFxSettings {
   const s = (input ?? {}) as Partial<FatalFxSettings>;
   const d = DEFAULT_FATAL_FX;
   const saved = s.cutIn?.colors;
-  const colors = {
-    blue: { ...d.cutIn.colors.blue, ...(saved?.blue ?? {}) },
-    red: { ...d.cutIn.colors.red, ...(saved?.red ?? {}) },
-    gold: { ...d.cutIn.colors.gold, ...(saved?.gold ?? {}) },
-  };
+  const colors = Object.fromEntries(
+    FATAL_TIERS.map((tier) => [tier, { ...d.cutIn.colors[tier], ...(saved?.[tier] ?? {}) }]),
+  ) as Record<FatalTier, TierColors>;
   // The first gold preset read as yellow; move untouched copies to the new one.
   if (saved?.gold?.main === "#e6a100" && saved.gold.glow === "#ffe06a") colors.gold = { ...d.cutIn.colors.gold };
   return {

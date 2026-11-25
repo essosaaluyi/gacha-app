@@ -135,6 +135,18 @@ export default function FatalCutIn({ settings, tier, playKey, hold = false, onDo
     const frame = (now: number) => {
       const { settings: s, tier: currentTier, hold: holding, onDone: done } = live.current;
       const c = s.colors[currentTier];
+      // Rainbow: a spectrum sliding along the band, with the glow cycling
+      // through it. Every other colour is flat.
+      const rainbow = currentTier === "rainbow";
+      const hue = (now / 4) % 360;
+      const glowColor = rainbow ? `hsl(${hue}, 100%, 70%)` : c.glow;
+      const boltColor = rainbow ? "#ffffff" : c.bolt;
+      let bodyFill: string | CanvasGradient = c.main;
+      if (rainbow) {
+        const spectrum = ctx.createLinearGradient(-W, 0, W, 0);
+        for (let i = 0; i <= 6; i += 1) spectrum.addColorStop(i / 6, `hsl(${(hue + i * 60) % 360}, 100%, 55%)`);
+        bodyFill = spectrum;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const p = (now - startRef.current) / Math.max(200, s.durationMs);
@@ -171,9 +183,9 @@ export default function FatalCutIn({ settings, tier, playKey, hold = false, onDo
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         ctx.globalAlpha = 1 - openP;
-        ctx.shadowColor = c.glow;
+        ctx.shadowColor = glowColor;
         ctx.shadowBlur = 24;
-        ctx.strokeStyle = c.bolt;
+        ctx.strokeStyle = boltColor;
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(-W, 0);
@@ -189,7 +201,7 @@ export default function FatalCutIn({ settings, tier, playKey, hold = false, onDo
         ctx.rect(-W, -half, 2 * W, bandH);
         ctx.clip();
 
-        ctx.fillStyle = c.main;
+        ctx.fillStyle = bodyFill;
         ctx.fillRect(-W, -half, 2 * W, bandH);
 
         const img = imageRef.current;
@@ -206,7 +218,7 @@ export default function FatalCutIn({ settings, tier, playKey, hold = false, onDo
 
         ctx.globalCompositeOperation = "color";
         ctx.globalAlpha = s.imageTint;
-        ctx.fillStyle = c.main;
+        ctx.fillStyle = bodyFill;
         ctx.fillRect(-W, -half, 2 * W, bandH);
         ctx.globalAlpha = 1;
 
@@ -246,7 +258,7 @@ export default function FatalCutIn({ settings, tier, playKey, hold = false, onDo
         // Speed lines streaking along the band.
         if (lines.length !== Math.round(s.lineCount)) lines = makeLines(s.lineCount);
         ctx.globalCompositeOperation = "lighter";
-        ctx.strokeStyle = c.glow;
+        ctx.strokeStyle = glowColor;
         for (const line of lines) {
           line.x += line.speed * s.lineSpeed * dt;
           if (line.x > W) line.x = -W - line.len;
@@ -281,13 +293,13 @@ export default function FatalCutIn({ settings, tier, playKey, hold = false, onDo
         // 3. Glowing edges, drawn outside the clip so they bleed over the screen.
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        ctx.shadowColor = c.glow;
+        ctx.shadowColor = glowColor;
         ctx.shadowBlur = 22;
         for (const y of [-half, half]) {
-          ctx.strokeStyle = c.glow;
+          ctx.strokeStyle = glowColor;
           ctx.lineWidth = s.edgeWidth;
           ctx.beginPath(); ctx.moveTo(-W, y); ctx.lineTo(W, y); ctx.stroke();
-          ctx.strokeStyle = c.bolt;
+          ctx.strokeStyle = boltColor;
           ctx.lineWidth = Math.max(1, s.edgeWidth * 0.35);
           ctx.beginPath(); ctx.moveTo(-W, y); ctx.lineTo(W, y); ctx.stroke();
         }
@@ -299,7 +311,7 @@ export default function FatalCutIn({ settings, tier, playKey, hold = false, onDo
           ctx.globalAlpha = alpha * open;
           ctx.strokeStyle = color;
           ctx.lineWidth = width;
-          ctx.shadowColor = c.glow;
+          ctx.shadowColor = glowColor;
           ctx.shadowBlur = blur;
           ctx.beginPath();
           ctx.moveTo(bolt.pts[0].x, bolt.pts[0].y);
@@ -307,8 +319,8 @@ export default function FatalCutIn({ settings, tier, playKey, hold = false, onDo
           ctx.stroke();
         };
         for (const bolt of bolts) {
-          stroke(bolt, c.glow, bolt.width * 3.2, s.boltGlow, 0.45 * fade);
-          stroke(bolt, c.bolt, bolt.width, s.boltGlow * 0.5, fade);
+          stroke(bolt, glowColor, bolt.width * 3.2, s.boltGlow, 0.45 * fade);
+          stroke(bolt, boltColor, bolt.width, s.boltGlow * 0.5, fade);
         }
         ctx.restore();
       }
