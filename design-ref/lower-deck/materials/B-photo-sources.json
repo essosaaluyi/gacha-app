@@ -1,0 +1,1506 @@
+[
+  {
+    "file": "design-ref/lower-deck/materials/B1-acrylic/01-edge-lit.png",
+    "title": "File:Edge lit.JPG",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Edge_lit.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Edge_lit.JPG",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/10540642",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2010-06-04 00:37:24",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Edge lit",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "GFDL|Taken with Fujifilm FinePix F50fd|Output devices|Glass applications|License migration redundant|Self-published work",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "An example of an edge-lit display mechanism salvaged from a bench multimeter.",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2010-01-02 23:18",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span> (<span lang=\"en\" dir=\"ltr\">Original text: <i><bdi lang=\"\">I (<a href=\"https://en.wikipedia.org/wiki/User:Thatbrock\" class=\"extiw\" title=\"en:User:Thatbrock\">Thatbrock</a> (<a href=\"https://en.wikipedia.org/wiki/User_talk:Thatbrock\" class=\"extiw\" title=\"en:User talk:Thatbrock\">talk</a>)) created this work entirely by myself.</bdi></i></span>)",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"https://en.wikipedia.org/wiki/User:Thatbrock\" class=\"extiw\" title=\"en:User:Thatbrock\">Thatbrock</a> (<a href=\"https://en.wikipedia.org/wiki/User_talk:Thatbrock\" class=\"extiw\" title=\"en:User talk:Thatbrock\">talk</a>)",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 3.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 3.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Attribution": {
+          "value": "<a href=\"https://en.wikipedia.org/wiki/User:Thatbrock\" class=\"extiw\" title=\"wikipedia:User:Thatbrock\">Thatbrock</a> at <a href=\"https://en.wikipedia.org/wiki/\" class=\"extiw\" title=\"wikipedia:\">English Wikipedia</a>",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-3.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B1-acrylic/02-edge-led-panel.png",
+    "title": "File:Edge-lit LED Panel.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Edge-lit_LED_Panel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Edge-lit_LED_Panel.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/120797766",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2022-07-20 09:59:13",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Edge-lit LED Panel",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Screenshots|Self-published work",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Edge lit LED panel",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2022-07-20",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Cellbad&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Cellbad (page does not exist)\">Cellbad</a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 4.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 4.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-4.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B1-acrylic/03-edge-backlight.png",
+    "title": "File:Motorola TFT LED Display 72014152001AA - part of the backlight edge-lit-1164.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Motorola_TFT_LED_Display_72014152001AA_-_part_of_the_backlight_edge-lit-1164.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Motorola_TFT_LED_Display_72014152001AA_-_part_of_the_backlight_edge-lit-1164.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/57458016",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2017-03-27 19:35:11",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Motorola TFT LED Display 72014152001AA - part of the backlight edge-lit-1164",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Light-emitting diodes (SMD)|LED-backlit Liquid crystal displays|Self-published work|Files by User:Raymond from de.wikipedia/Objects|Information field template with formatting|Uploaded with LrMediaWiki|Fotosession im Lokal K (IuK-Technik)|Fotosession im Lokal K (2017)|Motorola 72014152001AA",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Motorola TFT LED Display 72014152001AA - part of the backlight edge-lit",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2017-03-23",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<bdi><a href=\"https://www.wikidata.org/wiki/Q108103612\" class=\"extiw\" title=\"d:Q108103612\"><span title=\"Wikipedian and OpenStreetMap mapper from Cologne, Open Data activist\">Raimond Spekking</span></a></bdi>",
+          "source": "commons-desc-page"
+        },
+        "Attribution": {
+          "value": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 4.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 4.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-4.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B1-acrylic/04-drilled-led-hole.png",
+    "title": "File:Acrylic drilling a hole for a led.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Acrylic_drilling_a_hole_for_a_led.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Acrylic_drilling_a_hole_for_a_led.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/77589023",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2019-03-26 22:34:56",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Acrylic drilling a hole for a led",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Drill presses|Self-published work",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Drilling a hole in acrylic. 4mm deep",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2019-03-26",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Renato.pierri&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Renato.pierri (page does not exist)\">Renato.pierri</a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 4.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 4.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-4.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B2-felt/01-table.png",
+    "title": "File:Billiards table 2.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Billiards_table_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Billiards_table_2.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/106470669",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2021-06-11 04:57:06",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Billiards table 2",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "CC-Zero|Billiard tables|Pool tables|Self-published work|Uploaded with Mobile/Android|Photographs taken on 2018-08-05",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "pool table",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "5 August 2018 (according to <span lang=\"en\" dir=\"ltr\"><a href=\"https://en.wikipedia.org/wiki/Exif\" class=\"extiw\" title=\"en:Exif\">Exif</a></span> data)",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Kurt_Kaiser&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Kurt Kaiser (page does not exist)\">Kurt Kaiser</a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Zero, Public Domain Dedication",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "false",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B2-felt/02-table.png",
+    "title": "File:Billiards table 4.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Billiards_table_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Billiards_table_4.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/106470671",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2021-06-11 04:57:08",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Billiards table 4",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "CC-Zero|Billiard tables|Pool tables|Self-published work|Uploaded with Mobile/Android|Photographs taken on 2018-06-19",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "pool table",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "19 June 2018 (according to <span lang=\"en\" dir=\"ltr\"><a href=\"https://en.wikipedia.org/wiki/Exif\" class=\"extiw\" title=\"en:Exif\">Exif</a></span> data)",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Kurt_Kaiser&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Kurt Kaiser (page does not exist)\">Kurt Kaiser</a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Zero, Public Domain Dedication",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "false",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B2-felt/03-room.png",
+    "title": "File:Château de Malmaison - Salle de billard 001.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Ch%C3%A2teau_de_Malmaison_-_Salle_de_billard_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Malmaison_-_Salle_de_billard_001.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/17616687",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2011-12-08 18:50:33",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Château de Malmaison - Salle de billard 001",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Base Mérimée|Taken with Nikon D90|Monuments historiques inscrits|Monuments historiques classés|Self-published work|Mérimée with PA parameter|Cultural heritage monuments in France with known IDs|Images by Moonik|France photographs taken on 2010-09-19|Carom tables|Cultural heritage monuments in France missing SDC location of creation|Cultural heritage monuments in France missing SDC depicts|Files with coordinates missing SDC location of creation (48° N, 2° E)|Billiard light fixtures|Billiard photographs|Salle de billard - Château de Malmaison",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "quality",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "GPSLatitude": {
+          "value": "48.870661",
+          "source": "commons-desc-page"
+        },
+        "GPSLongitude": {
+          "value": "2.166800",
+          "source": "commons-desc-page"
+        },
+        "GPSMapDatum": {
+          "value": "WGS-84",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Billiard room in the Câteau de Malmaison in Rueil-Malmaison, France. Situated at the ground floor of the Château, this room was allocated to the billiard game since 1703. The current decoration is designed by Louis-Martin Berthault in 1812, with the sober furniture as at the time of Joséphine de Beauharnais.",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2010-09-19",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/wiki/User:Moonik\" title=\"User:Moonik\">Moonik</a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 3.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 3.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-3.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B3-brass/01-hinge-open.png",
+    "title": "File:Maple St HouseDetails Brass Hinge Open.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Maple_St_HouseDetails_Brass_Hinge_Open.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Maple_St_HouseDetails_Brass_Hinge_Open.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/85419082",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2019-12-30 03:05:14",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Maple St HouseDetails Brass Hinge Open",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Flickr images reviewed by FlickreviewR 2|7509 Maple Street, New Orleans - interior|Door hinges in the United States|Hinges in New Orleans",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "1880s house, Maple Street, Carrollton section of New Orleans.",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2015-11-28 14:37:01",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/infrogmation/23543809615/\">https://www.flickr.com/photos/infrogmation/23543809615/</a>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "Infrogmation of New Orleans",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY 2.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution 2.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by/2.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-2.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B3-brass/02-hinge-closed.png",
+    "title": "File:MapleSt HouseDetails Brass Hinge Closed 2 Carrollton, New Orleans.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/MapleSt_HouseDetails_Brass_Hinge_Closed_2_Carrollton%2C_New_Orleans.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:MapleSt_HouseDetails_Brass_Hinge_Closed_2_Carrollton,_New_Orleans.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/148824225",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2024-05-28 19:50:54",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "MapleSt HouseDetails Brass Hinge Closed 2 Carrollton, New Orleans",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Flickr images reviewed by FlickreviewR 2|7509 Maple Street, New Orleans - interior|Hinges in New Orleans",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "detail in house in the Carrollton Historic District, New Orleans",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2015-11-28 14:36:27",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/29350288@N06/23517735006/\">https://www.flickr.com/photos/29350288@N06/23517735006/</a>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "Infrogmation",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY 2.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution 2.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by/2.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-2.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B3-brass/03-hinge-knuckles.png",
+    "title": "File:Carrollton New Orleans hinge brass inside.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Carrollton_New_Orleans_hinge_brass_inside.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Carrollton_New_Orleans_hinge_brass_inside.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/16408720",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2011-09-09 22:17:51",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Carrollton New Orleans hinge brass inside",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Taken with Canon Digital IXUS 105|GFDL-1.2|License migration opt-out|Self-published work|7509 Maple Street, New Orleans - interior|Door hinges in the United States|Hinges in New Orleans|Brass hinges",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Interior door hinge, 19th century house in Old Carrollton section of <a href=\"//commons.wikimedia.org/wiki/New_Orleans\" title=\"New Orleans\">New Orleans</a>.",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2011-08",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "Photo by <a href=\"//commons.wikimedia.org/wiki/User:Infrogmation\" title=\"User:Infrogmation\">Infrogmation</a>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "Infrogmation of New Orleans",
+          "source": "commons-desc-page"
+        },
+        "Permission": {
+          "value": "You may select the license of your choice.",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 3.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 3.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-3.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B4-fasteners/01-phillips-head.png",
+    "title": "File:Phillips screw head.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Phillips_screw_head.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Phillips_screw_head.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/1113557",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2023-04-20 12:19:45",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Phillips screw head",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "GFDL|Phillips screws|License migration redundant|Self-published work|Corrected by Jacek Halicki|Countersunk screws",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Closeup of a Phillips screw head.",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2006-08-29",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "Own work.  Canon Digital Rebel with a 100mm macro lens.",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"https://en.wikipedia.org/wiki/User:Cburnett\" class=\"extiw\" title=\"en:User:Cburnett\">en:User:Cburnett</a>",
+          "source": "commons-desc-page"
+        },
+        "Permission": {
+          "value": "GFDL",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 3.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 3.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-3.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B4-fasteners/02-phillips-screw.png",
+    "title": "File:Phillips screw.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Phillips_screw.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Phillips_screw.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/4070783",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2008-05-18 15:41:38",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Phillips screw",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "GFDL|Self-tapping screws|Phillips screws|License migration completed|Self-published work|Truss head screws",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Phillips-head screw",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "27 May 2006 (original upload date)",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<bdi lang=\"en\" dir=\"ltr\">Transferred from <span class=\"plainlinks\"><a class=\"external text\" data-mw-original-href=\"//pl.wikipedia.org\" href=\"https://pl.wikipedia.org\">pl.wikipedia</a></span> to Commons by <a href=\"//commons.wikimedia.org/wiki/User:Xfigpower\" title=\"User:Xfigpower\">Xfigpower</a>.</bdi>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"https://en.wikipedia.org/wiki/pl:User:Ssawka\" class=\"extiw\" title=\"w:pl:User:Ssawka\">Ssawka</a> at <a href=\"https://en.wikipedia.org/wiki/pl:\" class=\"extiw\" title=\"w:pl:\">Polish Wikipedia</a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 3.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 3.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Attribution": {
+          "value": "<a href=\"https://en.wikipedia.org/wiki/pl:User:Ssawka\" class=\"extiw\" title=\"w:pl:User:Ssawka\">Ssawka</a> at <a href=\"https://en.wikipedia.org/wiki/pl:\" class=\"extiw\" title=\"w:pl:\">Polish Wikipedia</a>",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "http://creativecommons.org/licenses/by-sa/3.0/",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-3.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B5-leather/03-black-leather-closeup.png",
+    "title": "03-black-leather-closeup",
+    "info": {
+      "url": "https://www.photos-public-domain.com/wp-content/uploads/2012/01/black-leather-close-up-texture.jpg",
+      "descriptionurl": "https://www.photos-public-domain.com/2012/01/11/black-leather-close-up-texture/",
+      "extmetadata": {
+        "Artist": {
+          "value": "Photos Public Domain (individual photographer unknown; site admin)"
+        },
+        "LicenseShortName": {
+          "value": "Public domain"
+        },
+        "LicenseUrl": {
+          "value": "https://www.photos-public-domain.com/2012/01/11/black-leather-close-up-texture/"
+        }
+      }
+    },
+    "conversion": "JPEG to lossless PNG; no crop, color grading or sharpening."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B5-leather/04-black-leather-texture.png",
+    "title": "04-black-leather-texture",
+    "info": {
+      "url": "https://www.publicdomainpictures.net/pictures/50000/velka/black-leather-texture.jpg",
+      "descriptionurl": "https://www.publicdomainpictures.net/en/view-image.php?image=49619&picture=black-leather-texture",
+      "extmetadata": {
+        "Artist": {
+          "value": "Ian L"
+        },
+        "LicenseShortName": {
+          "value": "CC0"
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      }
+    },
+    "conversion": "JPEG to lossless PNG; no crop, color grading or sharpening."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B6-coated-metal/03-black-case-mesh.png",
+    "title": "03-black-case-mesh",
+    "info": {
+      "url": "https://www.photos-public-domain.com/wp-content/uploads/2017/04/black-metal-with-holes-texture.jpg",
+      "descriptionurl": "https://www.photos-public-domain.com/2017/04/04/black-metal-with-holes-texture/",
+      "extmetadata": {
+        "Artist": {
+          "value": "Photos Public Domain (individual photographer unknown; site admin)"
+        },
+        "LicenseShortName": {
+          "value": "Public domain"
+        },
+        "LicenseUrl": {
+          "value": "https://www.photos-public-domain.com/2017/04/04/black-metal-with-holes-texture/"
+        }
+      }
+    },
+    "conversion": "JPEG to lossless PNG; no crop, color grading or sharpening."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B6-coated-metal/04-black-painted-grid.png",
+    "title": "04-black-painted-grid",
+    "info": {
+      "url": "https://www.photos-public-domain.com/wp-content/uploads/2012/04/black-metal-cross-grid-texture.jpg",
+      "descriptionurl": "https://www.photos-public-domain.com/2012/04/11/black-metal-cross-grid-texture/",
+      "extmetadata": {
+        "Artist": {
+          "value": "Photos Public Domain (individual photographer unknown; site admin)"
+        },
+        "LicenseShortName": {
+          "value": "Public domain"
+        },
+        "LicenseUrl": {
+          "value": "https://www.photos-public-domain.com/2012/04/11/black-metal-cross-grid-texture/"
+        }
+      }
+    },
+    "conversion": "JPEG to lossless PNG; no crop, color grading or sharpening."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B5-leather/01-black-grain.png",
+    "title": "File:Black worn leather jacket detail 1.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Black_worn_leather_jacket_detail_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/75169734",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2018-12-18 21:50:36",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Black worn leather jacket detail 1",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Taken with Panasonic Lumix DMC-FZ1000|CC-Zero|YKK Group|Self-published work|Black textures|Images by W.carter|Files with coordinates missing SDC location of creation|Featured pictures of Lysekil Municipality|Black female clothing|Leather jackets in Sweden|Featured pictures of objects in Sweden|Featured photographs in the public domain|Gåseberg, Lysekil Municipality|Featured pictures taken with compact digital camera|Black leather jackets|Studio photography by W.carter in Lysekil Municipality|Featured pictures of wearable objects|Reused images by W.carter|Featured pictures by W.carter",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "featured",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "GPSLatitude": {
+          "value": "58.358861",
+          "source": "commons-desc-page"
+        },
+        "GPSLongitude": {
+          "value": "11.518836",
+          "source": "commons-desc-page"
+        },
+        "GPSMapDatum": {
+          "value": "WGS-84",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "A black worn leather jacket made by Jofama AB in Malung, Sweden. Jacket had been used for many years and was photographed in Gåseberg, Lysekil Municipality, Sweden.",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2018-05-18 10:12:07",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/wiki/User:W.carter\" title=\"User:W.carter\">W.carter</a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Zero, Public Domain Dedication",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "false",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B5-leather/02-black-grain.png",
+    "title": "File:Black worn leather jacket detail 3.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Black_worn_leather_jacket_detail_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_3.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/75169735",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2018-12-18 21:50:36",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Black worn leather jacket detail 3",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Taken with Panasonic Lumix DMC-FZ1000|CC-Zero|YKK Group|Self-published work|Black textures|Images by W.carter|Files with coordinates missing SDC location of creation|Black female clothing|Leather jackets in Sweden|Black leather jackets|Studio photography by W.carter in Lysekil Municipality",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "GPSLatitude": {
+          "value": "58.358861",
+          "source": "commons-desc-page"
+        },
+        "GPSLongitude": {
+          "value": "11.518836",
+          "source": "commons-desc-page"
+        },
+        "GPSMapDatum": {
+          "value": "WGS-84",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "A black worn leather jacket made by Jofama AB in Malung, Sweden. Jacket had been used for many years and was photographed in Gåseberg, Lysekil Municipality, Sweden.",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2018-05-18 10:18:56",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/wiki/User:W.carter\" title=\"User:W.carter\">W.carter</a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Zero, Public Domain Dedication",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "false",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B6-coated-metal/01-case.png",
+    "title": "File:Cooler Master Elite Midnight Black Mini-ITX Case 3 2019-02-16.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Cooler_Master_Elite_Midnight_Black_Mini-ITX_Case_3_2019-02-16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Cooler_Master_Elite_Midnight_Black_Mini-ITX_Case_3_2019-02-16.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/76623974",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2019-02-16 21:08:37",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Cooler Master Elite Midnight Black Mini-ITX Case 3 2019-02-16",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Self-published work|Files by Fastily|ITX Computer cases",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Cooler Master Elite Midnight Black Mini-ITX Case",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2019-01-21 12:40:25",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/wiki/User_talk:Fastily\" title=\"User talk:Fastily\"><span style=\"font-family:'Trebuchet MS';color:Indigo;font-weight:bold;\"><span style=\"font-size:120%;\">F</span><span style=\"font-size:90%;\">ASTILY</span></span></a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 4.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 4.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-4.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  },
+  {
+    "file": "design-ref/lower-deck/materials/B6-coated-metal/02-case.png",
+    "title": "File:Cooler Master Elite Midnight Black Mini-ITX Case 4 2019-02-16.jpg",
+    "info": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Cooler_Master_Elite_Midnight_Black_Mini-ITX_Case_4_2019-02-16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Cooler_Master_Elite_Midnight_Black_Mini-ITX_Case_4_2019-02-16.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/76623977",
+      "extmetadata": {
+        "DateTime": {
+          "value": "2019-02-16 21:08:54",
+          "source": "mediawiki-metadata",
+          "hidden": ""
+        },
+        "ObjectName": {
+          "value": "Cooler Master Elite Midnight Black Mini-ITX Case 4 2019-02-16",
+          "source": "mediawiki-metadata"
+        },
+        "CommonsMetadataExtension": {
+          "value": 1.2,
+          "source": "extension",
+          "hidden": ""
+        },
+        "Categories": {
+          "value": "Self-published work|Files by Fastily|ITX Computer cases",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "Assessments": {
+          "value": "",
+          "source": "commons-categories",
+          "hidden": ""
+        },
+        "ImageDescription": {
+          "value": "Cooler Master Elite Midnight Black Mini-ITX Case",
+          "source": "commons-desc-page"
+        },
+        "DateTimeOriginal": {
+          "value": "2019-01-21 12:40:24",
+          "source": "commons-desc-page"
+        },
+        "Credit": {
+          "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+          "source": "commons-desc-page"
+        },
+        "Artist": {
+          "value": "<a href=\"//commons.wikimedia.org/wiki/User_talk:Fastily\" title=\"User talk:Fastily\"><span style=\"font-family:'Trebuchet MS';color:Indigo;font-weight:bold;\"><span style=\"font-size:120%;\">F</span><span style=\"font-size:90%;\">ASTILY</span></span></a>",
+          "source": "commons-desc-page"
+        },
+        "LicenseShortName": {
+          "value": "CC BY-SA 4.0",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "UsageTerms": {
+          "value": "Creative Commons Attribution-Share Alike 4.0",
+          "source": "commons-desc-page"
+        },
+        "AttributionRequired": {
+          "value": "true",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "LicenseUrl": {
+          "value": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "commons-desc-page"
+        },
+        "Copyrighted": {
+          "value": "True",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "Restrictions": {
+          "value": "",
+          "source": "commons-desc-page",
+          "hidden": ""
+        },
+        "License": {
+          "value": "cc-by-sa-4.0",
+          "source": "commons-templates",
+          "hidden": ""
+        }
+      }
+    },
+    "conversion": "Lossless PNG decode; no crop, sharpening, exposure or color grading. Source metadata retained here."
+  }
+]

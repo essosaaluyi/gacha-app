@@ -1,0 +1,62 @@
+{
+  "units": "Blender scene units, not millimetres",
+  "coordinateSystem": "X right; Y back; Z up",
+  "source": "tools/blender/lower_deck_build.py WING_OUTLINE (v2)",
+  "rightOutline": [
+    [
+      1.211,
+      -0.935
+    ],
+    [
+      2.18,
+      -0.935
+    ],
+    [
+      2.4,
+      -0.74
+    ],
+    [
+      2.4,
+      -0.36
+    ],
+    [
+      2.22,
+      -0.16
+    ],
+    [
+      1.095,
+      -0.125
+    ]
+  ],
+  "bounds": {
+    "xmin": 1.095,
+    "xmax": 2.4,
+    "ymin": -0.935,
+    "ymax": -0.125
+  },
+  "imageSize": [
+    4096,
+    2542
+  ],
+  "rightUV": "u=(x-xmin)/(xmax-xmin); imageV=(ymax-y)/(ymax-ymin)",
+  "leftUV": "x bounds mirrored; image left remains image left (do not mirror the artwork)",
+  "geometryRule": "A4 matches v2 wing outline, not an inferred exact concept outline. Use common full-wing UV bounds for A1-A4; v2 artwork inset-bounds UV must be adapted.",
+  "sources": {
+    "left": {
+      "source": "C:\\Users\\essos\\.codex\\generated_images\\01a1923b-b7c4-7713-920d-ef43a4122aa0\\exec-a244d762-cc74-4d85-bc6e-fa387cacad87.png",
+      "nativeWidth": 1254,
+      "nativeHeight": 1254,
+      "deliveredWidth": 4096,
+      "deliveredHeight": 2542,
+      "method": "Aspect-preserving cover crop + Lanczos3 resampling; generated redraw proposal, NOT native 4K or identical original"
+    },
+    "right": {
+      "source": "C:\\Users\\essos\\.codex\\generated_images\\01a1923b-b7c4-7713-920d-ef43a4122aa0\\exec-82746951-3ca1-4b71-b382-284304962c2f.png",
+      "nativeWidth": 1254,
+      "nativeHeight": 1254,
+      "deliveredWidth": 4096,
+      "deliveredHeight": 2542,
+      "method": "Aspect-preserving cover crop + Lanczos3 resampling; generated redraw proposal, NOT native 4K or identical original"
+    }
+  }
+}

@@ -1,0 +1,905 @@
+[
+  {
+    "file": "A-generation-prompts.txt",
+    "bytes": 3521,
+    "sha256": "b578ef95bd009e37a8e2b8cc0aa2d66c8ab341beb44ac7200f22424759ca8441"
+  },
+  {
+    "file": "A-uv-layout.json",
+    "bytes": 1739,
+    "sha256": "70f3684ee45d401942a857851013e73d4eaec996b069d2d2bdbbd921729c94dd"
+  },
+  {
+    "file": "A1-left-generated-native.v1.png",
+    "bytes": 3031522,
+    "sha256": "63d42bf39c694106a16b0e75779f5ea95087ffd18e3dafb12da65fe87273cd9a",
+    "width": 1254,
+    "height": 1254,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "A1-left-masked-preview.v1.png",
+    "bytes": 1424014,
+    "sha256": "150549c9836c5f15f9bacdc32f2b5e9d0c04ee462a0318c843963c2c5c20f01d",
+    "width": 900,
+    "height": 559,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "A1-left-print-redraw.v1.png",
+    "bytes": 24779807,
+    "sha256": "1897f8e502f8cd8e27f62c4fb8481ee60c99cb2561a4a776de656033fb8ecbc7",
+    "width": 4096,
+    "height": 2542,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "A1-right-generated-native.v1.png",
+    "bytes": 3323868,
+    "sha256": "be6c2d203f8ae951e8f15f4575ba295d0e03ffd50eabdde844e41701589bc178",
+    "width": 1254,
+    "height": 1254,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "A1-right-masked-preview.v1.png",
+    "bytes": 1413605,
+    "sha256": "35e00c9c582a1124b40e95196b4063e7ecc914507c28fbe95a9b195183e03401",
+    "width": 900,
+    "height": 559,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "A1-right-print-redraw.v1.png",
+    "bytes": 25741455,
+    "sha256": "1e6d6ec4a045ad7e1520f578c84124d986ed64057071db13904b1cfd285ab593",
+    "width": 4096,
+    "height": 2542,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "A2-left-backlight.v1.png",
+    "bytes": 17190921,
+    "sha256": "f0495b3fe3e75507718e328745f35dbcaa5496d1e241573a2c69bb03be4f5aae",
+    "width": 4096,
+    "height": 2542,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "A2-right-backlight.v1.png",
+    "bytes": 18504992,
+    "sha256": "27beb076523fc6e29b5e560a1fe54839ed2a58002a04fcc4d2ec7bd42ebf4965",
+    "width": 4096,
+    "height": 2542,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "A3-left-led-band.v1.png",
+    "bytes": 97983,
+    "sha256": "a977534f0e0a1fcf4373726f88e5a31d4a79c2a64a4b30842703a25b25b23f58",
+    "width": 4096,
+    "height": 2542,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "A3-right-led-band.v1.png",
+    "bytes": 97491,
+    "sha256": "38ed92b85f156a74e88747277df3c867a93a1023d69366ef7fb774967c7d5359",
+    "width": 4096,
+    "height": 2542,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "A4-left-outline.v1.png",
+    "bytes": 101999,
+    "sha256": "fc492f8124a7d8b5b7845f38b95fd32980484d98ff722ae3a68b86fa012b06ed",
+    "width": 4096,
+    "height": 2542,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "A4-right-outline.v1.png",
+    "bytes": 103872,
+    "sha256": "24d9de2a0e482d6d178e590077b3c8d831ea13a7a67c022bd70ab6ae89255193",
+    "width": 4096,
+    "height": 2542,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "A5-game-off.png",
+    "bytes": 958038,
+    "sha256": "9aa2bb76e83a8a75451be1621d4606cdbc96c36322ada450283584dc1c0c6f95",
+    "width": 1920,
+    "height": 350,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "A5-game-on.png",
+    "bytes": 1525731,
+    "sha256": "c023a9737eb05b7043416b0cb93a47d82b17bccc0ca1c1721ebb8cf62d969695",
+    "width": 1920,
+    "height": 350,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "A6-lighting.md",
+    "bytes": 1448,
+    "sha256": "8702cc7526056f967ded9d900e68878e17a709f630b4cb85f5874a611ba10551"
+  },
+  {
+    "file": "B-photo-sources.json",
+    "bytes": 57439,
+    "sha256": "df1b7044cbdbb954df0a66036e43103614157a5cfafeb729af3e1ff29884afd6"
+  },
+  {
+    "file": "B-preview/B1-acrylic-01-edge-lit.png",
+    "bytes": 420444,
+    "sha256": "a9441f2b65fdd7ca8a67124161a292ec0a6bc898d988889eba7d6677b48b92c3",
+    "width": 600,
+    "height": 331,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B1-acrylic-02-edge-led-panel.png",
+    "bytes": 288791,
+    "sha256": "7ce9d805597c3d0e98b697d818e835a4e2c45affd77904e010134edabd7ae227",
+    "width": 539,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B1-acrylic-03-edge-backlight.png",
+    "bytes": 297998,
+    "sha256": "9dcba69ad1c7c2fdff7ebd5c937d407f9b2459b8aa1f149119ffc50047718c77",
+    "width": 600,
+    "height": 337,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B1-acrylic-04-drilled-led-hole.png",
+    "bytes": 368178,
+    "sha256": "2936259d7bd84cfa604255eede277a3a324c336e7f40f13df31158b7f62eee0e",
+    "width": 400,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B2-felt-01-table.png",
+    "bytes": 447035,
+    "sha256": "db024fbab5f53cb7fb614ea85993df314daa62c7add7a6c1284c93b622a12a89",
+    "width": 533,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B2-felt-02-table.png",
+    "bytes": 524240,
+    "sha256": "e28b925e1ad87bef024655ae256d322f702af1c09638a9cc7a812893f8961683",
+    "width": 533,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B2-felt-03-room.png",
+    "bytes": 604297,
+    "sha256": "4bf43b5edab271e4102a9ea9181c5aaa63eaa895650def12f54841dd337d80cc",
+    "width": 600,
+    "height": 399,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B3-brass-01-hinge-open.png",
+    "bytes": 314212,
+    "sha256": "9769981bb96312227b84d65472a6949db80546422292d29f1518a732b02c17d1",
+    "width": 300,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B3-brass-02-hinge-closed.png",
+    "bytes": 307513,
+    "sha256": "7caf2bcb59bcfd80188cfd2f3cad97e53ea3f3dae6febca355dba2a6520655f5",
+    "width": 300,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B3-brass-03-hinge-knuckles.png",
+    "bytes": 303636,
+    "sha256": "6241a21ed185f5e57df6cfe8b1bc25db970339f9a991405a4bb371cb00572dc2",
+    "width": 300,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B4-fasteners-01-phillips-head.png",
+    "bytes": 319388,
+    "sha256": "5b92c1f8b6aaacaefe34dc4c304177f4e75442ced9bca2abd1950936fd15d9d6",
+    "width": 419,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B4-fasteners-02-phillips-screw.png",
+    "bytes": 191585,
+    "sha256": "a6984d74e9455c070e57a034c130917bd040be26a046a3361cd9d603163d0c95",
+    "width": 560,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B5-leather-01-black-grain.png",
+    "bytes": 548937,
+    "sha256": "a01e4d7465f86ba1bc979e2cf9abffcb149cb48d82df912c3e46d994d2a237b0",
+    "width": 600,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B5-leather-02-black-grain.png",
+    "bytes": 497362,
+    "sha256": "5725c402c1957d9ac1bda98609005f553b2efde764b0e45664327d392bfc28fa",
+    "width": 600,
+    "height": 338,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B5-leather-03-black-leather-closeup.png",
+    "bytes": 245408,
+    "sha256": "47713993a5e8afe9b48bec838aa2b205ea369abfd2a609c015dcdace610839e6",
+    "width": 600,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B5-leather-04-black-leather-texture.png",
+    "bytes": 251921,
+    "sha256": "b58a7f7ba8cf6134b62d9e6b0d40f3d9ddee011a0aff16d61cc57459440d7fcf",
+    "width": 533,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B6-coated-metal-01-case.png",
+    "bytes": 439184,
+    "sha256": "e5238d1351fc10d6416c89453bafa920b8eb81f69cf375a69819153a554c30ef",
+    "width": 533,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B6-coated-metal-02-case.png",
+    "bytes": 534541,
+    "sha256": "18e235933fa3f7e544419154777e2ff0931f0799012d2c258af3bda868733eef",
+    "width": 533,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B6-coated-metal-03-black-case-mesh.png",
+    "bytes": 565778,
+    "sha256": "24dd6812aa205c70d948146fa8d475c366c65903d3eea1e6771c1c47d226b865",
+    "width": 600,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-preview/B6-coated-metal-04-black-painted-grid.png",
+    "bytes": 644770,
+    "sha256": "5d87a227cb9354cd13671862531afc6fbe38c3ce36a88fbef2fa1fe1a6254f27",
+    "width": 600,
+    "height": 400,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B-reference-notes.md",
+    "bytes": 3291,
+    "sha256": "00a90b73496f8ba791b8dbc384f6f0bef4d1b3b40b058a50624138df2707e5cb"
+  },
+  {
+    "file": "B1-acrylic/01-edge-lit.png",
+    "bytes": 14770911,
+    "sha256": "d2013daaef228424fd60458c825d7647128daa2543ff90814fb441b77320fb4b",
+    "width": 3744,
+    "height": 2064,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B1-acrylic/02-edge-led-panel.png",
+    "bytes": 712074,
+    "sha256": "981fd04a85f2d4192212a9319937e958e17c2e90942fd2d72f4b12850879835a",
+    "width": 892,
+    "height": 662,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B1-acrylic/03-edge-backlight.png",
+    "bytes": 6339994,
+    "sha256": "b7296e8a37e34b82f719d9db73f9fe5c48638a4d3cf50342ee0b7efb8c7f37bf",
+    "width": 2937,
+    "height": 1652,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B1-acrylic/04-drilled-led-hole.png",
+    "bytes": 2122499,
+    "sha256": "9fd5c4b0f54b3b1a1e6cbc962a104e60ef3cdafc6df8b7540ea6a57ca8da77ff",
+    "width": 1080,
+    "height": 1080,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B2-felt/01-table.png",
+    "bytes": 22539982,
+    "sha256": "c04506f4454d65a9ac251122dba046e1e31ee44796b64d60604a261dee91e6df",
+    "width": 4048,
+    "height": 3036,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B2-felt/02-table.png",
+    "bytes": 27119485,
+    "sha256": "f1d8a1fe00971b7a8b56ae550045fc6beb9ebaefdc8324af14081a3df144b728",
+    "width": 4048,
+    "height": 3036,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B2-felt/03-room.png",
+    "bytes": 14351286,
+    "sha256": "048c2a11cf5a368aec5a0478d3845d17cb46e3c2cc1974946d13b7b6c812509c",
+    "width": 3216,
+    "height": 2136,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B2-felt/04-green-felt-scan.png",
+    "bytes": 8463521,
+    "sha256": "f01303bda2c8f0180d63667874bf5df4f938ee2a50b21d5f467ff17edbbe7fbf",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B3-brass/01-hinge-open.png",
+    "bytes": 36036775,
+    "sha256": "b5000f76d38d9d9e5a04a0516f503fa4994eb10e945ab23fa7836533f6289bb0",
+    "width": 3456,
+    "height": 4608,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B3-brass/02-hinge-closed.png",
+    "bytes": 32686575,
+    "sha256": "1bbc449ea9b6576c2517c5bdb3deaa74427eae14757c15ca8296b77344cdf57c",
+    "width": 3456,
+    "height": 4608,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B3-brass/03-hinge-knuckles.png",
+    "bytes": 24834149,
+    "sha256": "9c5b5b082d73f9da313807e0ba09d5011c3f7c4bed5e2a16e1d2e5f0e0fe5dd2",
+    "width": 3000,
+    "height": 4000,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B4-fasteners/01-phillips-head.png",
+    "bytes": 1493707,
+    "sha256": "f020dcf5b08f26d24130c6b25af12f108d754b28ed1bc37f6b3fb739a8a9aff3",
+    "width": 1000,
+    "height": 954,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B4-fasteners/02-phillips-screw.png",
+    "bytes": 1121939,
+    "sha256": "afba5c6d0f9fd4e629e483fe52f78c166ec0689b738e6dcbd8b225ed5fcff738",
+    "width": 1400,
+    "height": 1000,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B5-leather/01-black-grain.png",
+    "bytes": 34928593,
+    "sha256": "24daafcc65dd031a069d18f987f1a5d19863e28be380c089a332385a037d4043",
+    "width": 4925,
+    "height": 3283,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B5-leather/02-black-grain.png",
+    "bytes": 30080069,
+    "sha256": "ffdce031d6b1dca92204ccaa7dbcd566d2eeacd3fe9e81775218b578e93a6e1f",
+    "width": 4806,
+    "height": 2704,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B5-leather/03-black-leather-closeup.png",
+    "bytes": 9101863,
+    "sha256": "23878a572d2c8c86e4e1f65f875558c766dec96eafeb4f3726f0f6a0e4e723e5",
+    "width": 3888,
+    "height": 2592,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B5-leather/04-black-leather-texture.png",
+    "bytes": 2628365,
+    "sha256": "ce82b618790ffed0f89805dd9cb9ea092038167dd1ddf605ed1a5506838b35d6",
+    "width": 1920,
+    "height": 1440,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B6-coated-metal/01-case.png",
+    "bytes": 19510769,
+    "sha256": "8b0b3c5acc3b27bef472daddd449d19792bfeb729c720243205f6bdb0bbc155d",
+    "width": 4032,
+    "height": 3024,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B6-coated-metal/02-case.png",
+    "bytes": 25779738,
+    "sha256": "03d1f203b185eb03739b67abbc89d552f983103ef65c8892eb1fb1cbff5e3040",
+    "width": 4032,
+    "height": 3024,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B6-coated-metal/03-black-case-mesh.png",
+    "bytes": 19070580,
+    "sha256": "9a848c233672453ecc6d71b83665e2b77d58a3c6431d0f3cd631e42bf332f091",
+    "width": 3888,
+    "height": 2592,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "B6-coated-metal/04-black-painted-grid.png",
+    "bytes": 23806992,
+    "sha256": "1ceb1f8aa8f200c12065331fe81e2477110a16fc1799963aa25a098d6b7433c7",
+    "width": 3888,
+    "height": 2592,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "C-material-metadata.json",
+    "bytes": 48167,
+    "sha256": "6b721e56fc1ea06b9009d370189a4eae3690b0bb3525ec8edfeb079c4ef25c70"
+  },
+  {
+    "file": "C-material-usage.md",
+    "bytes": 2652,
+    "sha256": "590ad282069c806f1a9703691587da1b254178c5ca5b1e234c41f9087abc53cd"
+  },
+  {
+    "file": "C1-felt/Fabric034_2K-PNG_Color.png",
+    "bytes": 7398584,
+    "sha256": "df54508598c21fc84dde0b2e7f70d3075f8c03ba4bc6781ae5accca648f3ec75",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "C1-felt/Fabric034_2K-PNG_Displacement.png",
+    "bytes": 7791786,
+    "sha256": "858eece8210ce6026a39d4cd7a07768cefd66880cf2ef75e1af6f6c8cd928224",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "ushort"
+  },
+  {
+    "file": "C1-felt/Fabric034_2K-PNG_NormalGL.png",
+    "bytes": 24181873,
+    "sha256": "4e738280ca31bc6e258e8b6512af5e8bbabe08436440ade9988232afaa6d7f88",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "ushort"
+  },
+  {
+    "file": "C1-felt/Fabric034_2K-PNG_Roughness.png",
+    "bytes": 2634110,
+    "sha256": "6247a44c2099f95d2b0882b688475b8e93de5f829cea452535017f33f3eb46af",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "uchar"
+  },
+  {
+    "file": "C2-leather/Leather026_2K-PNG_Color.png",
+    "bytes": 2374287,
+    "sha256": "6c2606fc7d6c2802dbc6fb96d34f0b90cb34d72ab29d7a09194e1d811f12ef50",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "C2-leather/Leather026_2K-PNG_Displacement.png",
+    "bytes": 7702386,
+    "sha256": "fdd89a4afbf4d1b1461eeba08f98496fbaa35d03cc24ad2619c42c93c959329d",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "ushort"
+  },
+  {
+    "file": "C2-leather/Leather026_2K-PNG_NormalGL.png",
+    "bytes": 22173961,
+    "sha256": "9ee2041a7c422106692d3542a978c3eeedb67ddcf7c92fe9712fe170d82327af",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "ushort"
+  },
+  {
+    "file": "C2-leather/Leather026_2K-PNG_Roughness.png",
+    "bytes": 2045288,
+    "sha256": "4119c0fac755a81a8d071e63ee93fea7884c78e46376327e0df7263c6bd92b60",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "uchar"
+  },
+  {
+    "file": "C3-brushed-metal/Metal009_2K-PNG_Color.png",
+    "bytes": 2087919,
+    "sha256": "fdeb66251f24eb399e698286e6b92fb354ee3c0df8cde6057011e4af92ae8899",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "C3-brushed-metal/Metal009_2K-PNG_Displacement.png",
+    "bytes": 7333208,
+    "sha256": "5a07f383cfeb502af6af07ef7a91cd7ab0327ca2491bb51b021048c461a2d116",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "ushort"
+  },
+  {
+    "file": "C3-brushed-metal/Metal009_2K-PNG_Metalness.png",
+    "bytes": 2581,
+    "sha256": "dd791df05841d9a8dbf4ec00fc6cf3233002205add4e627b0b7309e0b521d597",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "uchar"
+  },
+  {
+    "file": "C3-brushed-metal/Metal009_2K-PNG_NormalGL.png",
+    "bytes": 18866515,
+    "sha256": "d960ac0e73482e1e9a600485491177628ee1e5997110b0d18d6ae1c5e24a34a7",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "ushort"
+  },
+  {
+    "file": "C3-brushed-metal/Metal009_2K-PNG_Roughness.png",
+    "bytes": 1624139,
+    "sha256": "ed62c80c0a8a16067d906af035d7b540082106e5ff3ee4098a0082c7a2a5f457",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "uchar"
+  },
+  {
+    "file": "C4-coated-metal/Metal027_2K-PNG_Color.png",
+    "bytes": 6030017,
+    "sha256": "da6e24bbf22ca2379c4b34101beb2b044cf0f3ecf98449a79ffaf68fc9bb046a",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "C4-coated-metal/Metal027_2K-PNG_Displacement.png",
+    "bytes": 7991640,
+    "sha256": "f85c565fbfecb57535ca18a9925bc01781b279caea5d35bbba6c564cdbc6ea49",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "ushort"
+  },
+  {
+    "file": "C4-coated-metal/Metal027_2K-PNG_Metalness.png",
+    "bytes": 2581,
+    "sha256": "f1daa4ee2e05d9942205fdb8381f44f56584c91df3bf70f8d26552f58b4c7dd6",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "uchar"
+  },
+  {
+    "file": "C4-coated-metal/Metal027_2K-PNG_NormalGL.png",
+    "bytes": 22065916,
+    "sha256": "bf45a0996891fb9b38639bf3fc976f6054a622bf63186b348f4e259a4c277b83",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "ushort"
+  },
+  {
+    "file": "C4-coated-metal/Metal027_2K-PNG_Roughness.png",
+    "bytes": 2611319,
+    "sha256": "bb215a7ba89348f4fb9b2076c8f27ee214aed2eb07f5b30b1c34489065753549",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "uchar"
+  },
+  {
+    "file": "C5-black-chrome.md",
+    "bytes": 306,
+    "sha256": "92ba175777581ab65b3d9863403d4b0827251ded5725d458637cf7c2acbec81f"
+  },
+  {
+    "file": "C6-wear/Metal048B_2K-PNG_Color.png",
+    "bytes": 3796482,
+    "sha256": "56971c7aaa7fcf035c86a8882322f9a09d1de07ff2c0d7b1a28182b748b118d6",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "uchar"
+  },
+  {
+    "file": "C6-wear/Metal048B_2K-PNG_Displacement.png",
+    "bytes": 5341197,
+    "sha256": "970d2e3a314244e6691d32f2d068be90a0bf50e06c743a8bfe72c06ddfb112a9",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "ushort"
+  },
+  {
+    "file": "C6-wear/Metal048B_2K-PNG_Metalness.png",
+    "bytes": 180543,
+    "sha256": "45af97fdbb1cf184c593fdd259083b751bc92ed835b50a50666fd08b559a372a",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "uchar"
+  },
+  {
+    "file": "C6-wear/Metal048B_2K-PNG_NormalGL.png",
+    "bytes": 13266082,
+    "sha256": "07d8ae363798ecfca88da8426a584bc1920402b22b278a2ccfda3bf803fbf038",
+    "width": 2048,
+    "height": 2048,
+    "channels": 3,
+    "depth": "ushort"
+  },
+  {
+    "file": "C6-wear/Metal048B_2K-PNG_Roughness.png",
+    "bytes": 1216610,
+    "sha256": "4acd6f7f557c9508d2b2ad78182af6bf49afce678716c6122870825c1240ca6a",
+    "width": 2048,
+    "height": 2048,
+    "channels": 1,
+    "depth": "uchar"
+  },
+  {
+    "file": "C7-studio/metadata.json",
+    "bytes": 1124,
+    "sha256": "e2de5a21fbdd9583200d7b51cde6e8927c1528db5817f5dc85d7af643518be0d"
+  },
+  {
+    "file": "C7-studio/studio_small_09_2k.hdr",
+    "bytes": 6312947,
+    "sha256": "36724313c0fc66dab126ff90f081b85a0b1ef47be65eda1417bd20b033f0573f"
+  },
+  {
+    "file": "D-dimension-status.md",
+    "bytes": 1971,
+    "sha256": "124906a67b938e33fdcb4d950e34cd418531e1f94a4802093982a81fdcce5dc6"
+  },
+  {
+    "file": "D1-chassis-orthographic.v1.png",
+    "bytes": 137939,
+    "sha256": "a28d11ce1d8a9c4b791f2f4a2026d308611a0494a9c30467fc09a00eb26abf5b",
+    "width": 1800,
+    "height": 1200,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "D1-chassis-orthographic.v1.svg",
+    "bytes": 2947,
+    "sha256": "9f9dd86b500dd1e150a5d65955f1ea1e8fce53c05d1b0f07b7a6677caaaffbd0"
+  },
+  {
+    "file": "D1-chassis-side.v1.png",
+    "bytes": 139588,
+    "sha256": "4851a56e78b73da2525ce06da1e7ea99961b6d8b1b3fa980b7c2e99cb56f2e88",
+    "width": 1800,
+    "height": 1200,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "D1-chassis-side.v1.svg",
+    "bytes": 2953,
+    "sha256": "0f5e23f623ee0058830a6c37da58029c0563cbddaf878b6545aa7cfffa1f0c94"
+  },
+  {
+    "file": "D2-socket-section.v1.png",
+    "bytes": 127533,
+    "sha256": "d9698ec496de55fbcb0d0b4d8c2da538d696b5d185b65e299705aab0135ac6b6",
+    "width": 1800,
+    "height": 1200,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "D2-socket-section.v1.svg",
+    "bytes": 3453,
+    "sha256": "e9dade9a64da81a9f45609727c3e154bac1265ba026521908be58c273c70a894"
+  },
+  {
+    "file": "D3-fastener-parts.v1.png",
+    "bytes": 180907,
+    "sha256": "f0c13b866eb4fc1714b133caa6ee46d9cdd1a52901bf5b2abead7076d9fd131e",
+    "width": 1800,
+    "height": 1200,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "D3-fastener-parts.v1.svg",
+    "bytes": 3502,
+    "sha256": "43c5fb03038d726fc889dd4c34dee592c09ee70dab16bd9962a44c9022c11475"
+  },
+  {
+    "file": "D4-wing-stack-section.v1.png",
+    "bytes": 150986,
+    "sha256": "bc9e70b0712fbd041869d5d7ca7c93457e0dd8dc5e432cfb2433ead7dc545548",
+    "width": 1800,
+    "height": 1200,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "D4-wing-stack-section.v1.svg",
+    "bytes": 3066,
+    "sha256": "d33069fb28f693bf8b36c4d35bca50455717e84a01a2001b274fd60f37ba99c6"
+  },
+  {
+    "file": "D5-supports.md",
+    "bytes": 1500,
+    "sha256": "e7be087b1d6b8cd05166058952969456b2524d877126279672acbf24f0f533bc"
+  },
+  {
+    "file": "D5-v2-underside.png",
+    "bytes": 937403,
+    "sha256": "ebb58d11d2ccf75f6f931591ed619994f60d87060b77d891d76d66c054314d5f",
+    "width": 1280,
+    "height": 720,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "DECISIONS.md",
+    "bytes": 2195,
+    "sha256": "436ec69c477fb99db113f7b18c6f6fbde7f6e1e3787d0f3816b16c56289f686d"
+  },
+  {
+    "file": "DELIVERY.md",
+    "bytes": 5567,
+    "sha256": "57746f6d0c728b96b7103ab586f79d88714fe1ff3d0f2eaaaa7b1272bc8dac94"
+  },
+  {
+    "file": "E1-E2-surface-art.md",
+    "bytes": 715,
+    "sha256": "c501d42e2846074385969fb6db3fd63ec93e48d0700e848f5a69c2cb573a2522"
+  },
+  {
+    "file": "E3-card-back.png",
+    "bytes": 861914,
+    "sha256": "67c64f2dd70281c049d7184e254ec19f2db6ecdded2e291e15ba9bf8f8568cb4",
+    "width": 600,
+    "height": 900,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "E3-card-front-R1.png",
+    "bytes": 799389,
+    "sha256": "01ff142749dc9361353b42c9dd1c778c7fd93b118a311cef7c1d2965711cef69",
+    "width": 600,
+    "height": 900,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "F1-comparison-redline.v1.png",
+    "bytes": 1705186,
+    "sha256": "32bd5cd6d7daa91625232614d4bd9a8dbd204ed166e1bfca638e30a61a6b0cdf",
+    "width": 1920,
+    "height": 640,
+    "channels": 4,
+    "depth": "uchar"
+  },
+  {
+    "file": "F1-priorities.md",
+    "bytes": 1770,
+    "sha256": "bcf6c601624962d0b95174d279205587662599530b8ced7d69ac6ef2c54a0027"
+  },
+  {
+    "file": "F2-lighting-target.md",
+    "bytes": 1281,
+    "sha256": "115ff6b180f4a1e354fb9a701c2033bf72f95038bd4f0f038abdea5a257005e5"
+  },
+  {
+    "file": "F2-v2-material-findings.md",
+    "bytes": 2518,
+    "sha256": "0abd97f902ed19171784126d4aa9bf950139e9b6088a19fe7229b1f5b6f2a978"
+  },
+  {
+    "file": "SOURCES.md",
+    "bytes": 11226,
+    "sha256": "7a8b86f3b55168660603ebcccd996a237e5bc25c639b6bdbe9814cb8b61920b5"
+  }
+]
