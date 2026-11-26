@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・配色選定待ち】②の筐体配色の比較 ／ Codex
+- `design-ref/cabinet-upgrade/mechanism-tilt-cradle.v6-color-comparison.webp` と個別PNG4枚、`.prompt.txt` を追加。Aは白／グラファイト、Bは淡い青／濃紺、Cはアイボリー／暖色グレーでくすんだ緑は細部、Dはパール白／深いワインレッド。
+- 4案で可動天板と固定パネルの境目、右側DRAW、中央3ソケットとターゲットランプが読み取れることを確認。生成画像のHUDやカードの細部には差異あり。ゲームと3Dモデルの実装は変更していない。配色選定と外観承認後に3D制作に進む。先行ローカル作業のためpush保留。
+
 ### 【完了・外観承認待ち】②の独立した天板機構と白／ダークグリーン外装 ／ Codex
 - `design-ref/cabinet-upgrade/mechanism-tilt-cradle.v5-white-green.png`（1671×941）と同名 `.prompt.txt` を追加。外装は白を主体とし、ダークグリーンを天板と細い縁に使用。右側の大型DRAW、中央3ソケット、右下の手札3枚、バトル画面の実装基準1250×618を引き継ぐ。生成画像の表示寸法・HUDは参考。
 - `design-ref/cabinet-upgrade/mechanism-tilt-cradle.v5-structure.png`（1500×700）を追加。左右の同寸発光パネルは固定土台に独立設置し、隙間を挟んで中央天板のみ手前の横軸で傾斜。軸受けと奥の伸縮支持具2本を図示。各枠の反転軸は手前から奥。着地振動と脱落用のネジ・留め具は独立部品として継続。
