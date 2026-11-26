@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【追加2案提示・オーナー選択待ち】筐体全体の外観比較 ／ Codex ／ 2026-11-26
+- オーナーは初回の黒鉄色の一体型（A）を好評価。ほかの方向も比較したいとの依頼。Aに加え、Bは真鍮・木・赤い革の舞台装置でヒンジや軸を見せる案。Cは白銀の筐体で画面を脚で支え、DRAWを手前に置く二段構造。
+- 新規は `design-ref/cabinet-upgrade/full-cabinet-stage-machine.v1.png`、`full-cabinet-floating-display.v1.png`、`full-cabinet-alternatives.v1.prompt.txt`。画像生成。A・B・Cはいずれも1672×941。目視で各案の3ソケット、DRAW1個、左ドックと排出口、手札置き場を確認。Cの初稿で重複したDRAWは修正。表示内容と細部・可動寸法は仮。
+- 次の担当はCodex。A／B／Cのうち3Dの土台にする案の選択と承認を待つ。3Dモデルとゲームは未変更。既存の先行ローカルコミットを保全しpush保留。
+
 ### 【初回コンセプト提示・オーナー承認待ち】筐体全体の再設計 ／ Codex ／ 2026-11-26
 - オーナー依頼はスクリーンも含む自由な再設計。ゲーム内容・システムを維持し、既存のソース・素材・モデルを保全する。大きな外観変更はコンセプト画像をオーナー承認後に3Dへ実装。最終成果物は利用可能な3Dモデル。
 - 確認：ゲームの保存済み画面 `outputs/spotlight-refs/ingame-v1c/f020_5393.jpg` と `BattleScreen.tsx`、`docs/cabinet-spec.md` を照合。Blender 5.0で `outputs/lower-deck-design/blender-v2/lower-deck.v2.blend`（下段61オブジェクト、13アクション、左右絵は外部相対リンク）と `outputs/pachislot-3d-prototype/blender/rift-reactor-cabinet.blend`（全体試作、186メッシュ）を読取り。全体試作は現行ゲーム画面とは別の資料。現在のブラウザーのライブ動作は未確認。
