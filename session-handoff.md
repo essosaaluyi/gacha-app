@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【確認画像提示・外観承認待ち】C案の3ソケット・表向きカード ／ Codex
+- 新規 `design-ref/cabinet-upgrade/full-cabinet-floating-display.v3-face-up.png` と同名の `.prompt.txt`。C v3の両側点灯図と現行の `public/images/battle-symbols/soft-edge/` の素材を参照して、左からATTACK・CHANCE・REPLYを表向きに並べた画像を生成。ゲーム素材・3Dモデルの寸法は変更なし。
+- 目視でカード3枚がそれぞれの枠に収まり、下端のヒンジ・左DRAW・右手札3枚・両側点灯も見えることを確認。画像は外観確認用。カード形状・表示や操作の動作は3D／ゲーム内で未検証。承認後の3D制作は別工程。先行ローカル作業のためpush保留。
+
 ### 【修正コンセプト提示・オーナー承認待ち】C案のソケット幅と3枚手札 ／ Codex
 - オーナー指定により、中央3ソケットの見た目の幅を初版相当に戻し、右手前に3枚まで収める配置へ更新。左DRAWと左右の独立発光パネルも設計に含む。ゲームの手札処理は変更なし。
 - 新規 `design-ref/cabinet-upgrade/full-cabinet-floating-display.v3-on.png`（1671×941）と同版の `.prompt.txt`。画像生成。3枚の手札、左DRAW、両側点灯を目視。ソケット枠中央付近（y=730）の3枠平均はC v1約181px、v2約158px、v3約184px。数値は比較画像上の目安。カード絵と表示内容、ソケットの間隔や指で押す・ドラッグする範囲は造形と操作確認で詰める。
