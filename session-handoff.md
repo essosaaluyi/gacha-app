@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了・外観承認待ち】A配色の左右曲面パネル ／ Codex
+- オーナーはA配色を選択。`design-ref/cabinet-upgrade/mechanism-tilt-cradle.v8-curved-sides.png`（1670×942）と同名 `.prompt.txt` を追加。左右の縦パネルから下の発光パネルまで白い外装と銀の縁が手前に曲がって続く案。
+- 両側は固定部分で、下の発光面はそれぞれ消灯できる別部品。中央の可動ガラス天板との間は隙間を維持。画像で両側の曲面、中央との隙間、DRAWのくぼみ、ガラスと下部支持を目視確認。ターゲットは既存表示に連動する設計。生成画像では左右ランプも点灯している。
+- 新規3Dと動作時の隙間は未確認。外観承認後に可動域を検証する。先行ローカル作業のためpush保留。
+
 ### 【完了・外観承認待ち】②の光沢ガラスと奥行きのある操作パネル ／ Codex
 - `design-ref/cabinet-upgrade/mechanism-tilt-cradle.v7-glass-a.png`・`-c.png`・`-comparison.webp`・`.prompt.txt` を追加。Aは白・グラファイトガラス・銀、Cはアイボリー・控えめな緑を含むスモークガラス・シャンパン色。現行 `public/images/cabinet/production/card-table-premium-three-bay-center-only-1120x420.webp` のガラスを質感参照にした。
 - 傾斜天板は光沢ガラスと下の発光層を分け、3つのソケット開口を確保。現行の多色回路線はガラスの下で発光する見せ方。左上は同じ質感の透明カバーを掛け、読み取り光は情報を隠さないよう縁側へ。右の操作部はv4を形状参照とし、厚い枠・斜めの側壁・凹んだ台座の中に大型DRAWを置き、上部の操作と下部ログを別々に収める。
