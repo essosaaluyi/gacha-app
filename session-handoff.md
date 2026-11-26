@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【修正コンセプト提示・オーナー承認待ち】C案のDRAW左置きと左右下パネル ／ Codex
+- オーナーは白銀C、テーブル左のDRAW、中央の3ソケット、左右下パネルと消灯演出の維持を指定。手札は右手前に配置する案。左右の絵柄と外周LEDを別回路とし、片側／両側を消灯できる設計。消灯時は絵柄を暗く残し、DRAWは独立点灯。
+- 生成画像 `design-ref/cabinet-upgrade/full-cabinet-floating-display.v2-on.png`（両側点灯、1672×941）と `full-cabinet-floating-display.v2-left-off.png`（左消灯、1671×941）、同版の `.prompt.txt` を保存。両方を目視し、白銀の2段構造、左にDRAW1つ、中央に3ソケット、左右の絵柄パネルを確認。画像は外観と照明の比較で、モデルやゲーム内での動作は未確認。
+- 次工程は修正版の承認後に行う新規3D制作。既存資料・モデル・ゲームは保全。先行ローカル作業のためpush保留。
+
 ### 【追加2案提示・オーナー選択待ち】筐体全体の外観比較 ／ Codex ／ 2026-11-26
 - オーナーは初回の黒鉄色の一体型（A）を好評価。ほかの方向も比較したいとの依頼。Aに加え、Bは真鍮・木・赤い革の舞台装置でヒンジや軸を見せる案。Cは白銀の筐体で画面を脚で支え、DRAWを手前に置く二段構造。
 - 新規は `design-ref/cabinet-upgrade/full-cabinet-stage-machine.v1.png`、`full-cabinet-floating-display.v1.png`、`full-cabinet-alternatives.v1.prompt.txt`。画像生成。A・B・Cはいずれも1672×941。目視で各案の3ソケット、DRAW1個、左ドックと排出口、手札置き場を確認。Cの初稿で重複したDRAWは修正。表示内容と細部・可動寸法は仮。
