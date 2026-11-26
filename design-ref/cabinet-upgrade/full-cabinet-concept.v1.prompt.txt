@@ -1,0 +1,4 @@
+Tool: built-in image generation
+Reference: outputs/spotlight-refs/ingame-v1c/f020_5393.jpg (recorded in-game image)
+
+undefined
