@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・3D初版の試写】承認済みA筐体の3D化 ／ Codex
+- オーナー承認のv11を別モデル化。編集用は `design-ref/cabinet-upgrade/destiny-wars-cabinet-a.v1.blend`（Blender 5.0、画像同梱、Git管理外）。GLB・正面と斜めの試写・左右消灯の画像・5.6秒の `mechanism-review.mp4` は `outputs/cabinet-upgrade/a-v1/`。白外装、前面へ回り込む左右の硬質透明パネル、読み取りガラス、暗色ガラスのDRAW、天板下の走査光を立体化。青い右パネル用の新規絵は `design-ref/cabinet-upgrade/cabinet-a-right-wing-art.v1.jpg`。
+- 再生成は `node tools/blender/cabinet_a_assets.mjs` の後、Blender 5.0で `-b --factory-startup --python tools/blender/cabinet_a_review.py -- --mode deliver`。部品名は `Table_Tilt_X`、`Table_Impact`、`Socket_{L,C,R}_Flip`、`DRAW_Press`。GLBは24の動きと左右別のLED材質を保持。消灯とターゲット灯の強度はBlenderのタイムラインで試写し、GLB連携時は材質を切り替える。
+- 現行の表示領域 `(330,88,1250,618)` を再現。天板前後±10°と各ソケット180°、各361角度および試写168フレームを検査。天板とカードを含むバトル画面との投影上の最小余裕は3.32px。回転板と井戸・固定翼・支柱の隙間、左右の独立消灯、ターゲット灯、留め具とネジの復元を確認。Blender再オープンとGLB再読み込み、MP4デコードも確認。
+- 画面・ログ・手札は試写素材。ゲームへの接続、iPhone Safariでの負荷と透明材の見え方、ヒビの演出は未確認。既存モデル・ゲームのソースは編集していない。先行ローカル作業のためpush保留。
+
 ### 【完了・回転軸確認用】中央ソケットの回転軸を天板に合わせる ／ Codex
 - `design-ref/cabinet-upgrade/mechanism-tilt-cradle.v11-socket-axis.png`、同名 `.prompt.txt`、`-comparison.webp`、`-guide.png` を追加。v10より立ち上がりを下げ、カードと回転板の長辺がソケットの奥行きに沿うよう外観を修正。
 - 構造図は天板基準の手前・奥の中心間を回転軸とし、板とカードを一体で反転。0°、52°、180°の投影で軸の両端が不動であることを計算確認。52°は見え方の例。下がる側は手前枠に隠れる。
