@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了・Claude反映待ち】A筐体チェックポイント1 外観レビュー返答 ／ Codex
+- `docs/cabinet-a-codex-review-1.md` に6点を回答。優先は白外装と銀縁・透明翼の輪郭、下段の白い土台と実際に働く支持、天板・カードの読取り。AgX単独の原因とは断定せず、形状と照明を分けて比較。試写は同じ画角・バトル絵・手札3枚・中央52°で揃える。沈み込みや別支持で外観・動きが変わる場合は採用前に可視化する。
+- `design-ref/cabinet-upgrade/checkpoint-1-review/` に赤ペン比較・画面とソケットの断面／配線図・翼の復元原寸と両プロンプト。左右の印刷PNGは `outputs/cabinet-a-claude/codex-review-1/` の4096×4096、sRGB、曲面用の余白あり。v11で隠れた部分は再作画で、1254×1254の生成原寸を拡大したもの。完全一致の原画は未発見。文字の見本と固定／DOMの切り分け、各寸法の目安、実写の照明参照3点を仕様に含む。
+- `outputs/cabinet-a-claude/codex-review-1/destiny-wars-cabinet-a-checkpoint-1-review.zip` の13ファイルを展開検証。PNGサイズと色プロファイル、図の目視確認を実施。Claudeのレビュー・制作ファイルを変更していない。次はClaudeが形状と光、翼のUV、表示・動きを試写して確認。先行ローカル作業のためpush保留。
+
 ### 【完了・聴感確認待ち】2025〜2026年スロットの小役・レア役停止SE収集 ／ Codex（OD） ／ 2026-11-27
 - 対象・成果：`outputs/audio-reference/2026-11-27/collection/index.html`、同 `manifest.json`・`README.txt`・`media/`、親フォルダーの `selection.json`・`build-pack.cjs`・`verify-pack.cjs`・`verification.json`、`slot-sound-reference-2025-2026.zip`（約41MB）。東京喰種・マギアレコード・VVV2・新鬼武者3（2025年）、カバネリ海門・北斗転生2（2026年）の8動画から24区間。元音量24・ピーク調整24・低域6のWAV54本、前後付き映像24本、画像48枚。機種・場面・検索・比較候補保存を備えたローカル試聴集。`outputs/` はGit管理外。
 - 確認：導入時期と動画出典・投稿者・切出時刻を記録。静止画・字幕と20ms低域エネルギーで選定。ベル揃い、強チェリー等の確認根拠と役名未確定を区別。2026年投稿でも旧機種中心だった停止音クイズ1本を除外。全WAV・MP4のデコード／長さ、H.264 yuv420p、HTML参照、JS構文を確認。リポジトリは正規main、fetch・ff-only pullで既に最新。他者の変更とゲーム実装は保全。

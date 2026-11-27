@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="920" viewBox="0 0 1520 920" role="img" aria-labelledby="title">
+  <title id="title">Cabinet A checkpoint 1 — bezel sections and under-glass lights</title>
+  <style>
+    text{font-family:Segoe UI,Arial,sans-serif;fill:#e9f1fa}
+    .heading{font-size:28px;font-weight:700}.h{font-size:20px;font-weight:700}
+    .t{font-size:16px}.s{font-size:14px;fill:#b6c8d8}.line{fill:none;stroke:#a1b6c9;stroke-width:1.6}
+    .outline{fill:#1c2737;stroke:#496079}.glass{fill:#2c5166;stroke:#7ba5bc;stroke-width:2}
+    .chrome{fill:url(#chrome);stroke:#c5d0da;stroke-width:2}
+    .cyan{stroke:#51dbf4}.violet{stroke:#b494ff}.amber{stroke:#ffb448}.green{stroke:#70ecac}
+    .trace{fill:none;stroke-width:2;stroke-linejoin:round}.contact{fill:#1c2737;stroke-width:2}
+  </style>
+  <defs>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#687989"/><stop offset=".22" stop-color="#f3f7f9"/>
+      <stop offset=".56" stop-color="#8c9cae"/><stop offset=".8" stop-color="#d0d9e0"/>
+      <stop offset="1" stop-color="#455668"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3 0 6Z" fill="#a1b6c9"/>
+    </marker>
+  </defs>
+  <rect width="1520" height="920" fill="#121b28"/>
+  <text class="heading" x="30" y="48">CABINET A / BEZEL SECTIONS AND UNDER-GLASS LIGHTS</text>
+  <text class="s" x="30" y="76">Checkpoint 1 finishing notes • projected pixel sizes and model starting values • illustrations are not to scale</text>
+
+  <g transform="translate(28 103)">
+    <rect width="718" height="316" rx="13" class="outline"/>
+    <text class="h" x="22" y="36">01 / DISPLAY BEZEL SECTION</text>
+    <text class="s" x="40" y="69">WHITE EXTERIOR</text>
+    <text class="s" x="551" y="69">DISPLAY SIDE</text>
+    <path d="M38 167H225L248 206H38Z" fill="#e5eaf1" stroke="#a5b4c2" stroke-width="2"/>
+    <rect x="228" y="165" width="38" height="40" fill="#121a23"/>
+    <path class="chrome" d="M250 193L273 144 306 125H367L389 144 425 175 458 187V206H250Z"/>
+    <path d="M306 125H367L389 144 381 149 357 135H307Z" fill="#f4f9ff"/>
+    <path d="M389 144L425 175 458 187 451 193 418 185 381 151Z" fill="#41505e"/>
+    <path d="M449 194L469 184 490 195V206H449Z" fill="#0d121a" stroke="#5a6b7c" stroke-width="2"/>
+    <path class="glass" d="M490 195H674V206H490Z"/>
+    <path class="line" d="M238 237V218L246 178" marker-end="url(#arrow)"/>
+    <text class="t" x="157" y="257">Recessed seam</text>
+    <path class="line" d="M360 94L340 123" marker-end="url(#arrow)"/>
+    <text class="t" x="278" y="85">Silver shoulder / bevel</text>
+    <path class="line" d="M525 234H476V203" marker-end="url(#arrow)"/>
+    <text class="t" x="505" y="256">Dark gasket</text>
+    <path class="line" d="M490 170H669" marker-end="url(#arrow)"/>
+    <text class="s" x="498" y="156">Inside the live aperture</text>
+    <text class="s" x="27" y="282">Side 14–24 px · top 9–14 px · lower 12–20 px · outer corner R30–42 px</text>
+    <text class="s" x="27" y="302">Round the metal outside the live 1250 × 618 rectangle. Keep the aperture clear.</text>
+  </g>
+
+  <g transform="translate(774 103)">
+    <rect width="718" height="316" rx="13" class="outline"/>
+    <text class="h" x="22" y="36">02 / SOCKET CHROME SECTION</text>
+    <text class="s" x="39" y="69">DECK EXTERIOR</text>
+    <text class="s" x="551" y="69">OPENING</text>
+    <path class="glass" d="M39 179H385V205H39Z"/>
+    <path d="M39 205H363V223H39Z" fill="#101823" stroke="#546a80"/>
+    <path class="chrome" d="M207 179L235 143 253 128H349L374 143 402 163V179H386V207H365V185H207Z"/>
+    <path d="M253 128H349L374 143 367 148H252Z" fill="#e6f0f8"/>
+    <path d="M374 143L402 163V179H386V201H375V173L356 155Z" fill="#354456"/>
+    <path d="M387 191V233H568" fill="none" stroke="#63748a" stroke-width="11"/>
+    <circle cx="280" cy="125" r="10" fill="#67768b" stroke="#eef6ff" stroke-width="2"/>
+    <path d="M274 125H286M280 119V131" stroke="#182838" stroke-width="2"/>
+    <path class="line" d="M192 102H223L242 139" marker-end="url(#arrow)"/>
+    <text class="t" x="37" y="104">Outer chamfer</text>
+    <path class="line" d="M473 102H455L371 146" marker-end="url(#arrow)"/>
+    <text class="t" x="474" y="108">Dark inner return</text>
+    <path class="line" d="M591 220H565" marker-end="url(#arrow)"/>
+    <text class="t" x="475" y="204">Keep sweep clear</text>
+    <text class="s" x="26" y="269">Suggested rise 0.022–0.034 · chamfer 0.009–0.015 · corner R0.018–0.030</text>
+    <text class="s" x="26" y="290">Opening 0.4512 × 0.4480. The carrier sweeps inside the fixed ring and deep well.</text>
+  </g>
+
+  <g transform="translate(28 446)">
+    <rect width="1464" height="443" rx="13" class="outline"/>
+    <text class="h" x="22" y="36">03 / DECK PLAN — THREE TARGET BARS AND TRACE ROUTES</text>
+    <text class="s" x="30" y="60">Screen side ↑</text>
+    <path d="M94 92H1008L1053 121V371L1028 391H71L45 371V121Z" fill="#213b4a" stroke="#92a8b8" stroke-width="2"/>
+    <g fill="#111a25" stroke="#aebac9" stroke-width="4">
+      <rect x="118" y="161" width="245" height="156" rx="13"/>
+      <rect x="422" y="161" width="245" height="156" rx="13"/>
+      <rect x="726" y="161" width="245" height="156" rx="13"/>
+    </g>
+    <g class="s" text-anchor="middle">
+      <text x="240" y="231">LEFT</text><text x="545" y="231">CENTER</text><text x="850" y="231">RIGHT</text>
+      <text x="240" y="252">No traces in aperture</text><text x="545" y="252">No traces in aperture</text><text x="850" y="252">No traces in aperture</text>
+    </g>
+    <g fill="#101b26" stroke="#d7e2ed" stroke-width="2">
+      <rect x="194" y="125" width="94" height="18" rx="8"/>
+      <rect x="498" y="125" width="94" height="18" rx="8"/>
+      <rect x="802" y="125" width="94" height="18" rx="8"/>
+    </g>
+    <path d="M207 134H275M815 134H883" class="cyan" stroke-width="5" stroke-linecap="round"/>
+    <path d="M511 134H579" class="amber" stroke-width="6" stroke-linecap="round"/>
+    <g class="trace">
+      <path class="cyan" d="M78 332V171L99 147H173L190 134M82 350H270L289 332H326M82 348H101L119 330H222"/>
+      <path class="violet" d="M192 373H366L392 351V150L373 134H314M306 357H382L403 338V177M392 287H411"/>
+      <path class="amber" d="M431 370H607L637 348H705M442 348H550L566 334H633M547 347V370M562 110H700L712 125"/>
+      <path class="green" d="M709 357V165L693 150H644M710 340H785L801 355H992L1018 334V173L993 151H912L896 135M921 374H1002L1028 350"/>
+    </g>
+    <g>
+      <circle cx="82" cy="350" r="4" class="contact cyan"/><circle cx="222" cy="330" r="4" class="contact cyan"/>
+      <circle cx="314" cy="134" r="4" class="contact violet"/><circle cx="411" cy="287" r="4" class="contact violet"/>
+      <circle cx="431" cy="370" r="4" class="contact amber"/><circle cx="699" cy="348" r="4" class="contact amber"/>
+      <circle cx="644" cy="150" r="4" class="contact green"/><circle cx="921" cy="374" r="4" class="contact green"/>
+      <circle cx="133" cy="350" r="4" fill="#69e7ff"/><circle cx="392" cy="220" r="4" fill="#c3a9ff"/>
+      <circle cx="573" cy="370" r="4" fill="#ffd36a"/><circle cx="857" cy="355" r="4" fill="#91ffb5"/>
+    </g>
+    <path class="line" d="M1103 125H1037L890 135" marker-end="url(#arrow)"/>
+    <text class="t" x="1114" y="120">Target bars</text>
+    <text class="s" x="1114" y="143">Separate material on each slot</text>
+    <text class="s" x="1114" y="165">Cyan appearance / amber target</text>
+    <path class="line" d="M1098 286H1047L1018 270" marker-end="url(#arrow)"/>
+    <text class="t" x="1114" y="281">Dark glass over traces</text>
+    <text class="s" x="1114" y="304">Dim route, bright traveling pulses</text>
+    <text class="s" x="1114" y="326">Branches route around open wells</text>
+    <text class="s" x="30" y="421">Player side ↓  •  Break up the paths into color zones. Keep chrome, openings and card text clear.</text>
+  </g>
+</svg>
