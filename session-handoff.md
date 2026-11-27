@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・聴感確認待ち】2025〜2026年スロットの小役・レア役停止SE収集 ／ Codex（OD） ／ 2026-11-27
+- 対象・成果：`outputs/audio-reference/2026-11-27/collection/index.html`、同 `manifest.json`・`README.txt`・`media/`、親フォルダーの `selection.json`・`build-pack.cjs`・`verify-pack.cjs`・`verification.json`、`slot-sound-reference-2025-2026.zip`（約41MB）。東京喰種・マギアレコード・VVV2・新鬼武者3（2025年）、カバネリ海門・北斗転生2（2026年）の8動画から24区間。元音量24・ピーク調整24・低域6のWAV54本、前後付き映像24本、画像48枚。機種・場面・検索・比較候補保存を備えたローカル試聴集。`outputs/` はGit管理外。
+- 確認：導入時期と動画出典・投稿者・切出時刻を記録。静止画・字幕と20ms低域エネルギーで選定。ベル揃い、強チェリー等の確認根拠と役名未確定を区別。2026年投稿でも旧機種中心だった停止音クイズ1本を除外。全WAV・MP4のデコード／長さ、H.264 yuv420p、HTML参照、JS構文を確認。リポジトリは正規main、fetch・ff-only pullで既に最新。他者の変更とゲーム実装は保全。
+- 未確認：主観的な通し試聴・役名の細分類・BGM/声からのSE完全分離・直接ゲーム利用の許諾・Safari実機。ブラウザーのURLポリシーがfileプロトコルを拒否したためHTMLの画面・操作確認は未実施（迂回なし）。HTMLとmedia一式をローカルで開いて比較する資料として納品。
+- 次：オーナーが候補番号を選び、軽さ・重低音・反復・余韻を仕様化してオリジナルSEを制作。今回の収集は機種指定なしへ更新済み。引き継ぎの自分の追記だけをローカルコミットし、既存の未pushコミット群と他者作業を保全するためpushは保留。
+
 ### 【完了・Claude制作の引き継ぎ用】A筐体のBlender制作仕様と参照一式 ／ Codex
 - オーナー訂正。v11で完成したのは外観の方向。Blender制作はClaudeが担当。新しい基準は `docs/cabinet-a-blender-production.md`。部品表P01〜P14、組立・取扱・整備、軸と可動域、検査、実寸や製造条件の未確定項目を記載。旧仕様の真鍮や緑天板に先祖返りしないようAの白・銀・グラファイトを明示。
 - `docs/cabinet-a-blender-creative-brief.md` にユーザー原文の no anchor bias を引用。承認済みの外観・機能の内側で内部設計、素材と照明、動き・整備性を大胆に探る英語ブリーフ。`docs/cabinet-a-blender-materials.md` に写真7点の出典、樹脂・ガラス・発光・金属の素材と仕上げ、次に参照するファイルを記載。
@@ -1126,6 +1132,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**停止SE参考集（2026-11-27、OD）:** `outputs/audio-reference/2026-11-27/collection/index.html` と `slot-sound-reference-2025-2026.zip`。2025〜2026年導入6機種・8動画・24区間、WAV54本と文脈映像24本。場面/出典/役名未確定を記録、全メディアのデコード・長さと参照確認済み。BGM・声を含む参考資料。聴感・HTMLのブラウザー操作（file URL制限）・直接ゲーム利用許諾は未確認。機種指定の追加回答は不要となり、次はオーナーが番号で比較候補を選ぶ。ゲーム実装の変更なし。
 
 **SE参考資料（2026-11-23、OD）:** `outputs/audio-reference/2026-11-23/index.html` に元動画3本と試聴WAV9本、出典・切出区間を保存。映像静止画と周波数の初期分析まで実施。聴感とゲーム利用許諾は未確認。「とある」の機種・操作指定待ち。
 
