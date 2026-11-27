@@ -1,0 +1,1188 @@
+{
+  "fps": 24,
+  "material_nodes": {
+    "Battle aperture | replaceable review image": {
+      "base": "#000000",
+      "base_linked": false,
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 1.12
+    },
+    "Bezel | polished silver": {
+      "base": "#DFE4EA",
+      "base_linked": false,
+      "roughness": 0.1,
+      "metallic": 1.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Bezel | satin silver side": {
+      "base": "#B3BCC6",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.95,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Black powder coating": {
+      "base": "#131923",
+      "base_linked": false,
+      "roughness": 0.31,
+      "metallic": 0.24,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Black rubber / brush seal": {
+      "base": "#050608",
+      "base_linked": false,
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Card back": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 0.09
+    },
+    "Card carrier | pale silver gold": {
+      "base": "#C8AC74",
+      "base_linked": false,
+      "roughness": 0.23,
+      "metallic": 0.71,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Card | label band": {
+      "base": "#05070A",
+      "base_linked": false,
+      "roughness": 0.3,
+      "metallic": 0.2,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Card | label ink": {
+      "base": "#F5FBFF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#F5FBFF",
+      "emission_linked": false,
+      "emission_strength": 3.0
+    },
+    "Chrome | mirror": {
+      "base": "#F4F7FA",
+      "base_linked": false,
+      "roughness": 0.04,
+      "metallic": 1.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "DRAW | knurled black": {
+      "base": "#15181C",
+      "base_linked": false,
+      "roughness": 0.32,
+      "metallic": 0.75,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "DRAW | ring light": {
+      "base": "#6FE6FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#6FE6FF",
+      "emission_linked": false,
+      "emission_strength": 2.4
+    },
+    "DRAW | smoked glass cap": {
+      "base": "#8E99A6",
+      "base_linked": false,
+      "roughness": 0.02,
+      "metallic": 0.0,
+      "transmission": 1.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Fastener | bright nickel": {
+      "base": "#D4D8DD",
+      "base_linked": false,
+      "roughness": 0.18,
+      "metallic": 1.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Garage pocket | matte black flock": {
+      "base": "#030405",
+      "base_linked": false,
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Gasket | black rubber": {
+      "base": "#040506",
+      "base_linked": false,
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Graphite anodised frame": {
+      "base": "#1B2028",
+      "base_linked": false,
+      "roughness": 0.36,
+      "metallic": 0.55,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "HUD | hand R2": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 0.36
+    },
+    "HUD | hand R3": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 0.36
+    },
+    "HUD | hand R4": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 0.36
+    },
+    "Ink | white print": {
+      "base": "#F4F6F5",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#F4F6F5",
+      "emission_linked": false,
+      "emission_strength": 0.35
+    },
+    "Left lower LED": {
+      "base": "#27C2FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#27C2FF",
+      "emission_linked": false,
+      "emission_strength": 4.8
+    },
+    "Light seal | graphite rubber": {
+      "base": "#07101A",
+      "base_linked": false,
+      "roughness": 0.59,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Machined silver": {
+      "base": "#E8F0F7",
+      "base_linked": false,
+      "roughness": 0.13,
+      "metallic": 0.93,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Outcome | Attack": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 0.35
+    },
+    "Outcome | Chance": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 0.35
+    },
+    "Outcome | Reply": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.37,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 0.35
+    },
+    "Panel | black gloss": {
+      "base": "#07090D",
+      "base_linked": false,
+      "roughness": 0.2,
+      "metallic": 0.15,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Panel | graphite": {
+      "base": "#151A21",
+      "base_linked": false,
+      "roughness": 0.3,
+      "metallic": 0.55,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Plate | white enamel": {
+      "base": "#EEF3F7",
+      "base_linked": false,
+      "roughness": 0.22,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Porcelain white | satin enamel": {
+      "base": "#EEEEF0",
+      "base_linked": false,
+      "roughness": 0.255,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Preview cyan": {
+      "base": "#27DFFF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#27DFFF",
+      "emission_linked": false,
+      "emission_strength": 4.0
+    },
+    "Preview ink auto": {
+      "base": "#F0F3F7",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#F0F3F7",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink battle": {
+      "base": "#49F2FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#49F2FF",
+      "emission_linked": false,
+      "emission_strength": 3.2
+    },
+    "Preview ink counter": {
+      "base": "#FFFFFF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink counter g": {
+      "base": "#39E4F1",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#39E4F1",
+      "emission_linked": false,
+      "emission_strength": 3.2
+    },
+    "Preview ink data": {
+      "base": "#171D24",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#171D24",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Preview ink extra": {
+      "base": "#FFE273",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFE273",
+      "emission_linked": false,
+      "emission_strength": 3.0
+    },
+    "Preview ink log0": {
+      "base": "#FFCF4D",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFCF4D",
+      "emission_linked": false,
+      "emission_strength": 3.0
+    },
+    "Preview ink log1": {
+      "base": "#4CEBF4",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#4CEBF4",
+      "emission_linked": false,
+      "emission_strength": 3.0
+    },
+    "Preview ink log2": {
+      "base": "#4CEBF4",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#4CEBF4",
+      "emission_linked": false,
+      "emission_strength": 3.0
+    },
+    "Preview ink now": {
+      "base": "#B8F4FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#B8F4FF",
+      "emission_linked": false,
+      "emission_strength": 3.0
+    },
+    "Preview ink off": {
+      "base": "#939EAA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#939EAA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink on": {
+      "base": "#F0F3F7",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#F0F3F7",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink quit": {
+      "base": "#FF526B",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FF526B",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink r1": {
+      "base": "#EDF5FA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#EDF5FA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink r2": {
+      "base": "#EDF5FA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#EDF5FA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink r3": {
+      "base": "#EDF5FA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#EDF5FA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink r4": {
+      "base": "#EDF5FA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#EDF5FA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink r5": {
+      "base": "#EDF5FA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#EDF5FA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink total": {
+      "base": "#EEF4FA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#EEF4FA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink total p": {
+      "base": "#EEF4FA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#EEF4FA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ink total v": {
+      "base": "#EEF4FA",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#EEF4FA",
+      "emission_linked": false,
+      "emission_strength": 2.6
+    },
+    "Preview ON dot": {
+      "base": "#42EAFF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#42EAFF",
+      "emission_linked": false,
+      "emission_strength": 3.0
+    },
+    "Reader | clear cover": {
+      "base": "#FFFFFF",
+      "base_linked": false,
+      "roughness": 0.01,
+      "metallic": 0.0,
+      "transmission": 1.0,
+      "ior": 1.2,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Reader | edge light": {
+      "base": "#35D8FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#35D8FF",
+      "emission_linked": false,
+      "emission_strength": 3.2
+    },
+    "Reader | player card": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 1.1
+    },
+    "Removable fasteners": {
+      "base": "#D8D9DD",
+      "base_linked": false,
+      "roughness": 0.18,
+      "metallic": 0.88,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Right lower LED": {
+      "base": "#27C2FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#27C2FF",
+      "emission_linked": false,
+      "emission_strength": 4.8
+    },
+    "Satin stainless steel": {
+      "base": "#ACB9C7",
+      "base_linked": false,
+      "roughness": 0.22,
+      "metallic": 0.83,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Seam | shadow groove": {
+      "base": "#07090C",
+      "base_linked": false,
+      "roughness": 0.65,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Shell | porcelain white satin": {
+      "base": "#EEF0F3",
+      "base_linked": false,
+      "roughness": 0.3,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Socket frame | chrome": {
+      "base": "#EEF2F6",
+      "base_linked": false,
+      "roughness": 0.06,
+      "metallic": 1.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Socket frame | dark inner return": {
+      "base": "#11151B",
+      "base_linked": false,
+      "roughness": 0.3,
+      "metallic": 0.6,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Socket inner walls": {
+      "base": "#202630",
+      "base_linked": false,
+      "roughness": 0.34,
+      "metallic": 0.52,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Spot | lens": {
+      "base": "#FFF4DC",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFF4DC",
+      "emission_linked": false,
+      "emission_strength": 2.2
+    },
+    "Table | brushed steel carrier": {
+      "base": "#56616E",
+      "base_linked": false,
+      "roughness": 0.3,
+      "metallic": 0.9,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Table | smoked glass top": {
+      "base": "#6F7C8A",
+      "base_linked": false,
+      "roughness": 0.035,
+      "metallic": 0.0,
+      "transmission": 0.92,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Target bar | dark recess": {
+      "base": "#0A0D11",
+      "base_linked": false,
+      "roughness": 0.35,
+      "metallic": 0.4,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Target C": {
+      "base": "#19232B",
+      "base_linked": false,
+      "roughness": 0.28,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFAE35",
+      "emission_linked": false,
+      "emission_strength": 4.0
+    },
+    "Target L": {
+      "base": "#19232B",
+      "base_linked": false,
+      "roughness": 0.28,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFAE35",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Target R": {
+      "base": "#19232B",
+      "base_linked": false,
+      "roughness": 0.28,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFAE35",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Target_C | diffuser": {
+      "base": "#FFAE35",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFAE35",
+      "emission_linked": false,
+      "emission_strength": 10.0
+    },
+    "Target_L | diffuser": {
+      "base": "#38D6FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#38D6FF",
+      "emission_linked": false,
+      "emission_strength": 6.0
+    },
+    "Target_R | diffuser": {
+      "base": "#38D6FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#38D6FF",
+      "emission_linked": false,
+      "emission_strength": 6.0
+    },
+    "Trace pulse | amber": {
+      "base": "#FFC354",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFC354",
+      "emission_linked": false,
+      "emission_strength": 9.0
+    },
+    "Trace pulse | cyan": {
+      "base": "#35D8FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#35D8FF",
+      "emission_linked": false,
+      "emission_strength": 9.0
+    },
+    "Trace pulse | green": {
+      "base": "#5FFF91",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#5FFF91",
+      "emission_linked": false,
+      "emission_strength": 9.0
+    },
+    "Trace pulse | violet": {
+      "base": "#B07BFF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#B07BFF",
+      "emission_linked": false,
+      "emission_strength": 9.0
+    },
+    "Trace | amber": {
+      "base": "#FFC354",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFC354",
+      "emission_linked": false,
+      "emission_strength": 1.1
+    },
+    "Trace | cyan": {
+      "base": "#35D8FF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#35D8FF",
+      "emission_linked": false,
+      "emission_strength": 1.1
+    },
+    "Trace | green": {
+      "base": "#5FFF91",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#5FFF91",
+      "emission_linked": false,
+      "emission_strength": 1.1
+    },
+    "Trace | violet": {
+      "base": "#B07BFF",
+      "base_linked": false,
+      "roughness": 0.24,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#B07BFF",
+      "emission_linked": false,
+      "emission_strength": 1.1
+    },
+    "Wing cover | rounded edge": {
+      "base": "#EAF6FF",
+      "base_linked": false,
+      "roughness": 0.02,
+      "metallic": 0.0,
+      "transmission": 1.0,
+      "ior": 1.45,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    },
+    "Wing L | v11 print + backlight": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.45,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 1.4
+    },
+    "Wing R | v11 print + backlight": {
+      "base": "#FFFFFF",
+      "base_linked": true,
+      "roughness": 0.45,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": true,
+      "emission_strength": 1.4
+    },
+    "Wings | clear hard-coat optical plastic": {
+      "base": "#F8FCFF",
+      "base_linked": false,
+      "roughness": 0.015,
+      "metallic": 0.0,
+      "transmission": 1.0,
+      "ior": 1.2,
+      "emission_hex": "#FFFFFF",
+      "emission_linked": false,
+      "emission_strength": 0.0
+    }
+  },
+  "traces": [
+    [
+      "cyan",
+      [
+        [
+          -0.86,
+          -0.33
+        ],
+        [
+          -1.02,
+          -0.33
+        ],
+        [
+          -1.065,
+          -0.375
+        ],
+        [
+          -1.065,
+          -0.98
+        ],
+        [
+          -1.03,
+          -1.03
+        ],
+        [
+          -0.98,
+          -1.03
+        ]
+      ],
+      true
+    ],
+    [
+      "cyan",
+      [
+        [
+          -1.03,
+          -1.06
+        ],
+        [
+          -0.93,
+          -1.06
+        ],
+        [
+          -0.89,
+          -1.03
+        ],
+        [
+          -0.62,
+          -1.03
+        ]
+      ],
+      true
+    ],
+    [
+      "violet",
+      [
+        [
+          -0.62,
+          -0.26
+        ],
+        [
+          -0.42,
+          -0.26
+        ],
+        [
+          -0.375,
+          -0.3
+        ],
+        [
+          -0.375,
+          -0.96
+        ],
+        [
+          -0.42,
+          -1.005
+        ],
+        [
+          -0.76,
+          -1.005
+        ]
+      ],
+      true
+    ],
+    [
+      "violet",
+      [
+        [
+          -0.355,
+          -0.46
+        ],
+        [
+          -0.355,
+          -0.86
+        ]
+      ],
+      true
+    ],
+    [
+      "amber",
+      [
+        [
+          0.04,
+          -0.255
+        ],
+        [
+          0.35,
+          -0.255
+        ],
+        [
+          0.39,
+          -0.29
+        ]
+      ],
+      false
+    ],
+    [
+      "amber",
+      [
+        [
+          -0.29,
+          -1.035
+        ],
+        [
+          -0.04,
+          -1.035
+        ],
+        [
+          0.0,
+          -1.005
+        ],
+        [
+          0.22,
+          -1.005
+        ]
+      ],
+      true
+    ],
+    [
+      "amber",
+      [
+        [
+          -0.08,
+          -1.035
+        ],
+        [
+          -0.08,
+          -1.075
+        ],
+        [
+          0.3,
+          -1.075
+        ]
+      ],
+      true
+    ],
+    [
+      "green",
+      [
+        [
+          0.375,
+          -0.37
+        ],
+        [
+          0.375,
+          -0.97
+        ],
+        [
+          0.43,
+          -1.04
+        ],
+        [
+          0.76,
+          -1.04
+        ],
+        [
+          0.8,
+          -1.01
+        ],
+        [
+          0.98,
+          -1.01
+        ]
+      ],
+      true
+    ],
+    [
+      "green",
+      [
+        [
+          0.86,
+          -0.31
+        ],
+        [
+          0.96,
+          -0.31
+        ],
+        [
+          1.065,
+          -0.4
+        ],
+        [
+          1.065,
+          -0.98
+        ]
+      ],
+      true
+    ],
+    [
+      "green",
+      [
+        [
+          0.42,
+          -0.29
+        ],
+        [
+          0.55,
+          -0.29
+        ],
+        [
+          0.58,
+          -0.32
+        ]
+      ],
+      true
+    ]
+  ]
+}

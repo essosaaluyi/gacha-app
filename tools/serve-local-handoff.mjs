@@ -1,4 +1,4 @@
-// From the repository root: node tools/serve-local-handoff.mjs
+// From the repository root: node tools/serve-local-handoff.mjs [port]
 // Each prepared handoff lives in outputs/local-handoff/<name>/.
 import { createReadStream } from "node:fs";
 import { readdir, realpath, stat } from "node:fs/promises";
@@ -7,7 +7,8 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
-const port = 8765;
+const port = Number(process.argv[2] ?? 8765);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid local port.");
 const host = "127.0.0.1";
 const repository = await realpath(fileURLToPath(new URL("../", import.meta.url)));
 const directory = path.join(repository, "outputs", "local-handoff");
@@ -23,6 +24,9 @@ const types = {
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
+  ".csv": "text/csv; charset=utf-8",
+  ".hdr": "application/octet-stream",
+  ".mp4": "video/mp4",
   ".zip": "application/zip",
 };
 
@@ -107,4 +111,7 @@ createServer(async (request, response) => {
     response.writeHead(status).end();
     if (status === 500) console.error(error);
   }
+}).on("error", (error) => {
+  console.error(`Could not open http://${host}:${port}/`, error.message);
+  process.exitCode = 1;
 }).listen(port, host, () => console.log(`http://${host}:${port}/`));
