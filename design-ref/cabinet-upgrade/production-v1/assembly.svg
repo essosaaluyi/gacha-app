@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="930" viewBox="0 0 1520 930" role="img" aria-labelledby="title desc">
+  <title id="title">Destiny Wars Cabinet A assembly and sections</title>
+  <desc id="desc">Conceptual drawings of the tilting table, front-to-back socket axis, wraparound light panel, card reader and DRAW assembly.</desc>
+  <style>
+    text{font-family:Segoe UI,Arial,sans-serif;fill:#eaf1f8}
+    .heading{font-size:30px;font-weight:700}.subhead{font-size:21px;font-weight:700}
+    .label{font-size:17px}.small{font-size:14px;fill:#b8c8d9}
+    .blue{fill:#86e5ff}.amber{fill:#ffca7a}
+    .case{fill:#e1e8ee;stroke:#8b9daf;stroke-width:2}
+    .glass{fill:#3a6c83;stroke:#7dd8f1;stroke-width:2}
+    .body{fill:#344456;stroke:#7c91a5;stroke-width:2}
+    .gold{fill:#d8ba7e;stroke:#f6dda9;stroke-width:2}
+    .line{fill:none;stroke:#94a9bf;stroke-width:1.6}
+    .dashed{fill:none;stroke:#7dc9e5;stroke-width:2;stroke-dasharray:8 7}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L6 3 0 6Z" fill="#94a9bf"/>
+    </marker>
+    <linearGradient id="print" x1="0" x2="1"><stop stop-color="#1c3a8f"/><stop offset="1" stop-color="#166f99"/></linearGradient>
+  </defs>
+  <rect width="1520" height="930" fill="#131b27"/>
+  <text id="header" class="heading" x="32" y="51">DESTINY WARS / CABINET A — ASSEMBLY AND SECTIONS</text>
+  <text class="small" x="33" y="78">Blender production reference • P-numbers match the parts list • illustrative geometry, no manufacturing scale</text>
+
+  <g transform="translate(30,108)">
+    <rect width="712" height="346" rx="14" fill="#1b2736" stroke="#425668"/>
+    <text class="subhead" x="24" y="39">A / LOWER DECK SIDE SECTION</text>
+    <text class="small" x="42" y="88">PLAYER SIDE</text>
+    <text class="small" x="587" y="88">SCREEN SIDE</text>
+    <path class="case" d="M40 260H667V302H40Z"/>
+    <path class="body" d="M116 166H144V263H116Z"/>
+    <path class="dashed" d="M130 180H646"/>
+    <path class="glass" d="M129 166L641 116 644 134 131 184Z"/>
+    <path class="body" d="M225 175L242 226 385 212 412 159Z"/>
+    <path class="body" d="M561 140L585 138 583 165H564Z"/>
+    <path d="M490 261L573 162" stroke="#6f8399" stroke-width="16" fill="none"/>
+    <path d="M538 203L573 162" stroke="#d6e2ed" stroke-width="8" fill="none"/>
+    <circle cx="130" cy="178" r="18" fill="#506779" stroke="#d0deeb" stroke-width="3"/>
+    <circle cx="130" cy="178" r="6" fill="#131b27"/>
+    <circle cx="490" cy="261" r="10" class="body"/>
+    <circle cx="573" cy="162" r="10" class="body"/>
+    <path class="line" d="M72 126H105L121 160" marker-end="url(#arrow)"/>
+    <text class="label" x="30" y="118">P06 shaft</text>
+    <path class="line" d="M344 102L379 138" marker-end="url(#arrow)"/>
+    <text class="label" x="214" y="98">P08–09 moving table</text>
+    <path class="line" d="M627 230H587L546 199" marker-end="url(#arrow)"/>
+    <text class="label" x="551" y="252">P07 struts</text>
+    <text class="label" x="53" y="287" style="fill:#223447">P01 fixed chassis</text>
+    <text class="small" x="27" y="326">Drawn safely separated. Audit combined tilt, flip, impact and the screen edge.</text>
+  </g>
+
+  <g transform="translate(778,108)">
+    <rect width="712" height="346" rx="14" fill="#1b2736" stroke="#425668"/>
+    <text class="subhead" x="24" y="39">B / SOCKET FRAME AND PIVOT</text>
+    <text class="small" x="239" y="81">REAR / TARGET SIDE</text>
+    <path class="body" d="M146 111H482L502 273H121Z"/>
+    <path d="M176 129H449L465 254H157Z" fill="#0d141e" stroke="#9cafc0" stroke-width="3"/>
+    <rect x="281" y="96" width="67" height="13" fill="#ffbf58" stroke="#ffd7a1" rx="4"/>
+    <path class="gold" d="M242 164L374 110 380 198 283 250 235 250Z"/>
+    <path d="M248 168L367 119 372 193 280 243 240 243Z" fill="#604292" stroke="#a993ca"/>
+    <path class="dashed" d="M313 127V255"/>
+    <circle cx="313" cy="131" r="7" fill="#7de2ff" stroke="#173445" stroke-width="2"/>
+    <circle cx="313" cy="254" r="7" fill="#7de2ff" stroke="#173445" stroke-width="2"/>
+    <path d="M151 254H470" stroke="#c1d2e1" stroke-width="4"/>
+    <text class="small" x="243" y="297">FRONT / PLAYER SIDE</text>
+    <path class="line" d="M566 130H525L484 164" marker-end="url(#arrow)"/>
+    <text class="label" x="507" y="115">P10 fixed frame</text>
+    <path class="line" d="M564 191H496L377 173" marker-end="url(#arrow)"/>
+    <text class="label" x="518" y="175">P11 plate + card</text>
+    <path class="line" d="M568 260H436L321 254" marker-end="url(#arrow)"/>
+    <text class="label" x="518" y="244">Y-axis bearing</text>
+    <text class="small" x="27" y="326">Each socket has its own fixed fore–aft axis. The glass has an open cut-out.</text>
+  </g>
+
+  <g transform="translate(30,481)">
+    <rect width="712" height="386" rx="14" fill="#1b2736" stroke="#425668"/>
+    <text class="subhead" x="24" y="39">C / P05 LEFT &amp; RIGHT WRAPAROUND LIGHTBOX</text>
+    <text class="small" x="507" y="79">PLAYER SIDE →</text>
+    <path class="case" d="M69 187 L442 215 Q527 218 549 271V328H69Z"/>
+    <path d="M67 175 L445 205 Q531 209 551 266V321" stroke="#2d3e51" stroke-width="13" fill="none"/>
+    <path d="M67 163 L448 191 Q538 197 562 259V315" stroke="#43caff" stroke-width="9" fill="none"/>
+    <path d="M67 147 L452 176 Q548 182 575 252V311" stroke="url(#print)" stroke-width="11" fill="none"/>
+    <path d="M67 126 L455 154 Q555 160 590 244V306" stroke="#9ce6ff" stroke-width="9" fill="none"/>
+    <path class="line" d="M318 90L378 143" marker-end="url(#arrow)"/>
+    <text class="label" x="72" y="91">1  Clear hard cover</text>
+    <path class="line" d="M266 241L320 167" marker-end="url(#arrow)"/>
+    <text class="label" x="77" y="244" style="fill:#223447">2  Continuous print</text>
+    <path class="line" d="M376 276L390 190" marker-end="url(#arrow)"/>
+    <text class="label" x="77" y="278" style="fill:#223447">3  LED &amp; light guide</text>
+    <text class="label" x="77" y="309" style="fill:#223447">4  Light seal and fixed tray</text>
+    <path class="dashed" d="M619 161V309"/>
+    <text class="small" x="24" y="360">The blue strip and the printed image follow the full curve and run down the front.</text>
+  </g>
+
+  <g transform="translate(778,481)">
+    <rect width="712" height="386" rx="14" fill="#1b2736" stroke="#425668"/>
+    <text class="subhead" x="24" y="39">D / READER AND DRAW OPTICAL STACKS</text>
+    <text class="label" x="41" y="84">P03 READER</text>
+    <text class="label" x="385" y="84">P04 DRAW</text>
+    <path class="glass" d="M40 105H319L309 138H48Z"/>
+    <path d="M49 159H308L301 185H56Z" fill="#2a73a7" stroke="#8ae1ff" stroke-width="2"/>
+    <path class="gold" d="M57 201H300L292 229H65Z"/>
+    <path class="body" d="M65 243H292L283 273H75Z"/>
+    <text class="label" x="68" y="126">Clear cover</text>
+    <text class="label" x="68" y="178">Scan light at edges</text>
+    <text class="label" x="77" y="222" style="fill:#223447">Character card</text>
+    <text class="label" x="84" y="265">Dark receiver</text>
+    <path class="glass" d="M384 105H668L659 138H392Z"/>
+    <path class="case" d="M392 154H659L649 181H402Z"/>
+    <path class="body" d="M402 196H649L639 231H413Z"/>
+    <path class="body" d="M413 246H639L631 273H420Z"/>
+    <text class="label" x="416" y="126">Smoked glass cap</text>
+    <text class="label" x="416" y="175" style="fill:#223447">Silver ring / white legend</text>
+    <text class="label" x="427" y="219">Knurled body / push axis</text>
+    <text class="label" x="429" y="266">Recessed fixed pocket</text>
+    <path class="line" d="M180 283V314" marker-end="url(#arrow)"/>
+    <path class="line" d="M532 283V314" marker-end="url(#arrow)"/>
+    <text class="small" x="24" y="360">Read through the glass. Keep glare on the edges so the original labels stay legible.</text>
+  </g>
+  <text class="small" x="32" y="900">Purple and gold identify the card carrier in the diagram. Cyan denotes optics or axis notation.</text>
+</svg>

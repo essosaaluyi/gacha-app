@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・Claude制作の引き継ぎ用】A筐体のBlender制作仕様と参照一式 ／ Codex
+- オーナー訂正。v11で完成したのは外観の方向。Blender制作はClaudeが担当。新しい基準は `docs/cabinet-a-blender-production.md`。部品表P01〜P14、組立・取扱・整備、軸と可動域、検査、実寸や製造条件の未確定項目を記載。旧仕様の真鍮や緑天板に先祖返りしないようAの白・銀・グラファイトを明示。
+- `docs/cabinet-a-blender-creative-brief.md` にユーザー原文の no anchor bias を引用。承認済みの外観・機能の内側で内部設計、素材と照明、動き・整備性を大胆に探る英語ブリーフ。`docs/cabinet-a-blender-materials.md` に写真7点の出典、樹脂・ガラス・発光・金属の素材と仕上げ、次に参照するファイルを記載。
+- `design-ref/cabinet-upgrade/production-v1/` に、既存試作を保存変更せず撮影した正投影四方向と上面、分解順・断面図、参照写真一覧を追加。筐体の実物写真は存在しないため、正投影はレンダー。背面・内部・実寸は未確定。今回新規の筐体モデルは制作していない。
+- Claudeへ渡す一式は `outputs/cabinet-a-production-v1/destiny-wars-cabinet-a-production-v1.zip`。展開用案内、承認画像、仕様と英語指示、個別画像、出典を含む36ファイル。リポジトリの文書リンクとZIP全ファイルの展開を確認。大判PBR・HDRIは素材一覧から必要に応じて取得。次はClaudeが仕様を起点に構造と質感を制作。外観を大きく変更する案は実装前にオーナーへ画像を示す。先行ローカル作業のためpush保留。
+
 ### 【完了・3D初版の試写】承認済みA筐体の3D化 ／ Codex
 - オーナー承認のv11を別モデル化。編集用は `design-ref/cabinet-upgrade/destiny-wars-cabinet-a.v1.blend`（Blender 5.0、画像同梱、Git管理外）。GLB・正面と斜めの試写・左右消灯の画像・5.6秒の `mechanism-review.mp4` は `outputs/cabinet-upgrade/a-v1/`。白外装、前面へ回り込む左右の硬質透明パネル、読み取りガラス、暗色ガラスのDRAW、天板下の走査光を立体化。青い右パネル用の新規絵は `design-ref/cabinet-upgrade/cabinet-a-right-wing-art.v1.jpg`。
 - 再生成は `node tools/blender/cabinet_a_assets.mjs` の後、Blender 5.0で `-b --factory-startup --python tools/blender/cabinet_a_review.py -- --mode deliver`。部品名は `Table_Tilt_X`、`Table_Impact`、`Socket_{L,C,R}_Flip`、`DRAW_Press`。GLBは24の動きと左右別のLED材質を保持。消灯とターゲット灯の強度はBlenderのタイムラインで試写し、GLB連携時は材質を切り替える。
