@@ -31,7 +31,7 @@ import cab_a_shell as shell  # noqa: E402
 ROOT = HERE.parents[1]
 TEX_DIR = ROOT / "outputs/cabinet-upgrade/a-v1"          # proxy textures (wing art, battle still)
 
-REST_INCLINE = math.radians(13.0)
+REST_INCLINE = math.radians(28.0)      # owner 2026-11-28 test play: +15 deg, the table lay too flat to read
 TILT_RANGE = math.radians(10.0)
 CAM_DIST = 9.0
 # Pass 5 (owner 2026-11-27): the table sits IN FRONT of the screen and sticks out toward the player, the
@@ -50,7 +50,7 @@ OPEN_X, OPEN_Y = 0.216, 0.316
 PLATE_X, PLATE_Y, PLATE_T = 0.208, 0.308, 0.014
 CARD_W, CARD_H = 0.396, 0.596
 FRAME_X, FRAME_Y = 0.286, 0.391
-BASE_TOP = -0.800                                        # top of the fixed floor plate
+BASE_TOP = -1.160                                        # top of the fixed floor plate (2026-11-28: was -0.80; the 28 deg table sweeps to -0.83)
 WING_ART = {s: ROOT / ("outputs/cabinet-a-claude/codex-review-1/wing-%s-v11-print-4096.png" % s) for s in "LR"}
 VARIANTS = {
     "A": "Twin front actuators (visible)",
@@ -250,7 +250,7 @@ def build_side_towers(build, parent, mat):
 TABLE_OUTLINE = [(-TABLE_HALF + .07, TABLE_FRONT), (TABLE_HALF - .07, TABLE_FRONT), (TABLE_HALF, TABLE_FRONT + .07),
                  (TABLE_HALF, TABLE_REAR - .10), (TABLE_HALF - .10, TABLE_REAR), (-TABLE_HALF + .10, TABLE_REAR),
                  (-TABLE_HALF, TABLE_REAR - .10), (-TABLE_HALF, TABLE_FRONT + .07)]
-FRONT_BAR = (-1.20, -0.68)          # world (y, z) of the fixed front cross bar (pass 5)
+FRONT_BAR = (-1.20, -0.955)         # world (y, z) of the fixed front cross bar (pass 5)
 
 
 def table_materials(mat):
@@ -398,8 +398,8 @@ def build_table(build, root, mat, hinge):
         build.cylinder("Table perimeter screw", (x, y, .042), .016, .006, mat["screw"], impact, .002)
     # rear trunnions: table to the hinge shaft
     for x in (-1.12, 1.12):
-        build.box("Trunnion | table to shaft", (x, HINGE_IN_TABLE.y, (HINGE_IN_TABLE.z - .057) / 2 + .01),
-                  (.07, .10, abs(HINGE_IN_TABLE.z) - .05), mat["steel"], impact, .012)
+        build.box("Trunnion | table to shaft", (x, HINGE_IN_TABLE.y - .02, (HINGE_IN_TABLE.z - .057) / 2 + .01),
+                  (.07, .06, abs(HINGE_IN_TABLE.z) - .05), mat["steel"], impact, .012)
         build.cylinder("Trunnion clamp", (x, HINGE_IN_TABLE.y, HINGE_IN_TABLE.z), .05, .07, mat["steel"], impact, .01, "X")
     sockets = [build_socket5(build, impact, mat, i, x, ("ATTACK", "CHANCE", "REPLY")[i]) for i, x in enumerate(BAY_X)]
     cap = build.box("Removable center front retainer", (0, -.972, .041), (.118, .049, .026), mat["steel"], impact, .009)

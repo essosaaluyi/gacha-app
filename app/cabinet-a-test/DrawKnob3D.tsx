@@ -1,0 +1,210 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { backingScale, cameraForCrop, m4, RIG_DIR, type CabinetRig } from "./cabinetRig";
+
+/**
+ * Cabinet A test play: the DRAW handle as a live three.js part (owner 2026-11-28: only the protruding handle
+ * moves, like a real handle). The still has the handle invisible to the camera (its shadow stays); this draws
+ * the handle exported from the same Blender scene (tools/blender/cab_a_web_draw3d.py) through the same game
+ * camera, cropped to the DRAW rect, so it sits exactly where Cycles had it.
+ * - press (pointer, or the button's data-pressed for keys): slides `stroke` down its own axis on a spring
+ * - drag while held: the handle leans toward the pointer about its seat, up to rig.tiltMaxDeg, like a lever
+ * - the game's DRAW button stays the (invisible) hit area; its data-led-state drives the lamp
+ * Renders inside StageLayer (1920x1080 stage px).
+ */
+export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stillVer: string; stage: HTMLElement }) {
+  const [ledOff, setLedOff] = useState(false);
+  const [crop, setCrop] = useState<[number, number, number, number]>([1580, 200, 1900, 500]);
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    if (!canvas) return;
+    let disposed = false;
+    let raf = 0;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
+    const scene = new THREE.Scene();
+    let camera = new THREE.PerspectiveCamera();
+    const pivot = new THREE.Group();
+    pivot.matrixAutoUpdate = false;
+    scene.add(pivot);
+    let rig: CabinetRig | null = null;
+    let seat = new THREE.Matrix4();
+    let led: THREE.MeshStandardMaterial | null = null;
+    let ledOnIntensity = 1;
+
+    // spring state: travel (0..stroke) and lean (radians about the seat's X / Y)
+    const s = { t: 0, vt: 0, ax: 0, vax: 0, ay: 0, vay: 0 };
+    const goal = { t: 0, ax: 0, ay: 0 };
+    let drag: { x: number; y: number } | null = null;
+    let lastTime = 0;
+
+    const size = () => {
+      if (!rig) return;
+      const [x0, y0, x1, y1] = rig.crop;
+      const k = backingScale(stage);
+      renderer.setPixelRatio(1);
+      renderer.setSize(Math.round((x1 - x0) * k), Math.round((y1 - y0) * k), false);
+    };
+    const draw = () => {
+      const r = new THREE.Matrix4().makeRotationX(s.ax).multiply(new THREE.Matrix4().makeRotationY(s.ay));
+      pivot.matrix.copy(seat).multiply(r).multiply(new THREE.Matrix4().makeTranslation(0, 0, -s.t));
+      pivot.matrixWorldNeedsUpdate = true;
+      renderer.render(scene, camera);
+    };
+    const tick = (now: number) => {
+      raf = 0;
+      if (disposed || !rig) return;
+      const dt = Math.min(0.033, lastTime ? (now - lastTime) / 1000 : 0.016);
+      lastTime = now;
+      // a stiff press; a softer lever that overshoots a little when let go
+      const step = (x: "t" | "ax" | "ay", v: "vt" | "vax" | "vay", k: number, c: number) => {
+        s[v] += (k * (goal[x] - s[x]) - c * s[v]) * dt;
+        s[x] += s[v] * dt;
+      };
+      step("t", "vt", 2600, 60);
+      step("ax", "vax", 900, 22);
+      step("ay", "vay", 900, 22);
+      s.t = Math.max(-0.004, Math.min(rig.stroke * 1.04, s.t));
+      draw();
+      const moving = Math.abs(s.vt) + Math.abs(s.vax) + Math.abs(s.vay) > 1e-4 ||
+        Math.abs(goal.t - s.t) + Math.abs(goal.ax - s.ax) + Math.abs(goal.ay - s.ay) > 1e-5;
+      if (moving) raf = requestAnimationFrame(tick);
+      else lastTime = 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+    function btn() { return stage.querySelector<HTMLButtonElement>(".bcab-draw-btn"); }
+    function applyLed() {
+      const b = btn();
+      const off = b?.dataset.ledState === "off" && b?.dataset.pressed !== "true";
+      setLedOff(Boolean(off));
+      if (led && rig) {
+        led.emissive.set(off ? rig.ledOffColor : rig.ledOnColor);
+        led.emissiveIntensity = off ? ledOnIntensity * (rig.ledOffStrength / rig.ledOnStrength) : ledOnIntensity;
+        if (!raf) draw();
+      }
+    }
+    const syncPress = () => {
+      const pressed = btn()?.dataset.pressed === "true";
+      goal.t = pressed && rig ? rig.stroke : 0;
+      if (!pressed && !drag) { goal.ax = 0; goal.ay = 0; }
+      applyLed();
+      kick();
+    };
+
+    (async () => {
+      const [rigJson, gltf, env] = await Promise.all([
+        fetch(`${RIG_DIR}/cabinet-a-draw-rig.${ver}.json`).then((r) => r.json() as Promise<CabinetRig>),
+        new GLTFLoader().loadAsync(`${RIG_DIR}/cabinet-a-draw-knob.${ver}.glb`),
+        new HDRLoader().loadAsync(`${RIG_DIR}/cabinet-a-draw-env.${ver}.hdr`),
+      ]);
+      if (disposed) return;
+      rig = rigJson;
+      setCrop(rig.crop);
+      env.mapping = THREE.EquirectangularReflectionMapping;
+      scene.environment = env;
+      camera = cameraForCrop(rig, rig.crop);
+      // the handle was exported in world space; hang it on a pivot at the seat so it can slide and lean there
+      seat = m4(rig.seatWorld);
+      const local = new THREE.Group();
+      local.matrixAutoUpdate = false;
+      local.matrix.copy(seat).invert();
+      local.add(gltf.scene);
+      pivot.add(local);
+      gltf.scene.traverse((o) => {
+        const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (mat && mat.name === rig!.ledName) { led = mat; ledOnIntensity = mat.emissiveIntensity || 1; }
+      });
+      size();
+      draw();
+      applyLed();
+    })().catch((e) => console.warn("DRAW knob 3D:", e));
+
+    const mo = new MutationObserver(syncPress);
+    const watch = () => {
+      const b = btn();
+      if (b) mo.observe(b, { attributes: true, attributeFilter: ["data-pressed", "data-led-state"] });
+      return b;
+    };
+    let watched = watch();
+    const relink = new MutationObserver(() => {
+      if (!watched || !watched.isConnected) { mo.disconnect(); watched = watch(); syncPress(); }
+    });
+    relink.observe(stage, { childList: true, subtree: true });
+
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest(".bcab-draw-btn")) return;
+      drag = { x: e.clientX, y: e.clientY };
+      goal.t = rig ? rig.stroke : 0;
+      kick();
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag || !rig) return;
+      const k = stage.getBoundingClientRect().width / 1920;
+      const max = (rig.tiltMaxDeg * Math.PI) / 180;
+      let ax = ((e.clientY - drag.y) / k) * 0.0016, ay = ((e.clientX - drag.x) / k) * 0.0016;
+      const m = Math.hypot(ax, ay);
+      if (m > max) { ax *= max / m; ay *= max / m; }
+      goal.ax = ax; goal.ay = ay;
+      kick();
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!drag) return;
+      drag = null;
+      // a press that started on DRAW is a press wherever it is let go (owner 2026-11-28: after leaning the
+      // handle, letting go did nothing). The button only gets its own pointerup / click when released over it.
+      const b = btn();
+      if (b && e.type === "pointerup" && !b.contains(e.target as Node)) {
+        b.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType }));
+        if (!b.disabled) b.click();
+      }
+      goal.ax = 0; goal.ay = 0;
+      goal.t = btn()?.dataset.pressed === "true" && rig ? rig.stroke : 0;
+      kick();
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    const onScale = () => { size(); if (!raf && rig) draw(); };
+    window.addEventListener("cabinet-a:scale", onScale);
+    (window as unknown as { __drawKnob?: unknown }).__drawKnob = { s, goal, draw, get camera() { return camera; }, pivot };
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      mo.disconnect();
+      relink.disconnect();
+      window.removeEventListener("cabinet-a:scale", onScale);
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      renderer.dispose();
+    };
+  }, [canvas, stage, ver]);
+
+  const [x0, y0, x1, y1] = crop;
+  const box = { position: "absolute" as const, left: x0, top: y0, width: x1 - x0, height: y1 - y0, pointerEvents: "none" as const };
+  return (
+    <>
+      {/* the pocket with the lamp off, feathered so no edge of the crop can show */}
+      <div
+        style={{
+          ...box, opacity: ledOff ? 1 : 0, transition: "opacity 120ms linear",
+          background: `url(${RIG_DIR}/cabinet-a-pocket-off.${stillVer}.webp) 0 0 / 100% 100% no-repeat`,
+          WebkitMaskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)",
+          maskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)",
+        }}
+      />
+      <canvas ref={setCanvas} style={box} />
+    </>
+  );
+}

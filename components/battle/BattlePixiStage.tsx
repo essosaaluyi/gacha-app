@@ -271,11 +271,18 @@ type Quad = [
 // card-table-premium-three-bay.webp. Values are in the 1200x500 Pixi plane
 // after the cabinet's 0.82 mount scale. Using the artwork's real corners gives
 // cards the same strong depth foreshortening as the physical table.
-const CABINET_TABLE_SLOT_QUADS: readonly Quad[] = [
+const DEFAULT_CABINET_TABLE_SLOT_QUADS: readonly Quad[] = [
   [222, 156, 404, 156, 373, 292, 183, 292],
   [508, 156, 689, 156, 707, 292, 492, 292],
   [796, 156, 977, 156, 1013, 292, 823, 292],
 ];
+// The bays in use. Normally the defaults above; configureCabinetTableBays() swaps them per mount
+// (development only: /cabinet-a-test fits them to the rendered Cabinet A sockets). Everything below
+// that is derived from the bays is recomputed with them.
+let CABINET_TABLE_SLOT_QUADS: readonly Quad[] = DEFAULT_CABINET_TABLE_SLOT_QUADS;
+// Development only (/cabinet-a-test): the page draws the table cards itself in 3D, so the 2D cards stay
+// clickable but are not drawn, and their reveal frames / exit are announced as battle:cabinet3d-card.
+let CABINET_3D_CARDS = false;
 // --- Table surface plane ----------------------------------------------------
 //
 // The bays are calibrated to the table artwork, so their outer side edges are
@@ -313,19 +320,20 @@ const TABLE_PLANE_NEAR_LEFT_X = -20;
 const TABLE_PLANE_NEAR_RIGHT_X = 1220;
 
 /** Leftmost bay's left edge and rightmost bay's right edge, extended. */
-const TABLE_VANISHING_POINT = intersectLines(
-  CABINET_TABLE_SLOT_QUADS[0][0], CABINET_TABLE_SLOT_QUADS[0][1],
-  CABINET_TABLE_SLOT_QUADS[0][6], CABINET_TABLE_SLOT_QUADS[0][7],
-  CABINET_TABLE_SLOT_QUADS[2][2], CABINET_TABLE_SLOT_QUADS[2][3],
-  CABINET_TABLE_SLOT_QUADS[2][4], CABINET_TABLE_SLOT_QUADS[2][5]
+const computeVanishingPoint = (bays: readonly Quad[]) => intersectLines(
+  bays[0][0], bays[0][1],
+  bays[0][6], bays[0][7],
+  bays[2][2], bays[2][3],
+  bays[2][4], bays[2][5]
 ) ?? { x: 600, y: -1200 };
+let TABLE_VANISHING_POINT = computeVanishingPoint(CABINET_TABLE_SLOT_QUADS);
 
 /**
  * The whole table surface as a quad (TL, TR, BR, BL). The far edge is the near
  * edge scaled toward the vanishing point, so both sides genuinely converge on
  * it and the surface covers the table edge to edge.
  */
-const CABINET_TABLE_SURFACE_QUAD: Quad = (() => {
+const computeSurfaceQuad = (): Quad => {
   const farScale =
     (TABLE_PLANE_TOP_Y - TABLE_VANISHING_POINT.y) /
     (TABLE_PLANE_BOTTOM_Y - TABLE_VANISHING_POINT.y);
@@ -339,7 +347,8 @@ const CABINET_TABLE_SURFACE_QUAD: Quad = (() => {
     TABLE_PLANE_NEAR_RIGHT_X, TABLE_PLANE_BOTTOM_Y,
     TABLE_PLANE_NEAR_LEFT_X, TABLE_PLANE_BOTTOM_Y,
   ];
-})();
+};
+let CABINET_TABLE_SURFACE_QUAD: Quad = computeSurfaceQuad();
 
 /**
  * Maps normalised table space to stage pixels. u runs left to right across the
@@ -378,7 +387,7 @@ function getTableSurfaceUV(x: number, y: number) {
  * card's full footprint on the surface, so traces can escape from any side of
  * it and still belong to its own section.
  */
-const CABINET_TABLE_SECTIONS = CABINET_TABLE_SLOT_QUADS.map((quad) => {
+const computeSections = (bays: readonly Quad[]) => bays.map((quad) => {
   // Quad order is TL, TR, BR, BL.
   const topLeft = getTableSurfaceUV(quad[0], quad[1]);
   const topRight = getTableSurfaceUV(quad[2], quad[3]);
@@ -394,6 +403,7 @@ const CABINET_TABLE_SECTIONS = CABINET_TABLE_SLOT_QUADS.map((quad) => {
     bottomV: bottomLeft.v,
   };
 });
+let CABINET_TABLE_SECTIONS = computeSections(CABINET_TABLE_SLOT_QUADS);
 
 /**
  * How much a circle drawn flat on the table is squashed vertically by the
@@ -407,13 +417,34 @@ const CABINET_TABLE_SECTIONS = CABINET_TABLE_SLOT_QUADS.map((quad) => {
  */
 const CARD_ART_ASPECT = 900 / 600;
 
-const TABLE_SURFACE_FORESHORTEN = (() => {
-  const quad = CABINET_TABLE_SLOT_QUADS[1];
+const computeForeshorten = (bays: readonly Quad[]) => {
+  const quad = bays[1];
   const apparentWidth = ((quad[2] - quad[0]) + (quad[4] - quad[6])) / 2;
   const apparentHeight = quad[5] - quad[3];
 
   return apparentHeight / apparentWidth / CARD_ART_ASPECT;
-})();
+};
+let TABLE_SURFACE_FORESHORTEN = computeForeshorten(CABINET_TABLE_SLOT_QUADS);
+
+/**
+ * Picks the bays for this mount: the defaults, or (development only, on /cabinet-a-test) the
+ * Cabinet A sockets that page publishes as window.__CABINET_SLOT_QUADS__. Recomputes everything
+ * derived from them. Called before the Pixi scene is built, so nothing carries over between pages.
+ */
+function configureCabinetTableBays() {
+  const w = typeof window !== "undefined"
+    ? window as Window & { __CABINET_SLOT_QUADS__?: readonly Quad[]; __CABINET_SLOT_QUADS_IN_USE__?: readonly Quad[] }
+    : undefined;
+  const override = process.env.NODE_ENV !== "production" && w?.location.pathname.startsWith("/cabinet-a-test")
+    ? w.__CABINET_SLOT_QUADS__ : undefined;
+  CABINET_TABLE_SLOT_QUADS = override?.length === 3 ? override : DEFAULT_CABINET_TABLE_SLOT_QUADS;
+  TABLE_VANISHING_POINT = computeVanishingPoint(CABINET_TABLE_SLOT_QUADS);
+  CABINET_TABLE_SURFACE_QUAD = computeSurfaceQuad();
+  CABINET_TABLE_SECTIONS = computeSections(CABINET_TABLE_SLOT_QUADS);
+  TABLE_SURFACE_FORESHORTEN = computeForeshorten(CABINET_TABLE_SLOT_QUADS);
+  if (w) w.__CABINET_SLOT_QUADS_IN_USE__ = CABINET_TABLE_SLOT_QUADS;
+  CABINET_3D_CARDS = Boolean(override?.length === 3 && (w as { __CABINET_3D_CARDS__?: boolean } | undefined)?.__CABINET_3D_CARDS__);
+}
 
 /** Width of the table surface at depth `v`, in stage px. */
 function getTableWidthAtV(v: number) {
@@ -717,6 +748,7 @@ export default function BattlePixiStage({
     let app: Application | null = null;
     let autoPlayTimer: ReturnType<typeof setInterval> | null = null;
     let waitHoldTimer: ReturnType<typeof setTimeout> | null = null;
+    let ejectHoldTimer: ReturnType<typeof setTimeout> | null = null;
     let removeExternalDrawControl: (() => void) | null = null;
     let removeExternalAutoControl: (() => void) | null = null;
     let removeRoundIntroControl: (() => void) | null = null;
@@ -734,6 +766,7 @@ export default function BattlePixiStage({
 
     const init = async () => {
       if (!wrapperRef.current) return;
+      configureCabinetTableBays();
 
       const pixiApp = new Application();
       app = pixiApp;
@@ -744,7 +777,6 @@ export default function BattlePixiStage({
         backgroundAlpha: 0,
         antialias: true,
       });
-    let ejectHoldTimer: ReturnType<typeof setTimeout> | null = null;
 
       if (cancelled || !wrapperRef.current) {
         pixiApp.destroy(true);
@@ -781,7 +813,7 @@ export default function BattlePixiStage({
           scaleX: surface.width / STAGE.WIDTH * 1920 / cabinetBounds.width,
           scaleY: surface.height / STAGE.HEIGHT * 1080 / cabinetBounds.height,
         } : null;
-        window.dispatchEvent(new CustomEvent("battle:cabinet-pile", { detail: { state, setCount, geometry:measuredGeometry, frontImages:currentBattleResult.cards.map(battleSymbolImage), handoff: sizedHandoff, phase: dealPhase, mixStartedAt, ejectStartedAt, ejectEndedAt, ejectClock } }));
+        window.dispatchEvent(new CustomEvent("battle:cabinet-pile", { detail: { state, setCount, geometry:measuredGeometry, frontImages:currentBattleResult.cards.map(battleSymbolImage), targetSlot:currentBattleResult.targetSlot, handoff: sizedHandoff, phase: dealPhase, mixStartedAt, ejectStartedAt, ejectEndedAt, ejectClock } }));
       };
 
       const stage = new Container();
@@ -998,6 +1030,10 @@ export default function BattlePixiStage({
       const DRAW_WAIT_MS = 0;
 
       let lastDrawStartedAt = Number.NEGATIVE_INFINITY;
+      // Cabinet: the pachislot 4.1s wait, measured from one game's cards
+      // leaving the outlet to the next game's (see requestDraw).
+      const CABINET_GAME_WAIT_MS = 4100;
+      let lastEjectAt = Number.NEGATIVE_INFINITY;
       let chanceWaitUntil = Number.NEGATIVE_INFINITY;
       const getChanceWaitRemaining = () =>
         Math.max(
@@ -1026,10 +1062,6 @@ export default function BattlePixiStage({
               handGeneration: number;
               cardPhase: CardPhase;
               cardsAreOut: boolean;
-      // Cabinet: the pachislot 4.1s wait, measured from one game's cards
-      // leaving the outlet to the next game's (see requestDraw).
-      const CABINET_GAME_WAIT_MS = 4100;
-      let lastEjectAt = Number.NEGATIVE_INFINITY;
               cardsReleased: boolean;
               cards: Array<{
                 visible: boolean;
@@ -1360,6 +1392,9 @@ export default function BattlePixiStage({
         // passed straight through and the cards could not be flipped.
         syncCardHitArea(card);
         cardGroup.addChild(card);
+        // /cabinet-a-test draws this card in 3D: keep it (and its hit area) but never draw it. The
+        // reveal code sets alpha freely, so the alpha it renders with is pinned instead.
+        if (CABINET_3D_CARDS) Object.defineProperty(card, "localAlpha", { get: () => 0, set: () => {}, configurable: true });
       });
 
       const holder = new Sprite(holderTexture);
@@ -1434,6 +1469,10 @@ export default function BattlePixiStage({
       // synchronously, so the exit is played by throwaway copies left behind.
       const playCardExit = () => {
         if (!cabinetMode) return;
+        if (CABINET_3D_CARDS) {
+          window.dispatchEvent(new CustomEvent("battle:cabinet3d-card", { detail: { type: "exit" } }));
+          return;
+        }
         drawCards.forEach((card, index) => {
           if (!(card instanceof PerspectiveMesh) || !card.visible) return;
           if (card.parent !== stage) return;
@@ -3562,6 +3601,11 @@ export default function BattlePixiStage({
        */
       const runComboTraceFlash = (intensity = 1, stillAt?: number) => {
         const config = patchConfig.reelMechanics.flash;
+        // /cabinet-a-test: the burst runs along the cabinet's own LED traces instead (TableLights)
+        if (CABINET_3D_CARDS) {
+          window.dispatchEvent(new CustomEvent("battle:cabinet3d-card", { detail: { type: "flash", intensity, holdMs: config.holdMs } }));
+          return;
+        }
         const alive = aliveGuard();
 
         // One seed per trace, spread around each card's whole perimeter so the
@@ -3952,7 +3996,7 @@ export default function BattlePixiStage({
       };
       const startCabinetFloat = (cardIndex: number) => {
         stopHoverFloat(cardIndex);
-        hoverShadows[cardIndex].visible = true;
+        hoverShadows[cardIndex].visible = !CABINET_3D_CARDS;
         if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
         const gen = handGeneration;
         const card = drawCards[cardIndex];
@@ -4214,6 +4258,12 @@ export default function BattlePixiStage({
             // Anything outside the float's own range is not a float (a hand
             // restored from storage, say) and is left alone.
             const hung = hoverTargets[cardIndex].y - card.y, clickedAt = presentationClock.now();
+            const announce = (time: number) => {
+              if (CABINET_3D_CARDS) window.dispatchEvent(new CustomEvent("battle:cabinet3d-card", { detail: {
+                type: "reveal", index: cardIndex, time, image: battleSymbolImage(currentBattleResult.cards[cardIndex]),
+                symbol: currentBattleResult.cards[cardIndex] } }));
+            };
+            announce(0);
             const floatAtClick = hung > 0 && hung <= CABINET_FLOAT.lift + CABINET_FLOAT.swing + 0.5 ? hung : 0;
             // The card is already waiting out in front, so this is only the
             // second half of the old motion: turn, then come down. fromPresent
@@ -4227,8 +4277,9 @@ export default function BattlePixiStage({
                 const up = floatAtClick * (1 - settle * settle * (3 - 2 * settle));
                 const quad = sample.quad.map((value, i) => (i % 2 ? value - up : value)) as Quad;
                 setMeshQuad(card, toLocalQuad(quad, landingOrigin.x, landingOrigin.y, L.CARD_SCALE));
-                hoverShadows[cardIndex].visible = sample.raised > 0.001;
+                hoverShadows[cardIndex].visible = sample.raised > 0.001 && !CABINET_3D_CARDS;
                 hoverShadows[cardIndex].alpha = sample.raised * 0.55;
+                announce(presentationClock.now() - clickedAt);
               },
               onFace: swapFace,
               onComplete: () => { finished = true; revealMotions.delete(cancel); hoverShadows[cardIndex].visible = false; complete(); },
@@ -4291,6 +4342,58 @@ export default function BattlePixiStage({
           }
         });
       };
+      // /cabinet-a-test: the 3D waiting cards stand larger than these proxies, so the page also reports a
+      // click on one of them. Same rule as the proxy: only while that card can be picked.
+      if (CABINET_3D_CARDS) {
+        (window as Window & { __cabinet3dPlace?: (index: number) => void }).__cabinet3dPlace = (index) => {
+          if (cardHitProxies[index]?.eventMode === "static") placeCardFromHover(index);
+        };
+        // The page's 3D table cards are drawn here, in the stage's own order, so whatever the game layers under
+        // the cards stays under them and whatever it puts over them (the Attack icon on a target, cut-ins) stays
+        // over them (owner 2026-11-29: the icon was hidden behind the card). The page hands over a canvas and
+        // the cabinet-px rect it covers; it sits directly above the topmost (undrawn) 2D card each frame.
+        const layer3d = new Sprite(Texture.EMPTY);
+        layer3d.eventMode = "none";
+        stage.addChild(layer3d);
+        let layerRect: { x: number; y: number; w: number; h: number } | null = null;
+        const placeLayer3d = () => {
+          if (!layerRect || layer3d.destroyed) return;
+          const cabinet = wrapperRef.current?.closest(".bcab-air-cabinet")?.getBoundingClientRect();
+          const surface = pixiApp.canvas.getBoundingClientRect();
+          if (!cabinet || !surface.width || !surface.height) return;
+          const toX = (x: number) => ((x * cabinet.width) / 1920 + cabinet.left - surface.left) * STAGE.WIDTH / surface.width;
+          const toY = (y: number) => ((y * cabinet.height) / 1080 + cabinet.top - surface.top) * STAGE.HEIGHT / surface.height;
+          layer3d.x = toX(layerRect.x);
+          layer3d.y = toY(layerRect.y);
+          layer3d.width = toX(layerRect.x + layerRect.w) - layer3d.x;
+          layer3d.height = toY(layerRect.y + layerRect.h) - layer3d.y;
+          const top = drawCards.reduce((hi, card) => (card.parent === stage ? Math.max(hi, stage.getChildIndex(card)) : hi), -1);
+          const want = top >= 0 ? top + 1 : stage.getChildIndex(tablePlane) + 1;
+          const at = stage.getChildIndex(layer3d);
+          if (at !== want && !(top >= 0 && at === top + 1)) {
+            stage.removeChild(layer3d);
+            const top2 = drawCards.reduce((hi, card) => (card.parent === stage ? Math.max(hi, stage.getChildIndex(card)) : hi), -1);
+            stage.addChildAt(layer3d, top2 >= 0 ? top2 + 1 : stage.getChildIndex(tablePlane) + 1);
+          }
+          layer3d.texture.source.update();
+        };
+        pixiApp.ticker.add(placeLayer3d);
+        (window as Window & { __cabinet3dLayer?: unknown }).__cabinet3dLayer = {
+          attach(canvas: HTMLCanvasElement, rect: { x: number; y: number; w: number; h: number }) {
+            layer3d.texture = Texture.from(canvas);
+            layerRect = rect;
+            placeLayer3d();
+          },
+          /** QA: what the stage draws above the 3D layer. */
+          above() {
+            const at = stage.getChildIndex(layer3d);
+            const root = pixiApp.stage.children.map((c) => `root: ${c === stage ? "STAGE" : c.constructor.name} a=${c.alpha} filters=${(c.filters as unknown[] | null)?.length ?? 0} vis=${c.visible}`);
+            return [...root, `stage filters=${(stage.filters as unknown[] | null)?.length ?? 0} a=${stage.alpha} tint=${layer3d.tint} lalpha=${layer3d.alpha} blend=${layer3d.blendMode}`,
+              ...stage.children.slice(at + 1).filter((c) => c.visible && c.alpha > 0)
+                .map((c) => `${c.constructor.name} ${c.label ?? ""} a=${c.alpha.toFixed(2)} blend=${c.blendMode} kids=${c.children.length}`)];
+          },
+        };
+      }
 
       const releaseCardsToTable = () => {
         if (isCardOverviewOpen()) return;
@@ -4517,6 +4620,16 @@ const globalY = cardGroup.y + card.y;
       const requestDraw = () => {
         if(cabinetMode && cardsAreOut && dealPhase==="set") {
           if(presentationBlocked()||dealBusy||!canUseBattleControls())return;
+          // The 4.1s game wait (owner, 2026-11-28): one game's cards leave the
+          // outlet at least CABINET_GAME_WAIT_MS after the last game's did. A
+          // press inside the wait is held, not dropped, and the cards come out
+          // the moment it ends; further presses meanwhile are absorbed.
+          const waitLeft=lastEjectAt+CABINET_GAME_WAIT_MS-performance.now();
+          if(waitLeft>0){
+            if(ejectHoldTimer===null)ejectHoldTimer=setTimeout(()=>{ejectHoldTimer=null;if(!cancelled)requestDraw();},waitLeft);
+            return;
+          }
+          lastEjectAt=performance.now();
           dealBusy=true;dealPhase="dealing";ejectClock=presentationClock.now();ejectStartedAt=performance.now();playSfx("drawCard");
           const root=wrapperRef.current?.closest(".bcab-air-cabinet")?.getBoundingClientRect();
           if(root){const surface=pixiApp.canvas.getBoundingClientRect();
@@ -4545,16 +4658,6 @@ const globalY = cardGroup.y + card.y;
         if (pendingNextRound) {
           preparePendingNextRound();
           queuedDrawAfterRoundIntro = true;
-          // The 4.1s game wait (owner, 2026-11-28): one game's cards leave the
-          // outlet at least CABINET_GAME_WAIT_MS after the last game's did. A
-          // press inside the wait is held, not dropped, and the cards come out
-          // the moment it ends; further presses meanwhile are absorbed.
-          const waitLeft=lastEjectAt+CABINET_GAME_WAIT_MS-performance.now();
-          if(waitLeft>0){
-            if(ejectHoldTimer===null)ejectHoldTimer=setTimeout(()=>{ejectHoldTimer=null;if(!cancelled)requestDraw();},waitLeft);
-            return;
-          }
-          lastEjectAt=performance.now();
           showCurrentRoundInsert();
           return;
         }
@@ -4872,6 +4975,10 @@ const globalY = cardGroup.y + card.y;
         clearTimeout(waitHoldTimer);
         waitHoldTimer = null;
       }
+      if (ejectHoldTimer) {
+        clearTimeout(ejectHoldTimer);
+        ejectHoldTimer = null;
+      }
 
 
       removeExternalDrawControl?.();
@@ -4899,10 +5006,6 @@ const globalY = cardGroup.y + card.y;
         }
 
         app = null;
-      }
-      if (ejectHoldTimer) {
-        clearTimeout(ejectHoldTimer);
-        ejectHoldTimer = null;
       }
     };
   }, []);

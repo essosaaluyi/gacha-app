@@ -287,7 +287,7 @@ def build_reader(build, fascia, M, rd, rd_out):
     g = build.empty("Reader", fascia)
     ring(build, "Reader frame | polished silver", rrect(*rd_out, .05), rrect(*rd, .04), -.004, .044, M["silver"], g, .012)
     # pass 2 (v11): the column inside the silver frame is the white shell, not a black bay
-    slot = px_box(179, 628, 150, 10)
+    slot = px_box(179, 628, 176, 12)          # test play 2026-11-28: wider than a card (0.396 = 158 px) so one can come out
     # Codex review 3 (P03): the outlet is a real opening through the bay into a short black guide, so a card
     # can come out of it (it was a black slab on the face)
     slab(build, "Reader bay | porcelain", [rrect(*rd, .04), rrect(*grow(slot, .003), L(5))], -.06, -.01, M["white"], g, .004)
@@ -303,7 +303,7 @@ def build_reader(build, fascia, M, rd, rd_out):
     ring(build, "Card outlet lip", rrect(*grow(slot, .009), L(7)), rrect(*grow(slot, .003), L(5)), -.012, .012, M["silver"], g, .003)
     g["card_outlet_opening"] = "%.4f x %.4f, depth .17 to the guide back" % (slot[1] - slot[0] + .006, slot[3] - slot[2] + .006)
     # card window: silver/edge-lit frame, card, clear cover (reflections kept to the edges by the light rig)
-    win = px_box(179, 360, 220, 384)
+    win = px_box(179, 360, 232, 342)                # test play 2026-11-28: the game card is 220x330 (2:3)
     card = grow(win, -.014)                          # v11: the card fills its holder
     ring(build, "Card window frame | silver", rrect(*grow(win, .022), .04), rrect(*grow(win, .006), .028), -.01, .036, M["chrome"], g, .012)
     ring(build, "Card window frame | black", rrect(*grow(win, .006), .028), rrect(*win, .024), -.01, .026, M["panel"], g, .004)
