@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【完了・オーナー確認待ち】味方の召喚リビール・R4攻撃・Vigilante背面待機 ／ Codex ／ 2026-11-28
+- `BattleSpawnScene.tsx` と `AllyPresentation.module.css`。R1など待機ループへ直接入る味方の画像にEnemy1と同じ1.8秒のキー（0.30始動、白シルエット・グロー、元の色へ復帰）。既存の待機位置／サイズ、個別に有効化した召喚、敵の進行は従来の経路。
+- `fatalAttackCutStore.ts`。R4のフェイタルエイジ1・2回目を `public/videos/battle-assets/fatal-attack/r4a1.v1.mp4`（5.38秒）、`r4a2.v1.mp4`（6.72秒）へ登録。H.264/AACをそのまま使用し、先頭へ再生索引を移した。
+- SR3 Vigilanteは 8330 の背面待機に更新。`public/images/battle-characters/vigilante/idle.v2/` は576×864・透過WebP・24fps・89枚。元の24fps換算17〜105フレームを使い、境界の動きが小さい約3.7秒に調整。
+- 確認：正規mainの既存プレビューでR1の召喚確認→白い発光→拡大→通常色、SR3の連番切替、R4のDRAW1/2の本編動画再生。動画2本を全編デコード、型チェック成功、Lintは既存の画像警告6。既存セッションテスト14通過／3件不一致（W RATEとラウンド進行、11/23記録と同じ）。Safari実機は未確認。ローカルコミットのみ。
+- 確認用は `/battle?start=summon&ally=R1&enemy=1`、`/battle?start=fatal&ally=R4&enemy=1`、`/r1-position-workstation?character=SR3`。証跡は `outputs/ally-reveal-r4-sr3/`。
+
 ### 【完了・オーナー確認待ち・未コミット】A筐体 外装修正8（Codex レビュー4 の修正順 1〜3） ／ Claude ／ 2026-11-28 ／ ブランチ main
 - Codex のレビュー：`http://127.0.0.1:8766/cabinet-a-draw-review/`（cabinet-a-codex-review-4.md）。変更したファイル：`tools/blender/cab_a_shell.py`、`cab_a_draw.py`、`cab_a_look2.py`。
 - 1：傾きを 30° にした（`DRAW_LEAN_DEG`）。1.08 倍、座 (1740,398,−0.095)、左振り 9.5°、ストローク 0.025 は ext7 のまま。床の穴の中心は、上向きの傾きと左振りの両方を入れた軸と床面の交点で計算するようにした。
@@ -1922,6 +1929,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**味方リビール・R4攻撃・SR3待機（2026-11-28、Codex）:** 通常のバトル表示に反映済み。R1の実召喚、SR3連番、R4のDRAW1/2を正規プレビューで確認。新規素材パスと未確認事項は先頭の記録。
 
 **P04 DRAW ext6・ext7レビュー（2026-11-28、Codex）:** `docs/cabinet-a-codex-review-4.md`。倍率と座はext7、上向き30°を候補。窪みの寸法は維持。押下干渉を再検証済み。Claudeは角の反射から仕上げ、採用後にP04を改訂。
 

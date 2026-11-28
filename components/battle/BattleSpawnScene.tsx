@@ -194,6 +194,9 @@ const vigilanteTimeline = {
   idle: { startMs: 7600, endMs: 7600 },
 } satisfies RevealPreset["timeline"];
 
+const vigilanteIdleFrameSrc = (index: number) =>
+  `/images/battle-characters/vigilante/idle.v2/${index.toString().padStart(4, "0")}.webp`;
+
 const thunderDragonLayers = {
   cardBack: { x: 142, y: 290, scale: 1, opacity: 1, visible: true },
   cardFront: { x: 142, y: 290, scale: 1, opacity: 0.62, visible: true },
@@ -818,13 +821,12 @@ const revealPresets = {
     name: "Vigilante",
     storageKey: "vigilante-layer-workstation-timeline-v9",
     cardImage: "/images/cards/player/SR3/card.v2.webp",
-    // 2026-11-22: the owner-approved back-view still replaces the old idle
-    // sequence until the new idle animation is made from it.
+    // The back-view loop is framed in the same 2:3 canvas as the approved still.
     characterFrameWidth: 1248,
     standFrameCount: 1,
-    idleFrameCount: 1,
+    idleFrameCount: 89,
     standFrameMs: 40,
-    idleFrameMs: 40,
+    idleFrameMs: 1000 / 24,
     standStartFrame: 0,
     idleStartFrame: 0,
     standTransformOrigin: "50% 50%",
@@ -832,8 +834,8 @@ const revealPresets = {
     durationMs: 7600,
     timeline: vigilanteTimeline,
     layers: vigilanteLayers,
-    standFrameSrc: () => "/images/battle-characters/vigilante/still.v1.webp",
-    idleFrameSrc: () => "/images/battle-characters/vigilante/still.v1.webp",
+    standFrameSrc: () => vigilanteIdleFrameSrc(0),
+    idleFrameSrc: vigilanteIdleFrameSrc,
   },
   nightCrawler: {
     id: "night-crawler",
@@ -1127,15 +1129,15 @@ function getPresetStyle(preset: RevealPreset): SpawnStyle {
 }
 
 // Characters whose old stand-up frames no longer match their idle loop. They
-// keep the whole summon (card flip, light, particles, burst) and simply
-// appear in the idle loop at the moment the stand-up used to begin.
+// keep the card reveal and materialize directly into the matching idle loop.
 const isIdleOnlyPreset = (preset: RevealPreset) =>
   preset.id === revealPresets.redTornDragon.id ||
   preset.id === revealPresets.bloodMan.id ||
   preset.id === revealPresets.greenScaleDragon.id ||
   preset.id === revealPresets.r1TripletsBabyDragon.id ||
   preset.id === revealPresets.dragonRaider.id ||
-  preset.id === revealPresets.youngKnight.id;
+  preset.id === revealPresets.youngKnight.id ||
+  preset.id === revealPresets.vigilante.id;
 
 function CharacterSequence({
   name,
@@ -1143,6 +1145,7 @@ function CharacterSequence({
   persistent = false,
   onInspect,
   summoning = false,
+  player = false,
   summonCardImage,
 }: {
   name: string;
@@ -1151,6 +1154,7 @@ function CharacterSequence({
   onInspect?: (origin: HTMLElement) => void;
   /** The ally's summon is running: show the card and light behind/around it, and a white silhouette. */
   summoning?: boolean;
+  player?: boolean;
   /** The card the ally is summoned from (the battle's own card art). */
   summonCardImage?: string;
 }) {
@@ -1227,6 +1231,9 @@ function CharacterSequence({
     phase === "idle"
       ? preset.idleFrameSrc(frameIndex)
       : preset.standFrameSrc(frameIndex);
+  // The legacy stand slot already animates. Idle-only allies use the enemy's
+  // silhouette keyframes on the image while their slot retains its placement.
+  const materializing = player && idleOnly && !persistent && phase === "idle";
 
   return (
     <div
@@ -1265,10 +1272,17 @@ function CharacterSequence({
         />
       ) : (
         <img
-          className="battle-spawn-character"
+          className={`battle-spawn-character${materializing ? ` ${allyStyles.idleReveal}` : ""}`}
           src={frame}
           alt=""
-          style={{ filter: "none", imageRendering: "auto" }}
+          style={{
+            filter: "none",
+            imageRendering: "auto",
+            ...(materializing && {
+              "--idle-reveal-keyframes": "enemyEmerge",
+              "--ally-idle-scale": 1,
+            }),
+          } as CSSProperties}
         />
       )}
       {summoning && !preset.sequenceVideo && (
@@ -1494,7 +1508,7 @@ function SpawnActor({
       </>}
       <div className="battle-spawn-character-shadow" />
 
-      <CharacterSequence name={name} preset={preset} persistent={persistent} onInspect={onInspect} summoning={animateSummon} summonCardImage={cardImage} />
+      <CharacterSequence name={name} preset={preset} persistent={persistent} onInspect={onInspect} summoning={animateSummon} player={side === "player"} summonCardImage={cardImage} />
     </div>
   );
 }
@@ -1539,7 +1553,7 @@ function FighterPresentation({
   const [placement, setPlacement] = useState(() => readAllyPresentation(character, side));
   // The ally summon (card behind, white silhouette, light) runs whenever the workstation's
   // "use the shared summon in battle" box is ticked for that ally (R4 by default). Otherwise the
-  // reveal below plays its card and light and the idle-only allies drop straight into their loop.
+  // reveal below plays its card and light and materializes idle-only allies into their loop.
   const customSummon = side === "player" && placement?.summonEnabled === true;
   const duration = customSummon ? placement.summonMs : preset.durationMs;
 

@@ -5,6 +5,11 @@
   transform-origin: 50% 82%;
 }
 
+.actor .idleReveal:global(.battle-spawn-character) {
+  transform-origin: 50% 82%;
+  animation: var(--idle-reveal-keyframes) 1800ms linear 100ms both;
+}
+
 /* Ally summon (owner, 2026-11-22). Over --ally-summon-time:
    0–24%  the card appears behind where the character will stand and turns face up
    24–60% the character grows out of it as a pure-white silhouette, light and starburst peak
@@ -157,6 +162,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .actor .idleReveal:global(.battle-spawn-character) { animation: none; }
   .actor[data-ally-summoning] :global(.battle-spawn-character) { animation: none; }
   .summonWhite, .summonFx { display: none; }
 }
