@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・Claude反映待ち】P04 DRAW ext6・ext7 の組み込み確認 ／ Codex ／ 2026-11-28
+- `docs/cabinet-a-codex-review-4.md` に判定、素材調整、修正順。倍率1.08、座(1740,398,−0.095)、左振り9.5°、ストローク0.025を維持。32°は機構合格、外観は30°を第一案。窪み・AUTO・ログの寸法位置を保持し、下側の斜面と暗い外縁を最初に仕上げる。
+- Blender 5.3でext6、ext7 32°、同じ座の30°を各113姿勢検査し、23固定対20可動の面の交差0。銀環の投影、点灯・消灯、31コマの押下・復帰を確認。実機、公差、Web実装は未確認。筐体全体の監査はClaudeの記録を参照。
+- 次はClaudeが30°で窪み、銀環、黒い菱目、ガラス、ログ反射を仕上げる。採用後に取付・断面・部品表・G3/M4の該当項目を更新。読込み元 `spec.json` に倍率を二重適用しない。
+- ローカル資料は `http://127.0.0.1:8766/cabinet-a-draw-review/`。本記録とレビューをローカルコミットし、先行作業を含むpushは保留。
+
 ### 【完了・Claude制作待ち】A筐体 P04 DRAWボタンの作り直し用資料 ／ Codex ／ 2026-11-28
 - 目次は `design-ref/cabinet-upgrade/production-v2/P04/draw-detail-v1/README.md`。添付と現行ext5、P04の寸法案、固定窪み・光学層の断面SVG/PNG、11部品の正面・斜め・裏、点灯・消灯・押し切り、分解、出典。専用の図・撮影ツールを追加。
 - 制作案はガラスφ0.338、溝つき銀環φ0.452、白い別部品のDRAW、側面LED＋導光環、指掛け帯だけ菱目、下側は滑らかな黒樹脂、固定窪みは八面。既存座・24°・ストローク0.025を使用。寸法はCG。文字と内部の実物仕様は未確認。
@@ -1176,6 +1182,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**P04 DRAW ext6・ext7レビュー（2026-11-28、Codex）:** `docs/cabinet-a-codex-review-4.md`。倍率と座はext7、上向き30°を候補。窪みの寸法は維持。押下干渉を再検証済み。Claudeは角の反射から仕上げ、採用後にP04を改訂。
 
 **P04 DRAW詳細資料（2026-11-28、Codex）:** `design-ref/cabinet-upgrade/production-v2/P04/draw-detail-v1/README.md` に添付基準の寸法案と11部品の撮影。Claudeの次作業はDRAWのみ。この資料の単体検査と筐体組付け検査は別。
 
