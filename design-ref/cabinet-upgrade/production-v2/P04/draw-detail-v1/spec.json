@@ -1,0 +1,48 @@
+{
+  "units": "CG units; 400 px/u only on the original display reference plane",
+  "axes": "Fascia X right, Y up, Z outward. Button local Z along the press axis; Z=0 at the resting silver crown.",
+  "mount": {
+    "legacySeat": [1740, 386, -0.120],
+    "legacyArtworkPx": true,
+    "crownFromSeat": 0.386,
+    "parentScaleExt5": 0.98222,
+    "leanDeg": 24,
+    "travel": 0.025,
+    "restStop": 0,
+    "mechanicalReserve": 0.003,
+    "pocketFasciaCenterPx": [1740, 362],
+    "pocketInnerCenterOffsetY": 0.025,
+    "pocketOuter": [0.590, 0.645, 0.100],
+    "pocketInner": [0.490, 0.515],
+    "pocketOuterCornerCut": 0.100,
+    "pocketInnerCornerCut": 0.075,
+    "pocketEdgeRadius": 0.0018
+  },
+  "parts": [
+    {"id":"D01","name":"Glass lens","motion":"moving","material":"glass","profile":[[0,-0.019],[0.167,-0.019],[0.169,-0.017],[0.169,-0.011],[0.167,-0.009],[0,-0.009]]},
+    {"id":"D02","name":"Turned silver crown","motion":"moving","material":"silver","profile":[[0.171,-0.032],[0.171,-0.014],[0.173,-0.008],[0.180,-0.0035],[0.189,0],[0.200,0],[0.204,-0.0006],[0.205,-0.0040],[0.208,-0.0040],[0.210,-0.0012],[0.217,-0.0025],[0.222,-0.007],[0.226,-0.013],[0.226,-0.022],[0.222,-0.032],[0.212,-0.040],[0.198,-0.040],[0.194,-0.032]]},
+    {"id":"D03","name":"DRAW legend","motion":"moving","material":"letters","width":0.209,"height":0.054,"z":[-0.031,-0.028]},
+    {"id":"D04","name":"Concentric dial and baffle","motion":"moving","material":"dial","profile":[[0,-0.050],[0.164,-0.050],[0.164,-0.040],[0.162,-0.035],[0,-0.035]],"radii":[0.045,0.075,0.105,0.126,0.146],"grooveWidth":0.0012},
+    {"id":"D05","name":"Light guide and diffuser","motion":"moving","material":"guide","profile":[[0.1648,-0.037],[0.1708,-0.037],[0.1708,-0.024],[0.1697,-0.021],[0.1655,-0.021],[0.1648,-0.024]],"emittingBand":[0.1658,0.1695,-0.0208]},
+    {"id":"D06","name":"LED carrier and emitters","motion":"moving","material":"pcb","profile":[[0.137,-0.057],[0.175,-0.057],[0.175,-0.052],[0.137,-0.052]],"ledCount":16,"ledRadius":0.168,"ledSize":[0.007,0.004,0.002]},
+    {"id":"D07","name":"Finger grip band","motion":"moving","material":"grip","profile":[[0.190,-0.143],[0.207,-0.143],[0.212,-0.134],[0.212,-0.056],[0.209,-0.042],[0.207,-0.041],[0.190,-0.041]],"knurlZ":[-0.127,-0.063],"knurlCount":128,"knurlRows":10,"knurlRelief":0.00115},
+    {"id":"D08","name":"Smooth lower skirt","motion":"moving","material":"skirt","profile":[[0.167,-0.213],[0.179,-0.213],[0.193,-0.206],[0.203,-0.188],[0.205,-0.151],[0.202,-0.144],[0.183,-0.144],[0.174,-0.156]]},
+    {"id":"D09","name":"Keyed plunger and return","motion":"mixed","material":"plunger","profile":[[0,-0.357],[0.070,-0.357],[0.086,-0.343],[0.087,-0.214],[0.094,-0.204],[0,-0.204]],"boreR":0.091,"housingR":0.116,"housingZ":[-0.350,-0.239],"dustShroud":[[0.122,-0.356],[0.133,-0.356],[0.144,-0.333],[0.155,-0.278],[0.161,-0.223],[0.153,-0.222],[0.122,-0.306]]},
+    {"id":"D10","name":"Faceted recessed surround","motion":"fixed","material":"pocket"},
+    {"id":"D11","name":"Retainer and seal","motion":"moving","material":"seal","profile":[[0.1625,-0.021],[0.1650,-0.021],[0.1650,-0.019],[0.1625,-0.019]]}
+  ],
+  "materials": {
+    "glass":["#E8F1F5",0,0.022,1,1.50,0],
+    "silver":["#DCE3E8",1,0.105,0,1.50,0],
+    "letters":["#EDF2F4",0,0.28,0,1.47,0],
+    "dial":["#1C292C",0.65,0.29,0,1.5,0],
+    "guide":["#156474",0,0.23,0.34,1.49,0],
+    "pcb":["#193330",0.12,0.53,0,1.50,0],
+    "grip":["#25292C",0,0.33,0,1.54,0],
+    "skirt":["#111416",0,0.21,0,1.54,0],
+    "plunger":["#77848C",0.68,0.23,0,1.5,0],
+    "pocket":["#656D75",0.86,0.29,0,1.5,0],
+    "seal":["#0C1214",0,0.61,0,1.45,0]
+  },
+  "illumination": {"color":"#6FE6FF","onStrength":2.3,"offStrength":0,"ledCount":16}
+}

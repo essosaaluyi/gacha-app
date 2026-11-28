@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・Claude制作待ち】A筐体 P04 DRAWボタンの作り直し用資料 ／ Codex ／ 2026-11-28
+- 目次は `design-ref/cabinet-upgrade/production-v2/P04/draw-detail-v1/README.md`。添付と現行ext5、P04の寸法案、固定窪み・光学層の断面SVG/PNG、11部品の正面・斜め・裏、点灯・消灯・押し切り、分解、出典。専用の図・撮影ツールを追加。
+- 制作案はガラスφ0.338、溝つき銀環φ0.452、白い別部品のDRAW、側面LED＋導光環、指掛け帯だけ菱目、下側は滑らかな黒樹脂、固定窪みは八面。既存座・24°・ストローク0.025を使用。寸法はCG。文字と内部の実物仕様は未確認。
+- 検査：単体の固定対可動の基礎メッシュは移動0／.0125／.025／.028で面交差0。現行筐体に組んだ逃げ、ばね、締結、製造公差は未確認。ローカル目次の22リンクとZIPを検証。メーカー原本PDF（EAO、ELESA）はZIPのvendorに収録、SCHURTER／導光メーカーは出典リンク。
+- 渡し方は `http://127.0.0.1:8766/cabinet-a-draw-detail/` または `outputs/local-handoff/cabinet-a-draw-detail/draw-p04-detail-v1.zip`。次はClaudeがDRAWだけ組み替え、現行ゲーム画角・点灯消灯・押下の検証。先行作業を含めないようpushは保留。
+
 ### 【完了・オーナー確認済み 2026-11-28】味方フェイタルモードの演出3点（ムービーが進まない・2カット目の黒・子役カットイン） ／ Claude ／ 2026-11-23 ／ ブランチ main
 - 1（ムービーが次に進まない）：原因は、味方フェイタル中に敵フェイタルの突入が起こり得たこと。敵の導火線は味方フェイタル中は減らないが、0 のまま味方フェイタルに入ると最初の Empty（50%）で敵の窓が開き、その手の評価が止まって味方の手番が減らなかった。次の DRAW が同じ手番と判断され、ムービーが進まなかった。`BattlePixiStage.tsx` の突入条件に `!isFatalModeActive()` を追加（シミュレーターは元からこの前提）。
 - 2（2カット目の前の黒）：次のカットの `<video>` が黒い下地の上に新しく出て、最初の絵が出るまで黒が見えていた。前のカットを止めた状態で残し、次のカットの最初の絵が描かれてから入れ替えるようにした（`FatalAttackCut.tsx`・`FatalMovieFrame.tsx`・`FatalAttackCut.module.css`・`fatalAttackCutStore.ts`）。前のカットの再生失敗が、次のカットを消してしまう不具合も直した。
@@ -1170,6 +1176,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**P04 DRAW詳細資料（2026-11-28、Codex）:** `design-ref/cabinet-upgrade/production-v2/P04/draw-detail-v1/README.md` に添付基準の寸法案と11部品の撮影。Claudeの次作業はDRAWのみ。この資料の単体検査と筐体組付け検査は別。
 
 **A筐体 外装修正3（2026-11-27、Codex）:** 最新の判定と修正順は `docs/cabinet-a-codex-review-3.md`。表示部の固定支持と左右曲面、横棒の軸穴、DRAWと読取器を重点修正。採用後にproduction-v2を改訂。撮影01〜18とBlender 5.3の静止再計測を確認済み。承認事項と動作の未確認範囲は報告に記載。
 
