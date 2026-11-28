@@ -744,6 +744,7 @@ export default function BattlePixiStage({
         backgroundAlpha: 0,
         antialias: true,
       });
+    let ejectHoldTimer: ReturnType<typeof setTimeout> | null = null;
 
       if (cancelled || !wrapperRef.current) {
         pixiApp.destroy(true);
@@ -1025,6 +1026,10 @@ export default function BattlePixiStage({
               handGeneration: number;
               cardPhase: CardPhase;
               cardsAreOut: boolean;
+      // Cabinet: the pachislot 4.1s wait, measured from one game's cards
+      // leaving the outlet to the next game's (see requestDraw).
+      const CABINET_GAME_WAIT_MS = 4100;
+      let lastEjectAt = Number.NEGATIVE_INFINITY;
               cardsReleased: boolean;
               cards: Array<{
                 visible: boolean;
@@ -4540,6 +4545,16 @@ const globalY = cardGroup.y + card.y;
         if (pendingNextRound) {
           preparePendingNextRound();
           queuedDrawAfterRoundIntro = true;
+          // The 4.1s game wait (owner, 2026-11-28): one game's cards leave the
+          // outlet at least CABINET_GAME_WAIT_MS after the last game's did. A
+          // press inside the wait is held, not dropped, and the cards come out
+          // the moment it ends; further presses meanwhile are absorbed.
+          const waitLeft=lastEjectAt+CABINET_GAME_WAIT_MS-performance.now();
+          if(waitLeft>0){
+            if(ejectHoldTimer===null)ejectHoldTimer=setTimeout(()=>{ejectHoldTimer=null;if(!cancelled)requestDraw();},waitLeft);
+            return;
+          }
+          lastEjectAt=performance.now();
           showCurrentRoundInsert();
           return;
         }
@@ -4884,6 +4899,10 @@ const globalY = cardGroup.y + card.y;
         }
 
         app = null;
+      }
+      if (ejectHoldTimer) {
+        clearTimeout(ejectHoldTimer);
+        ejectHoldTimer = null;
       }
     };
   }, []);
