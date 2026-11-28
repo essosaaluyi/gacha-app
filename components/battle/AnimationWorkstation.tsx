@@ -479,22 +479,22 @@ const workstationPresets: Record<string, WorkstationPreset> = {
     idleLabel: "SSR1 unused idle",
     shadowLabel: "SSR1 shadow",
     storageKey: "thunder-dragon-layer-workstation-timeline-v4",
-    standFrameCount: 67,
-    idleFrameCount: 67,
-    standFrameMs: 40,
-    idleFrameMs: 40,
-    standStartFrame: 7,
+    standFrameCount: 100,
+    idleFrameCount: 100,
+    standFrameMs: 50,
+    idleFrameMs: 50,
+    standStartFrame: 0,
     idleStartFrame: 0,
     standTransformOrigin: "48.11% 48.68%",
     idleTransformOrigin: "48.11% 48.68%",
     standFrameSrc: (frame: number) =>
-      `/images/battle-characters/thunder-dragon/idle/${frame
+      `/images/battle-characters/thunder-dragon/idle.v2/${frame
         .toString()
-        .padStart(3, "0")}.png`,
+        .padStart(4, "0")}.webp`,
     idleFrameSrc: (frame: number) =>
-      `/images/battle-characters/thunder-dragon/idle/${frame
+      `/images/battle-characters/thunder-dragon/idle.v2/${frame
         .toString()
-        .padStart(3, "0")}.png`,
+        .padStart(4, "0")}.webp`,
     defaultLayers: thunderDragonDefaultLayers,
     defaultTimeline: {
       cardBack: { startMs: 0, endMs: 1700 },

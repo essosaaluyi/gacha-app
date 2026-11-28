@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・コミット済み（オーナー許可）・ゲーム内未確認】SR1 攻撃動画・SSR1 待機アニメの組み込み ／ Claude ／ 2026-11-29 ／ ブランチ：main
+- SR1（Necro Runner）のフェイタル 1・2 回目：`public/videos/battle-assets/fatal-attack/sr1a1.v1.mp4`（6.38 秒）・`sr1a2.v1.mp4`（7.29 秒）。オーナー原本（H.264/AAC 1280×720 24fps）をそのまま、再生索引を先頭へ（R4 と同じ）。`lib/battle-pixi/state/fatalAttackCutStore.ts` に `SR1` を登録。
+- SSR1（Thunder Dragon）の待機：オーナーの 5 秒ループ（100 枚・20fps）を `public/images/battle-characters/thunder-dragon/idle.v2/0000〜0099.webp`（1280×720 透過 WebP、品質 82、計 7.8MB）に。左上の「AI」透かしは消した。キャンバスは旧 PNG と同じ大きさ前提で、`characterFrameWidth` 1112・原点・レイヤー位置は据え置き、枚数 100・50ms/枚・開始コマ 0 に変更（`BattleSpawnScene.tsx` の thunderDragon、`AnimationWorkstation.tsx` の同プリセット）。旧 `thunder-dragon/idle/`（PNG 67 枚）は `D:\archive\gacha-app\public\images\battle-characters\thunder-dragon\idle` へ移動。
+- 確認：動画 2 本を全編デコード、WebP の最終コマを目視（透過・透かしなし）、`tsc` エラーなし。
+- 未確認：:3000 の共有プレビューが起動しておらず（この環境から起動不可）、ゲーム内での再生・SSR1 の大きさ／位置は未確認。旧フレームの寸法は見られなかったので、大きさがずれていたら `/r1-position-workstation?character=SSR1` か `characterFrameWidth` で調整。Safari 実機も未確認。確認用：`/battle?start=fatal&ally=SR1&enemy=1`、`/battle?start=summon&ally=SSR1&enemy=1`。
+
 ### 【完了・オーナー確認待ち・未コミット】A筐体テストプレイ：バグ 3 件の再現と修正（カードの拡大・色が薄い・下パネが透ける） ／ Claude ／ 2026-11-29 ／ ブランチ：main
 - カードが大きく拡大（再現：遊んでいる途中でウィンドウの大きさを変えると発生）：ゲームに渡す台のキャンバスを、画面の大きさに合わせて作り直していたため、ゲーム側の画像が古い大きさのまま引き伸ばされた。台のキャンバスは固定の大きさ（ステージ px の 1.5 倍）にし、ゲームは表示の大きさだけ合わせる（`CardDeal3D.tsx` の `TABLE_LAYER_SCALE`）。
 - カードの色が薄い（実測：#141414 の単色が #363636 に）：照明つきの材質は、自分の反射の強さの設定に関係なく、シーン全体のスタジオの映り込みを全部のカードに足していた（three.js の仕様：envMapIntensity は material.envMap にしか効かない）。カードは照明なし（MeshBasicMaterial、トーンマップなし）で、絵の色をそのまま出す。元の絵と並べて同じ黒さであることを確認。ゲームへの受け渡し自体は色を変えない（色見本を並べて確認）。

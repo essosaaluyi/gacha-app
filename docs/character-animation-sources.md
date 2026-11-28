@@ -363,7 +363,7 @@ Card artwork replacement/compositing. Image 1 is the existing NIGHT CRAWLER card
 **参照**
 
 - `public/images/cards/player/SSR1/card.webp`
-- `public/images/battle-characters/thunder-dragon/idle/000.png`
+- `public/images/battle-characters/thunder-dragon/idle.v2/0000.webp`（2026-11-29 差し替え。旧 `idle/` は `D:\archive\gacha-app` へ）
 - `outputs/email-player-master-pack-visuals/SSR1-Great-Thunder-Dragon-master-visual.jpg`
 - `public/images/cards/player/SSR1/GREAT THUNDER DRAGON.md`
 - `public/images/cards/player/SSR1/character-inserts/great-thunder-dragon-forward-closeup-cut-in-idea-sheet-v1.png`

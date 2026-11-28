@@ -207,6 +207,9 @@ const thunderDragonLayers = {
   idle: { x: -328.13, y: 2.8, scale: 0.6, opacity: 1, visible: false },
 } satisfies RevealPreset["layers"];
 
+const thunderDragonIdleFrameSrc = (index: number) =>
+  `/images/battle-characters/thunder-dragon/idle.v2/${index.toString().padStart(4, "0")}.webp`;
+
 const thunderDragonTimeline = {
   ...baseTimeline,
   stand: { startMs: 2600, endMs: 7600 },
@@ -867,26 +870,22 @@ const revealPresets = {
     name: "Thunder Dragon",
     storageKey: "thunder-dragon-layer-workstation-timeline-v4",
     cardImage: "/images/cards/player/SSR1/card.webp",
+    // 2026-11-29: the owner's 5-second seamless idle (100 frames at 20fps,
+    // 1280x720 transparent WebP, same canvas size as the old PNG loop).
     characterFrameWidth: 1112,
-    standFrameCount: 67,
-    idleFrameCount: 67,
-    standFrameMs: 40,
-    idleFrameMs: 40,
-    standStartFrame: 7,
+    standFrameCount: 100,
+    idleFrameCount: 100,
+    standFrameMs: 50,
+    idleFrameMs: 50,
+    standStartFrame: 0,
     idleStartFrame: 0,
     standTransformOrigin: "48.11% 48.68%",
     idleTransformOrigin: "48.11% 48.68%",
     durationMs: 7600,
     timeline: thunderDragonTimeline,
     layers: thunderDragonLayers,
-    standFrameSrc: (index: number) =>
-      `/images/battle-characters/thunder-dragon/idle/${index
-        .toString()
-        .padStart(3, "0")}.png`,
-    idleFrameSrc: (index: number) =>
-      `/images/battle-characters/thunder-dragon/idle/${index
-        .toString()
-        .padStart(3, "0")}.png`,
+    standFrameSrc: thunderDragonIdleFrameSrc,
+    idleFrameSrc: thunderDragonIdleFrameSrc,
   },
   bloodMan: {
     id: "blood-man",
