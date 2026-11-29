@@ -1,0 +1,148 @@
+/* Atmosphere test layer: grades the battlefield (background + characters)
+   as one composite, so a time of day or weather sits on both together
+   instead of tinting the Blender render alone. Sits under the HUD. */
+
+/* The root must NOT form a stacking context: a z-index or transform on it
+   would isolate the children and multiply/screen would blend with nothing
+   (it reads as a flat, milky wash). So it is display:contents and every
+   layer carries the z-index and the camera transform itself. */
+.root {
+  display: contents;
+}
+
+.layer,
+.canvas,
+.bolt,
+.label {
+  pointer-events: none;
+  /* Just above .battle-spawn-scene (12) so the characters are graded too;
+     SlotFx (9998) and the cut-ins stay on top, ungraded. */
+  z-index: 13;
+  transform: var(--atmos-cam, none);
+  transform-origin: var(--atmos-cam-origin, 50% 50%);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 2.4s ease, backdrop-filter 2.4s ease,
+    -webkit-backdrop-filter 2.4s ease;
+}
+
+/* 1. Grade: brightness/saturation of everything underneath. */
+.grade {
+  opacity: 1;
+}
+
+/* 2. Colour: multiply tint, sky darker than the ground. */
+.tint {
+  mix-blend-mode: multiply;
+}
+
+/* 3. Light: an additive glow (low sun, moon). */
+.glow {
+  mix-blend-mode: screen;
+}
+
+/* Drifting cloud shadows — ambient motion that never stops. */
+.clouds {
+  mix-blend-mode: multiply;
+  overflow: hidden;
+}
+
+.clouds::before {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background:
+    radial-gradient(28% 22% at 20% 70%, rgba(40, 50, 80, 0.55), transparent 70%),
+    radial-gradient(22% 18% at 55% 60%, rgba(40, 50, 80, 0.45), transparent 70%),
+    radial-gradient(30% 20% at 85% 75%, rgba(40, 50, 80, 0.5), transparent 70%);
+  filter: blur(18px);
+  animation: cloudDrift 46s linear infinite;
+}
+
+@keyframes cloudDrift {
+  from { transform: translateX(-18%); }
+  to { transform: translateX(18%); }
+}
+
+.label { z-index: 14; }
+
+
+.vignette {
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55));
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lightning flash: screen-blended white that also lifts the night grade. */
+.flash {
+  mix-blend-mode: screen;
+  background: radial-gradient(90% 80% at var(--bolt-x, 50%) 10%, #eef4ff, #9fb6ff 60%, #5a6fae);
+  transition: none;
+}
+
+.bolt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px #dfe8ff) drop-shadow(0 0 18px #7f9bff);
+}
+
+/* Test controls — only rendered with ?atmos= */
+.panel {
+  position: absolute;
+  right: 8px;
+  top: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 330px;
+  justify-content: flex-end;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.panel button {
+  font: 600 12px/1 system-ui, sans-serif;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 14, 28, 0.72);
+  color: #fff;
+  cursor: pointer;
+}
+
+.panel button[data-on="true"] {
+  background: #f0b429;
+  color: #111;
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+  font: 800 30px/1 system-ui, sans-serif;
+  letter-spacing: 0.2em;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8), 0 0 24px var(--label-glow, #f0b429);
+  opacity: 0;
+  animation: labelIn 2.6s ease forwards;
+}
+
+@keyframes labelIn {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.9); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}

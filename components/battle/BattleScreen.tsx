@@ -23,12 +23,12 @@ import BattleLog from "@/components/battle/BattleLog";
 import BattlePixiStage from "@/components/battle/BattlePixiStage";
 import BattleVfxOverlay from "@/components/battle/BattleVfxOverlay";
 import BattleSpawnScene from "@/components/battle/BattleSpawnScene";
+import BattleAtmosphere from "@/components/battle/BattleAtmosphere";
 import BattleSummonPanel from "@/components/battle/BattleSummonPanel";
 import CardOverviewDialog from "@/components/battle/CardOverviewDialog";
 import { getCardOverview, getEnemyCardOverview, acquireCardOverviewLock, isCardOverviewOpen,
   subscribeCardOverview, type CardOverviewData } from "@/lib/battle-pixi/config/cardOverview";
 import BattlePoints from "@/components/battle/BattlePoints";
-import MagicCircleOverlay from "@/components/battle/MagicCircleOverlay";
 import AttackFakeoutInsert from "@/components/battle/AttackFakeoutInsert";
 import AttackLandRevealOverlay from "@/components/battle/AttackLandRevealOverlay";
 import FakeoutChanceReveal from "@/components/battle/FakeoutChanceReveal";
@@ -771,12 +771,15 @@ export default function BattleScreen() {
   // The DRAW button drives the mockup's cycle: press 1 sets the pile at the
   // disk exit, press 2 places the cards onto the table.
   const bonusVideoActive = presentationFlow.phase === "bonus_video";
-  const drawLocked = dealPhase!=="set" && !bonusVideoActive && (presentationFlow.phase !== "next_round_ready" ||
+  // Owner 2026-11-30: a press while the cards are still being set is taken and held (BattlePixiStage deals as
+  // soon as they are set), as a real cabinet remembers the lever; so "setting" does not lock DRAW.
+  const drawLocked = dealPhase!=="set" && dealPhase!=="setting" && !bonusVideoActive && (presentationFlow.phase !== "next_round_ready" ||
     dealPhase === "setting" || dealPhase === "dealing" || dealPhase === "paused");
   const collectionActive = !fatalPreview && collectionScene;
   const summonPending = openingChecked && battleMode === "battle" &&
     battleState === "playing" && activeCardIndex === null;
-  const handSelectionVisible = summonPending && presentationFlow.summon.enemy === "ready";
+  // Owner 2026-11-30: the player leads; their card can be summoned while the enemy's summon is still playing.
+  const handSelectionVisible = summonPending;
   const summonLocked = battleMode === "battle" &&
     (presentationFlow.summon.enemy !== "ready" || presentationFlow.summon.player !== "ready");
   const cabinetDrawLocked = overviewOpen || !stageReady || summonLocked || (collectionActive
@@ -797,10 +800,9 @@ export default function BattleScreen() {
   const canConfirmHand = () => {
     const enemy = getCurrentEnemy();
     const collection = getCollectionState();
-    const summon = getBattlePresentationFlow().summon;
+    // (no wait for the enemy's summon to finish: owner 2026-11-30)
     return stageReady && getBattleMode() === "battle" && getBattleState() === "playing" &&
-      getCurrentPlayerBattleCard() === null && enemy !== null && summon.enemy === "ready" &&
-      summon.enemyKey === `${getCurrentRound()}:${enemy.id}` &&
+      getCurrentPlayerBattleCard() === null && enemy !== null &&
       !collection.active && !collection.finished && !collection.awaitingExtraDeal;
   };
 
@@ -958,7 +960,7 @@ export default function BattleScreen() {
                   battle: while it owns the screen the battlefield, HUD and
                   every other overlay are unmounted rather than hidden behind
                   it, so nothing can animate underneath or pop in front. */}
-              {!collectionActive && <BattleBackground />}
+              {!collectionActive && <BattleBackground loopVideo />}
               {audioReady && collectionActive && (
                 <CollectionPhaseOverlay
                   onResultReadyChange={setCollectionResultReady}
@@ -967,12 +969,12 @@ export default function BattleScreen() {
               {audioReady && openingChecked && !collectionActive && (
                 <>
                   {!openingActive && <BattleSpawnScene onInspect={inspectField} />}
+                  <BattleAtmosphere />
                   <BattleHUD />
                   <FatalModeBand />
                   <FatalAttackCut />
                   <BattlePanorama />
                   <SlotFxLayer />
-                  <MagicCircleOverlay />
                   <AttackFakeoutInsert />
                   <FakeoutChanceReveal />
                   <AttackLandRevealOverlay previewWinner={attackLandPreviewWinner} />

@@ -56,14 +56,47 @@ const EXIT_MS = 360;
 /** The socket turn-over at the next DRAW, per socket (staggered TURN_STAGGER_MS left to right). */
 const TURN = { dipMs: 150, turnEndMs: 520, riseMs: 160, staggerMs: 45 };
 const TURN_TOTAL_MS = TURN.turnEndMs + TURN.riseMs;
+/**
+ * Owner 2026-11-29: an Attack (or Chance) landing on the target sinks its socket hard, instead of the small
+ * shake. depth: share of the turn's dip; dropMs: the fall; holdMs: held down; totalMs: back up by then.
+ */
+const SINK = {
+  attack: { depth: 0.42, dropMs: 85, holdMs: 220, totalMs: 720 },
+  // Owner 2026-11-29 (third pass): the table gives way much harder. The rendered glass, carrier plate and
+  // frame dent by exactly this curve (cab_a_web_impact.py DENT): keep the two in step.
+  chance: { depth: 0.6, dropMs: 90, holdMs: 330, totalMs: 900 },
+} as const;
+type SinkKind = keyof typeof SINK;
+/**
+ * The Chance-on-target table sequence per socket (cab_a_web_impact.py): the glass shatters (and stays flat),
+ * the plate under it dents (no frame or screws any more). No neon frame and no rendered lightning (owner
+ * 2026-11-29, sixth pass): the electricity is the game's own spread (SlotCardImpact). crop: where it sits.
+ * blink (owner 2026-11-29, from a pachislot reel stopping on the premium): per frame the socket is
+ * n untouched, L lit, D dark; the card in the socket is lit/darkened to match.
+ */
+const IMPACT = {
+  ver: "v8", frames: 30, fps: 24,
+  crop: [420, 720, 1510, 1080] as [number, number, number, number],
+  blink: "nLLDDLDLLDDLLDDLD" + "L".repeat(13),
+};
+const BLINK_LEVEL: Record<string, number> = { n: 1, L: 1.45, D: 0.16 };
+/** Owner 2026-11-30: the cracks do not stay; once the glass has cracked they fade out over a second, and the
+ * sequence ends with them (the table is whole again). */
+const IMPACT_FADE = { startMs: 250, ms: 1000 };
+/** The live socket's stand-in for the rendered smoked glass (matched by eye to the still). */
+const SOCKET_GLASS = { color: 0x034e2f, metalness: 0.3, roughness: 0.3 };
+/** A lying card above the rig's socket centre (m). */
+const CARD_ON_GLASS = -0.0055;
 /** The still's crop of the three sockets with the carriers removed (cab_a_web_still.py WELLS_CROP). */
 const WELLS: [number, number, number, number] = [480, 740, 1450, 1080];
 /** Each socket's frame on the still (stage px), where its empty well is shown while it turns. */
 const WELL_RECTS: [number, number, number, number][] = [[498, 768, 752, 1062], [840, 768, 1082, 1062], [1168, 768, 1426, 1062]];
 /** A waiting card stands this much larger than in its socket, brought toward the player (owner 2026-11-28:
  * bigger, easier to click), and drops this share of its height lower on screen so it grows toward the player. */
-const PRESENT_GROW = 1.3;
-const PRESENT_DROP = 0.12;
+// Owner 2026-11-29: 1.3 hid the table's target lamps; 10% smaller (1.17) so the target just shows.
+const PRESENT_GROW = 1.17;
+// Owner 2026-11-29: still covered the target; lowered from 0.12 (~1/10 of a card height).
+const PRESENT_DROP = 0.22;
 /** A card set into the outlet slides out of the slit over this long. */
 const EMERGE_MS = 420;
 /** Spacing of the three cards in the outlet slit, along their normal (m). */
@@ -188,6 +221,37 @@ type Card = {
 
 type SocketsRig = { dip: number; sockets: { tag: string; liftWorld: number[][]; flipWorld: number[][] }[] };
 
+/**
+ * Owner 2026-11-29 (second pass): only the socket moves — the 3D sink above — and the cabinet itself stays put.
+ * Both kinds: an impact frame, the whole picture snapping to black-and-white for an instant.
+ * Chance, on top: the lights fail twice in quick succession.
+ */
+function tableImpact(stage: HTMLElement, kind: SinkKind) {
+  // impact frame: one inverted flash, then stark monochrome, back to colour
+  stage.animate([
+    { filter: "none" },
+    { filter: "grayscale(1) invert(1) contrast(2.2)", offset: 0.01 },
+    { filter: "grayscale(1) contrast(2.4) brightness(1.1)", offset: 0.28 },
+    { filter: "grayscale(1) contrast(1.6)", offset: 0.85 },
+    { filter: "none" },
+  ], { duration: 260, easing: "steps(1, end)" }); // owner 2026-11-29: 150 ms went unnoticed
+  if (kind !== "chance") return;
+
+  // two quick blackouts of every light in the cabinet, right after the impact frame: the still swaps to its
+  // lights-off render (CabinetATest, html.cabA-lightsoff) and the live lights dim with the rest of the picture
+  const root = document.documentElement;
+  [[260, 360], [430, 540]].forEach(([on, off]) => {
+    window.setTimeout(() => root.classList.add("cabA-lightsoff"), on);
+    window.setTimeout(() => root.classList.remove("cabA-lightsoff"), off);
+  });
+  stage.animate([
+    { filter: "none" }, { filter: "brightness(0.55)", offset: 0.01 }, { filter: "none", offset: 0.36 },
+    { filter: "brightness(0.5)", offset: 0.6 }, { filter: "none", offset: 1 },
+  ], { duration: 280, delay: 260, easing: "steps(1, end)" });
+  // Glass cracks and the screws/frame coming off: to be Blender renders (owner 2026-11-29), not 2D drawing.
+}
+
+
 export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: string; stillVer: string; socketVer: string; stage: HTMLElement }) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
 
@@ -228,6 +292,32 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
       const F = t.flip.clone().multiply(new THREE.Matrix4().makeRotationY(angle)).multiply(t.flipInv);
       return { M: D.multiply(F), done: local >= TURN_TOTAL_MS, started: local >= 0 };
     };
+    // sockets sunk by a card on the target (-1: at rest)
+    const sinks: { start: number; kind: SinkKind }[] = [0, 1, 2].map(() => ({ start: -1, kind: "attack" as SinkKind }));
+    /** Socket i pushed down its lift by an Attack/Chance on the target: a hard drop, held, back up. */
+    const sinkAt = (i: number, now: number) => {
+      const t = turners[i], s = sinks[i];
+      if (!t || s.start < 0) return null;
+      const k = SINK[s.kind], local = now - s.start;
+      if (local >= k.totalMs) return { M: new THREE.Matrix4(), done: true };
+      const fall = clamp01(local / k.dropMs);
+      let down = fall * fall; // accelerating, like it gave way
+      const rise = clamp01((local - k.dropMs - k.holdMs) / (k.totalMs - k.dropMs - k.holdMs));
+      if (rise > 0) down = 1 - smooth(rise) + 0.12 * Math.sin(rise * Math.PI) * (1 - rise);
+      // a chance sink judders while it is held down
+      if (s.kind === "chance" && fall >= 1 && rise <= 0) down -= 0.06 * Math.sin(local * 0.09) * Math.exp(-(local - k.dropMs) / 500);
+      const M = t.lift.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -dip * k.depth * down)).multiply(t.liftInv);
+      return { M, done: false };
+    };
+    // the Chance-on-target sequence playing (or held on its last frame) over one socket until the next DRAW
+    let impactSeq: { slot: number; start: number } | null = null;
+    const impactFrames = [0, 1, 2].map((i) => Array.from({ length: IMPACT.frames }, (_, f) => {
+      const im = new Image();
+      im.src = `${RIG_DIR}/impact-${"LCR"[i]}.${IMPACT.ver}/${String(f).padStart(4, "0")}.webp`;
+      return im;
+    }));
+    const lightsOff = new Image();
+    lightsOff.src = `${RIG_DIR}/cabinet-a-lightsoff.v8.webp`;   // preload for the blink (CabinetATest CSS)
     const textures = new Map<string, THREE.Texture>();
     const G = {
       O: new THREE.Vector3(), xr: new THREE.Vector3(), yr: new THREE.Vector3(), zr: new THREE.Vector3(),
@@ -297,7 +387,9 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
     /** Lying face up in socket i (the face is on the geometry's back side, so that side looks up). */
     const placedFrame = (i: number): Frame => {
       const S = G.sockets[i];
-      return { c: S.c.clone().addScaledVector(S.z, 0.004), x: S.x.clone().negate(), t: S.y.clone().negate(), n: S.z.clone(), k: 0 };
+      // the rig's socket centre is the old card tray (.0355 up the socket); the glass socket's top is at .029
+      // (cab_a_build.py SOCKET_Z, owner 2026-11-30), so the card lies 6.5 mm lower, just on the glass
+      return { c: S.c.clone().addScaledVector(S.z, CARD_ON_GLASS), x: S.x.clone().negate(), t: S.y.clone().negate(), n: S.z.clone(), k: 0 };
     };
     const floatHeight = (elapsed: number, i: number) => {
       const r = smooth(clamp01(elapsed / FLOAT.easeInMs));
@@ -461,12 +553,36 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
       const turning = turners.map((t, i) => {
         const turn = turnAt(i, now);
         const on = Boolean(turn && turn.started && !turn.done);
-        t.group.visible = on;
-        if (turn && on) t.group.matrix.copy(turn.M);
         if (turn?.done) t.start = -1;
         moving ||= Boolean(turn && !turn.done);
-        return on;
+        // or sunk by a card on the target; the card lying in it goes down with it
+        const sink = on ? null : sinkAt(i, now);
+        if (sink?.done) sinks[i].start = -1;
+        const sunkM = sink && !sink.done ? sink.M : null;
+        moving ||= Boolean(sunkM);
+        // the impact sequence has this socket's carriers left out, so they stay drawn here while it is up
+        const held = !on && !sunkM && impactSeq?.slot === i;
+        for (const c of cards) if (c.status === "placed" && c.slot === i) {
+          c.back.matrix.copy(sunkM ?? new THREE.Matrix4()); c.face.matrix.copy(c.back.matrix);
+          // owner 2026-11-29: half the card vanished as it sank, into the socket's live tray and under the
+          // table's depth-only occluders; while sunk (or lying in the live tray after) it is drawn whole, over them
+          for (const m of [c.back.material, c.face.material] as THREE.MeshBasicMaterial[]) m.depthTest = !(sunkM || held);
+        }
+        t.group.visible = on || Boolean(sunkM) || held;
+        if (turn && on) t.group.matrix.copy(turn.M);
+        else if (sunkM) t.group.matrix.copy(sunkM);
+        else if (held) t.group.matrix.identity();
+        return on || Boolean(sunkM);
       });
+      // the socket blinking with the impact sequence (IMPACT.blink): the card in it lit up / gone dark
+      const blink = impactSeq
+        ? BLINK_LEVEL[IMPACT.blink[Math.min(IMPACT.frames - 1, Math.floor(((now - impactSeq.start) / 1000) * IMPACT.fps))]] ?? 1
+        : 1;
+      for (const c of cards) {
+        const v = c.status === "placed" && c.slot === impactSeq?.slot ? blink : 1;
+        (c.back.material as THREE.MeshBasicMaterial).color.setScalar(v);
+        (c.face.material as THREE.MeshBasicMaterial).color.setScalar(v);
+      }
       // the shadow a protruding card throws on the face just under the mouth
       lip.visible = lipAmount > 0.01;
       (lip.material as THREE.MeshBasicMaterial).opacity = 0.6 * Math.min(1, lipAmount * 1.4);
@@ -490,11 +606,26 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
         tg.clearRect(0, 0, tableCanvas.width, tableCanvas.height);
         if (wells.complete && wells.naturalWidth) {
           turning.forEach((on, i) => {
-            if (!on) return;
+            if (!on || impactSeq) return;
             const [x0, y0, x1, y1] = WELL_RECTS[i];
             tg.drawImage(wells, x0 - WELLS[0], y0 - WELLS[1], x1 - x0, y1 - y0,
               (x0 - CROP[0]) * kx, (y0 - CROP[1]) * ky, (x1 - x0) * kx, (y1 - y0) * ky);
           });
+        }
+        if (impactSeq) {
+          const elapsed = now - impactSeq.start;
+          const f = Math.min(IMPACT.frames - 1, Math.floor((elapsed / 1000) * IMPACT.fps));
+          const alpha = 1 - clamp01((elapsed - IMPACT_FADE.startMs) / IMPACT_FADE.ms);
+          moving = true;
+          const im = impactFrames[impactSeq.slot][f];
+          if (alpha > 0 && im.complete && im.naturalWidth) {
+            const [ix0, iy0, ix1, iy1] = IMPACT.crop;
+            tg.globalAlpha = alpha;
+            tg.drawImage(im, (ix0 - CROP[0]) * kx, (iy0 - CROP[1]) * ky, (ix1 - ix0) * kx, (iy1 - iy0) * ky);
+            tg.globalAlpha = 1;
+          }
+          // faded out and the blink over: the socket is back to the still's own
+          if (alpha <= 0 && f >= IMPACT.frames - 1) impactSeq = null;
         }
         const lights = (window as Window & { __cabinetTableLights?: { canvas: HTMLCanvasElement; box: { x: number; y: number; w: number; h: number } } }).__cabinetTableLights;
         if (lights && lights.canvas.width) {
@@ -539,8 +670,11 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
           if (turners[c.slot]) turners[c.slot].start = now;
         }
         c.status = "exit"; c.since = now;
+        // turning under the table, it is hidden by the table again
+        for (const m of [c.back.material, c.face.material] as THREE.MeshBasicMaterial[]) m.depthTest = true;
       }
       hand = [];
+      impactSeq = null; // the cracked glass and loose parts last only for that game
       kick();
     };
 
@@ -679,6 +813,14 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
         const name = m.name || m.parent?.name || "";
         const tag = socketsRig.sockets.findIndex((sr) => name.startsWith("sock" + sr.tag));
         if (tag >= 0) {
+          // the socket's glass (owner 2026-11-30: the socket is the table's glass too). Transmission needs the
+          // scene behind it, and on this layer there is none (the still is under it), so it went black: a dark,
+          // glossy stand-in that mirrors the room like the rendered glass
+          const mat = m.material as THREE.MeshPhysicalMaterial;
+          if (mat.transmission > 0) {
+            m.material = new THREE.MeshStandardMaterial({ color: SOCKET_GLASS.color, metalness: SOCKET_GLASS.metalness,
+              roughness: SOCKET_GLASS.roughness });
+          }
           turners[tag].group.add(m);
         } else if (name.startsWith("occ")) {
           m.material = occluder;
@@ -726,6 +868,20 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
     window.addEventListener("battle:cabinet-pile", onPile);
     window.addEventListener("battle:cabinet-flight-clock", onClock);
     window.addEventListener("battle:cabinet3d-card", onCard);
+    // an Attack / Chance landing on the target: its socket sinks, the table lurches (chance: a quake)
+    const onLanded = (e: Event) => {
+      const d = (e as CustomEvent).detail ?? {};
+      const kind: SinkKind | null = !d.onTarget ? null : d.symbol === "Attack" ? "attack" : d.symbol === "Chance" ? "chance" : null;
+      if (!kind || reducedMotion) return;
+      // the slot the game says it landed in (owner 2026-11-29: guessing it from the landing point sank the
+      // Coin next to the Chance instead)
+      const slot: number = Number.isInteger(d.index) ? d.index : 0;
+      sinks[slot] = { start: performance.now(), kind };
+      kick();
+      tableImpact(stage, kind);
+      if (kind === "chance") impactSeq = { slot, start: performance.now() };
+    };
+    window.addEventListener("battle:vfx-card-landed", onLanded);
     const onScale = () => { size(); kick(); };
     window.addEventListener("cabinet-a:scale", onScale);
     // the table lights changed, or the game's stage came up (the table layer can be handed over then)
@@ -741,6 +897,7 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
       window.removeEventListener("battle:cabinet-pile", onPile);
       window.removeEventListener("battle:cabinet-flight-clock", onClock);
       window.removeEventListener("battle:cabinet3d-card", onCard);
+      window.removeEventListener("battle:vfx-card-landed", onLanded);
       window.removeEventListener("cabinet-a:scale", onScale);
       window.removeEventListener("cabinet-a:table-dirty", kick);
       window.removeEventListener("battle:stage-ready", kick);

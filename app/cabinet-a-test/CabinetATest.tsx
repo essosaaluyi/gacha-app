@@ -19,17 +19,24 @@ import "./slotOverride"; // publishes the Cabinet A bays; BattlePixiStage picks 
  */
 const IMG = "/images/cabinet-a";
 /** The cabinet still (and its lamp-off pocket crop). */
-const VER = "v20";
+const VER = "v27";
 /** The DRAW handle, its environment and the rig, unchanged since v7. */
 const RIG_VER = "v7";
 /** The table sockets that turn over at the next DRAW (cab_a_web_sockets.py). */
-const SOCKET_VER = "v1";
+const SOCKET_VER = "v7";
 
 const CSS = `
 html.cabA-test .battle-cabinet-shell { background: #0b0e12; }
 html.cabA-test .battle-cabinet-stage {
   background: #0b0e12 url(${IMG}/cabinet-a-test.${VER}.webp) 0 0 / 1920px 1080px no-repeat !important;
 }
+/* a Chance on the target (CardDeal3D): every light in the cabinet fails for an instant, twice — the still
+   swaps to its lights-off render (cab_a_web_impact.py lightsoff=1) and the live lights on the page go dark */
+html.cabA-test.cabA-lightsoff .battle-cabinet-stage {
+  background-image: url(${IMG}/cabinet-a-lightsoff.v8.webp) !important;
+}
+html.cabA-test.cabA-lightsoff .battle-cabinet-stage [class*="frameLight"],
+html.cabA-test.cabA-lightsoff .battle-cabinet-stage [class*="dock"]::after { opacity: 0.15 !important; }
 /* the stage's two gold rails (y 78 and 710) ran straight across the screen (owner 2026-11-29: impossible as
    built): only on the side columns, stopping short of the screen bezel (x 315-1595) */
 html.cabA-test .battle-cabinet-stage::before,

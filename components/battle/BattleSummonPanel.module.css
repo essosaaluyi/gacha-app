@@ -41,3 +41,87 @@
 @media (hover: hover) { .card:hover:not(:disabled) > .handArt { transform: translateY(-34px); filter: drop-shadow(-6px 6px 8px #000b); } }
 
 .ghostArt { width:100%; height:210px; filter:drop-shadow(0 8px 8px #000a); }
+
+/* ---- Where to put the card (owner 2026-11-29: first-time players did not know) ---- */
+.hint { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.hintFrame {
+  position: absolute; border-radius: 12px; border: 2px dashed #f5d98a99;
+  box-shadow: 0 0 0 0 #f5d98a00; opacity: .7;
+  animation: hintBreathe 2.4s ease-in-out infinite;
+}
+.hint[data-dragging] .hintFrame {
+  border: 3px solid #ffe39a; opacity: 1;
+  background: radial-gradient(ellipse at center, #ffe39a26, #ffe39a08 70%);
+  animation: hintBlink .7s ease-in-out infinite;
+}
+.hint[data-over] .hintFrame {
+  border-color: #fff6d6; background: #ffe39a33;
+  box-shadow: 0 0 0 4px #ffe39a66, 0 0 34px 10px #ffd56a88, inset 0 0 30px #ffe39a55;
+  animation: none;
+}
+.hintArrow { position: absolute; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; opacity: .55; animation: hintNudge 1.2s ease-in-out infinite; }
+.hint[data-dragging] .hintArrow { opacity: 1; }
+.hint[data-over] .hintArrow { animation: none; }
+.hintArrowSvg { width: 120px; height: 60px; filter: drop-shadow(0 0 10px #ffd56acc) drop-shadow(0 3px 4px #000c); }
+.hintArrowSvg path { fill: #ffe39a; stroke: #6b4a12; stroke-width: 3; stroke-linejoin: round; }
+.hintText { font: 900 22px/1 sans-serif; letter-spacing: .08em; color: #fff3c4; white-space: nowrap; text-shadow: 0 0 10px #ffb84d, 0 2px 3px #000, 0 0 2px #000; }
+@keyframes hintBreathe { 0%, 100% { opacity: .45; } 50% { opacity: .85; } }
+@keyframes hintBlink {
+  0%, 100% { box-shadow: 0 0 0 0 #ffe39a00, inset 0 0 0 #ffe39a00; }
+  50% { box-shadow: 0 0 0 4px #ffe39a55, 0 0 28px 6px #ffd56a77, inset 0 0 24px #ffe39a44; }
+}
+@keyframes hintNudge { 0%, 100% { translate: 0 0; } 50% { translate: 16px 0; } }
+
+/* ---- Laying the card on the dock by hand, then the dock reads it ---- */
+.placement { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.placedCard, .placedShadow { position: absolute; }
+.placedCard {
+  filter: drop-shadow(0 4px 6px #000b);
+  /* Held: lifted toward the player, tilted, carried over; then lowered flat and pressed. */
+  animation:
+    placeCarry var(--travel-ms) cubic-bezier(.25, .7, .3, 1) both,
+    placeLower var(--lower-ms) cubic-bezier(.4, 0, .3, 1) var(--travel-ms) both;
+}
+.placedCard[data-reading] { animation: placePress 260ms ease-out both; }
+.placedCard[data-reading]::after {
+  content: ""; position: absolute; inset: 0; border-radius: 8px;
+  background: linear-gradient(115deg, transparent 30%, #ffffffaa 48%, transparent 62%) no-repeat;
+  background-size: 260% 100%; mix-blend-mode: screen; animation: readSweep 700ms ease-out 120ms both;
+}
+.placedShadow {
+  border-radius: 10px; background: #000; filter: blur(14px);
+  animation:
+    shadowCarry var(--travel-ms) cubic-bezier(.25, .7, .3, 1) both,
+    shadowLower var(--lower-ms) cubic-bezier(.4, 0, .3, 1) var(--travel-ms) both;
+}
+@keyframes placeCarry {
+  from { transform: translate(var(--from-x), var(--from-y)) translateY(-10px) rotate(-8deg) scale(.66); }
+  to { transform: translate(0, -26px) rotate(-3deg) scale(1.1); }
+}
+@keyframes placeLower {
+  from { transform: translate(0, -26px) rotate(-3deg) scale(1.1); }
+  78% { transform: translate(0, 2px) rotate(.4deg) scale(.985); }
+  to { transform: none; }
+}
+@keyframes placePress { 0% { transform: none; } 35% { transform: scale(.975); filter: drop-shadow(0 1px 2px #000c) brightness(1.25); } 100% { transform: none; } }
+@keyframes readSweep { from { background-position: 120% 0; } to { background-position: -40% 0; } }
+@keyframes shadowCarry {
+  from { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(.6); }
+  to { opacity: .35; transform: translate(18px, 30px) scale(1.06); }
+}
+@keyframes shadowLower { to { opacity: .6; transform: translate(4px, 6px) scale(.98); } }
+
+.traces { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.traceGlow, .traceLine { fill: none; stroke: var(--trace-color); stroke-linecap: round; stroke-linejoin: round; }
+.traceGlow { opacity: .3; filter: blur(1px); stroke-dasharray: 34 100; stroke-dashoffset: 34; animation: traceRun var(--read-ms) cubic-bezier(.3, .1, .4, 1) var(--trace-delay) both; }
+.traceLine { stroke-dasharray: 30 100; stroke-dashoffset: 30; animation: traceRun var(--read-ms) cubic-bezier(.3, .1, .4, 1) var(--trace-delay) both; }
+@keyframes traceRun {
+  0% { stroke-dashoffset: 30; opacity: 0; }
+  8% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hintFrame, .hintArrow, .placedCard, .placedShadow, .traceGlow, .traceLine { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}

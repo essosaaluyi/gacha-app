@@ -30,7 +30,23 @@ const LAYERS = [
   },
 ] as const;
 
-export default function BattleBackground() {
+// The cabinet screen shows one looping video of the 3D field instead of the
+// parallax layers. Rendered at 2x; the lighter file is that render scaled down.
+const LOOP_VIDEO = {
+  poster: "/images/battle-assets/stage-day-field-cabinet.v3.webp",
+  src: "/videos/battle-assets/stage-day-field-cabinet.v3.1776.mp4",
+  srcHiDpi: "/videos/battle-assets/stage-day-field-cabinet.v3.3548.mp4",
+  hiDpiMedia: "(min-resolution: 1.5dppx) and (min-width: 1024px)",
+} as const;
+
+type BattleBackgroundProps = {
+  /** Cabinet battle screen only: play the looping field video. */
+  loopVideo?: boolean;
+};
+
+export default function BattleBackground({
+  loopVideo = false,
+}: BattleBackgroundProps) {
   const layerRefs = useRef<Array<HTMLImageElement | null>>([]);
 
   useEffect(() => {
@@ -128,6 +144,25 @@ export default function BattleBackground() {
           }
         />
       ))}
+      {loopVideo && (
+        <video
+          className="battle-bg-loop-video"
+          poster={LOOP_VIDEO.poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+        >
+          <source
+            src={LOOP_VIDEO.srcHiDpi}
+            type="video/mp4"
+            media={LOOP_VIDEO.hiDpiMedia}
+          />
+          <source src={LOOP_VIDEO.src} type="video/mp4" />
+        </video>
+      )}
       <div className="battle-bg-floor-light" style={{ zIndex: 4 }} />
       <div className="battle-bg-vignette" style={{ zIndex: 5 }} />
     </div>

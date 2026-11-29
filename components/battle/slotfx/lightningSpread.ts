@@ -42,7 +42,12 @@ type Bolt = {
   ink: number;
 };
 
-export type Spread = { bolts: Bolt[]; ms: number };
+export type Spread = { bolts: Bolt[]; ms: number; width: number; spiky: boolean };
+/** A bigger spread (owner 2026-11-29: a Chance on the target, the electricity much larger and further out). */
+/** spiky (owner 2026-11-29: the Chance's bolts were fat and rounded): thin, even, sharply jagged, bristling with
+ * barbs, and drawn to a point rather than with blunt ends. */
+export type SpreadSize = { strikes: number; again: number; reach: [number, number]; width: number; gapMs: number; spiky?: boolean };
+const NORMAL: SpreadSize = { strikes: 2, again: 0.35, reach: [0.5, 0.8], width: 1, gapMs: 300 };
 
 /** A spread's main bolts at their thickest, before knots, in cabinet pixels. */
 const TRUNK = 9;
@@ -78,11 +83,12 @@ function jag(a: Knot, b: Knot, roughness: number, depth: number): Knot[] {
  * Where a bolt is thick: a knot here and there, swelling to twice its width,
  * pinched thin in places, and thinner the further it has run.
  */
-function thicken(line: Knot[], fade: number) {
+function thicken(line: Knot[], fade: number, even = false) {
   const last = line.length - 1 || 1;
   line.forEach((p, index) => {
     const knot = Math.random();
-    p.w = between(0.5, 1.1) * (1 - fade * (index / last)) * (knot < 0.22 ? 2 : knot > 0.85 ? 0.45 : 1);
+    const swell = even ? between(0.7, 1) : between(0.5, 1.1) * (knot < 0.22 ? 2 : knot > 0.85 ? 0.45 : 1);
+    p.w = swell * (1 - fade * (index / last));
   });
   return line;
 }
@@ -107,10 +113,10 @@ function cut(points: Knot[], from: number, to: number): Knot[] {
 }
 
 /** The fine crackle laid over a rough shape. */
-function crackle(points: Knot[]): Knot[] {
+function crackle(points: Knot[], roughness = 0.24): Knot[] {
   const out = [points[0]];
   for (let index = 0; index < points.length - 1; index += 1) {
-    out.push(...jag(points[index], points[index + 1], 0.24, 2).slice(1));
+    out.push(...jag(points[index], points[index + 1], roughness, 2).slice(1));
   }
   return out;
 }
@@ -142,14 +148,14 @@ function ribbon(points: Shaped[], extra: number): string {
 }
 
 /** A filament: hair-thin, snapping off the bolt at a slant and wandering. */
-function hair(points: Shaped[], width: number): string {
+function hair(points: Shaped[], width: number, reach = 1): string {
   if (points.length < 3) return "";
   const index = 1 + Math.floor(Math.random() * (points.length - 2));
   const p = points[index];
   const a = points[index - 1];
   const b = points[index + 1];
   const heading = Math.atan2(b.y - a.y, b.x - a.x) + between(0.45, 1.3) * (Math.random() < 0.5 ? -1 : 1);
-  const length = between(4, 11) * width;
+  const length = between(4, 11) * width * reach;
   const end = { x: p.x + Math.cos(heading) * length, y: p.y + Math.sin(heading) * length, w: 0 };
   return `M${jag({ ...p, w: 0 }, end, 0.32, 3).map(xy).join("L")}`;
 }
@@ -160,7 +166,7 @@ function hair(points: Shaped[], width: number): string {
  * stays thick where it leaves it. It is drawn a little thicker or thinner each
  * time, so it flickers, and `hairs` filaments snap off it.
  */
-export function addBolt(out: Strokes, points: Knot[], width: number, options: { hairs?: number; rooted?: boolean } = {}) {
+export function addBolt(out: Strokes, points: Knot[], width: number, options: { hairs?: number; rooted?: boolean; sharp?: boolean } = {}) {
   if (points.length < 2) return;
   const run = [0];
   for (let index = 1; index < points.length; index += 1) {
@@ -174,14 +180,17 @@ export function addBolt(out: Strokes, points: Knot[], width: number, options: { 
   const shaped: Shaped[] = points.map((p, index) => {
     const t = Math.min(1, run[index] / root, (total - run[index]) / tip);
     const ease = t * (2 - t);
-    return { x: p.x, y: p.y, w: p.w * width * flicker * Math.max(0.08, ease), t: Math.max(0.2, ease) };
+    // a sharp bolt runs right down to nothing at its ends: no blunt, rounded tips
+    return { x: p.x, y: p.y, w: p.w * width * flicker * Math.max(options.sharp ? 0 : 0.08, ease), t: options.sharp ? ease : Math.max(0.2, ease) };
   });
-  const edge = 1.5 + width * 0.6;
-  out.halo += ribbon(shaped, 2 + width * 0.7);
+  const edge = options.sharp ? 0.8 + width * 0.25 : 1.5 + width * 0.6;
+  // a sharp bolt has no blurred halo (owner 2026-11-30: the Chance lagged; the blur over the whole stage was the
+  // dearest part of every redraw)
+  if (!options.sharp) out.halo += ribbon(shaped, 2 + width * 0.7);
   out.edge += ribbon(shaped, edge);
   out.inner += ribbon(shaped, edge * 0.3);
   out.core += ribbon(shaped, 0);
-  for (let index = 0; index < (options.hairs ?? 0); index += 1) out.hair += hair(shaped, width);
+  for (let index = 0; index < (options.hairs ?? 0); index += 1) out.hair += hair(shaped, width, options.sharp ? 2.2 : 1);
 }
 
 /** How far from p, going (dx, dy), the edge of the box is. */
@@ -198,7 +207,7 @@ function toEdge(p: Point, dx: number, dy: number, box: Box) {
  * Out over the table but not across all of it (owner, 2026-11-17: it spread
  * too far): each bolt stops well short of the table's edge.
  */
-export function planSpread(corners: Point[], table: Box, inks: number, count: number): Spread {
+export function planSpread(corners: Point[], table: Box, inks: number, count: number, size: SpreadSize = NORMAL): Spread {
   const xs = corners.map((p) => p.x);
   const ys = corners.map((p) => p.y);
   const centre = { x: xs.reduce((a, b) => a + b, 0) / xs.length, y: ys.reduce((a, b) => a + b, 0) / ys.length };
@@ -206,8 +215,8 @@ export function planSpread(corners: Point[], table: Box, inks: number, count: nu
   const halfH = (Math.max(...ys) - Math.min(...ys)) / 2;
 
   const bolts: Bolt[] = [];
-  for (let strike = 0; strike < 2; strike += 1) {
-    const many = strike === 0 ? count : Math.max(1, Math.round(count * 0.35));
+  for (let strike = 0; strike < size.strikes; strike += 1) {
+    const many = strike === 0 ? count : Math.max(1, Math.round(count * size.again));
     const turn = Math.random() * Math.PI * 2;
     for (let index = 0; index < many; index += 1) {
       const angle = turn + (index / many) * Math.PI * 2 + between(-0.25, 0.25);
@@ -215,23 +224,25 @@ export function planSpread(corners: Point[], table: Box, inks: number, count: nu
       const dy = Math.sin(angle);
       const from = { x: centre.x + dx * halfW * 1.04, y: centre.y + dy * halfH * 1.04, w: 1 };
       // Part of the way to the table's edge, and never shorter than about a card.
-      const reach = Math.max(toEdge(centre, dx, dy, table) * between(0.5, 0.8), Math.hypot(halfW, halfH) * 1.4);
+      const reach = Math.max(toEdge(centre, dx, dy, table) * between(size.reach[0], size.reach[1]), Math.hypot(halfW, halfH) * 1.4);
       const to = { x: centre.x + dx * reach, y: centre.y + dy * reach, w: 1 };
-      const line = thicken(jag(from, to, 0.15, 4), 0.45);
+      const line = size.spiky ? thicken(jag(from, to, 0.22, 6), 0.5, true) : thicken(jag(from, to, 0.15, 4), 0.45);
       const length = Math.hypot(to.x - from.x, to.y - from.y);
-      const forks = Array.from({ length: Math.random() < 0.6 ? 1 : 2 }, () => {
-        const at = between(0.3, 0.7);
+      // spiky: more and shorter side branches, struck off at a sharper angle
+      const forkCount = size.spiky ? 1 + Math.floor(Math.random() * 3) : Math.random() < 0.6 ? 1 : 2;
+      const forks = Array.from({ length: forkCount }, () => {
+        const at = between(0.2, 0.8);
         const base = along(line, at);
-        const bend = angle + between(0.35, 0.85) * (Math.random() < 0.5 ? -1 : 1);
-        const far = length * between(0.22, 0.42);
+        const bend = angle + (size.spiky ? between(0.6, 1.2) : between(0.35, 0.85)) * (Math.random() < 0.5 ? -1 : 1);
+        const far = length * (size.spiky ? between(0.1, 0.28) : between(0.22, 0.42));
         const end = { x: base.x + Math.cos(bend) * far, y: base.y + Math.sin(bend) * far, w: 1 };
-        return { at, line: thicken(jag(base, end, 0.2, 3), 0.6) };
+        return { at, line: size.spiky ? thicken(jag(base, end, 0.28, 4), 0.7, true) : thicken(jag(base, end, 0.2, 3), 0.6) };
       });
-      bolts.push({ line, forks, delay: strike * 300 + between(0, 90), grow: between(240, 380), flow: between(380, 520), ink: (index + strike) % inks });
+      bolts.push({ line, forks, delay: strike * size.gapMs + between(0, 90), grow: between(240, 380), flow: between(380, 520), ink: (index + strike) % inks });
     }
   }
   const ms = Math.max(...bolts.map((bolt) => bolt.delay + bolt.grow * 0.5 + bolt.flow)) + 40;
-  return { bolts, ms };
+  return { bolts, ms, width: size.width, spiky: size.spiky === true };
 }
 
 /** The spread as it stands `elapsed` ms after the strike: its drawing in each colour, and how much of it is still alight (0–1). */
@@ -246,13 +257,15 @@ export function drawSpread(spread: Spread, elapsed: number, inks: number): { str
     if (tail >= head) continue;
     alight += 1 - tail;
     const out = strokes[bolt.ink];
-    addBolt(out, crackle(cut(bolt.line, tail, head)), TRUNK, { hairs: 2, rooted: tail === 0 });
+    const sharp = spread.spiky;
+    const rough = sharp ? 0.36 : 0.24;
+    addBolt(out, crackle(cut(bolt.line, tail, head), rough), TRUNK * spread.width, { hairs: sharp ? 3 : 2, rooted: tail === 0, sharp });
     // A fork grows as the bolt's front passes it and goes when its back does.
     for (const fork of bolt.forks) {
       const forkHead = clamp01(((head - fork.at) / (1 - fork.at)) * 1.6);
       const forkTail = clamp01(((tail - fork.at) / (1 - fork.at)) * 1.6);
       if (forkTail >= forkHead) continue;
-      addBolt(out, crackle(cut(fork.line, forkTail, forkHead)), TRUNK * 0.55, { hairs: 1, rooted: forkTail === 0 });
+      addBolt(out, crackle(cut(fork.line, forkTail, forkHead), rough), TRUNK * 0.55 * spread.width, { hairs: sharp ? 1 : 1, rooted: forkTail === 0, sharp });
     }
   }
   return { strokes, level: Math.min(1, alight / (spread.bolts.length * 0.5)) };

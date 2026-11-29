@@ -56,6 +56,19 @@ def save_webp(arr, path, quality):
     print("Saved:", path)
 
 
+def seamless(on):
+    """Owner 2026-11-30: the table as one uncut sheet of glass at rest (no hairline round the sockets): the uncut
+    copy shows, the cut glass and the sockets' own glass do not. Off: the cut glass, for the empty wells."""
+    flat = bpy.data.objects.get("Seamless table glass")
+    if not flat:
+        return
+    flat.hide_render = not on
+    for o in bpy.data.objects:
+        if o.name.startswith("Table glass") or (o.name.startswith("Socket ") and
+                                                 (" rigid two-face carrier" in o.name or " carrier core" in o.name)):
+            o.hide_render = on
+
+
 def glass_look(sc, cam, args):
     """Owner 2026-11-28: the table and the lower panels should read as glass: sharp, tight reflections with a
     diagonal sheen rising across them. The glass and the panel covers get a near-mirror finish; the steel under
@@ -71,13 +84,18 @@ def glass_look(sc, cam, args):
         b.inputs["Specular IOR Level"].default_value = .75
         b.inputs["Coat Weight"].default_value = .8
         b.inputs["Coat Roughness"].default_value = .0
+        # owner 2026-11-30: dark green glass, glossy all over (it read grey and smoky)
+        b.inputs["Base Color"].default_value = (*cab.TABLE_GLASS_RGB, 1)
     # (the lower panels' clear covers are left as built: a clear coat on them mirrored the cabinet's insides
     # across the artwork and read as see-through, owner 2026-11-29)
     carrier = bpy.data.materials.get("Table | brushed steel carrier")
     if carrier:
         for n in carrier.node_tree.nodes:
             if n.bl_idname == "ShaderNodeMix" and n.data_type == "RGBA":
-                n.inputs[7].default_value = (.46, .5, .56, 1)
+                n.inputs[7].default_value = (*cab.TABLE_UNDER_RGB, 1)
+    core = bpy.data.materials.get("Socket core | graphite")
+    if core:
+        core.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*cab.TABLE_UNDER_RGB, 1)
 
     dg = bpy.context.evaluated_depsgraph_get()
     eye = cam.matrix_world.translation
@@ -130,7 +148,8 @@ def glass_look(sc, cam, args):
                 coll.objects.link(o)
         lo.light_linking.receiver_collection = coll
 
-    table = ("Table glass",)
+    # the sockets' glass too (owner 2026-11-30: the sheen broke off at every socket)
+    table = ("Table glass", "Seamless table glass") + tuple("Socket %s rigid two-face carrier" % t for t in "LCR")
     # two parallel sheens rising left to right across the glass table: a broad soft one and a thin bright one
     streak("table broad", (560, 1070), (930, 770), table, .16, 1.0)
     streak("table thin", (640, 1075), (1010, 772), table, .035, .7)
@@ -227,12 +246,14 @@ def main():
         # still cast its shadow and show in the pocket's reflections
         for o in press.children_recursive:
             o.visible_camera = False
+        seamless(True)
         a = full_frame(shot("knob3d-on.png", 0.0, True))
         save_webp(a, out / ("cabinet-a-test.%s.webp" % ver), q)
         save_webp(crop(shot("knob3d-off.png", 0.0, False), DRAW_CROP), out / ("cabinet-a-pocket-off.%s.webp" % ver), q)
         if args.get("wells") == "1":
             # the sockets with their turning carriers gone (the empty wells), shown under a carrier while the page
-            # turns it over live (cab_a_web_sockets.py)
+            # turns it over live (cab_a_web_sockets.py); here the glass is cut, so the wells show
+            seamless(False)
             for t in "LCR":
                 for o in bpy.data.objects["Socket_%s_Lift_Z" % t].children_recursive:
                     o.hide_render = True
@@ -252,4 +273,5 @@ def main():
     save_webp(crop(shot("off.png", 0.0, False), DRAW_CROP), out / ("cabinet-a-draw-off.%s.webp" % ver), q)
 
 
-main()
+if __name__ == "__main__":   # cab_a_web_impact.py imports this for its look
+    main()

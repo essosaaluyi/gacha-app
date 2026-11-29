@@ -295,6 +295,9 @@ function rollMainBarChance(
   return success ? "success" : fake ? "fake" : null;
 }
 
+/** patchConfig.debug.devFirstDrawChanceOnTarget fires once per page load. */
+let devFirstDrawPinned = false;
+
 export function drawBattleResult(
   options: DrawBattleResultOptions = { barChance: "main" }
 ): BattleResult {
@@ -334,6 +337,22 @@ export function drawBattleResult(
         targetSlot: Math.max(0, attackIndex) as 0 | 1 | 2,
       };
     }
+  }
+
+  if (
+    typeof window !== "undefined" &&
+    process.env.NODE_ENV !== "production" &&
+    options.barChance !== "none" &&
+    patchConfig.debug.devFirstDrawChanceOnTarget &&
+    !devFirstDrawPinned
+  ) {
+    devFirstDrawPinned = true;
+    const cards = generateCardsFromResult("SingleChance");
+    return {
+      result: "SingleChance",
+      cards,
+      targetSlot: Math.max(0, cards.indexOf("Chance")) as 0 | 1 | 2,
+    };
   }
 
   if (

@@ -50,6 +50,18 @@ OPEN_X, OPEN_Y = 0.216, 0.316
 PLATE_X, PLATE_Y, PLATE_T = 0.208, 0.308, 0.014
 CARD_W, CARD_H = 0.396, 0.596
 FRAME_X, FRAME_Y = 0.286, 0.391
+# owner 2026-11-29: the screwed chrome frame round each socket is gone (glass instead); owner 2026-11-30: the
+# socket is glass too, and (second look) with no edge at all: one seamless sheet. The rim is the opening itself
+RIM_X, RIM_Y = OPEN_X, OPEN_Y
+# the table's glass, dark green (owner 2026-11-30: a table, not grey), and what lies under it
+TABLE_GLASS_RGB = (.045, .20, .11)
+TABLE_UNDER_RGB = (.018, .045, .03)
+# the wells sit wider than the opening, so the near-seamless socket can still turn inside them
+WELL_SPREAD = .008
+# the socket's glass slab: half its thickness, so its metal core sits as deep under the surface as the table's
+# carrier does under the table glass (about 4 cm), and its top flush with the table glass top (.029)
+SOCKET_HALF = .035
+SOCKET_Z = .029 - SOCKET_HALF
 BASE_TOP = -1.160                                        # top of the fixed floor plate (2026-11-28: was -0.80; the 28 deg table sweeps to -0.83)
 WING_ART = {s: ROOT / ("outputs/cabinet-a-claude/codex-review-1/wing-%s-v11-print-4096.png" % s) for s in "LR"}
 VARIANTS = {
@@ -261,6 +273,7 @@ def table_materials(mat):
     mat["frame_chrome"] = m("Socket frame | chrome", "eef2f6", 1.0, .06)
     mat["deck_border"] = m("Table border | polished gunmetal", "8d97a2", 1.0, .10)
     mat["frame_dark"] = m("Socket frame | dark inner return", "11151b", .6, .3)
+    mat["socket_core"] = m("Socket core | graphite", "0b1a12", .6, .4)
     mat["card_band"] = m("Card | label band", "05070a", .2, .3, **{"Coat Weight": .6})
     mat["label_ink"] = px.lit("Card | label ink", "f5fbff", 3.0)
     mat["bar_body"] = m("Target bar | dark recess", "0a0d11", .4, .35)
@@ -307,27 +320,22 @@ def remove_tree(obj):
 
 
 def build_socket5(build, impact, mat, index, x, label):
-    """Portrait socket (pass 5): chrome frame, dark return, deep well, end bearings on the long axis, a dip
+    """Portrait socket (pass 5; no chrome frame since 2026-11-29): dark return, deep well, end bearings on the long axis, a dip
     lift and a flip carrier with the outcome card on top and the card back below."""
     tag = "LCR"[index]
     fixed = build.empty("Socket_%s_Fixed" % tag, impact, (x, BAY_Y, 0))
-    outer = shell.rrect(-FRAME_X, FRAME_X, -FRAME_Y, FRAME_Y, .026)
-    inner = shell.rrect(-OPEN_X - .015, OPEN_X + .015, -OPEN_Y - .015, OPEN_Y + .015, .010)
-    opening = shell.rrect(-OPEN_X, OPEN_X, -OPEN_Y, OPEN_Y, .003, 2)
-    shell.ring(build, "Socket %s chrome frame" % tag, outer, inner, .018, .057, mat["frame_chrome"], fixed, .012)
-    shell.ring(build, "Socket %s dark inner return" % tag, inner, opening, -.012, .046, mat["frame_dark"], fixed, .003)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            build.cylinder("Socket %s frame screw" % tag, (sx * (FRAME_X - .030), sy * (FRAME_Y - .030), .057), .011, .006,
-                           mat["screw"], fixed, .002)
+    # owner 2026-11-29: no chrome frame or screws; owner 2026-11-30: no groove either, the socket is part of the one
+    # sheet of glass
     # well
     floor_t = .015
     build.box("Socket %s deep floor" % tag, (0, 0, WELL_BOTTOM - floor_t / 2), (2 * OPEN_X + .03, 2 * OPEN_Y + .036, floor_t),
               mat["black"], fixed, .004)
     z_mid, depth = (WELL_BOTTOM + .025) / 2, .025 - WELL_BOTTOM
     for sgn in (-1, 1):
-        build.box("Socket %s well wall X" % tag, (sgn * (OPEN_X + .007), 0, z_mid), (.014, 2 * OPEN_Y + .034, depth), mat["well"], fixed, .003)
-        build.box("Socket %s well wall Y" % tag, (0, sgn * (OPEN_Y + .009), z_mid), (2 * OPEN_X + .002, .018, depth), mat["well"], fixed, .003)
+        build.box("Socket %s well wall X" % tag, (sgn * (OPEN_X + WELL_SPREAD + .007), 0, z_mid - .03),
+                  (.014, 2 * OPEN_Y + .034 + 2 * WELL_SPREAD, depth - .06), mat["well"], fixed, .003)
+        build.box("Socket %s well wall Y" % tag, (0, sgn * (OPEN_Y + WELL_SPREAD + .009), z_mid - .03),
+                  (2 * OPEN_X + .002 + 2 * WELL_SPREAD, .018, depth - .06), mat["well"], fixed, .003)
     # target lamp on the frame's rear rim
     bar = build.empty("Target_%s" % tag, fixed, (0, FRAME_Y - .016, .022))
     bar["runtime_input"] = "existing target slot (zero-based)"
@@ -336,7 +344,7 @@ def build_socket5(build, impact, mat, index, x, label):
     shell.slab(build, "Target %s recess" % tag, [shell.rrect(-.086, .086, -.009, .009, .007)], .018, .030, mat["bar_body"], bar)
     shell.slab(build, "Target %s diffuser" % tag, [shell.rrect(-.080, .080, -.0065, .0065, .0055)], .029, .036, mat["bar_" + tag], bar)
     # dip lift (yoke with the two end bearings) and the flip carrier
-    lift = build.empty("Socket_%s_Lift_Z" % tag, fixed, (0, 0, px.PLATE_Z))
+    lift = build.empty("Socket_%s_Lift_Z" % tag, fixed, (0, 0, SOCKET_Z))
     lift["travel"] = -FLIP_DIP
     for sgn in (-1, 1):
         build.cylinder("Socket %s yoke bearing" % tag, (0, sgn * (OPEN_Y + .030), 0), .019, .034, mat["chrome"], lift, .004, "Y")
@@ -347,9 +355,12 @@ def build_socket5(build, impact, mat, index, x, label):
     flip = build.empty("Socket_%s_Flip_Y" % tag, lift)
     flip["local_axis"] = "Y, front to rear (the card's long axis)"
     flip["range_degrees"] = [0, 180]
-    build.box("Socket %s rigid two-face carrier" % tag, (0, 0, 0), (2 * PLATE_X, 2 * PLATE_Y, PLATE_T), mat["card_metal"], flip, .006)
-    build.box("Socket %s upper card tray" % tag, (0, 0, .0085), (CARD_W + .010, CARD_H + .010, .003), mat["seam"], flip, .005)
-    build.box("Socket %s lower card tray" % tag, (0, 0, -.0085), (CARD_W + .010, CARD_H + .010, .003), mat["seam"], flip, .005)
+    # owner 2026-11-30: the socket is the table's own glass over a dark core (both faces), filling the opening
+    # to half a millimetre, so the table reads as one seamless sheet (no navy card trays, no groove)
+    gx, gy = OPEN_X - .0005, OPEN_Y - .0005
+    build.box("Socket %s rigid two-face carrier" % tag, (0, 0, 0), (2 * gx, 2 * gy, 2 * SOCKET_HALF), mat["deck_glass2"], flip, .002)
+    # plain graphite, not the table carrier's brushed maps: on a part this small their grain showed as fine lines
+    build.box("Socket %s carrier core" % tag, (0, 0, 0), (2 * gx - .006, 2 * gy - .006, .003), mat["socket_core"], flip, .001)
     card = build.plane("Outcome %s card" % tag, (0, 0, .0105), CARD_W, CARD_H, mat["result"][index], flip)
     uv = card.data.uv_layers[0]
     u0, v0, u1, v1 = .03, .02, .97, .98            # the 600x900 art is already 2:3; trim its outer edge only
@@ -389,6 +400,11 @@ def build_table(build, root, mat, hinge):
     holes = [shell.rrect(x - OPEN_X, x + OPEN_X, BAY_Y - OPEN_Y, BAY_Y + OPEN_Y, .003, 2) for x in BAY_X]
     shell.slab(build, "Table carrier | brushed graphite", [TABLE_OUTLINE] + holes, -.057, -.010, mat["deck_metal"], impact, .008)
     shell.slab(build, "Table glass | smoked, three open sockets", [TABLE_OUTLINE] + holes, .011, .029, mat["deck_glass2"], impact, .004)
+    # owner 2026-11-30: at rest the table is one seamless sheet. Cut glass always shows a hairline at a cut, so the
+    # stills render this uncut copy instead (and leave the sockets' glass out); the cut one stays for the wells
+    # and the turning sockets (cab_a_web_still.py seamless)
+    flat = shell.slab(build, "Seamless table glass", [TABLE_OUTLINE], .011, .029, mat["deck_glass2"], impact, .004)
+    flat.hide_render = True
     H, F, R, d = TABLE_HALF, TABLE_FRONT, TABLE_REAR, .052
     inner = [(-H + d + .05, F + d), (H - d - .05, F + d), (H - d, F + d + .05), (H - d, R - d - .08),
              (H - d - .08, R - d), (-H + d + .08, R - d), (-H + d, R - d - .08), (-H + d, F + d + .05)]

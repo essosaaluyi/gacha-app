@@ -416,6 +416,11 @@ export const patchConfig = {
     // reviewed without waiting for it. 0 = off. Never applied in production.
     devAttackOnTargetRate: 1 / 3,
 
+    // Development builds only (owner 2026-11-29, temporary): the first main
+    // draw after each page load is a single Chance card on the target slot,
+    // to review the chance-on-target table effect. false = off.
+    devFirstDrawChanceOnTarget: true,
+
     // Pins a battle outcome to a fixed probability (0-1), overriding the
     // spreadsheet odds. Every other outcome keeps its relative odds and shares
     // whatever probability is left, so the distribution still sums to 1.

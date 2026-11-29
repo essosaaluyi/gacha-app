@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { getBarChanceState } from "@/lib/battle-pixi/state/barChanceStore";
 import { keepClearOfTableCards } from "@/components/battle/tableCards";
 import { tableShakeOffset } from "@/components/battle/tableShake";
-import { addBolt, drawSpread, noStrokes, planSpread, type Box, type Knot, type Point, type Spread, type Strokes } from "./lightningSpread";
+import { addBolt, drawSpread, noStrokes, planSpread, type Box, type Knot, type Point, type Spread, type SpreadSize, type Strokes } from "./lightningSpread";
 import { useCabinetPlace } from "./SlotCabinetLights";
 import { SLOT_FX, landingTier } from "./slotFxStore";
 import css from "./SlotCardImpact.module.css";
@@ -44,7 +44,7 @@ type Spec = { colour: string; arcs: number; ms: number; slow?: boolean };
 /** How the slot's frame answers each card, loudest first. A card not here (Empty) shows nothing. */
 const IMPACT: Record<string, Spec> = {
   AttackHit: { colour: "#ff4a2a", arcs: 7, ms: 950 },
-  Chance: { colour: "#ff6fd0", arcs: 8, ms: 1000 },
+  Chance: { colour: "#9a4dff", arcs: 8, ms: 1000 }, // owner 2026-11-29: purple, with the black and white bolts
   Bar: { colour: "#ffd24a", arcs: 5, ms: 820 },
   Attack: { colour: "#ff4a2a", arcs: 3, ms: 620 },
   Defense: { colour: "#4fb8ff", arcs: 0, ms: 420 },
@@ -55,10 +55,27 @@ const IMPACT: Record<string, Spec> = {
 /** A colour of a spread. A dark one is drawn over the table rather than added to its light. */
 type Ink = { glow: string; core: string; dark?: boolean };
 type SpreadName = "chance" | "blood";
+// the rim a little brighter than the table glass, or a black bolt vanishes on it
+const BLACK_BOLT: Ink = { glow: "#5a1896", core: "#000000", dark: true };
+const WHITE_BOLT: Ink = { glow: "#b8a4ff", core: "#ffffff" };
+const PURPLE_BOLT: Ink = { glow: "#8f2bff", core: "#dcc6ff" };
 const SPREADS: Record<SpreadName, { inks: Ink[]; bolts: number; flip: boolean }> = {
-  chance: { inks: [{ glow: "#ff2fbf", core: "#ffffff" }, { glow: "#8a3cff", core: "#ffffff" }], bolts: 6, flip: true },
+  // Owner 2026-11-29: black, white and purple electricity, mostly black — black bolts with a dark violet rim,
+  // a few white ones, a touch of purple (was pink and violet)
+  chance: { inks: [BLACK_BOLT, WHITE_BOLT, BLACK_BOLT, PURPLE_BOLT, BLACK_BOLT], bolts: 6, flip: true },
   blood: { inks: [{ glow: "#ff1a0a", core: "#fff2ec" }, { glow: "#e0100a", core: "#070002", dark: true }], bolts: 5, flip: false },
 };
+/**
+ * A Chance on the target throws a much bigger spread (owner 2026-11-29: the electricity larger, spreading
+ * further): three full strikes, out to and past the table's edge, thicker, nearly twice the bolts.
+ */
+const CHANCE_ON_TARGET: { bolts: number; size: SpreadSize } = {
+  // owner 2026-11-29 (again): fat and rounded looked bad; thin and spiky
+  // owner 2026-11-30: it lagged; two strikes of nine bolts, not three of thirteen
+  bolts: 9, size: { strikes: 2, again: 0.8, reach: [0.95, 1.3], width: 0.6, gapMs: 420, spiky: true },
+};
+/** Any other Chance spread (the second or third Chance of a hand): the same thin, spiky bolts, nearer the card. */
+const CHANCE_SPREAD: SpreadSize = { strikes: 2, again: 0.35, reach: [0.5, 0.8], width: 0.6, gapMs: 300, spiky: true };
 /** How often an Attack on its target whose roll was won shows the red and black. */
 const BLOOD_ODDS = 0.7;
 
@@ -67,10 +84,94 @@ type Struck = {
   /** This frame's bolts, one drawing per colour. */
   strokes: Strokes[];
 };
-type Impact = { key: number; symbol: string; corners: Point[]; arcs: Strokes; spread: Struck | null };
-type Landed = { symbol?: string; onTarget?: boolean; quad?: number[]; chanceCount?: number; attackWon?: boolean };
+/** shade: black electricity crawling with the coloured (owner 2026-11-30: an Attack on its target, red and black). */
+type Impact = { key: number; symbol: string; corners: Point[]; arcs: Strokes; shade?: Strokes; spread: Struck | null };
+/** The cards whose crawling electricity is part black, and the black's rim. */
+const SHADED: Record<string, string> = { AttackHit: "#4a0404" };
+type Landed = { symbol?: string; onTarget?: boolean; quad?: number[]; chanceCount?: number; attackWon?: boolean; settledCount?: number };
+/**
+ * Owner 2026-11-29: these light their slot's frame only once all three cards of the hand show the same one (three
+ * Replies, three Coins, three Defenses), on all three frames together. Alone they decide nothing, and a frame
+ * lighting at every one of them made the table busy. An Attack still lights its frame on its own: it is rolled.
+ */
+const MATCH_ONLY = new Set(["Coin", "Reply", "Defense"]);
 
 const between = (low: number, high: number) => low + Math.random() * (high - low);
+
+// ---- Sparks (owner 2026-11-29: the electricity should hit something: sparks flying where it strikes) ----------
+// Where each bolt of a spread runs out, and off the card's corners as it strikes, a burst of sparks flies on
+// the way the bolt was going (a few kick back the other way), falls, and skips once off the table. Drawn on a
+// canvas of their own over the bolts, in the cabinet stage's pixels, frame by frame rather than in the bolts'
+// coarse jumps.
+type Spark = { x: number; y: number; vx: number; vy: number; floor: number; age: number; life: number; colour: string; w: number; bounced: boolean };
+const SPARK_COLOURS: Record<"chance" | "blood", string[]> = {
+  chance: ["#ffffff", "#ffffff", "#e9dfff", "#b98cff"],
+  blood: ["#fff3e0", "#ffb26b", "#ff5a2a"],
+};
+const SPARK_GRAVITY = 1800; // cabinet px / s²
+/** At most this many sparks in the air (owner 2026-11-30: the Chance lagged). */
+const SPARK_MAX = 160;
+const sparks: Spark[] = [];
+let sparkCanvas: HTMLCanvasElement | null = null;
+let sparkFrame = 0;
+let sparkLast = 0;
+
+function sparkTick(now: number) {
+  const dt = Math.min(0.05, (now - sparkLast) / 1000);
+  sparkLast = now;
+  const g = sparkCanvas?.getContext("2d");
+  if (!sparkCanvas || !g) { sparks.length = 0; sparkFrame = 0; return; }
+  g.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+  g.globalCompositeOperation = "lighter";
+  g.lineCap = "round";
+  const drag = Math.exp(-dt * 2.6);
+  for (let index = sparks.length - 1; index >= 0; index -= 1) {
+    const spark = sparks[index];
+    spark.age += dt * 1000;
+    if (spark.age >= spark.life) { sparks.splice(index, 1); continue; }
+    spark.vx *= drag;
+    spark.vy = spark.vy * drag + SPARK_GRAVITY * dt;
+    spark.x += spark.vx * dt;
+    spark.y += spark.vy * dt;
+    // it skips once off the table, then dies on the second touch
+    if (spark.y > spark.floor && spark.vy > 0) {
+      if (spark.bounced) { spark.life = Math.min(spark.life, spark.age + 60); spark.vy = 0; spark.y = spark.floor; }
+      else { spark.bounced = true; spark.y = spark.floor; spark.vy *= -between(0.25, 0.45); spark.vx *= 0.55; }
+    }
+    const fade = 1 - (spark.age / spark.life) ** 2;
+    const tail = 0.022;
+    // a wide faint stroke under a thin bright one, for the glow (a canvas shadow blur cost too much)
+    g.strokeStyle = spark.colour;
+    g.beginPath();
+    g.moveTo(spark.x, spark.y);
+    g.lineTo(spark.x - spark.vx * tail, spark.y - spark.vy * tail);
+    g.globalAlpha = fade * 0.25;
+    g.lineWidth = spark.w * 3.2;
+    g.stroke();
+    g.globalAlpha = fade;
+    g.lineWidth = spark.w * (0.4 + 0.6 * fade);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  sparkFrame = sparks.length ? requestAnimationFrame(sparkTick) : 0;
+  if (!sparks.length) g.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
+}
+
+/** A burst of count sparks at a point, flying on along heading (radians, screen), a few kicking back. */
+function throwSparks(at: Point, heading: number, count: number, colours: string[], power = 1) {
+  if (!sparkCanvas || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  for (let index = 0; index < count && sparks.length < SPARK_MAX; index += 1) {
+    const back = Math.random() < 0.25;
+    const angle = (back ? heading + Math.PI : heading) + between(-1.25, 1.25);
+    const speed = between(280, 880) * power * (back ? 0.6 : 1);
+    sparks.push({
+      x: at.x, y: at.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - between(80, 260) * power,
+      floor: at.y + between(18, 70), age: 0, life: between(320, 760), bounced: false,
+      colour: colours[Math.floor(Math.random() * colours.length)], w: between(1.2, 2.6),
+    });
+  }
+  if (!sparkFrame) { sparkLast = performance.now(); sparkFrame = requestAnimationFrame(sparkTick); }
+}
 
 /** The outline pushed out from the card's middle, so the light stands on the slot's frame. */
 function grown(corners: Point[], by: number): Point[] {
@@ -145,10 +246,13 @@ const arcCount = (spec: Spec, spread: Struck | null) => (spec.arcs > 0 ? spec.ar
 /** One frame of an impact: fresh crackle on the card, and the spread as it stands now. */
 function frameOf(impact: Impact, now: number): Impact {
   const spec = IMPACT[impact.symbol];
-  const arcs = spec && spec.arcs > 0 ? crackle(grown(impact.corners, 1.05), arcCount(spec, impact.spread)) : impact.arcs;
-  if (!impact.spread) return { ...impact, arcs };
+  const count = spec ? arcCount(spec, impact.spread) : 0;
+  const shaded = impact.symbol in SHADED;
+  const arcs = spec && spec.arcs > 0 ? crackle(grown(impact.corners, 1.05), shaded ? Math.ceil(count / 2) : count) : impact.arcs;
+  const shade = shaded && count > 0 ? crackle(grown(impact.corners, 1.07), Math.ceil(count / 2)) : undefined;
+  if (!impact.spread) return { ...impact, arcs, shade };
   const { strokes } = drawSpread(impact.spread.plan, now - impact.spread.born, SPREADS[impact.spread.name].inks.length);
-  return { ...impact, arcs, spread: { ...impact.spread, strokes } };
+  return { ...impact, arcs, shade, spread: { ...impact.spread, strokes } };
 }
 
 /** A drawing of electricity, over the table: its band of colour, the paler band, the white core, the filaments. */
@@ -173,8 +277,21 @@ export default function SlotCardImpact() {
     if (!place || !SLOT_FX.enabled || !SLOT_FX.cardImpact) return;
     let key = 0;
     const timers = new Set<number>();
+    // the hand's landings so far, for MATCH_ONLY
+    let hand: { card: string; quad?: number[] }[] = [];
     const onLanded = (event: Event) => {
-      const { symbol: card = "Empty", onTarget = false, quad, chanceCount = 0, attackWon = false } = (event as CustomEvent<Landed>).detail ?? {};
+      const { symbol: card = "Empty", onTarget = false, quad, chanceCount = 0, attackWon = false, settledCount = 0 } = (event as CustomEvent<Landed>).detail ?? {};
+      if (settledCount <= 1) hand = [];
+      hand.push({ card, quad });
+      if (MATCH_ONLY.has(card)) {
+        if (settledCount === 3 && hand.length === 3 && hand.every((h) => h.card === card)) {
+          hand.forEach((h) => strike(h.card, false, h.quad, 0, false));
+        }
+        return;
+      }
+      strike(card, onTarget, quad, chanceCount, attackWon);
+    };
+    const strike = (card: string, onTarget: boolean, quad: number[] | undefined, chanceCount: number, attackWon: boolean) => {
       if (landingTier(card, onTarget, getBarChanceState().phase === "active") === "none") return;
       // An Attack that lands on its target is worth more than one that misses.
       const symbol = card === "Attack" && onTarget ? "AttackHit" : card;
@@ -209,10 +326,34 @@ export default function SlotCardImpact() {
         // table): the bolts and the narrow light round them only.
         spread = {
           name,
-          plan: planSpread(corners, box, look.inks.length, look.bolts),
+          plan: name === "chance" && onTarget
+            ? planSpread(corners, box, look.inks.length, CHANCE_ON_TARGET.bolts, CHANCE_ON_TARGET.size)
+            : planSpread(corners, box, look.inks.length, look.bolts, name === "chance" ? CHANCE_SPREAD : undefined),
           born: performance.now(),
           strokes: [],
         };
+      }
+
+      if (spread) {
+        // sparks where each bolt and fork runs out, and off the card's corners as it strikes
+        const colours = SPARK_COLOURS[spread.name];
+        const k = spread.name === "chance" && onTarget ? 1 : 0.6;
+        const later = (ms: number, fn: () => void) => {
+          const timer = window.setTimeout(() => { timers.delete(timer); fn(); }, ms);
+          timers.add(timer);
+        };
+        const cx = corners.reduce((sum, p) => sum + p.x, 0) / corners.length;
+        const cy = corners.reduce((sum, p) => sum + p.y, 0) / corners.length;
+        corners.forEach((c) => throwSparks(c, Math.atan2(c.y - cy, c.x - cx), Math.round(6 * k), colours, 0.8));
+        for (const bolt of spread.plan.bolts) {
+          const from = bolt.line[0], end = bolt.line[bolt.line.length - 1];
+          later(bolt.delay + bolt.grow * 0.9, () => throwSparks(end, Math.atan2(end.y - from.y, end.x - from.x), Math.round(10 * k), colours));
+          for (const fork of bolt.forks) {
+            const fs = fork.line[0], fe = fork.line[fork.line.length - 1];
+            later(bolt.delay + bolt.grow * Math.min(1, fork.at + (1 - fork.at) * 0.7),
+              () => throwSparks(fe, Math.atan2(fe.y - fs.y, fe.x - fs.x), Math.round(4 * k), colours, 0.7));
+          }
+        }
       }
 
       key += 1;
@@ -230,6 +371,11 @@ export default function SlotCardImpact() {
       timers.forEach((timer) => window.clearTimeout(timer));
     };
   }, [place]);
+
+  const sparkRef = useCallback((canvas: HTMLCanvasElement | null) => {
+    sparkCanvas = canvas;
+    return keepClearOfTableCards(canvas);
+  }, []);
 
   // While anything is showing, the electricity is thrown afresh every few frames.
   const live = impacts.length > 0;
@@ -295,10 +441,14 @@ export default function SlotCardImpact() {
                     <Bolts key={index} strokes={spread.strokes[index]} ink={ink.glow} core={ink.core} />
                   ))}
                   <Bolts strokes={impact.arcs} ink={spec.colour} core="#ffffff" />
+                  {impact.shade && <Bolts strokes={impact.shade} ink={SHADED[impact.symbol]} core="#000000" />}
                 </g>
               );
             })}
           </svg>
+          {/* Over everything: the sparks. */}
+          <canvas ref={sparkRef} className={css.sparks} width={place.stage.offsetWidth} height={place.stage.offsetHeight}
+            aria-hidden="true" data-table-fx="" />
         </>,
         place.stage,
       )}

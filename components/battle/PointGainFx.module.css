@@ -1,0 +1,49 @@
+/* Point gain (owner 2026-11-29): "+N P" at the battle screen's top left, drawn into the Total along a trace. */
+.layer { position: fixed; inset: 0; pointer-events: none; z-index: 9000; }
+
+.flight { position: absolute; width: 0; height: 0; }
+.amount {
+  position: absolute; left: 0; top: 0; offset-rotate: 0deg; offset-anchor: 0 50%; offset-distance: 0%;
+  white-space: nowrap; font: 900 30px/1 sans-serif; letter-spacing: .02em; color: #fff4c2;
+  text-shadow: 0 0 6px #ffcf4a, 0 0 16px #ff9d1a, 0 2px 2px #000;
+  animation:
+    gainIn 260ms cubic-bezier(.2, 1.6, .4, 1) both,
+    gainFly var(--fly) cubic-bezier(.55, 0, .75, .4) var(--hold) both;
+}
+.amount small { font-size: .6em; margin-left: 2px; }
+@keyframes gainIn { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes gainFly {
+  0% { offset-distance: 0%; transform: scale(1); opacity: 1; }
+  85% { opacity: 1; }
+  100% { offset-distance: 100%; transform: scale(.45); opacity: 0; }
+}
+/* the glowing trace it leaves, chasing it in */
+.trace { position: absolute; left: 0; top: 0; }
+.trace path {
+  fill: none; stroke: #ffd76a; stroke-width: 3; stroke-linecap: round;
+  filter: drop-shadow(0 0 4px #ffb02e) drop-shadow(0 0 10px #ff9d1a);
+  stroke-dasharray: 22 100; stroke-dashoffset: 22; opacity: 0;
+  animation: traceRun var(--fly) cubic-bezier(.55, 0, .75, .4) var(--hold) both;
+}
+@keyframes traceRun { 0% { stroke-dashoffset: 22; opacity: 1; } 100% { stroke-dashoffset: -100; opacity: .9; } }
+
+/* the running bonus total on the battle screen */
+.bonusBox {
+  position: absolute; display: flex; align-items: baseline; gap: .45em; padding: .35em .7em;
+  border-radius: .4em; background: linear-gradient(180deg, #1a1206e8, #0b0803e8);
+  box-shadow: 0 0 0 1.5px #e7b54a, 0 0 14px #ffb02e66, 0 4px 10px #000a;
+  color: #fff1c9; font-family: sans-serif;
+}
+.bonusLabel { font-size: .6em; font-weight: 800; letter-spacing: .16em; color: #f3c766; }
+.bonusValue { font-size: 1.25em; font-weight: 900; text-shadow: 0 0 8px #ffb02e; animation: valuePop 380ms ease-out; }
+.bonusValue small { font-size: .55em; margin-left: 2px; }
+@keyframes valuePop { 0% { transform: scale(1.35); color: #fff; } 100% { transform: scale(1); } }
+.bonusPop {
+  position: absolute; left: 100%; top: 0; margin-left: .4em; font-size: 1em; font-weight: 900; color: #ffe07a;
+  text-shadow: 0 0 8px #ffb02e, 0 2px 2px #000; white-space: nowrap; animation: popUp 1100ms ease-out both;
+}
+@keyframes popUp { 0% { opacity: 0; transform: translateY(8px) scale(.6); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-18px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .amount, .trace path { animation-duration: 1ms; animation-delay: 0ms; }
+}

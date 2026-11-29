@@ -103,7 +103,8 @@ function buildBurst(t: Table): Burst[] {
         if (!options.length) break;
         [di, dj] = options[randInt(0, options.length - 1)];
       }
-      const line = make(cells, rand(cfg.widthPx[0], cfg.widthPx[1]) * 2.4, Math.random() * 0.3, rand(0.4, 0.6));
+      const line = make(cells, rand(cfg.widthPx[0], cfg.widthPx[1]) * 1.3, // owner 2026-11-29: thinner
+        Math.random() * 0.3, rand(0.4, 0.6));
       if (line) out.push(line);
     }
   }
@@ -122,7 +123,7 @@ function buildBurst(t: Table): Burst[] {
       }
     }
     if (Math.random() < 0.5) best.reverse();
-    const line = make(best, cfg.widthPx[0] * 2.4, Math.random() * 0.45, rand(0.22, 0.34));
+    const line = make(best, cfg.widthPx[0] * 1.3, Math.random() * 0.45, rand(0.22, 0.34));
     if (line) out.push(line);
   }
   return out;
@@ -202,19 +203,21 @@ export default function TableLights({ stage }: { stage: HTMLElement }) {
         for (const b of burst.lines) {
           const local = (progress - b.delay) / b.duration;
           if (local <= 0) continue;
-          const head = Math.min(1 + cfg.tailFraction, local), tail = Math.max(0, head - cfg.tailFraction);
+          // owner 2026-11-29: longer, finer trails than the 2D table
+          const tailF = cfg.tailFraction * 2.2;
+          const head = Math.min(1 + tailF, local), tail = Math.max(0, head - tailF);
           const from = tail * b.len, to = Math.min(1, head) * b.len;
           const alpha = (local <= 1 ? 1 : Math.max(0, 1 - (local - 1) * 1.6)) * burst.k;
           g.strokeStyle = b.colour;
-          g.globalAlpha = alpha * cfg.glowAlpha; g.lineWidth = b.width * cfg.glowWidth; span(g, b, from, to);
-          g.globalAlpha = alpha * 0.6; g.lineWidth = b.width * 2.4; span(g, b, from, to);
+          g.globalAlpha = alpha * cfg.glowAlpha; g.lineWidth = b.width * cfg.glowWidth * 0.55; span(g, b, from, to);
+          g.globalAlpha = alpha * 0.6; g.lineWidth = b.width * 1.6; span(g, b, from, to);
           g.strokeStyle = "#ffffff"; g.globalAlpha = alpha; g.lineWidth = b.width; span(g, b, from, to);
           if (local <= 1) {
             let k = 1;
             while (k < b.cum.length - 1 && b.cum[k] < to) k++;
             const f = (to - b.cum[k - 1]) / Math.max(1e-6, b.cum[k] - b.cum[k - 1]);
             const hx = b.xs[k - 1] + (b.xs[k] - b.xs[k - 1]) * f, hy = b.ys[k - 1] + (b.ys[k] - b.ys[k - 1]) * f;
-            const half = b.width * 2.2;
+            const half = b.width * 1.4;
             g.fillStyle = b.colour; g.globalAlpha = alpha * 0.35;
             g.fillRect(hx - half * 2.4, hy - half * 2.4, half * 4.8, half * 4.8);
             g.fillStyle = "#ffffff"; g.globalAlpha = alpha;
@@ -251,8 +254,8 @@ export default function TableLights({ stage }: { stage: HTMLElement }) {
               const a = head - TAIL_PX * (k + 1) / steps, b = head - TAIL_PX * k / steps;
               const fade = 1 - k / steps;
               g.strokeStyle = t.colour;
-              g.globalAlpha = 0.35 * p.strength * fade; g.lineWidth = 8; span(g, r, a, b);
-              g.globalAlpha = 0.9 * p.strength * fade; g.lineWidth = 2.4; span(g, r, a, b);
+              g.globalAlpha = 0.35 * p.strength * fade; g.lineWidth = 4; span(g, r, a, b);
+              g.globalAlpha = 0.9 * p.strength * fade; g.lineWidth = 1.1; span(g, r, a, b);
             }
             if (head < r.len) {
               g.strokeStyle = "#ffffff";

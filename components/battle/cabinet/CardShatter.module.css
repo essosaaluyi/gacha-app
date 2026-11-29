@@ -1,0 +1,26 @@
+/* The player's card shattering in the dock (owner 2026-11-29). Fills the card slot. */
+.root { position: relative; width: 100%; height: 100%; pointer-events: none; }
+.whole, .shard { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.whole { animation: hit 160ms ease-out both; }
+@keyframes hit { 0% { transform: scale(1); } 40% { transform: scale(0.96) rotate(-1deg); } 100% { transform: scale(1.01); } }
+/* the instant before it breaks: a white flash with cracks running out from the impact */
+.flash {
+  position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none;
+  background:
+    linear-gradient(28deg, transparent 49.4%, #fff 49.8% 50.2%, transparent 50.6%),
+    linear-gradient(-52deg, transparent 49.4%, #fff 49.8% 50.2%, transparent 50.6%),
+    linear-gradient(95deg, transparent 49.5%, #fff 49.8% 50.2%, transparent 50.5%),
+    radial-gradient(circle at 50% 44%, #ffffffcc, transparent 40%);
+  animation: flash 160ms ease-out both;
+}
+@keyframes flash { from { opacity: 0; } to { opacity: 1; } }
+.shard {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 6px 6px #000a);
+  animation: fly var(--ms) cubic-bezier(.2, .6, .4, 1) var(--delay) both;
+}
+@keyframes fly {
+  0% { transform: none; opacity: 1; }
+  12% { transform: translate(calc(var(--dx) * .12), calc(var(--dy) * .12)) rotate(calc(var(--rot) * .1)); opacity: 1; }
+  100% { transform: translate(var(--dx), calc(var(--dy) + 260px)) rotate(var(--rot)) scale(.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .shard { animation: fade 400ms ease-out both; } @keyframes fade { to { opacity: 0; } } }

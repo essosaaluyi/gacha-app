@@ -202,7 +202,30 @@ body:has(.game-topbar-shell) > .global-bgm-player {
   content: "";
   position: absolute;
   inset: 0;
-  background: #637c76 url("/images/battle-assets/stage-day-field-cabinet.v2.webp") center / cover no-repeat;
+  background: #637c76 url("/images/battle-assets/stage-day-field-cabinet.v3.webp") center / cover no-repeat;
+}
+
+/* Looping 3D field. The still above is its first frame, so it covers the
+   moment before playback starts and stands in when motion is reduced. */
+.battle-bg-loop-video {
+  display: none;
+}
+
+.battle-cabinet-screen .battle-background-layer > .battle-bg-loop-video {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-cabinet-screen .battle-background-layer > .battle-bg-loop-video {
+    display: none;
+  }
 }
 
 .battle-cabinet-screen .battle-spawn-scene::after {

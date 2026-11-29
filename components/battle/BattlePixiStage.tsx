@@ -192,7 +192,6 @@ import {
 import {
   armMagicCircleChanceText,
   hideMagicCircle,
-  startEmptyMagicCircleChance,
 } from "@/lib/battle-pixi/state/magicCircleStore";
 import {
   hideChanceIconOverlay,
@@ -466,6 +465,10 @@ function getTableDepthScale(v: number) {
 const CABINET_CARD_FLIP_CLOSE_MS = 135;
 const CABINET_CARD_FLIP_OPEN_MS = 85;
 const CABINET_CARD_LAND_MS = 100;
+/** The Fatal Mode 子役 cut-in, this long after the hand's last card is down on the table. */
+const FATAL_CUT_IN_AFTER_LAND_MS = 250;
+/** Label of a stage layer that must stay over the cabinet's 3D table cards (the Attack-on-target blade). */
+const OVER_TABLE_CARDS = "over-table-cards";
 const CABINET_CARD_HOVER_LIFT = 20;
 
 
@@ -789,6 +792,8 @@ export default function BattlePixiStage({
       pixiApp.canvas.style.height = "auto";
       pixiApp.canvas.style.display = "block";
       let dealPhase: CabinetDealPhase | "idle" | "setting" | "set" | "dealing" = "idle";
+      /** DRAW pressed again while the cards were being set: deal as soon as they are (owner 2026-11-30). */
+      let queuedDealPress = false;
       const mixStartedAt = 0;
       let ejectStartedAt = 0;
       let ejectEndedAt = 0;
@@ -1561,7 +1566,7 @@ export default function BattlePixiStage({
       // presentation, which shows it only some of the time; decides nothing.
       let handAttackWon = false;
       let pendingFakeoutDialogue: PendingFakeoutDialogue | null = null;
-      // Fatal Mode 子役 cut-in rolled at the draw, shown on the first flip.
+      // Fatal Mode 子役 cut-in rolled at the draw, shown on the third (last) flip.
       let pendingFatalCutIn: FatalCutInTier | null = null;
       let pendingTripleDefenseGrade: DefenseShieldGrade | null = null;
 
@@ -1945,11 +1950,9 @@ export default function BattlePixiStage({
           targetSlot: currentBattleResult.targetSlot,
         });
 
-        if (currentBattleResult.result === "Empty") {
-          startEmptyMagicCircleChance();
-        } else {
-          hideMagicCircle();
-        }
+        // Owner 2026-11-29: the magic circle (shown now and then over an Empty hand, sometimes turning into
+        // CHANCE) is retired; the Empty-slot attack roll itself is unchanged.
+        hideMagicCircle();
         rollChanceIconOverlay(currentBattleResult.cards.includes("Chance"));
 
         // 0725 SE: a predetermined Chance card teases at 60%. Armed here (the
@@ -2759,6 +2762,8 @@ export default function BattlePixiStage({
         // while a glint travels down it, then burns away upward into embers.
         const layer = new Container();
         layer.eventMode = "none";
+        // stays over the cabinet's 3D table cards even when a later card is raised above it (placeLayer3d)
+        layer.label = OVER_TABLE_CARDS;
         stage.addChild(layer);
         stage.setChildIndex(layer, stage.children.length - 1);
 
@@ -4073,12 +4078,6 @@ export default function BattlePixiStage({
           resumeFakeoutChanceReveal();
         }
 
-        if (isFirstFlip && pendingFatalCutIn) {
-          playSfx("cutIn");
-          showFatalCutIn(pendingFatalCutIn, getCurrentPlayerBattleCard()?.image ?? null);
-          pendingFatalCutIn = null;
-        }
-
         if (
           isFirstFlip &&
           getBonusModeState().phase === "bonus" &&
@@ -4128,6 +4127,16 @@ export default function BattlePixiStage({
         const finalizePlacement = () => {
           if (settledSlots[cardIndex]) return;
           settledSlots[cardIndex] = true;
+          // Owner 2026-11-29: the Fatal Mode 子役 cut-in waits until the third card is down on the table (not
+          // as it turns over), a beat after it lands.
+          if (settledSlots.every(Boolean) && pendingFatalCutIn) {
+            const tier = pendingFatalCutIn;
+            pendingFatalCutIn = null;
+            handTimeout(() => {
+              playSfx("cutIn");
+              showFatalCutIn(tier, getCurrentPlayerBattleCard()?.image ?? null);
+            }, FATAL_CUT_IN_AFTER_LAND_MS);
+          }
           const barChance = currentBattleResult.barChance;
           const symbol = currentBattleResult.cards[cardIndex];
           const barChanceActive = barChance && getBarChanceState().phase === "active";
@@ -4140,6 +4149,8 @@ export default function BattlePixiStage({
             setTableCard(cardIndex, cardQuad);
             window.dispatchEvent(new CustomEvent("battle:vfx-card-landed", { detail: {
               symbol: result.cards[cardIndex], onTarget: cardIndex === result.targetSlot,
+              // Which slot it landed in (0 left .. 2 right), for effects tied to that socket.
+              index: cardIndex,
               stage: { x: landingOrigin.x, y: landingOrigin.y },
               // The landed card's four corners on the table, for effects drawn on its outline.
               quad: [...cardQuad],
@@ -4374,6 +4385,13 @@ export default function BattlePixiStage({
             stage.removeChild(layer3d);
             const top2 = drawCards.reduce((hi, card) => (card.parent === stage ? Math.max(hi, stage.getChildIndex(card)) : hi), -1);
             stage.addChildAt(layer3d, top2 >= 0 ? top2 + 1 : stage.getChildIndex(tablePlane) + 1);
+          }
+          // Owner 2026-11-29: the Attack icon on the left socket went behind its card. A card turned over later
+          // is raised to the top, and this layer follows it up past an effect added before; lift those again.
+          for (const child of stage.children.slice(0, stage.getChildIndex(layer3d))) {
+            if (child.label !== OVER_TABLE_CARDS) continue;
+            stage.removeChild(child);
+            stage.addChildAt(child, stage.getChildIndex(layer3d) + 1);
           }
           layer3d.texture.source.update();
         };
@@ -4649,6 +4667,9 @@ const globalY = cardGroup.y + card.y;
             ejectEndedAt=performance.now();dealBusy=false;dealPhase="ready";persistPendingHand();emitCabinetPile("consumed");},CABINET_EJECT3D_DURATION_MS);
           return;
         }
+        // Owner 2026-11-30: pressed again while the cards are still being set, the press is remembered and the
+        // deal starts the moment they are set (a real cabinet remembers the lever through its wait).
+        if (cabinetMode && dealPhase === "setting") { queuedDealPress = true; return; }
         if (presentationBlocked() || dealBusy || !canUseBattleControls() || !canRequestBattleDraw() || cardsAreOut) return;
 
         // Failure and no-freeze success results clear on the next accepted
@@ -4668,11 +4689,14 @@ const globalY = cardGroup.y + card.y;
           dealBusy=true;dealPhase="setting";setCount=0;emitCabinetPile("set");
           // The dock frame charges for CABINET_DRAW_CHARGE_MS after DRAW; the backs only come out once it is full.
           const chargedAt=performance.now()+CABINET_DRAW_CHARGE_MS;
+          queuedDealPress=false;
           if(!runDrawRequest()){dealBusy=false;dealPhase="idle";endDrawLamp();emitCabinetPile("consumed");return;}
           const awaitCommitted=()=>{if(cancelled)return;if(!cardsAreOut){setTimeout(awaitCommitted,25);return;}
             const wait=Math.max(0,chargedAt-performance.now());
-            setCount=0;[1,2,3].forEach((count,index)=>handTimeout(()=>{setCount=count;if(index===0)playSfx("discard");emitCabinetPile("set");},wait+index*160));
-            handTimeout(()=>{dealPhase="set";dealBusy=false;persistPendingHand();emitCabinetPile("set");},wait+650);
+            // owner 2026-11-29: DRAW to a hand ready to pull about 1.5s (was about 2.5s)
+            setCount=0;[1,2,3].forEach((count,index)=>handTimeout(()=>{setCount=count;if(index===0)playSfx("discard");emitCabinetPile("set");},wait+index*110));
+            handTimeout(()=>{dealPhase="set";dealBusy=false;persistPendingHand();emitCabinetPile("set");
+              if(queuedDealPress){queuedDealPress=false;requestDraw();}},wait+400);
           };setTimeout(awaitCommitted,0);
           return;
         }

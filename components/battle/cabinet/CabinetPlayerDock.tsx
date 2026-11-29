@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- Existing local card backs. */
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import CardFrame from "@/components/gacha/CardFrame";
+import CardShatter from "./CardShatter";
 import { resolvePlayerCardBack } from "@/lib/cards/cardAssets";
 import styles from "./CabinetPlayerDock.module.css";
 import { CABINET_DRAW_CHARGE_MS, CABINET_PLAYER_DOCK_BACK_QUADS, CABINET_PLAYER_DOCK_OUTLET } from "./CabinetPlayerDock.geometry";
@@ -81,11 +82,24 @@ function DockFrameLight({ loading }: { loading: boolean }) {
 export default function CabinetPlayerDock({ dropTargetRef, activeCard, acceptingDrop, dropActive = false, onInspect, outletPhase, preparedCount = 3, onPull, backImages, loading = false }: CabinetPlayerDockProps) {
   const outlet = CABINET_PLAYER_DOCK_OUTLET;
   const pullStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  // the card that was in the dock: when it is taken away (lost), it shatters where it stood
+  const [lastCard, setLastCard] = useState(activeCard);
+  const [shattering, setShattering] = useState<CabinetPlayerDockProps["activeCard"]>(null);
+  if (activeCard?.image !== lastCard?.image || !activeCard !== !lastCard) {
+    setLastCard(activeCard);
+    if (lastCard && !activeCard) setShattering(lastCard);
+  }
   return <>
     <section className={styles.dock} aria-label="味方カードの召喚ドック" data-drop-active={dropActive}>
       <DockFrameLight loading={loading} />
       <div ref={dropTargetRef} className={styles.target}>
         <span className={styles.label}>PLAYER CARD</span>
+        {/* Where the card will sit, laid out like the card itself (page offsets included), so a card being
+            placed by hand can land exactly there. */}
+        {!activeCard && shattering && <span className={styles.card} style={{ position: "absolute", left: "50%", top: "50%", marginLeft: -110, marginTop: -165, height: 330, pointerEvents: "none" }}>
+          <CardShatter key={shattering.image} card={shattering} onDone={() => setShattering(null)} />
+        </span>}
+        {!activeCard && <span className={styles.card} data-card-slot aria-hidden="true" style={{ position: "absolute", left: "50%", top: "50%", marginLeft: -110, marginTop: -165, height: 330, visibility: "hidden", pointerEvents: "none" }} />}
         {activeCard ? <button type="button" className={styles.card} onClick={onInspect} aria-label={`${activeCard.name}のカード概要を開く`}>
           <CardFrame src={activeCard.image} alt={activeCard.name} rarity={activeCard.rarity} plain />
         </button> : <div className={styles.empty}><span aria-hidden="true">＋</span><strong>{acceptingDrop ? "手札をここへ" : "PLAYER CARD"}</strong>{acceptingDrop && <small>ドラッグして召喚</small>}</div>}

@@ -8,8 +8,8 @@
 
 export const SLOT_FX = {
   enabled: true,
-  /** "RESULT +15 GET" when battle points are paid. */
-  award: true,
+  /** "RESULT +15 GET" when battle points are paid (three Coins). Off: owner 2026-11-29 did not want it. */
+  award: false,
   /** Slot-style ROUND title in the round intro. */
   roundTitle: true,
   /** The landings that tell: a blip of the cabinet's frame, and for the biggest a flash over the screen. See landingTier. */

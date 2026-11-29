@@ -42,7 +42,8 @@ export const CABINET_PLAYER_DOCK_BACK_QUADS = CABINET_PLAYER_DOCK_BACK_RECTS.map
   [rect.x+4,rect.y,rect.x+rect.width-4,rect.y,rect.x+rect.width,rect.y+rect.height,rect.x,rect.y+rect.height] as const);
 
 /**
- * After DRAW the dock frame charges for this long (three lights fill it from the top, owner 2026-11-22; 1.5s),
+ * After DRAW the dock frame charges for this long (three lights fill it from the top, owner 2026-11-22; 1.5s; owner 2026-11-29: the first DRAW to the cards in the
+ * outlet took about 3s, wanted about 1.5s, so 0.75s),
  * and the three card backs only come out of the outlet once it is full. The stage waits on it.
  */
-export const CABINET_DRAW_CHARGE_MS = 1500;
+export const CABINET_DRAW_CHARGE_MS = 750;

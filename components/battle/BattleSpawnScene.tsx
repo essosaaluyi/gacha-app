@@ -1145,17 +1145,14 @@ function CharacterSequence({
   onInspect,
   summoning = false,
   player = false,
-  summonCardImage,
 }: {
   name: string;
   preset: RevealPreset;
   persistent?: boolean;
   onInspect?: (origin: HTMLElement) => void;
-  /** The ally's summon is running: show the card and light behind/around it, and a white silhouette. */
+  /** The ally's summon is running: light round it and a white silhouette (no card, owner 2026-11-29). */
   summoning?: boolean;
   player?: boolean;
-  /** The card the ally is summoned from (the battle's own card art). */
-  summonCardImage?: string;
 }) {
   const [phase, setPhase] = useState<"hidden" | "stand" | "idle">("hidden");
   const [frameIndex, setFrameIndex] = useState(0);
@@ -1285,7 +1282,7 @@ function CharacterSequence({
         />
       )}
       {summoning && !preset.sequenceVideo && (
-        <AllySummonFx frame={frame} cardImage={summonCardImage ?? preset.cardImage} />
+        <AllySummonFx frame={frame} />
       )}
     </div>
   );
@@ -1298,12 +1295,12 @@ const SUMMON_SPARKS = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 /**
- * Ally summon (owner, 2026-11-22): the character comes out of its own card. The card sits behind the
- * character, the light, starburst and sparks are centred on it, and the character itself grows as a
+ * Ally summon (owner, 2026-11-22; the card itself dropped 2026-11-29): the light, starburst and sparks are
+ * centred on the character, and the character itself grows as a
  * pure-white silhouette that then fades back to its own colours. Everything is placed on the centre of
  * the frame's visible pixels inside the character slot, so it follows the ally's position and size.
  */
-function AllySummonFx({ frame, cardImage }: { frame: string; cardImage: string }) {
+function AllySummonFx({ frame }: { frame: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = rootRef.current, slot = root?.parentElement;
@@ -1331,10 +1328,6 @@ function AllySummonFx({ frame, cardImage }: { frame: string; cardImage: string }
     <>
       <img className={allyStyles.summonWhite} src={frame} alt="" aria-hidden="true" />
       <div ref={rootRef} className={allyStyles.summonFx} aria-hidden="true">
-        <div className={allyStyles.summonCard}>
-          <img className={allyStyles.summonCardBack} src={PLAYER_CARD_BACK_IMAGE} alt="" />
-          <img className={allyStyles.summonCardFront} src={cardImage} alt="" />
-        </div>
         <div className={allyStyles.summonBurst} />
         <div className={allyStyles.summonRays} />
         <div className={allyStyles.summonLight} />
@@ -1487,7 +1480,9 @@ function SpawnActor({
       {!persistent && <div ref={probeRef} className="battle-spawn-character-slot battle-spawn-fx-probe" aria-hidden="true" />}
       {!persistent && <div className="battle-spawn-ground" />}
 
-      {!persistent && <div className="battle-spawn-card" aria-label={`${name} spawn card`}>
+      {/* Owner 2026-11-29: no card turning over on the battle screen for the player's summon (it sat off the
+          character); the light, burst and sparks come out of the character alone. The enemy keeps its card. */}
+      {!persistent && side !== "player" && <div className="battle-spawn-card" aria-label={`${name} spawn card`}>
         <img
           className="battle-spawn-card-back"
           src={PLAYER_CARD_BACK_IMAGE}
@@ -1507,7 +1502,7 @@ function SpawnActor({
       </>}
       <div className="battle-spawn-character-shadow" />
 
-      <CharacterSequence name={name} preset={preset} persistent={persistent} onInspect={onInspect} summoning={animateSummon} player={side === "player"} summonCardImage={cardImage} />
+      <CharacterSequence name={name} preset={preset} persistent={persistent} onInspect={onInspect} summoning={animateSummon} player={side === "player"} />
     </div>
   );
 }
@@ -1576,7 +1571,8 @@ function FighterPresentation({
     if (status !== "summoning" || startedAt === null) return;
     // Claim inside the cancellable frame so Strict Mode cleanup cannot consume the cue.
     const soundFrame = window.requestAnimationFrame(() => {
-      if (claimBattleSummonSound(side, identity)) playSfx("characterSummon");
+      // the card-turning cue goes with the card: the player's summon shows none since 2026-11-29 (owner 2026-11-30)
+      if (claimBattleSummonSound(side, identity) && side === "enemy") playSfx("characterSummon");
       if (duration === 0) completeBattleSummon(side, identity);
     });
     if (duration === 0) return () => window.cancelAnimationFrame(soundFrame);

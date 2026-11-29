@@ -10,6 +10,7 @@ import type { BattleEnemy } from "@/lib/battle-pixi/config/enemyConfig";
 import { getPlayerCharacterName } from "@/lib/battle-pixi/config/characterNames";
 import CardOverviewDialog, { type CardOverviewData } from "./CardOverviewDialog";
 import styles from "./BattleSummonPanel.module.css";
+import { DropHint, PlacementFlight, PLACEMENT_TOTAL_MS, type LocalRect } from "./SummonPlacement";
 
 export type BattleSummonChoice = { index: number; card: Card };
 export type BattleSummonPanelProps = {
@@ -62,6 +63,10 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
   const [viewed, setViewed] = useState<BattleSummonChoice | null>(null);
   const [locked, setLocked] = useState(false);
   const [observedSelection, setObservedSelection] = useState(selectedIndex);
+  const [target, setTarget] = useState<{ card: LocalRect; dock: LocalRect; slot: LocalRect } | null>(null);
+  const [placement, setPlacement] = useState<{ image: string; rarity: string; from: { x: number; y: number } } | null>(null);
+  const lastDrop = useRef<{ x: number; y: number } | null>(null);
+  const summonTimer = useRef<number | null>(null);
   const unavailable = disabled || !enemy || locked;
   useEffect(() => { dropChange.current = onDropActiveChange; }, [onDropActiveChange]);
 
@@ -82,6 +87,31 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
       if (button && !button.disabled) button.focus({ preventScroll: true });
     }
   }, [pending, viewed]);
+
+  // Where the dock is, in this overlay's own coordinates (for the hint and the placing motion).
+  function localRect(element: Element | null | undefined): LocalRect | null {
+    const host = root.current;
+    if (!host || !element) return null;
+    const b = host.getBoundingClientRect(), r = element.getBoundingClientRect();
+    if (b.width <= 0 || r.width <= 0) return null;
+    const k = host.offsetWidth / b.width;
+    return { x: (r.left - b.left) * k, y: (r.top - b.top) * k, w: r.width * k, h: r.height * k };
+  }
+  function measureTarget() {
+    const element = dropTargetRef?.current;
+    const card = localRect(element);
+    const dock = localRect(element?.parentElement) ?? card;
+    const slot = localRect(element?.querySelector("[data-card-slot]"));
+    setTarget((prev) => card && dock ? { card, dock, slot: slot ?? prev?.slot ?? card } : null);
+  }
+  useEffect(() => {
+    measureTarget();
+    const timer = window.setInterval(measureTarget, 1000);
+    window.addEventListener("resize", measureTarget);
+    return () => { window.clearInterval(timer); window.removeEventListener("resize", measureTarget); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => () => { if (summonTimer.current) window.clearTimeout(summonTimer.current); }, []);
 
   useEffect(() => () => {
     dropChange.current?.(false);
@@ -128,6 +158,10 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
   function askToSummon(choice: BattleSummonChoice) {
     if (unavailable || submitted.current || pending || viewed || !cards.some(item => item.index === choice.index)) return;
     onSelect(choice.index);
+    if (!lastDrop.current) {
+      const hand = localRect(cardButtons.current.get(choice.index));
+      if (hand) lastDrop.current = { x: hand.x + hand.w / 2, y: hand.y + hand.h / 2 };
+    }
     setPending(choice);
   }
 
@@ -164,7 +198,15 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
     if (!drag) return;
     const moved = drag.moved || Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) >= 8;
     if (moved) {
-      if (valid) askToSummon(drag.choice);
+      if (valid) {
+        const host = root.current;
+        if (host) {
+          const b = host.getBoundingClientRect();
+          const k = host.offsetWidth / b.width;
+          lastDrop.current = { x: (event.clientX - b.left) * k, y: (event.clientY - b.top) * k };
+        }
+        askToSummon(drag.choice);
+      }
     } else {
       const bounds = drag.element.getBoundingClientRect();
       if (event.clientX >= bounds.left && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom) inspectCard(drag.choice);
@@ -173,6 +215,7 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
 
   function cancelConfirmation() {
     returnFocusIndex.current = (pending ?? viewed)?.index ?? null;
+    lastDrop.current = null;
     setPending(null);
     setViewed(null);
   }
@@ -239,6 +282,9 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
         <p id={`${id}-help`} className={styles.help}>{cards.length ? "クリックで概要 / ドラッグで召喚" : "召喚できるカードがありません"}</p>
         <p className={styles.srOnly}>EnterまたはSpaceで概要、Shift+Enterで召喚を確認。Escapeで閉じます。</p>
       </section>
+      {target && dropTargetRef && !unavailable && !displayed && !placement && cards.length > 0 &&
+        <DropHint target={target.card} dragging={Boolean(ghost)} over={Boolean(ghost?.inField)} />}
+      {placement && target && <PlacementFlight image={placement.image} rarity={placement.rarity} from={placement.from} dest={target.slot} bounds={target.dock} />}
       {ghost && <div className={styles.ghost} style={{ left: ghost.x, top: ghost.y }} aria-hidden="true" data-valid={ghost.inField}>
         <div className={styles.ghostArt}><CroppedCardImage src={ghost.choice.card.image} alt="" /></div>
         <span>{ghost.inField ? "離して召喚を確認" : dropTargetRef ? "左上の召喚ドックへ" : "フィールドへ"}</span>
@@ -248,8 +294,13 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
             if (!canConfirm || submitted.current) return;
             submitted.current = true;
             setLocked(true);
+            const from = lastDrop.current;
             setPending(null);
-            onSummon();
+            measureTarget();
+            if (!target || !from) { onSummon(); return; }
+            // Lay the card on the dock and let it read before the summon starts.
+            setPlacement({ image: pending.card.image, rarity: pending.card.rarity, from });
+            summonTimer.current = window.setTimeout(() => { summonTimer.current = null; onSummon(); }, PLACEMENT_TOTAL_MS);
           } : undefined} />
       {locked && <p className={styles.srOnly} role="status">召喚中です</p>}
     </div>

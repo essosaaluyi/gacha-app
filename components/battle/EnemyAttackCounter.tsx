@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   getEnemyAttackCounter,
@@ -9,16 +9,16 @@ import {
 } from "@/lib/battle-pixi/state/enemyAttackCounterStore";
 import { isEnemyAttackModeActive, getEnemyAttackModeTurnsLeft, subscribeEnemyAttackMode } from "@/lib/battle-pixi/state/enemyAttackModeStore";
 
-const RADIUS = 44;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+import EnemyRageAura from "./EnemyRageAura";
+import styles from "./EnemyAttackCounter.module.css";
 
-// Fuse colour by how much of the counter is left, not by raw count, so the ramp
-// reads the same whether an enemy is armed at 5 draws or 12.
-function gaugeTone(ratio: number) {
-  if (ratio > 0.6) return { key: "safe", color: "#22c55e" };
-  if (ratio > 0.35) return { key: "caution", color: "#eab308" };
-  if (ratio > 0.15) return { key: "danger", color: "#f97316" };
-  return { key: "critical", color: "#ef4444" };
+/** More segments than this would be too thin to read; the level then rounds to the nearest one. */
+const MAX_SEGMENTS = 16;
+
+/** Top of the tube green, bottom red: the colour a segment has by its height, whatever is left. */
+function segmentColor(fromTop: number, count: number) {
+  const t = count <= 1 ? 1 : fromTop / (count - 1);
+  return `hsl(${Math.round(130 * (1 - t))} 85% 50%)`;
 }
 
 export default function EnemyAttackCounter() {
@@ -26,52 +26,69 @@ export default function EnemyAttackCounter() {
   const [max, setMax] = useState(getEnemyAttackCounterMax());
   const [fatal, setFatal] = useState(isEnemyAttackModeActive());
   const [remaining, setRemaining] = useState(getEnemyAttackModeTurnsLeft());
+  const [drained, setDrained] = useState<{ index: number; key: number } | null>(null);
+  const lastLit = useRef<number | null>(null);
+
   useEffect(() => subscribeEnemyAttackMode(() => {
     setFatal(isEnemyAttackModeActive());
     setRemaining(getEnemyAttackModeTurnsLeft());
   }), []);
 
-  useEffect(() => {
-    return subscribeEnemyAttackCounter(() => {
-      setCounter(getEnemyAttackCounter());
-      setMax(getEnemyAttackCounterMax());
-    });
-  }, []);
+  useEffect(() => subscribeEnemyAttackCounter(() => {
+    setCounter(getEnemyAttackCounter());
+    setMax(getEnemyAttackCounterMax());
+  }), []);
 
+  const segments = Math.max(1, Math.min(MAX_SEGMENTS, max));
   const ratio = !fatal && max > 0 ? Math.max(0, Math.min(1, counter / max)) : 0;
-  const tone = gaugeTone(ratio);
-  const held = fatal || counter <= 0;
+  const lit = Math.round(ratio * segments);
+  const ready = !fatal && counter <= 0;
+
+  // A draw that drains the level flares the segment(s) that just went out.
+  useEffect(() => {
+    const before = lastLit.current;
+    lastLit.current = lit;
+    if (before !== null && lit < before) setDrained({ index: segments - before, key: Date.now() });
+  }, [lit, segments]);
 
   return (
     <div
-      className={`enemy-attack-gauge enemy-attack-gauge-${tone.key} ${
-        held ? "enemy-attack-gauge-held" : ""
-      }`}
-      style={{ ["--eag-color" as string]: tone.color }}
+      className={`enemy-attack-gauge ${styles.meter} ${!fatal && ratio > 0 && ratio <= 0.25 ? styles.low : ""}`}
       role="img"
       aria-label={
         fatal ? `Enemy Fatal attack window: ${remaining} following rescue draws remaining`
-          : held ? "Enemy Fatal ready: each Empty game has a 50 percent entry chance; other results do not enter"
+          : ready ? "Enemy Fatal ready: each Empty game has a 50 percent entry chance; other results do not enter"
           : `Enemy attacks in ${counter} of ${max} draws`
       }
     >
-      <svg viewBox="0 0 100 100" className="enemy-attack-gauge-svg">
-        {fatal && <g transform="rotate(90 50 50)" fill="#ffe4c4">
-          <text x="50" y="43" textAnchor="middle" fontSize="12" fontWeight="800">FATAL</text>
-          <text x="50" y="66" textAnchor="middle" fontSize="22" fontWeight="800">{remaining}G</text>
-        </g>}
-        <circle className="enemy-attack-gauge-track" cx="50" cy="50" r={RADIUS} />
-        <circle
-          className="enemy-attack-gauge-fill"
-          cx="50"
-          cy="50"
-          r={RADIUS}
-          style={{
-            strokeDasharray: CIRCUMFERENCE,
-            strokeDashoffset: CIRCUMFERENCE * (1 - ratio),
-          }}
-        />
-      </svg>
+      {ready && <EnemyRageAura />}
+      {ready && (
+        <div className={styles.alert} aria-hidden>
+          <span className={styles.alertText}>DANGER</span>
+        </div>
+      )}
+      <div className={styles.tube}>
+        <div className={styles.segments}>
+          {Array.from({ length: segments }, (_, i) => {
+            const on = i >= segments - lit;
+            const isDrained = !on && drained && i >= drained.index && i < segments - lit;
+            return (
+              <div
+                key={isDrained ? `d${i}-${drained.key}` : i}
+                className={styles.segment}
+                style={{ ["--seg-color" as string]: segmentColor(i, segments) }}
+                data-on={on || undefined}
+                data-drained={isDrained || undefined}
+              />
+            );
+          })}
+        </div>
+      </div>
+      {fatal ? (
+        <div className={styles.fatal}>FATAL<br />{remaining}G</div>
+      ) : (
+        <div className={styles.count}>{counter}</div>
+      )}
     </div>
   );
 }

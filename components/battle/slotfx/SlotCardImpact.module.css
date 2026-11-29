@@ -27,6 +27,17 @@
   z-index: 33;
 }
 
+/* Sparks where the electricity strikes (owner 2026-11-29), over the bolts. */
+.sparks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 34;
+  mix-blend-mode: screen;
+}
+
 /* White by difference: the colours under it turned inside out. */
 .invert {
   z-index: 31;
@@ -120,5 +131,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .blink, .impact[data-slow="true"] .blink { animation: none; }
-  .halo, .spread, .bolts, .flip { display: none; }
+  .halo, .spread, .bolts, .flip, .sparks { display: none; }
 }
