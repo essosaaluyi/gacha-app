@@ -1,5 +1,15 @@
 # Session Handoff
 
+### 【生成・目視確認完了／オーナー選定待ち】残る味方5体の待機ポーズ6案シート ／ ソラ（Codex） ／ 2026-11-30 ／ main
+- オーナー指示：残りのキャラも制作、Dreaminaは使わない。既存ポーズシートと制作台帳からSSR3・SSR4・UR1・UR2・UR3の各6案を想定し、対象確認を提示。GPT内画像生成を使用。
+- 所有・許可範囲：`outputs/idle-animation-review/pose-sheets/` の新規バージョン画像と今回の制作記録、`session-handoff.md` の当該記録のみ。他担当の変更・削除・未追跡ファイルを保全。既存素材・本番コード・サーバーは触らない。
+- 参照：キャラ別master-visual（UR2はオーナー指定履歴のある`still-refs/UR2-card-art.png`）、共通絵柄`shared-style-references/style-1.png`。後ろ斜め・右の相手へ水平に目線、全身を収めた待機案。SSR1 v6は未承認のまま保持。
+- 開始確認：main、fetch/pull --ff-only成功、未統合リモートブランチなし。既存未コミット差分あり。受入：5体×6案を保存・目視、原画の特徴と装備数を確認。オーナーの選定・アニメ化・本番反映は未確認。
+- 成果：SSR3 `SSR3-ghost-of-emperor-idle-six-poses.gpt.v2.png`、SSR4 `SSR4-white-sword-man-idle-six-poses.gpt.v1.png`、UR1 `UR1-mami-idle-six-poses.gpt.v2.png`、UR2 `UR2-double-striker-idle-six-poses.gpt.v2.png`、UR3 `UR3-abandoned-doll-idle-six-poses.gpt.v1.png`。いずれも上記pose-sheets内、1536×1024・RGB PNG、3列2段・各6案。改訂前も保全。制作報告は`docs/sora-idle-pose-batch-2026-11-30.md`、実使用プロンプト8件は同outputs内の`remaining-allies-idle-six-poses.gpt.2026-11-30.prompts.json`。
+- 点検：各出力を実際に目視し、全身と装備数を確認。SSR3は正面寄りの案を背面へ、UR1は横向き寄りの案を背面へ再編集。UR2の5番は剣先の上余白を改善。UR3は元絵を主参照、既存`stills-v3/UR3-v3.png`を下半身の構造補助に限定。Dreamina不使用。各最終ファイルの寸法・保存を確認。
+- 未確認：オーナーの対象5体の明示回答／ポーズ選定、原画に見えない背面意匠の採用、細部の手指と装甲接続の拡大精査、アニメ化・透過・本番反映。修正は再描画であり画素固定ではない。灰色背景の選定シートで、最終ゲーム素材ではない。SSR1 v6は今回も未承認のまま。
+- 次の担当への依頼：オーナーがキャラ名＋1〜6番で選定後、選んだ案を単体化し細部・背景を整える。既存先行ローカルコミットを巻き込むpushは行わない。
+
 ### 【完了】大容量チャットの同名・同役割での新規移行 ／ Codex（PM調整） ／ 2026-11-30 ／ main
 - 再開・完了：オーナーが残り4件の新規作成・引き継ぎを明示許可後、全4件を作成。各担当が指定資料を読み、名前・役割・再開点を返信した初回turnのcompleted／errorなし／idleを確認。その後だけ旧チャットをアーカイブした。編集は本記録・Shared restart・チャット登録表のみ、既存の筐体作業・未コミット差分は保全。
 - オーナー指示：履歴が大きい／今後問題になりそうなチャットから、名前・役割を保ち短い引き継ぎだけで新規チャットへ移行。
@@ -2138,6 +2148,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**ソラ・残る味方の待機案（2026-11-30）:** オーナーの再開指示でSSR3・SSR4・UR1・UR2・UR3を各6案、GPT内画像生成のみで制作。最終シート5枚と改訂前を`outputs/idle-animation-review/pose-sheets/`に保存・目視。対象5体は既存資料からの解釈、オーナー選定・背面意匠の採用・アニメ化・本番反映は未確認。SSR1 v6は未承認のまま。他担当の未コミット差分と共有サーバーを保全。詳細は先頭のソラ記録と`docs/sora-idle-pose-batch-2026-11-30.md`。次はオーナーがキャラ別番号を選ぶ。
 
 **大容量チャットの移行完了（2026-11-30、オーナー指示）:** ソラ・ドッグ・レン・シン・ODを同名・同役割の新規チャットへ移行。全員の初回completed／errorなし／idleと具体的な再開点を確認してから旧チャットをアーカイブ（削除なし）。現役IDは下のActive conversations表、旧IDと短い引き継ぎは冒頭。初回の承認エラーは再開後に解消。旧ログのフォーク／全量コピー・ゲーム変更・制作再開・設定変更なし。成果・採用判断・未確認事項は保全し、必要な画像／資料は制作時に読み直す。容量は障害原因の確定ではなく優先度の目安。
 

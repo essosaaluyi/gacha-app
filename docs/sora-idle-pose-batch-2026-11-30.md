@@ -1,0 +1,31 @@
+# 残る味方5体の待機ポーズ案 — 2026-11-30／ソラ
+
+オーナー指示「残りのキャラの分も作ってドリミナ使用しなくていいです」により、GPT内画像生成のみで制作。制作台帳と既存ポーズシートから、未作成のSSR3・SSR4・UR1・UR2・UR3の5体を対象と解釈。対象確認は提示したが、制作中の追加回答はない。
+
+## 最終候補
+
+基準フォルダ：`outputs/idle-animation-review/pose-sheets/`。全て1536×1024、RGB PNG、3列2段、各6案・合計30案。灰色背景の選定用シートで、アニメーションや透過済み本番素材ではない。
+
+| キャラ | 最終候補 | 点検・修正 |
+| --- | --- | --- |
+| SSR3 Ghost of Emperor | `SSR3-ghost-of-emperor-idle-six-poses.gpt.v2.png` | 全案を背面斜めへ修正。冠・長衣・杖1本・静かな浮遊。 |
+| SSR4 White Sword Man | `SSR4-white-sword-man-idle-six-poses.gpt.v1.png` | 白金鎧・大剣1本、水平構えを含む6案。 |
+| UR1 Mami | `UR1-mami-idle-six-poses.gpt.v2.png` | 黒髪・白黒衣装・素手。横向き寄りの案を背面へ修正。 |
+| UR2 Double Striker | `UR2-double-striker-idle-six-poses.gpt.v2.png` | 全案で剣2本。5番の上向き剣先の余白を改善。 |
+| UR3 Abandoned Doll | `UR3-abandoned-doll-idle-six-poses.gpt.v1.png` | 傷んだ白い外装・背中の機構・配線・黒い髪を保持。 |
+
+SSR3・UR1・UR2のv1も保全。生成8回、最終5枚。SSR1 v6の採用判断は今回の依頼から推定せず、未承認を維持。
+
+## 参照とプロンプト
+
+- 主参照：`outputs/email-player-master-pack-visuals/`の各キャラmaster-visual。UR2のみ、過去のオーナー指定を優先し`outputs/idle-animation-review/still-refs/UR2-card-art.png`を使用。
+- 作画参考：`outputs/idle-animation-review/shared-style-references/style-1.png`。描線と陰影だけに使用し、参考の女性の顔・服・髪色は混ぜない指示。
+- UR3の補助：`outputs/idle-animation-review/stills-v3/UR3-v3.png`。既存の下半身構造と背面方向だけを参照し、主参照の傷んだ外装を優先。
+- 実使用プロンプト全文8件：`outputs/idle-animation-review/pose-sheets/remaining-allies-idle-six-poses.gpt.2026-11-30.prompts.json`。
+- 共通指示：各キャラ6案、背面斜め・画面右を水平に向く、全身と装備を枠内へ、待機として保持できる姿勢、敵や余計な人物を描かない。
+
+## 確認と限界
+
+生成結果を全て実際に目視。主な姿勢・向き・全身の収まり・杖／剣の本数を確認し、最終5ファイルの保存と寸法も確認した。画像編集は再描画で、指定外の画素が完全固定される保証はない。原画に映らない背面意匠は補完を含むため、オーナーの採用判断が必要。手指・装甲接続の拡大精査、採用案の単体化、透過、動画化、ゲーム内／Safari確認は未実施。
+
+次はキャラ名＋1〜6番で選定を受け、選んだ案だけを単体化して細部を整える。ゲームコード・既存本番素材・共有サーバーは変更していない。outputsはGit管理外のため画像そのものはコミット対象外。他担当の既存差分と先行ローカルコミットを保全し、まとめたpushは実施しない。
