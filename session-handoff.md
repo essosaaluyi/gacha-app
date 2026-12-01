@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【制作・検証完了／採用確認待ち】標準機能だけの After Effects 版・金の数字 1 ／ Codex（文字制作） ／ 2026-12-01 ／ main
+- オーナー指示：遠隔で UAC を操作できない場合は 2 プラグインなしで続行。After Effects 2026 で Georgia Bold、文字レイヤーの押し出し、アルファマット、グラデーション、ブラーで金の 1 を新規制作。
+- 成果：`outputs/after-effects/slot-gold-native-v1/` の `slot-gold-native-v1.aep`、`slot-digit-1-ae.v1.webp`、`slot-digit-1-preview.v1.mp4`、`shine.v1/` の透過 WebP 30 コマ。原本は専用の AE ウィンドウで開いた状態。
+- 変更：`scripts/ae/build-slot-gold-native.jsx` と `scripts/ae/render-slot-gold-native-frames.jsx`、`docs/game-text-production-guide.md`。文字、面・縁・奥行き、ハイライトを編集可能。生成直後は式エンジンの切り替えが反映されなかったため、AEP を保存して開き直す手順で正常表示を確認。
+- 確認：AE 2026 で 640×640・30fps・1秒の全コマを描画し、アルファは全コマ固定、初終はピクセル一致。フレーム 14 付近の光、WebP のアルファ、MP4 全90コマ、複製コンポの文字差し替え式を確認。
+- 未確認と次の担当への依頼：全字種の字間調整、ゲームへの採用、iPhone Safari は未確認。採用時は既存 Blender アトラスと表示用途・基準線を確認。先行ローカルコミットを含む push は保留。
+
 ### 【完了】マミのカットイン・光の粒 ／ Codex ／ 2026-12-01 ／ main
 - オーナー指示：飛ぶコインをきらめく光の粒に差し替える。青白い発光粒 38 個と短く光る星形 6 個を、コインの軌道を使って配置。
 - 成果：`outputs/after-effects/bucha-cutin-v2/` の AEP、素材付き ZIP、MP4、透過 ProRes 4444。v1 は保管。別名保存して差し替える AE スクリプトは `scripts/ae/revise-bucha-cutin-sparkles.jsx`。
@@ -2194,6 +2201,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・AE標準機能版（2026-12-01）** 金の 1 を After Effects 2026 で制作。AEP、透過静止 WebP・30コマ連番、試写は `outputs/after-effects/slot-gold-native-v1/`。原本の再オープン、透過・ループを確認。ガイドを更新。ゲームへの採用と実機 Safari は未確認。
 
 **マミの斜めカットイン・光の粒（2026-12-01）** コインの軌道を使い青白い粒と星形のきらめきに差し替えた AE 原本、素材付き ZIP、試写と透過 ProRes は `outputs/after-effects/bucha-cutin-v2/`。2.6 秒・全 78 コマを描画。v1 は保管。ゲーム組み込みは未確認。
 
