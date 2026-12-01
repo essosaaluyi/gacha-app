@@ -7,6 +7,12 @@
 - 確認。After Effects 2026 で AEP を保存し、0・15 フレームの描画、比較 PNG の拡大と面高 48 px の表示、各 PNG のアルファ・余白、異なる輪郭、A の前回静止画との画素一致を確認。
 - 未確認。ゲーム内と iPhone Safari の表示、全コマの動画確認。次は採用案が決まり次第、既存の数字の基準線と字間に合わせる。先行するローカルコミットを含む push は保留。
 
+### 【完了】R1 の現行フェイタルモード試写 ／ Codex ／ 2026-12-01 ／ main
+- オーナー指示：R1 を使い、現在のフェイタルモードの一連の流れを MP4 に書き出す。
+- 成果：`outputs/fatal-mode/r1-current-v1/r1-fatal-mode-current-v1.mp4`。正規ワークスペースで `/battle?start=fatal&ally=R1&enemy=1` を開き、シルバーシャッター、R1 攻撃 2 本、敵への接近、DESTINY JUDGE、ENEMY DOWN、ボーナス待機までの勝利回を通し収録。
+- 確認：DRAW 4 回と着地 12 枚をイベントで確認。1600×900・30 fps・39.57 秒、H.264＋AAC ステレオ、全 1187 コマのデコードと選定コマの目視、音声信号を確認。録画ブラウザーのページ例外とローカル HTTP 4xx/5xx は 0 件。
+- 未確認と次の担当への依頼：通常戦闘からの突入条件、敗北回、ボーナス本編、実機 Safari は未収録。開発用入口の実プレイを試写した。今回の作業ではゲーム実装の変更なし。先行ローカルコミットのため push は保留。
+
 ### 【制作・検証完了／採用確認待ち】標準機能だけの After Effects 版・金の数字 1 ／ Codex（文字制作） ／ 2026-12-01 ／ main
 - オーナー指示：遠隔で UAC を操作できない場合は 2 プラグインなしで続行。After Effects 2026 で Georgia Bold、文字レイヤーの押し出し、アルファマット、グラデーション、ブラーで金の 1 を新規制作。
 - 成果：`outputs/after-effects/slot-gold-native-v1/` の `slot-gold-native-v1.aep`、`slot-digit-1-ae.v1.webp`、`slot-digit-1-preview.v1.mp4`、`shine.v1/` の透過 WebP 30 コマ。原本は専用の AE ウィンドウで開いた状態。
@@ -2208,6 +2214,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1 フェイタルモード通し試写（2026-12-01）** `outputs/fatal-mode/r1-current-v1/r1-fatal-mode-current-v1.mp4`。正規プレビューでシャッターから 4 DRAW・12 停止、ENEMY DOWN とボーナス待機まで、ゲーム音付き 39.57 秒。開発入口からの勝利 1 回を収録。
 
 **文字制作・金の数字 1 の字形比較（2026-12-01）** 前回版 A と新規 5 案 B〜F の比較画像、透過 PNG、輪郭を編集できる After Effects 原本は `outputs/after-effects/slot-one-shape-review-v1/`。面高 48 px と反射の表示を確認済み。ゲーム内表示と採用は未確認。
 
