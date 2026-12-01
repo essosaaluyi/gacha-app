@@ -14,6 +14,7 @@ import SlotGlyphs, { slotGlyphSheets, slotGlyphsWidth } from "./SlotGlyphs";
 import dispenser from "./judgeDispenser.json";
 import css from "./SlotJudge.module.css";
 import { SLOT_FX } from "./slotFxStore";
+import { revealSeals } from "./slotSealStore";
 import {
   JUDGE_FAIL_MS,
   JUDGE_FREEZE_MOVIE,
@@ -133,7 +134,8 @@ function useJudgeSignals(live: boolean) {
       if (!outcome) return;
       if (turned < 3 && getFatalPresentation().phase !== "attack") return;
       waiting = false;
-      resolveSlotJudge(outcome.enemyDefeated);
+      // TEST: the sealed cards turn first and tell it; then the judge shows it.
+      void revealSeals(outcome.enemyDefeated).then(() => resolveSlotJudge(outcome.enemyDefeated));
     };
 
     // The title comes up once the draw before the last has finished showing.

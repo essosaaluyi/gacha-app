@@ -18,6 +18,8 @@ export const SLOT_FX = {
   telops: true,
   /** The Fatal Mode judge: DESTINY JUDGE, the dispenser and DRAW!!!, crack or freeze. */
   judge: true,
+  /** TEST: the sealed cards of Fatal Mode, one laid per game, turned at the judge (slotSealStore). */
+  seals: true,
   /** BAR CHANCE as "BARを狙え！": tunnel in the tone's colour, plate, call and running band. */
   barChance: true,
   /** The cabinet's lamps: the frame of the screen lit in the colour of the scene, dimmed for a held breath. */
