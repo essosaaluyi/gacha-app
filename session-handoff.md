@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】ぶちゃ氏の動画を参考にしたカットインの After Effects 制作 ／ Codex ／ 2026-12-01 ／ main
+- オーナー指示：指定 YouTube のカットインを After Effects で制作。章情報と動画のプレビュー画像から、斜めの青白い閃光、キャラと流線、金コイン、閉じ際の残光を確認。Gacha Battle のマミを使用し、尺は 2.6 秒に設定。
+- 成果：`outputs/after-effects/bucha-cutin-v1/` に編集可能な AEP、素材同梱 ZIP、試写 MP4、透過 ProRes 4444。標準エフェクトで開口マット・光の縁・キャラ・コイン・残光を編集できる。再生成スクリプトは `scripts/ae/build-bucha-cutin.jsx`。
+- 確認：After Effects 2026 で 1920×1080・30 fps の全 78 フレームを描画、選定コマを目視。両動画を全フレームデコードし、ProRes の初終フレームと中央のアルファ、ZIP 内の AEP と素材を確認。
+- 未確認と次の担当への依頼：元動画の連続再生を取得できず、完全なコマ一致は未確認。ゲーム実機への組み込みは未実施。採用確認後に必要な尺と出力形式を決定する。先行する 74 件のローカルコミットがあるため push は保留。
+
 ### 【制作・検証完了／採用確認待ち】ゲーム文字の量産ガイドと数字 1 の試作 ／ Codex（文字制作） ／ 2026-12-01 ／ main
 - 成果：`docs/game-text-production-guide.md` に参照3件の要点、Blender・After Effects の使い分け、量産・改訂・組み込み手順。BOOTH は商品説明と2枚の作例、YouTube は章情報と選定フレーム、配信の編集版も確認。BOOTH の ZIP はログインが必要で、YouTube の字幕本文は未取得。
 - 数字 1：既存 Abril Fatface を基準に、浅い押し出し・暗い境界線・金の面を Blender で描画。試作の静止画は `design-ref/text/slot-digit-1-gold.v1.webp`、比較と動画・透過 WebP 24 コマは `outputs/text-production/slot-digit-1-gold-v1/`。編集原本は `D:\asset-sources\gacha-app\blender\text\slot-digit-1-gold.v1.blend`。
@@ -2182,6 +2188,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**マミの斜めカットイン（2026-12-01）** After Effects 2026 の原本、素材同梱 ZIP、試写と透過 ProRes は `outputs/after-effects/bucha-cutin-v1/`。青白い閃光、流線、金コイン、閉じ際を 2.6 秒で制作。描画・アルファ確認済み。元動画とのコマ一致とゲーム組み込みは未確認。
 
 **文字制作・金の数字 1（2026-12-01）** 既存スロット字形を基準に静止 WebP、Blender 原本、透過24コマを制作。32px の字間・透過ループ・11字のバッチ出力を確認。量産・After Effects・更新手順は `docs/game-text-production-guide.md`。本番採用と iPhone Safari は未確認。
 
