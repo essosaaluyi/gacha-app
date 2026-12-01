@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】マミのカットイン・光の粒 ／ Codex ／ 2026-12-01 ／ main
+- オーナー指示：飛ぶコインをきらめく光の粒に差し替える。青白い発光粒 38 個と短く光る星形 6 個を、コインの軌道を使って配置。
+- 成果：`outputs/after-effects/bucha-cutin-v2/` の AEP、素材付き ZIP、MP4、透過 ProRes 4444。v1 は保管。別名保存して差し替える AE スクリプトは `scripts/ae/revise-bucha-cutin-sparkles.jsx`。
+- 検証：AE 2026 で全 78 コマを描画し、表情と粒の出方を 8 コマで確認。両動画は 1080p、30 fps、2.6 秒で全コマをデコード。ProRes の初終と中央のアルファ、ZIP 内 2 ファイルのハッシュを確認。v1 との選定コマ比較では粒の前後でアルファは同一、RGB の最大差は 8 bit で 1。
+- 未確認と次の担当への依頼：ゲーム組み込みは未実施。採用後に使用箇所と書き出し形式を確定する。先行する 75 件のローカルコミットがあるため push は保留。
+
 ### 【完了】ぶちゃ氏の動画を参考にしたカットインの After Effects 制作 ／ Codex ／ 2026-12-01 ／ main
 - オーナー指示：指定 YouTube のカットインを After Effects で制作。章情報と動画のプレビュー画像から、斜めの青白い閃光、キャラと流線、金コイン、閉じ際の残光を確認。Gacha Battle のマミを使用し、尺は 2.6 秒に設定。
 - 成果：`outputs/after-effects/bucha-cutin-v1/` に編集可能な AEP、素材同梱 ZIP、試写 MP4、透過 ProRes 4444。標準エフェクトで開口マット・光の縁・キャラ・コイン・残光を編集できる。再生成スクリプトは `scripts/ae/build-bucha-cutin.jsx`。
@@ -2188,6 +2194,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**マミの斜めカットイン・光の粒（2026-12-01）** コインの軌道を使い青白い粒と星形のきらめきに差し替えた AE 原本、素材付き ZIP、試写と透過 ProRes は `outputs/after-effects/bucha-cutin-v2/`。2.6 秒・全 78 コマを描画。v1 は保管。ゲーム組み込みは未確認。
 
 **マミの斜めカットイン（2026-12-01）** After Effects 2026 の原本、素材同梱 ZIP、試写と透過 ProRes は `outputs/after-effects/bucha-cutin-v1/`。青白い閃光、流線、金コイン、閉じ際を 2.6 秒で制作。描画・アルファ確認済み。元動画とのコマ一致とゲーム組み込みは未確認。
 
