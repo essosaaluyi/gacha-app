@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】Claude 案の R1 フェイタル構成試写 ／ Codex ／ 2026-12-01 ／ main
+- オーナー依頼：Claude が検討中のフェイタルモードを動画で確認。Claude の最新成果は `docs/fatal-mode-cutlist-reference.md` 第6・7章のカットリストで、再生できるテスト実装は確認できず。Codex が案に沿って R1 と敵1の既存素材で仮編集した。
+- 成果：`outputs/fatal-mode/r1-claude-plan-v1/r1-fatal-claude-plan.mp4`。突入・タイトル・VSと宿敵の記録の表示例、DRAW 4 回、JUDGE と競り合い、勝利の画面割れ・報酬例、敗北の通常復帰を収録。反撃・R1の受け・敵の崩れは仮演出。採用保留の封印札は扱っていない。
+- 検証：1280×720、24 fps、38.17 秒、H.264＋AAC ステレオ。既存の素材、章の順序、選定コマの目視、全916コマのデコードと音声信号を確認。Gmail の未送信下書きにスマホ用 MP4 を添付。元の構成案とゲーム実装は参照用。
+- 未確認と次の担当への依頼：構成・テンポのオーナー確認。実ゲームへの反映、戦績の保存、正式な反撃・受け素材は未実施。先行ローカルコミットのため push は保留。
+
 ### 【制作・検証完了／レビュー待ち】F 案の広い正面と仕上げ比較 ／ Codex（文字制作） ／ 2026-12-01 ／ main
 - オーナー指示。金色の正面を太くし、Blender、After Effects と他の制作手段を比較。
 - 成果。 `outputs/text-production/slot-digit-1-f-v3/` の静止・動画比較、Blender と AE の透過静止画・連番、編集可能な AEP。Blender 原本は `D:\asset-sources\gacha-app\blender\text\slot-digit-1-f.v3.blend`。
@@ -2228,6 +2234,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**Claude案の R1 フェイタル構成試写（2026-12-01）** `outputs/fatal-mode/r1-claude-plan-v1/r1-fatal-claude-plan.mp4`。Claude の第6・7章の構成に沿った Codex 仮編集、ゲーム素材の音付き38秒。VS・4 DRAW・競り合い・勝利の画面割れと敗北の通常復帰を確認できる。
 
 **文字制作・F の広い正面（2026-12-01）** Blender v3 は縦棒中央の金色の面幅を35.3%広げた。After Effects 標準機能版も制作し、静止・動画比較と原本 AEP は `outputs/text-production/slot-digit-1-f-v3/`。合成・Advanced 3D・実機表示は未確認。
 
