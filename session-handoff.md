@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【制作・検証完了／レビュー待ち】F案の鏡面に近い金仕上げ ／ Codex（文字制作） ／ 2026-12-01 ／ main
+- オーナー指示。前回より明確に金ピカへ。既存の F の面と傾きに、鋭い白い反射、濃い影、鮮やかな金の反射、肩と台座の短い閃光を試した。
+- 成果。 `outputs/text-production/slot-digit-1-f-tilt-v3/` の編集可能 AEP、v2との比較 MP4・GIF・PNG、透過 PNG 72枚。
+- 変更。 `scripts/ae/refine-slot-one-f-mirror.jsx` に After Effects 標準機能の前面・側面の反射仕上げと閃光、文字量産ガイドに再生成と調整箇所を記載。
+- 確認。v2と全72コマで画素単位のアルファ一致、ループ端の画素一致、同一角度の左右比較、2.4秒・30fpsの比較 MP4 を全コマデコード。0.43秒時の白い反射の画素割合は0.6%から12.6%。
+- 未確認。オーナーの好みと採用、ゲーム内表示、iPhone Safari。先行ローカルコミットを含む push は保留。
+
 ### 【制作・検証完了／レビュー待ち】F案の回転連動の金属反射と艶ムラ ／ Codex（文字制作） ／ 2026-12-01 ／ main
 - オーナー指示。動画調査を踏まえ、F の広い正面に傾き連動の反射と薄い艶ムラを試す。
 - 成果。 `outputs/text-production/slot-digit-1-f-tilt-v2/` の編集可能な AEP、旧新版の比較 MP4・GIF・PNG、透過 PNG 72枚。
@@ -2248,6 +2255,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・F の鏡面金（2026-12-01）** `outputs/text-production/slot-digit-1-f-tilt-v3/` にv2との比較とAEP。輪郭と回転を揃え、白い反射、影、金の返りと2か所の光を強調。ゲーム内表示と採用は未確認。
 
 **文字制作・F の回転連動反射（2026-12-01）** `outputs/text-production/slot-digit-1-f-tilt-v2/` に旧新版比較、AEP と透過72コマ。顔と側面の反射は別々に角度連動。輪郭とループ端を確認。実機表示・採用は未確認。
 
