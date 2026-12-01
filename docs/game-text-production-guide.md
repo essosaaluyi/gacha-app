@@ -59,6 +59,21 @@ New-Item -ItemType Directory -Force -Path $reviewDir | Out-Null
 
 Use the `.blend` to tune the camera, layered mesh materials or sweep keyframes on the face material’s **Sheen position** node. Its hidden source text and packed font preserve the input. To change the glyph, rerun with `--glyph` so the renderer rebuilds the face, keyline, edge and side together.
 
+### Faceted gold F
+
+The owner selected F from the After Effects shape review. The polished version uses the same blade shoulder and angled foot. A stepped gold bezel surrounds a dark recessed groove and a raised face. The Cycles scene uses separate softboxes for the face, rim and sidewall. The face material uses shallow normal variation to break up reflected light. This style is editable in `D:\asset-sources\gacha-app\blender\text\slot-digit-1-f.v2.blend`.
+
+```powershell
+$blenderExe = 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe'
+$reviewDir = 'outputs/text-production/slot-digit-1-f-v2'
+& $blenderExe --background --factory-startup --python-exit-code 1 `
+  --python tools/slotfx/render_slot_one_f.py -- $reviewDir --motion
+```
+
+- The script’s `OUTLINE` stores F's vertices from the After Effects review. The ordered profile rings set the depth, bevel widths and material of each strip. Keep the bevel narrower than half the thinnest stroke when testing additional open, single-contour glyphs. Glyphs with counters need a separate inner boundary and cap treatment.
+- Adjust the named softboxes for face, rim and extrusion to make each plane read. Check that the bright reflection leaves an area of gold visible on the face. Compare at large size and at 56 px and 38 px total height. The review sheet uses a navy field and two neutral backgrounds.
+- Animate the **Moving reflection** softbox and its energy. The transparent motion render uses 720 × 720 frames at 24 fps. Keep the camera and mesh fixed and the light off at both ends. Fixed Cycles sampling keeps edge coverage stable as the light changes. Convert the PNG sequence to alpha WebP for game delivery, and use the neutral still for small static counters.
+
 ## After Effects production
 
 The stock-effects **Gold Slot Text** sample is in `outputs/after-effects/slot-gold-native-v1/`. The one-second comp is 640 × 640 at 30 fps. It uses Georgia Bold, linked text layers, alpha track mattes, Gradient Ramp and Gaussian Blur. The contour and offset text layers supply the bezel and depth, while one moving masked ribbon supplies the sweep.

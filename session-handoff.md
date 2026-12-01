@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【制作・検証完了／レビュー待ち】右下 F 案の金属仕上げ ／ Codex（文字制作） ／ 2026-12-01 ／ main
+- オーナーが右下 F の字形を選定。共有作例を見直し、F の13頂点を使って金属面、暗い溝、二重の縁、側面を Blender/Cycles で再制作。
+- 成果。 `outputs/text-production/slot-digit-1-f-v2/` の比較画像、960×960 の透過 PNG・WebP、720×720 の透過 WebP 24コマ、24 fps の3ループ試写。編集原本は `D:\asset-sources\gacha-app\blender\text\slot-digit-1-f.v2.blend`。
+- 変更。 `tools/slotfx/render_slot_one_f.py` と `docs/game-text-production-guide.md` に形状・ベベルと反射ライトの再生成方法を追加。
+- 確認。Blender 5.0 で原本を再読込、閉じたメッシュ・マテリアル5種・ライトのキーフレームを検証。前回 F と同じ頂点、大・56・38 px 表示、全24コマのアルファ一致、先頭と末尾の画素一致、試写72コマのデコードを確認。
+- 未確認。実画面での表示と iPhone Safari、隣接数字との字間、オーナーの仕上がり評価。ゲームへの採用は未実施。先行ローカルコミットを含む push は保留。
+
 ### 【制作・検証完了／採用確認待ち】金の数字 1 の字形 5 案 ／ Codex（文字制作） ／ 2026-12-01 ／ main
 - オーナー指示。前回の金の 1 を基準に、字形の違う 1 を追加 5 案。
 - 成果。 `outputs/after-effects/slot-one-shape-review-v1/` に編集可能な AEP、6案の比較 PNG、640×640 の透過 PNG 6 枚。A は前回版、B は斜め肩・台座なし、C は段付き・幅広台座、D は前傾、E は曲線、F は長い斜め肩と斜め台座。
@@ -2214,6 +2221,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・F の金属仕上げ（2026-12-01）** 右下 F を Blender で立体化し、比較画像・透過静止画・24コマ連番・MP4 を `outputs/text-production/slot-digit-1-f-v2/` に保存。原本・作業手順は文字量産ガイドを参照。実機と採用は未確認。
 
 **R1 フェイタルモード通し試写（2026-12-01）** `outputs/fatal-mode/r1-current-v1/r1-fatal-mode-current-v1.mp4`。正規プレビューでシャッターから 4 DRAW・12 停止、ENEMY DOWN とボーナス待機まで、ゲーム音付き 39.57 秒。開発入口からの勝利 1 回を収録。
 
