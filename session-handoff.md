@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【制作・検証完了／レビュー待ち】F案の回転連動の金属反射と艶ムラ ／ Codex（文字制作） ／ 2026-12-01 ／ main
+- オーナー指示。動画調査を踏まえ、F の広い正面に傾き連動の反射と薄い艶ムラを試す。
+- 成果。 `outputs/text-production/slot-digit-1-f-tilt-v2/` の編集可能な AEP、旧新版の比較 MP4・GIF・PNG、透過 PNG 72枚。
+- 変更。 `scripts/ae/refine-slot-one-f-gold.jsx` で AE の回転角を別々の正面・側面反射につなぎ、正面の反射だけに Fractal Noise の輝度マットを使用。 `docs/game-text-production-guide.md` に再生成方法と調整箇所を記載。
+- 確認。After Effects 2026 で全72コマを描画し、旧版と同じ画素単位のアルファ、ループ端の画素一致、左右の角度の目視、2.4秒・30 fps の比較 MP4 全コマのデコード、GIF 36コマを確認。
+- 未確認。ゲーム内、iPhone Safari、採用。先行コミットを含む push は保留。
+
 ### 【制作・検証完了】AE の F 案を立体風に動かす試写 ／ Codex（文字制作） ／ 2026-12-01 ／ main
 - オーナー指示。After Effects 版の広い金色の正面を使い、立体のように動くか試す。
 - 成果。 `outputs/text-production/slot-digit-1-f-tilt-v1/` に MP4、編集可能な AEP、透過 PNG 72枚。正面と側面の奥行きを AE の 3D レイヤーで回転させ、光を走らせて元の角度へ戻した。
@@ -2241,6 +2248,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・F の回転連動反射（2026-12-01）** `outputs/text-production/slot-digit-1-f-tilt-v2/` に旧新版比較、AEP と透過72コマ。顔と側面の反射は別々に角度連動。輪郭とループ端を確認。実機表示・採用は未確認。
 
 **文字制作・AE版 F の首振り試写（2026-12-01）** 前面の金を保ち、正面付近で左右に振る2.4秒の試写と AEP は `outputs/text-production/slot-digit-1-f-tilt-v1/`。全72コマとループ端を確認。真横・裏側やゲーム内表示は未確認。
 
