@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【制作・検証完了／採用確認待ち】ゲーム文字の量産ガイドと数字 1 の試作 ／ Codex（文字制作） ／ 2026-12-01 ／ main
+- 成果：`docs/game-text-production-guide.md` に参照3件の要点、Blender・After Effects の使い分け、量産・改訂・組み込み手順。BOOTH は商品説明と2枚の作例、YouTube は章情報と選定フレーム、配信の編集版も確認。BOOTH の ZIP はログインが必要で、YouTube の字幕本文は未取得。
+- 数字 1：既存 Abril Fatface を基準に、浅い押し出し・暗い境界線・金の面を Blender で描画。試作の静止画は `design-ref/text/slot-digit-1-gold.v1.webp`、比較と動画・透過 WebP 24 コマは `outputs/text-production/slot-digit-1-gold-v1/`。編集原本は `D:\asset-sources\gacha-app\blender\text\slot-digit-1-gold.v1.blend`。
+- 変更と確認：`tools/slotfx/render_slot_glyphs.py` に試作用 `polished-gold`、単体・原本・連番出力を追加。Blender 5.0 で原本のフォント同梱とキーフレーム、透過 474×451、初終フレームと全コマのアルファ一致、11字のセル余白、32px の連続する 1 の隙間、classic の既存出力経路を確認。32px で 1 の裾が重ならないよう試作の advance を 0.397 に変更。
+- 未確認と次の担当への依頼：After Effects 実機、本番反映、iPhone Safari は未確認。量産採用時は 6・9 の巻いた端と押し出しが作る小さな抜けを見直し、トーン別のアトラスと実ゲームを確認。既存の先行ローカルコミットを含む push は保留。
+
 ### 【生成・目視確認完了／オーナー確認待ち】ドール6案と味方3体の構え再検討 ／ ソラ（Codex） ／ 2026-12-01 ／ main
 - オーナー指示：ドールの絵柄は承認方向、ポーズを6パネルで出し直す（「ロックパネル」を6パネルと解釈）。マミは敵方向の角度を維持し、長い左前腕を直して自然に下ろす。UR2は右手の剣が横、左手が縦、胴体はカメラ、顔・目線は敵向き。SSR4は水平構えを打ち切り、細身の大剣を背中側に担ぐ。
 - 作業範囲：`outputs/idle-animation-review/pose-sheets/`の新規素材・プロンプト、既存制作記録の追記、当該handoff。GPT内画像生成。main同期と既存差分を確認。ゲーム実装、共有サーバー、既存素材は対象外。
@@ -2176,6 +2182,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・金の数字 1（2026-12-01）** 既存スロット字形を基準に静止 WebP、Blender 原本、透過24コマを制作。32px の字間・透過ループ・11字のバッチ出力を確認。量産・After Effects・更新手順は `docs/game-text-production-guide.md`。本番採用と iPhone Safari は未確認。
 
 **ソラ・ドール6案と構え案（2026-12-01）** ドールは好評の画風で故障した立ち姿6案、マミは右奥の向きで左腕を自然に下ろす、UR2は顔だけ右を向く十字の二刀、SSR4は細身の大剣を肩越しに担ぐ。最終4件は保存・目視、採用とゲーム内は未確認。先頭のソラ記録と制作記録に成果を記載。
 

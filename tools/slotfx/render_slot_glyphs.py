@@ -9,6 +9,8 @@
 #
 # `look` picks one of LOOKS below (default "classic"). Each look has its own
 # font, depth, metal and atlas file.
+# `--glyph` renders a single cell to PNG. Add `--blend` for an editable scene
+# and `--motion` with `polished-gold` for a WebP sweep sequence.
 #
 # The camera looks straight at the letters and the depth is sheared down and to
 # the right instead, so every front face sits exactly on the cell grid and the
@@ -23,14 +25,24 @@
 # other end and a word set from them would not match. The world is a dim studio
 # picture with a few bright soft boxes painted into it by direction.
 
+import argparse
 import bpy, sys, os, json, math, glob
 import numpy as np
 
-argv = sys.argv[sys.argv.index("--") + 1:]
-IMAGE_DIR, JSON_PATH = argv[0], argv[1]
-ONLY = set(argv[2].split(",")) if len(argv) > 2 and argv[2] != "all" else None
-SAMPLES = int(argv[3]) if len(argv) > 3 else 96
-LOOK_NAME = argv[4] if len(argv) > 4 else "classic"
+parser = argparse.ArgumentParser(description="Render a slot lettering atlas or review one glyph.")
+parser.add_argument("image_dir")
+parser.add_argument("atlas_json")
+parser.add_argument("selection", nargs="?", default="all", help="all or comma-separated set:style pairs")
+parser.add_argument("samples", nargs="?", type=int, default=96)
+parser.add_argument("look", nargs="?", default="classic")
+parser.add_argument("--glyph", help="Render one glyph as RGBA PNG in its standard atlas cell")
+parser.add_argument("--blend", help="Save the single-glyph scene with its resources packed")
+parser.add_argument("--motion", help="Render the polished gold sweep to this WebP sequence directory")
+args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+IMAGE_DIR, JSON_PATH = args.image_dir, args.atlas_json
+ONLY = set(args.selection.split(",")) if args.selection != "all" else None
+SAMPLES = args.samples
+LOOK_NAME = args.look
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -38,6 +50,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # and `line` are fractions of the height of a capital; `shear` is how far the
 # depth runs right and down for each unit it goes back.
 LOOKS = {
+    "polished-gold": dict(
+        font="AbrilFatface-Regular.ttf", version="v1", prefix="slot-glyphs-polished",
+        sets={"digits": dict(chars="0123456789+", cols=6, cap_px=300)},
+        styles=["gold"],
+        rim=0.057, extrude=0.100, line=0.015, shear=(0.31, 0.41), metal="gold", raised=True,
+        keyline=(0.038, (0.034, 0.012, 0.004)),
+        advance_overrides={"1": 0.397},
+        face=[(0.0, (0.56, 0.27, 0.054)), (0.09, (0.92, 0.65, 0.26)),
+              (0.29, (0.72, 0.41, 0.105)), (0.46, (0.22, 0.071, 0.012)),
+              (0.52, (0.46, 0.20, 0.033)), (0.57, (1.0, 0.75, 0.30)),
+              (0.79, (0.73, 0.40, 0.075)), (1.0, (0.34, 0.12, 0.019))],
+        shoulder=(0.92, 0.65, 0.24), face_emission=0.72, coat_roughness=0.09,
+        rim_roughness=0.145, rim_back=(0.25, 0.074, 0.015),
+    ),
     # Fat Didone, gold rim, deep: the hot telops.
     "classic": dict(
         # Abril Fatface, SIL Open Font License (fonts/OFL.txt): free to use and to ship.
@@ -72,6 +98,8 @@ LOOKS = {
         rim=0.05, extrude=0.07, line=0.014, shear=(0.2, 0.42), metal="steel",
     ),
 }
+if LOOK_NAME not in LOOKS:
+    parser.error("Unknown look. Choose from " + ", ".join(LOOKS))
 LOOK = LOOKS[LOOK_NAME]
 VERSION = LOOK["version"]
 FONT_CANDIDATES = [os.path.join(HERE, "fonts", LOOK["font"]), r"C:\Windows\Fonts\timesbd.ttf"]
@@ -81,6 +109,17 @@ RIM_K, EXTRUDE_K, LINE_K = LOOK["rim"], LOOK["extrude"], LOOK["line"]
 SHEAR_X, SHEAR_Y = LOOK["shear"]
 COOL = LOOK["metal"] == "steel"
 PAD_X = 0.2
+
+if args.glyph is not None:
+    choices = [(name, style) for name, spec in SETS.items() if args.glyph in spec["chars"]
+               for style in STYLES if not ONLY or f"{name}:{style}" in ONLY]
+    if len(args.glyph) != 1 or len(choices) != 1:
+        parser.error("--glyph requires one supported character and a single matching set:style")
+    ONLY = {f"{name}:{style}" for name, style in choices}
+elif args.blend or args.motion:
+    parser.error("--blend and --motion require --glyph")
+if args.motion and LOOK_NAME != "polished-gold":
+    parser.error("--motion requires the polished-gold look")
 
 def plus_shape(cap):
     """A heavy plus: the font's own is a hairline. Returns the outline and the advance."""
@@ -252,11 +291,12 @@ def rim_material(front):
     if COOL:
         colours = ramp(nt, [(0.0, (0.93, 0.95, 0.98)), (0.3, (0.72, 0.77, 0.85)), (1.0, (0.16, 0.2, 0.3))])
     else:
-        colours = ramp(nt, [(0.0, (1.0, 0.72, 0.2)), (0.3, (1.0, 0.55, 0.07)), (1.0, (0.42, 0.09, 0.01))])
+        colours = ramp(nt, [(0.0, (1.0, 0.72, 0.2)), (0.3, (1.0, 0.55, 0.07)),
+                            (1.0, LOOK.get("rim_back", (0.42, 0.09, 0.01)))])
     nt.links.new(depth, colours.inputs[0])
     nt.links.new(colours.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Metallic"].default_value = 1.0
-    bsdf.inputs["Roughness"].default_value = 0.09
+    bsdf.inputs["Roughness"].default_value = LOOK.get("rim_roughness", 0.09)
     return mat
 
 
@@ -271,6 +311,26 @@ def inset_material(colour):
     bsdf.inputs["Specular IOR Level"].default_value = 0.0
     bsdf.inputs["Metallic"].default_value = 0.0
     return mat
+
+
+def animate_face_sweep(nt, sep, cap, colour):
+    position = nt.nodes.new("ShaderNodeValue")
+    position.label = "Sheen position"
+    for frame, value in ((1, -0.68), (4, -0.68), (18, 1.06), (24, 1.06)):
+        position.outputs[0].default_value = value
+        position.outputs[0].keyframe_insert(data_path="default_value", frame=frame)
+
+    diagonal = math_node(nt, "SUBTRACT", sep.outputs["X"], math_node(nt, "MULTIPLY", sep.outputs["Y"], 0.45))
+    distance = math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", math_node(nt, "DIVIDE", diagonal, cap), position.outputs[0]))
+    soft_band = smooth_step(nt, distance, 0.15, 0.0)
+    core = smooth_step(nt, distance, 0.025, 0.0)
+    strength = math_node(nt, "ADD", math_node(nt, "MULTIPLY", soft_band, 0.58), math_node(nt, "MULTIPLY", core, 0.25))
+    mix = nt.nodes.new("ShaderNodeMixRGB")
+    mix.blend_type = "ADD"
+    nt.links.new(strength, mix.inputs[0])
+    nt.links.new(colour, mix.inputs[1])
+    mix.inputs[2].default_value = (0.95, 0.73, 0.42, 1.0)
+    return mix.outputs[0]
 
 
 def face_material(style, cap):
@@ -304,10 +364,10 @@ def face_material(style, cap):
         emission, dim = 1.2, (0.03, 0.0, 0.05)
     else:
         height = math_node(nt, "SUBTRACT", 1.0, math_node(nt, "DIVIDE", sep.outputs["Y"], cap))
-        colours = ramp(nt, FACES[style])
+        colours = ramp(nt, LOOK.get("face", FACES[style]))
         nt.links.new(height, colours.inputs[0])
         colour = colours.outputs["Color"]
-        emission, dim = 0.88, tuple(c * 0.2 for c in FACES[style][1][1])
+        emission, dim = LOOK.get("face_emission", 0.88), tuple(c * 0.2 for c in FACES[style][1][1])
         if style == "silver":
             # Nearly black under the colour: lit, it would lift the dark horizon
             # and the chrome would go flat white.
@@ -315,6 +375,8 @@ def face_material(style, cap):
     # The colour is emitted rather than lit, so the lights that polish the gold
     # rim cannot wash the face out.
     bsdf.inputs["Base Color"].default_value = (*dim, 1)
+    if args.motion:
+        colour = animate_face_sweep(nt, sep, cap, colour)
     nt.links.new(colour, bsdf.inputs["Emission Color"])
     bsdf.inputs["Emission Strength"].default_value = emission
     bsdf.inputs["Metallic"].default_value = 0.0
@@ -334,7 +396,7 @@ def face_material(style, cap):
     nt.links.new(slope.outputs[0], unit.inputs[0])
     nt.links.new(unit.outputs["Vector"], bsdf.inputs["Coat Normal"])
     bsdf.inputs["Coat Weight"].default_value = 1.0
-    bsdf.inputs["Coat Roughness"].default_value = 0.04
+    bsdf.inputs["Coat Roughness"].default_value = LOOK.get("coat_roughness", 0.04)
     bsdf.inputs["Coat IOR"].default_value = 1.55
     return mat
 
@@ -460,6 +522,7 @@ def render_set(set_name, spec, font_path, atlas):
     shapes.update({char: make(cap) for char, make in CUSTOM.items()})
 
     glyphs, boxes, right, low, high = {}, {}, 0.0, 0.0, cap
+    advance_overrides = LOOK.get("advance_overrides", {})
     for index, char in enumerate(chars):
         single = text_mesh(char)
         xs = [v.co.x for v in single.vertices]
@@ -473,14 +536,19 @@ def render_set(set_name, spec, font_path, atlas):
             bpy.data.meshes.remove(double)
         boxes[char] = (min(xs), max(xs), min(ys), max(ys))
         right, low, high = max(right, max(xs)), min(low, min(ys)), max(high, max(ys))
-        glyphs[char] = {"col": index % cols, "row": index // cols, "advance": round(advance, 4)}
+        glyphs[char] = {
+            "col": index % cols,
+            "row": index // cols,
+            "advance": round(advance_overrides.get(char, advance), 4),
+        }
 
     margin = 0.05
     cell_w = math.ceil((PAD_X + right + rim_r + SHEAR_X * depth + margin) * 50) / 50
     pad_y = math.ceil((-low + rim_r + SHEAR_Y * depth + margin) * 50) / 50
     cell_h = math.ceil((pad_y + high + rim_r + margin) * 50) / 50
     ppu = cap_px / cap
-    width, height = round(cols * cell_w * ppu), round(rows * cell_h * ppu)
+    render_cols, render_rows = (1, 1) if args.glyph else (cols, rows)
+    width, height = round(render_cols * cell_w * ppu), round(render_rows * cell_h * ppu)
     scene.render.resolution_x = width
     scene.render.resolution_y = height
     print("MEASURED", set_name, "cap", round(cap, 3), "cell", cell_w, cell_h, "pad_y", pad_y, "size", width, height)
@@ -509,9 +577,18 @@ def render_set(set_name, spec, font_path, atlas):
     inset = inset_material((0, 0, 0))
     faces = {style: face_material(style, cap) for style in STYLES}
     face_objects = []
+    keyline = LOOK.get("keyline")
+    if keyline:
+        keyline_radius, keyline_color = keyline
+        keyline_material, _, keyline_shader = new_material("Dark enamel separator")
+        keyline_shader.inputs["Base Color"].default_value = (*keyline_color, 1)
+        keyline_shader.inputs["Roughness"].default_value = 0.36
 
-    for char, glyph in glyphs.items():
-        origin = (glyph["col"] * cell_w + PAD_X, -(glyph["row"] + 1) * cell_h + pad_y, 0.0)
+    render_chars = args.glyph or chars
+    for char in render_chars:
+        glyph = glyphs[char]
+        col, row = (0, 0) if args.glyph else (glyph["col"], glyph["row"])
+        origin = (col * cell_w + PAD_X, -(row + 1) * cell_h + pad_y, 0.0)
 
         walls = outline_mesh(char, extrude, rim_r, 10, boxes[char])
         walls.materials.append(rim)
@@ -528,13 +605,28 @@ def render_set(set_name, spec, font_path, atlas):
         finish(line, face_z - 0.012 * cap if RAISED else face_z + 0.02 * cap, 50)
         place("line-" + char, line, origin)
 
+        if keyline:
+            separator = outline_mesh(char, 0.0, keyline_radius * cap, 5, boxes[char])
+            separator.materials.append(keyline_material)
+            finish(separator, face_z - keyline_radius * cap, 50)
+            place("separator-" + char, separator, origin)
+
     cam_data = bpy.data.cameras.new("cam")
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = max(cols * cell_w, rows * cell_h * width / height)
+    if args.glyph:
+        cam_data.ortho_scale = max(cell_w, cell_h)
+    else:
+        cam_data.ortho_scale = max(cols * cell_w, rows * cell_h * width / height)
     cam = bpy.data.objects.new("cam", cam_data)
-    cam.location = (cols * cell_w / 2, -rows * cell_h / 2, 10)
+    cam.location = (render_cols * cell_w / 2, -render_rows * cell_h / 2, 10)
     scene.collection.objects.link(cam)
     scene.camera = cam
+
+    if args.blend:
+        source = text_object(args.glyph)
+        source.name = "Source glyph (use the render script to rebuild)"
+        source.hide_render = True
+        source.hide_set(True)
 
     build_world(scene)
 
@@ -544,9 +636,13 @@ def render_set(set_name, spec, font_path, atlas):
         files[style] = name
         if ONLY and f"{set_name}:{style}" not in ONLY:
             continue
-        inset.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*(SHOULDERS if RAISED else INSETS)[style], 1)
+        shoulder = LOOK.get("shoulder", (SHOULDERS if RAISED else INSETS)[style])
+        inset.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*shoulder, 1)
         for obj in face_objects:
             obj.data.materials[0] = faces[style]
+        if args.glyph:
+            render_glyph(scene, set_name, style)
+            continue
         scene.render.filepath = os.path.join(IMAGE_DIR, name)
         bpy.ops.render.render(write_still=True)
         print("RENDERED", name, width, height)
@@ -555,6 +651,28 @@ def render_set(set_name, spec, font_path, atlas):
         "cols": cols, "rows": rows, "cellW": cell_w, "cellH": cell_h,
         "padX": PAD_X, "padY": pad_y, "capHeight": round(cap, 4), "files": files, "glyphs": glyphs,
     }
+
+
+def render_glyph(scene, set_name, style):
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    glyph = args.glyph if args.glyph.isascii() and args.glyph.isalnum() else f"u{ord(args.glyph):04x}"
+    name = f"{LOOK['prefix']}-{set_name}-{style}-{glyph}.{VERSION}.png"
+    scene.render.filepath = os.path.abspath(os.path.join(IMAGE_DIR, name))
+    if args.motion:
+        scene.render.fps = 24
+        scene.frame_start = 1
+        scene.frame_end = 24
+        scene.frame_set(scene.frame_start)
+    if args.blend:
+        bpy.ops.file.pack_all()
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.blend), relative_remap=False)
+    bpy.ops.render.render(write_still=True)
+    if args.motion:
+        scene.render.image_settings.file_format = "WEBP"
+        scene.render.image_settings.quality = 92
+        scene.render.filepath = os.path.join(os.path.abspath(args.motion), "")
+        bpy.ops.render.render(animation=True)
 
 
 def main():
