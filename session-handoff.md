@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【制作・検証完了／採用確認待ち】金の数字 1 の字形 5 案 ／ Codex（文字制作） ／ 2026-12-01 ／ main
+- オーナー指示。前回の金の 1 を基準に、字形の違う 1 を追加 5 案。
+- 成果。 `outputs/after-effects/slot-one-shape-review-v1/` に編集可能な AEP、6案の比較 PNG、640×640 の透過 PNG 6 枚。A は前回版、B は斜め肩・台座なし、C は段付き・幅広台座、D は前傾、E は曲線、F は長い斜め肩と斜め台座。
+- 変更。 `scripts/ae/build-slot-one-shape-review.jsx`。B〜F の輪郭は各コンポの `GLYPH OUTLINE` で編集し、金の縁と奥行きが追従する。Saber と VC Color Vibrance を使わずに制作。
+- 確認。After Effects 2026 で AEP を保存し、0・15 フレームの描画、比較 PNG の拡大と面高 48 px の表示、各 PNG のアルファ・余白、異なる輪郭、A の前回静止画との画素一致を確認。
+- 未確認。ゲーム内と iPhone Safari の表示、全コマの動画確認。次は採用案が決まり次第、既存の数字の基準線と字間に合わせる。先行するローカルコミットを含む push は保留。
+
 ### 【制作・検証完了／採用確認待ち】標準機能だけの After Effects 版・金の数字 1 ／ Codex（文字制作） ／ 2026-12-01 ／ main
 - オーナー指示：遠隔で UAC を操作できない場合は 2 プラグインなしで続行。After Effects 2026 で Georgia Bold、文字レイヤーの押し出し、アルファマット、グラデーション、ブラーで金の 1 を新規制作。
 - 成果：`outputs/after-effects/slot-gold-native-v1/` の `slot-gold-native-v1.aep`、`slot-digit-1-ae.v1.webp`、`slot-digit-1-preview.v1.mp4`、`shine.v1/` の透過 WebP 30 コマ。原本は専用の AE ウィンドウで開いた状態。
@@ -2201,6 +2208,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・金の数字 1 の字形比較（2026-12-01）** 前回版 A と新規 5 案 B〜F の比較画像、透過 PNG、輪郭を編集できる After Effects 原本は `outputs/after-effects/slot-one-shape-review-v1/`。面高 48 px と反射の表示を確認済み。ゲーム内表示と採用は未確認。
 
 **文字制作・AE標準機能版（2026-12-01）** 金の 1 を After Effects 2026 で制作。AEP、透過静止 WebP・30コマ連番、試写は `outputs/after-effects/slot-gold-native-v1/`。原本の再オープン、透過・ループを確認。ガイドを更新。ゲームへの採用と実機 Safari は未確認。
 
