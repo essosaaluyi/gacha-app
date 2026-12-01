@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【制作・検証完了】AE の F 案を立体風に動かす試写 ／ Codex（文字制作） ／ 2026-12-01 ／ main
+- オーナー指示。After Effects 版の広い金色の正面を使い、立体のように動くか試す。
+- 成果。 `outputs/text-production/slot-digit-1-f-tilt-v1/` に MP4、編集可能な AEP、透過 PNG 72枚。正面と側面の奥行きを AE の 3D レイヤーで回転させ、光を走らせて元の角度へ戻した。
+- 編集と再生成。 `F Tilt - Transparent` の `TILT - X, Y, Z rotation` で角度・タイミング・奥行きを編集。 `scripts/ae/build-slot-one-f-tilt.jsx` で AE 版 F v3 のコピーから再生成。
+- 確認。AE 2026 で保存、左右極値と中間を目視、720×720・30 fps・2.4秒の透過、全コマの余白、両端の画素一致を確認。MP4 全72コマをデコード。
+- 未確認。真横や裏側まで見せる回転は別方式を検討。ゲーム内、iPhone Safari は未確認。先行ローカルコミットを含む push は保留。
+
 ### 【完了】Claude 案の R1 フェイタル構成試写 ／ Codex ／ 2026-12-01 ／ main
 - オーナー依頼：Claude が検討中のフェイタルモードを動画で確認。Claude の最新成果は `docs/fatal-mode-cutlist-reference.md` 第6・7章のカットリストで、再生できるテスト実装は確認できず。Codex が案に沿って R1 と敵1の既存素材で仮編集した。
 - 成果：`outputs/fatal-mode/r1-claude-plan-v1/r1-fatal-claude-plan.mp4`。突入・タイトル・VSと宿敵の記録の表示例、DRAW 4 回、JUDGE と競り合い、勝利の画面割れ・報酬例、敗北の通常復帰を収録。反撃・R1の受け・敵の崩れは仮演出。採用保留の封印札は扱っていない。
@@ -2234,6 +2241,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・AE版 F の首振り試写（2026-12-01）** 前面の金を保ち、正面付近で左右に振る2.4秒の試写と AEP は `outputs/text-production/slot-digit-1-f-tilt-v1/`。全72コマとループ端を確認。真横・裏側やゲーム内表示は未確認。
 
 **Claude案の R1 フェイタル構成試写（2026-12-01）** `outputs/fatal-mode/r1-claude-plan-v1/r1-fatal-claude-plan.mp4`。Claude の第6・7章の構成に沿った Codex 仮編集、ゲーム素材の音付き38秒。VS・4 DRAW・競り合い・勝利の画面割れと敗北の通常復帰を確認できる。
 
