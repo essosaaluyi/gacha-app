@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【制作・検証完了／レビュー待ち】F 案の広い正面と仕上げ比較 ／ Codex（文字制作） ／ 2026-12-01 ／ main
+- オーナー指示。金色の正面を太くし、Blender、After Effects と他の制作手段を比較。
+- 成果。 `outputs/text-production/slot-digit-1-f-v3/` の静止・動画比較、Blender と AE の透過静止画・連番、編集可能な AEP。Blender 原本は `D:\asset-sources\gacha-app\blender\text\slot-digit-1-f.v3.blend`。
+- 変更。 `tools/slotfx/render_slot_one_f.py` に v3 の細いベベル・溝、 `scripts/ae/build-slot-one-f-wide.jsx` に標準エフェクトによる反射、 `docs/game-text-production-guide.md` に再生成手順とハイブリッド・Advanced 3D の選択肢。
+- 確認。Blender の外側と側面の頂点一致、縦棒中央の面幅が35.3%増、両メッシュの閉形状を確認。AE 2026 で描画して AEP を保存。両版を 56 px・38 px で目視、24コマと30コマの透過の一致とループ端、MP4 全90コマをデコード。
+- 未確認。合成版と Advanced 3D 版は検討段階。ゲーム内表示、iPhone Safari、完成仕上げの選定は未確認。先行ローカルコミットを含む push は保留。
+
 ### 【制作・検証完了／レビュー待ち】右下 F 案の金属仕上げ ／ Codex（文字制作） ／ 2026-12-01 ／ main
 - オーナーが右下 F の字形を選定。共有作例を見直し、F の13頂点を使って金属面、暗い溝、二重の縁、側面を Blender/Cycles で再制作。
 - 成果。 `outputs/text-production/slot-digit-1-f-v2/` の比較画像、960×960 の透過 PNG・WebP、720×720 の透過 WebP 24コマ、24 fps の3ループ試写。編集原本は `D:\asset-sources\gacha-app\blender\text\slot-digit-1-f.v2.blend`。
@@ -2221,6 +2228,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・F の広い正面（2026-12-01）** Blender v3 は縦棒中央の金色の面幅を35.3%広げた。After Effects 標準機能版も制作し、静止・動画比較と原本 AEP は `outputs/text-production/slot-digit-1-f-v3/`。合成・Advanced 3D・実機表示は未確認。
 
 **文字制作・F の金属仕上げ（2026-12-01）** 右下 F を Blender で立体化し、比較画像・透過静止画・24コマ連番・MP4 を `outputs/text-production/slot-digit-1-f-v2/` に保存。原本・作業手順は文字量産ガイドを参照。実機と採用は未確認。
 

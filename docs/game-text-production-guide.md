@@ -67,12 +67,22 @@ The owner selected F from the After Effects shape review. The polished version u
 $blenderExe = 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe'
 $reviewDir = 'outputs/text-production/slot-digit-1-f-v2'
 & $blenderExe --background --factory-startup --python-exit-code 1 `
-  --python tools/slotfx/render_slot_one_f.py -- $reviewDir --motion
+  --python tools/slotfx/render_slot_one_f.py -- $reviewDir --version v2 --motion
 ```
 
 - The script’s `OUTLINE` stores F's vertices from the After Effects review. The ordered profile rings set the depth, bevel widths and material of each strip. Keep the bevel narrower than half the thinnest stroke when testing additional open, single-contour glyphs. Glyphs with counters need a separate inner boundary and cap treatment.
 - Adjust the named softboxes for face, rim and extrusion to make each plane read. Check that the bright reflection leaves an area of gold visible on the face. Compare at large size and at 56 px and 38 px total height. The review sheet uses a navy field and two neutral backgrounds.
 - Animate the **Moving reflection** softbox and its energy. The transparent motion render uses 720 × 720 frames at 24 fps. Keep the camera and mesh fixed and the light off at both ends. Fixed Cycles sampling keeps edge coverage stable as the light changes. Convert the PNG sequence to alpha WebP for game delivery, and use the neutral still for small static counters.
+
+### F with a wider face
+
+The v3 shape keeps F's original outer profile and sidewall depth. The narrower front bevel and groove make the gold face 35% wider across the middle of the stem than v2. The Blender original is `D:\asset-sources\gacha-app\blender\text\slot-digit-1-f.v3.blend`. Run the same renderer with `--version v3` and a separate output folder. Inspect the face at 56 px and 38 px before adjusting the rim width or easing the reflection.
+
+The equivalent After Effects v3 proof uses the same F outline, masked vector reflections and stock Turbulent Displace and Gaussian Blur. In `outputs/text-production/slot-digit-1-f-v3/ae/slot-digit-1-f-ae.v3.aep`, open **F Wide - Preview**. Use **SHAPE CONTROLS** in **F Wide - Native After Effects** to edit depth and rim. Use **F Wide - Reflected Gold Face** to edit the reflections. Rebuild by opening a fresh copy of `slot-one-shape-review.v1.aep` named `slot-digit-1-f-ae.v3.aep`, creating `render` beside it, and running `scripts/ae/build-slot-one-f-wide.jsx`. The comparison PNG and MP4 in the v3 output folder show the wider Blender and After Effects treatments at matched display height.
+
+For a hero title, render the Blender beauty with face and rim mattes and the glossy contribution. In After Effects, use the mattes to keep bloom and short glints on the brightest parts of the rim while preserving the broad gold face. Keep the idle version available for small counters. The Blender+AE composite is a future option. [Cycles render passes](https://docs.blender.org/manual/en/5.0/render/layers/passes.html)
+
+When the camera rotates and the work needs to stay inside After Effects, Adobe's Advanced 3D renderer can extrude shape layers and apply materials. Review its lighting in the target shot before using the same settings for a batch. [Adobe’s extrusion and material settings](https://helpx.adobe.com/after-effects/desktop/work-with-3d-composition/extruding-text-and-shape-layers/extruding-text-shapes.html)
 
 ## After Effects production
 

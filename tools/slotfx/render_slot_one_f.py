@@ -20,6 +20,29 @@ OUTLINE = (
 )
 
 
+# Inward offset, depth, and material of the strip ending at each profile ring.
+SIDEWALL_PROFILE = (
+    (0.045, -0.56, 0), (0.002, -0.51, 1), (0.0, -0.44, 2),
+    (0.0, -0.42, 3), (0.0, -0.34, 2), (0.0, -0.055, 0),
+    (0.005, -0.018, 1),
+)
+
+FRONT_PROFILES = {
+    "v2": (
+        (0.034, 0.029, 1), (0.063, 0.044, 2), (0.086, 0.034, 3),
+        (0.104, -0.006, 3), (0.137, -0.008, 3), (0.150, 0.009, 2),
+        (0.159, 0.004, 3), (0.168, 0.008, 3), (0.183, 0.047, 1),
+        (0.199, 0.103, 1), (0.215, 0.129, 2), (0.229, 0.135, 4),
+    ),
+    "v3": (
+        (0.013, 0.013, 1), (0.022, 0.022, 2), (0.030, 0.016, 3),
+        (0.038, -0.002, 3), (0.051, -0.004, 3), (0.056, 0.007, 2),
+        (0.059, 0.004, 3), (0.063, 0.007, 3), (0.070, 0.024, 1),
+        (0.077, 0.046, 1), (0.084, 0.060, 2), (0.091, 0.064, 4),
+    ),
+}
+
+
 def metal(name, color, roughness, relief=0.0):
     material = bpy.data.materials.new(name)
     material.diffuse_color = (*color, 1)
@@ -63,17 +86,8 @@ def inset_points(outline, distance):
     return result
 
 
-def build_glyph():
-    # Inward offset, depth, and material of the strip ending at that ring.
-    profile = (
-        (0.045, -0.56, 0), (0.002, -0.51, 1), (0.0, -0.44, 2),
-        (0.000, -0.42, 3), (0.000, -0.34, 2), (0.000, -0.055, 0),
-        (0.005, -0.018, 1), (0.034, 0.029, 1), (0.063, 0.044, 2),
-        (0.086, 0.034, 3), (0.104, -0.006, 3), (0.137, -0.008, 3),
-        (0.150, 0.009, 2), (0.159, 0.004, 3), (0.168, 0.008, 3),
-        (0.183, 0.047, 1), (0.199, 0.103, 1), (0.215, 0.129, 2),
-        (0.229, 0.135, 4),
-    )
+def build_glyph(version):
+    profile = SIDEWALL_PROFILE + FRONT_PROFILES[version]
     materials = (
         metal("01 · Cast gold sidewall", (0.78, 0.27, 0.030), 0.22, 0.026),
         metal("02 · Cut gold chamfer", (1.0, 0.49, 0.075), 0.16, 0.012),
@@ -146,7 +160,7 @@ def softbox(name, position, focus, dimensions, energy, color, roll=0.0):
     return light
 
 
-def setup_scene(samples, size):
+def setup_scene(samples, size, version):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -223,7 +237,7 @@ def setup_scene(samples, size):
         sweep.keyframe_insert(data_path="location", frame=frame)
         sweep.data.keyframe_insert(data_path="energy", frame=frame)
 
-    glyph = build_glyph()
+    glyph = build_glyph(version)
     bpy.context.view_layer.objects.active = glyph
     glyph.select_set(True)
     for screen in bpy.data.screens:
@@ -237,6 +251,7 @@ def setup_scene(samples, size):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--version", default="v3", choices=FRONT_PROFILES)
     parser.add_argument("--size", type=int, default=960)
     parser.add_argument("--samples", type=int, default=96)
     parser.add_argument("--motion", action="store_true")
@@ -244,8 +259,8 @@ def main():
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    scene = setup_scene(args.samples, args.size)
-    scene.render.filepath = str(output / "slot-digit-1-f.v2.png")
+    scene = setup_scene(args.samples, args.size, args.version)
+    scene.render.filepath = str(output / f"slot-digit-1-f.{args.version}.png")
     if args.blend:
         blend = args.blend.resolve()
         blend.parent.mkdir(parents=True, exist_ok=True)
