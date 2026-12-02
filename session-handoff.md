@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v6：VSの合体登場と稲妻ループ ／ Codex ／ 2026-12-03 ／ main
+- Vを左下、Sを右上から入れ、開始0.50秒で中央で合体。前回のレンズフレアと火花を衝撃に合わせ、1.00秒から小刻みな揺れと青白い稲妻を3秒周期で繰り返す。下段タイトルは形と立体感を保ったまま金から青みのある銀へ変更。
+- `outputs/fatal-mode/destiny-battle-matchup-mock-v6/` にフルHDの登場込みMP4、待機だけのGIF、VとSの個別透過PNG、青銀タイトル、合成用の透過WebP96枚と `timing.json`。連番は0000–0023が登場、0024–0095が待機。
+- 確認：試写の登場・衝撃・待機を目視。MP4全96コマ・GIF全60コマをデコード。VSと稲妻は次の周期の先頭と同じ画素でつながること、タイトルの透過形状が前版と一致することを確認。採用、ゲーム組み込み、iPhone実機は未確認。採用時はClaudeへレイヤーとタイミングを引き継ぐ。
+- main同期済み・未統合ブランチなし。今回の記録のみローカルコミット。先行ローカルコミットを含むpushは保留。
+
 ### 【更新・ゲーム内検証完了／レビュー待ち】チャンス報酬の3拍目と1秒のスロー ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー指定。最初の2拍は発光に合わせて約12％拡大し、拍ごとに戻る。3拍目で一段大きく寄り、その状態から1秒かけてゆっくり拡大を続ける。
 - 更新。 `components/battle/chanceGoldMotion.ts` で3拍目の閃光の頂点から通常の大きさの1.28倍→1.35倍まで1秒をかける。2.54秒からイージーイーズで縮小し、2.98秒に中央の水平へ戻す。R1試写は `outputs/text-production/chance-points-gold-v6/chance-points-r1-review.v6.mp4`。
@@ -2389,6 +2395,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v6（2026-12-03）:** Vが左下、Sが右上から飛び込み0.50秒で合体、1.00秒から微振動と青白い放電が3秒周期。下段タイトルは青銀。試写と透過素材は `outputs/fatal-mode/destiny-battle-matchup-mock-v6/`。採用とゲーム組み込みは未実施。
 
 **文字制作・チャンス報酬の3拍目のスロー（2026-12-03）** 1・2拍目は膨らんで戻り、3拍目はさらに寄って1秒間ゆっくり拡大。その後に中央の水平へ復帰。 `/chance-points-preview` と `outputs/text-production/chance-points-gold-v6/`。実DRAWで+30加算を確認、iPhone未確認。
 
