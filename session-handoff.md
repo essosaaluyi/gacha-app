@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v5：タイトル拡大とVSのレンズフレア ／ Codex ／ 2026-12-03 ／ main
+- オーナー指定：下段タイトルをひと回り、中央VSを約1.5倍。VSの背後に、白い発光源と横に伸びる映画風のレンズフレア、短い光のバーストを追加。
+- 成果：`outputs/fatal-mode/destiny-battle-matchup-mock-v5/`。下段タイトル幅1,319→1,412px（+7.1%）、VS幅302→455px（1.507倍）。背後に青白い発光点・横の光条・放射光・レンズ内反射。1920×1080静止画、3秒のGIFとH.264 MP4、独立したVSとタイトル、960×540の光だけの透過WebP72枚。前版の人物・小カード・外周炎で合成。
+- 確認：原寸サイズ、タイトルとVSの透過、前版比較の実測、約0.42秒のピークと残光、透過72枚と周期端、MP4全72・GIF全60コマのデコード。ピークと落ち着いた場面を試写から目視。未確認：採用・新規人物差し替え・ゲーム組み込み・iPhone。次に画面を採用した場合はClaudeが既存の炎と別レイヤーで合成する。
+- main同期済み・未統合ブランチなし。前版と他作業の差分を保全。今回の記録のみローカルコミット。先行コミットを含むpushは保留。
+
 ### 【更新・ゲーム内検証完了／レビュー待ち】チャンス報酬の中央アンカーと3回の脈動 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー指定。表示と拡縮の基点を全区間で画面中央に固定し、3回のエコーフラッシュごとに数字本体が膨らんで戻るようにした。
 - 更新。 `components/battle/chanceGoldMotion.ts` で光と同じ時刻を使い、ピークで本体を約12％拡大して約0.13秒で元の大きさへ戻す。3拍の後に縮小・水平復帰。R1試写は `outputs/text-production/chance-points-gold-v5/chance-points-r1-review.v5.mp4`。
@@ -2372,6 +2378,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v5（2026-12-03）:** 下段タイトル約7%拡大、VS約1.5倍。中央の光源からの青白いレンズフレアを透過連番として分離。3秒のGIF・MP4と静止画、タイトル・VS・光は `outputs/fatal-mode/destiny-battle-matchup-mock-v5/`。採用とゲーム組み込みは未実施。
 
 **文字制作・チャンス報酬の中央アンカーと3回の脈動（2026-12-03）** 中央から数え上げて拡大し、エコーフラッシュと同期して本体が約12％膨らむ3拍。 `/chance-points-preview` と `outputs/text-production/chance-points-gold-v5/`。実DRAWで+30が一度入ることを確認。iPhone未確認。
 
