@@ -19,10 +19,12 @@ export function chancePointsVideoSrc(cardName: string) {
 export default function ChancePointsRevealView({
   points,
   background,
+  readAudioElapsedMs,
   onComplete,
 }: {
   points: number;
   background: string;
+  readAudioElapsedMs?: () => number | null;
   onComplete?: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -50,7 +52,7 @@ export default function ChancePointsRevealView({
     };
     const ended = () => {
       if (fallback) return;
-      paint?.(video.currentTime * 1000);
+      paint?.(readAudioElapsedMs?.() ?? video.currentTime * 1000);
       finish();
     };
 
@@ -68,7 +70,7 @@ export default function ChancePointsRevealView({
         }
       }
       const elapsed = fallback ? fallback.offset + now - fallback.started : videoClock;
-      paint?.(elapsed);
+      paint?.(readAudioElapsedMs?.() ?? elapsed);
       if (fallback && elapsed >= fallback.end) {
         finish();
         return;
@@ -84,7 +86,7 @@ export default function ChancePointsRevealView({
       window.clearTimeout(backstop);
       video.removeEventListener("ended", ended);
     };
-  }, [background, onComplete, points]);
+  }, [background, onComplete, points, readAudioElapsedMs]);
 
   return (
     <div className={styles.overlay}>

@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・聴感確認待ち】チャンス報酬の戻りを旧版の打点に同期 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- 旧版の数字連番は約2.1秒で正面に戻り、報酬SEの低い打点は約2.16秒。3拍目のスローを0.43秒に調整し、1.97秒から0.19秒で中央・水平に戻す。
+- 変更は `chanceGoldMotion.ts`、`ChancePointsRevealView.tsx`、`ChancePointsRevealOverlay.tsx`、`chancePointsRevealStore.ts`、`sfxStore.ts`。ゲーム内ではSEの再生時刻で数字を進め、SEの時計がない場合は背景の再生時刻を使う。音付きR1試写は `outputs/text-production/chance-points-gold-v7/chance-points-r1-review.v7.mp4`。
+- 確認。+20/+30/+50、3拍の膨らみと着地、音付き試写の全180コマ、変更範囲の型とlint。通常バトルで背景を約0.99秒の位置で一時停止しても、SEが打点を過ぎた時点で中央・水平に着地し、再開後に+30が一度だけ加算された。
+- 未確認。オーナーの聴感とiPhone実機。今回はmainにローカルコミットし、先行する他作業を含むpushは保留。
+
 ### 【完了・聴感レビュー待ち】COIN音の前半をElevenLabs #2に差し替える試聴 ／ Codex（OD） ／ 2026-12-03 ／ main
 - オーナー指定で初代COINの前半を直近のElevenLabs「軽いトントントン」セットの #2に置き換え、元の重低音3発を接続した。`outputs/audio-review/coin-elevenlabs-splice-v1/coin-elevenlabs-02-splice.v1.wav`（1.908秒）。#2は0.300秒まで使い、音量を元の前半に近づけ、無音を詰めた。重低音の3打は新しい音の約0.351、0.618、0.884秒。
 - 確認：全デコード、48 kHzステレオWAV、True Peak −5.75 dBTP、接続の2.5 msを除いた後半が初代とサンプル一致。聴感と採用はレビュー待ち、ゲーム反映なし。main同期済み・未統合ブランチなし。試聴フォルダー以外は記録のみローカルコミット、先行作業を含むpushは保留。
@@ -2406,6 +2412,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・チャンス報酬の効果音に合わせた着地（2026-12-03）** 3拍目のスローを0.43秒に調整し、1.97〜2.16秒の0.19秒で中央・水平に戻す。数字は報酬SEの再生時刻に同期。通常バトルで着地と+30の単一加算を確認。音付き試写は `outputs/text-production/chance-points-gold-v7/`。聴感とiPhone実機は確認待ち。
 
 **COINのElevenLabs #2接続試聴（2026-12-03、OD）:** `outputs/audio-review/coin-elevenlabs-splice-v1/` に先頭を直近の軽い打音 #2へ差し替えた試聴版。初代の重低音3打を元の音量と間隔で保持。全デコード・後半の一致確認済み。聴感レビュー待ち、ゲーム反映なし。
 

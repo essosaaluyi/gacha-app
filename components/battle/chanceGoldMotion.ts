@@ -5,7 +5,9 @@ export const CHANCE_GOLD_ATLAS = "/images/battle-assets/slotfx/chance-gold-glyph
 const COUNT_START = 490;
 const COUNT_END = 1040;
 const IMPACT_MS = 1160;
-const LAND_DURATION_MS = 440;
+// Low impact in points-gained.mp3, aligned to the old number reveal.
+const LAND_HIT_MS = 2160;
+const LAND_DURATION_MS = 190;
 const FULL_HEIGHT = 618;
 const FULL_WIDTH_RATIO = 1.16;
 const FULL_ROLL = -10 * Math.PI / 180;
@@ -23,7 +25,6 @@ const FLASH_PEAK_MS = FLASH_MS / 2;
 const HEARTBEAT_RELEASE_MS = 82;
 const HEARTBEAT_SCALE = 0.12;
 const FINAL_HIT_SCALE = 0.28;
-const SLOW_PUSH_MS = 1000;
 const SLOW_PUSH_SCALE = 0.07;
 const ECHO_MS = 315;
 const SHUTTER_TAPS = [
@@ -40,7 +41,8 @@ const ECHO_HITS = [
 const EARLY_HITS = ECHO_HITS.slice(0, -1);
 const FINAL_HIT_MS = IMPACT_MS + ECHO_HITS[ECHO_HITS.length - 1].delay;
 const SLOW_PUSH_START = FINAL_HIT_MS + FLASH_PEAK_MS;
-const RETREAT_START = SLOW_PUSH_START + SLOW_PUSH_MS;
+const RETREAT_START = LAND_HIT_MS - LAND_DURATION_MS;
+const SLOW_PUSH_MS = RETREAT_START - SLOW_PUSH_START;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const easeOut = (value: number) => 1 - (1 - value) ** 3;
 const easyEase = (value: number) => value ** 3 * (10 + value * (6 * value - 15));

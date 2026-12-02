@@ -103,6 +103,11 @@ let state: ChancePointsRevealState = {
 };
 
 const listeners: (() => void)[] = [];
+let readRewardAudioMs: (() => number) | null = null;
+
+export function getChancePointsAudioElapsedMs() {
+  return readRewardAudioMs?.() ?? null;
+}
 
 function notify() {
   listeners.forEach((listener) => listener());
@@ -155,15 +160,21 @@ export function isChancePointsRevealActive() {
  * took over this draw press (the caller must not start a draw).
  */
 export function startPendingChancePointsReveal(): boolean {
-  if (!state.pending) return false;
+  const reveal = state.pending;
+  if (!reveal) return false;
 
   state = {
     pending: null,
-    active: state.pending,
+    active: reveal,
     key: state.key + 1,
   };
 
-  playSfx("pointsGained");
+  readRewardAudioMs = null;
+  playSfx("pointsGained", {
+    onStart: (elapsedMs) => {
+      if (state.active === reveal) readRewardAudioMs = elapsedMs;
+    },
+  });
   notify();
   return true;
 }
@@ -174,12 +185,14 @@ export function finishChancePointsReveal() {
   if (!reveal) return;
 
   state = { ...state, active: null };
+  readRewardAudioMs = null;
   void addPoints(reveal.points, "chance_points");
   notify();
 }
 
 export function clearChancePointsReveal() {
   state = { pending: null, active: null, key: 0 };
+  readRewardAudioMs = null;
   notify();
 }
 
@@ -190,6 +203,7 @@ export function getChancePointsRevealState() {
 /** Restore committed pending/active reward without another points lottery. */
 export function restoreChancePointsReveal(value?: ChancePointsRevealState) {
   state = value ? structuredClone(value) : { pending: null, active: null, key: 0 };
+  readRewardAudioMs = null;
   notify();
 }
 

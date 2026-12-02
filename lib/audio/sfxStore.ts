@@ -266,6 +266,8 @@ function loadClip(name: SfxName): Promise<LoadedClip | null> {
 
 type PlayOptions = {
   volume?: number;
+  /** Supplies a playback clock to visuals synchronized with this cue. */
+  onStart?: (elapsedMs: () => number) => void;
   /**
    * Bypass section isolation. Only for audition tools (the cut-in workstation),
    * which need to hear a cue outside the section that owns it. Never set this
@@ -291,7 +293,9 @@ function start(clip: LoadedClip, name: SfxName, options: PlayOptions) {
   gain.connect(runtime.masterGain);
 
   const offset = SFX_START_OFFSET_S[name] ?? 0;
-  source.start(0, Math.min(offset, clip.buffer.duration));
+  const startedAt = ctx.currentTime;
+  source.start(startedAt, Math.min(offset, clip.buffer.duration));
+  options.onStart?.(() => Math.max(0, ctx.currentTime - startedAt) * 1000);
   const signal = options.signal;
   const fadeOut = () => {
     const now = ctx.currentTime;

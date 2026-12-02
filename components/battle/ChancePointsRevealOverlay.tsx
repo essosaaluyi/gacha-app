@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import {
   finishChancePointsReveal,
+  getChancePointsAudioElapsedMs,
   getChancePointsRevealState,
   subscribeChancePointsReveal,
 } from "@/lib/battle-pixi/state/chancePointsRevealStore";
@@ -32,6 +33,7 @@ export default function ChancePointsRevealOverlay() {
       key={key}
       points={active.points}
       background={chancePointsVideoSrc(active.cardName)}
+      readAudioElapsedMs={getChancePointsAudioElapsedMs}
       onComplete={complete}
     />
   );
