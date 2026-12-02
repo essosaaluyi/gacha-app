@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】COIN成立音を初代に戻す ／ Codex（OD） ／ 2026-12-02 ／ main
+- オーナー聴感で初代を選択。`lib/audio/sfxStore.ts` のCOIN参照を `coin-card.mp3` に戻し、v3専用の音量補正を解除。`app/se-workstation/catalog.ts` のCOIN説明も更新。試聴版・音源は保全。
+- 確認：初代MP3を全デコード、対象Lint、初回差し替え前のコミットと対象2ファイル・MP3が一致。実ゲーム再生は未確認。main同期済み・未統合ブランチなし。今回分のみローカルコミット、先行作業を含むpushは保留。
+- 次のSE作業向け調査：既存音の編集は既設FFmpegで無料。ElevenLabsは非商用の無料試聴枠と、外部の公式ElevenCreative MCPあり。チャット未接続、生成や設定追加なし。
+
 ### 【更新・ゲーム内検証完了／レビュー待ち】チャンス報酬の大寄りと3連エコーフラッシュ ／ Codex（文字制作） ／ 2026-12-02 ／ main
 - 添付の4.47〜6.63秒を66コマで確認。数字の面を走る白い筋、同じ輪郭が外へずれる残像、四辺を越える大寄り、縮小着地で中心から広がる光を確認。時刻付きの分析は `outputs/text-production/chance-points-gold-v3/reference-notes.md`。
 - 更新。 `components/battle/chanceGoldMotion.ts`。カウントを0.74秒から0.37秒、直前4サンプルでモーションブラー。正面のまま画面幅の約1.7倍まで寄る。1.36秒から132ms間隔で、数字の面と輪郭を使った光を大寄り・縮小・着地に3回発生。R1の本尺 `chance-points-r1-review.v3.mp4` と0.5倍速の確認用MP4を同フォルダーに保存。
@@ -2335,6 +2340,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**COIN成立SE 初代採用（2026-12-02、OD）:** 比較試聴後、オーナーが初代を選択。ゲームは `coin-card.mp3` と初代の再生レベルへ復帰。v2／v3・元音編集3案は試聴資料。デコードと対象Lint確認、実ゲームは未確認。
 
 **文字制作・チャンス報酬の大寄りと3連発（2026-12-02）** 0.37秒のブラー付きカウント、四辺を越える寄り、数字の輪郭から広がる3連の光。 `/chance-points-preview` と `outputs/text-production/chance-points-gold-v3/` に試写・スロー・参考分析。実DRAWで+30一回を確認。iPhoneと採用は未確認。
 
