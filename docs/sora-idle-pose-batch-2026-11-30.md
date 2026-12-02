@@ -74,3 +74,12 @@ SSR3・UR1・UR2のv1も保全。生成8回、最終5枚。SSR1 v6の採用判�
 | SSR4 | `SSR4-white-sword-man-waist-downstroke.gpt.v1.png` | 原カードの白金の鎧と細身の剣を参照。右手の柄は腰横、剣先は前方斜め下で床際。左手は柄を持たずに下ろす。1448×1086。 |
 
 現行筐体の味方左手前・敵右奥の配置、保存済みのステージ対峙とR3角度参照を使った。共有プレビューへの接続はタイムアウト・接続不可。目の位置や見切れの実画面確認、透過、動画化、組み込みは未実施。最終4画像を開いて目視・寸法を確認。ファイルと実使用プロンプト7件`ally-idle-original-card-battle-facing.gpt.2026-12-02.prompts.json`は`outputs/idle-animation-review/pose-sheets/`。GPT内画像生成を使用。
+
+## 2026-12-03の選定と剣の修正
+
+- マミの`UR1-mami-confident-battle-idle.gpt.v2.png`はオーナーOK。待機静止画の採用判断として記録。
+- UR2は原カードの短い腰布と青緑の脚衣に戻し、目を閉じた設定で目元が隠れるように背面寄りへ。`UR2-double-striker-card-x-guard.gpt.v1.png`はまだ交差で刃の軸にずれが見えるため、ご指定どおり腰より下の二刀`UR2-double-striker-card-low-guard.gpt.v1.png`を優先。1199×1312。
+- SSR4は`SSR4-white-sword-man-cheek-guard.gpt.v2.png`を提示。顔の横で両手が同じ柄を握り、一本の細身の剣が右奥の方向へ伸びる。1448×1086。構えの参考は[Cod.44.A.8 folio 1v](https://wiktenauer.com/wiki/Starhemberg_Fechtbuch_(Cod.44.A.8))の右側のOchsと、その[挿絵](https://journals.openedition.org/aes/docannexe/image/6184/img-1.jpg)、[Meyerの記述](https://wiktenauer.com/images/7/76/Meyer_1570_sword_draft_translation_%28Garber-Chidester%29.pdf#page=15)。手と剣の位置関係を参照し、ゲームのカメラに合わせて描き直した。
+- UR3は前回6案の3番が一番近いとのオーナー評価。`UR3-abandoned-doll-cel-battle-pose03.review.png`は同じ絵から枠と番号を避けて切り出したもの。455×505。採用・再描画は未実施。
+
+上記画像と実使用プロンプト4件`sora-blade-stance-revisions.gpt.2026-12-03.prompts.json`は`outputs/idle-animation-review/pose-sheets/`に保存。SSR4とUR2の剣を目視し、刃の中央色を検査して直線からの最大差がSSR4約2.5px、UR2左右約0.8px・3.3pxであることを確認（色による概算、各刃の中ほどのみ）。新規画像の選定、透過化、動画化、ゲーム内表示は未確認。

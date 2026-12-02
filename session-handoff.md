@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【完了・一部オーナー確認待ち】マミ採用記録とSSR4・UR2・ドール3番 ／ ソラ（Codex） ／ 2026-12-03 ／ main
+- マミは`UR1-mami-confident-battle-idle.gpt.v2.png`の待機静止画をオーナーがOK。ドールは前回6案の3番が最も近いとの評価、採用確定とは区別する。
+- UR2は原カードの装備へ戻し、閉眼・目が隠れる背面寄り・直線剣。X字の修正が難しければ腰下。SSR4は顔横で両手握り・敵方向への直線剣に再制作。ウェブの剣構え資料はポーズ参考に限定。main同期と既存差分確認済み。新規素材・制作記録を編集し、ゲーム実装は対象外。
+- 成果：`SSR4-white-sword-man-cheek-guard.gpt.v2.png`は顔横に引き寄せた両手と右奥向きの細身剣。Cod.44.A.8 1vのOchs挿絵とMeyerの記述を確認し、構えを文章で反映。`UR2-double-striker-card-low-guard.gpt.v1.png`は原カード寄りの短い腰布と青緑の脚衣で、目元を隠して二刀を腰下へ。X字試作の交差にずれが残ったため腰下を提示。
+- UR3 `UR3-abandoned-doll-cel-battle-pose03.review.png`は前回6案の3番を画素変更せずに抽出。マミはOKを静止画採用として記録。新規・確認用画像は`outputs/idle-animation-review/pose-sheets/`。制作詳細・ウェブ出典は`docs/sora-idle-pose-batch-2026-11-30.md`。
+- 確認：最終SSR4とUR2を目視。刃の色の中心を複数箇所で抜き出した直線からの最大差はSSR4約2.5px、UR2左右約0.8px・3.3px（各刃の中ほど、装飾と剣先を除く）。UR3の切り出しを目視。未確認：SSR4・UR2・UR3の採用、本番表示、透過化、動画化。既存先行コミットを巻き込むpushは保留。
+
 ### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v6：VSの合体登場と稲妻ループ ／ Codex ／ 2026-12-03 ／ main
 - Vを左下、Sを右上から入れ、開始0.50秒で中央で合体。前回のレンズフレアと火花を衝撃に合わせ、1.00秒から小刻みな揺れと青白い稲妻を3秒周期で繰り返す。下段タイトルは形と立体感を保ったまま金から青みのある銀へ変更。
 - `outputs/fatal-mode/destiny-battle-matchup-mock-v6/` にフルHDの登場込みMP4、待機だけのGIF、VとSの個別透過PNG、青銀タイトル、合成用の透過WebP96枚と `timing.json`。連番は0000–0023が登場、0024–0095が待機。
@@ -2395,6 +2402,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**ソラ・マミの静止画採用と次候補（2026-12-03）** オーナーはマミ最終`UR1-mami-confident-battle-idle.gpt.v2.png`にOK、UR3は6案3番が最も近いと評価。SSR4を公開挿絵参照の顔横両手構えに、UR2を原カード寄せ・腰下の二刀に修正。UR3の3番切り出しと成果を保存。SSR4・UR2・UR3の採用とゲーム反映は未確認。先頭のソラ記録を参照。
 
 **DESTINY BATTLE v6（2026-12-03）:** Vが左下、Sが右上から飛び込み0.50秒で合体、1.00秒から微振動と青白い放電が3秒周期。下段タイトルは青銀。試写と透過素材は `outputs/fatal-mode/destiny-battle-matchup-mock-v6/`。採用とゲーム組み込みは未実施。
 
