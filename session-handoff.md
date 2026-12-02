@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【更新・ゲーム内検証完了／レビュー待ち】チャンス報酬の中央アンカーと3回の脈動 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指定。表示と拡縮の基点を全区間で画面中央に固定し、3回のエコーフラッシュごとに数字本体が膨らんで戻るようにした。
+- 更新。 `components/battle/chanceGoldMotion.ts` で光と同じ時刻を使い、ピークで本体を約12％拡大して約0.13秒で元の大きさへ戻す。3拍の後に縮小・水平復帰。R1試写は `outputs/text-production/chance-points-gold-v5/chance-points-r1-review.v5.mp4`。
+- 確認。+20/+30/+50、登場時の数字の中心と全区間の描画基点、発光3回それぞれの約1.12倍と拍の間の1倍、着地、変更範囲の型・lint、試写6秒30fpsの全180コマ。通常バトルで予約した+30をDRAWから再生し、一度だけ加算された。
+- 未確認。iPhone実機と採用。main同期済み。先行ローカルコミットを含むpushは保留。
+
 ### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v4：下段の見上げタイトルと中央VS ／ Codex ／ 2026-12-02〜03 ／ main
 - オーナー指定：DESTINY BATTLEを斜めから下段の水平一行・上狭下広の台形へ移動し、パチンコ寄りの派手な立体仕上げに。中央に添付の敵1ロゴの質感でVS。既存の左右人物・小カード・炎を使用。
 - 成果：`outputs/fatal-mode/destiny-battle-matchup-mock-v4/`。v3のAEタイトルを下段へ水平配置し、上1,020px・下1,430pxの枠に投影、金色の面と下側の厚み、光条・閃光を付けた。VSは添付敵1ロゴを元にImageGenで銀面・紫がかった縁・切り傷を再現。1920×1080の全体PNG、独立透過タイトル・VS、人物なし台紙、3秒のGIFとH.264 MP4、プロンプトと制作手順。
@@ -2366,6 +2372,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・チャンス報酬の中央アンカーと3回の脈動（2026-12-03）** 中央から数え上げて拡大し、エコーフラッシュと同期して本体が約12％膨らむ3拍。 `/chance-points-preview` と `outputs/text-production/chance-points-gold-v5/`。実DRAWで+30が一度入ることを確認。iPhone未確認。
 
 **DESTINY BATTLE v4（2026-12-02）:** 下段は上狭下広に投影した水平一行の金色タイトル、中央は添付の敵1ロゴを参照して作った銀面・紫縁のVS。`outputs/fatal-mode/destiny-battle-matchup-mock-v4/` に3秒のGIF・MP4、静止画、独立透過レイヤー。既存の人物仮置き・炎・小カードでレビュー待ち。ゲーム組み込みは未実施。
 

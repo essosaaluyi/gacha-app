@@ -19,6 +19,9 @@ const CENTER_X = CHANCE_GOLD_WIDTH / 2;
 const CENTER_Y = CHANCE_GOLD_HEIGHT / 2;
 const ECHO_PADDING = 12;
 const FLASH_MS = 96;
+const FLASH_PEAK_MS = FLASH_MS / 2;
+const HEARTBEAT_RELEASE_MS = 82;
+const HEARTBEAT_SCALE = 0.12;
 const ECHO_MS = 315;
 const SHUTTER_TAPS = [
   { time: 14, opacity: 0.42 },
@@ -39,6 +42,12 @@ const mix = (from: number, to: number, progress: number) => from + (to - from) *
 
 let atlas: HTMLImageElement | undefined;
 
+function heartbeatAt(age: number) {
+  if (age < 0 || age >= FLASH_PEAK_MS + HEARTBEAT_RELEASE_MS) return 0;
+  if (age <= FLASH_PEAK_MS) return easyEase(age / FLASH_PEAK_MS);
+  return 1 - easyEase((age - FLASH_PEAK_MS) / HEARTBEAT_RELEASE_MS);
+}
+
 export function loadChanceGoldAtlas() {
   if (!atlas || (atlas.complete && atlas.naturalWidth === 0)) {
     atlas = new Image();
@@ -51,17 +60,20 @@ export function chanceGoldTiming(elapsed: number, points: number, reducedMotion 
   const count = clamp((elapsed - COUNT_START) / (COUNT_END - COUNT_START));
   const approach = easyEase(count);
   const retreat = reducedMotion ? 1 : easyEase(clamp((elapsed - RETREAT_START) / LAND_DURATION_MS));
+  const impact = reducedMotion ? -1 : elapsed - IMPACT_MS;
+  const pulse = ECHO_HITS.reduce((peak, hit) => Math.max(peak, heartbeatAt(impact - hit.delay)), 0);
   return {
     visible: elapsed >= COUNT_START,
     displayed: reducedMotion ? points : Math.floor(points * count ** 1.13),
     approach,
     retreat,
-    x: CENTER_X + 125 * (1 - approach) * (1 - retreat),
-    y: CENTER_Y - mix(96, 11, approach) * (1 - retreat),
+    x: CENTER_X,
+    y: CENTER_Y,
     roll: FULL_ROLL * approach * (1 - retreat),
     opacity: reducedMotion ? 1 : clamp((elapsed - COUNT_START) / 62),
     counting: !reducedMotion && count > 0 && count < 1,
-    impact: reducedMotion ? -1 : elapsed - IMPACT_MS,
+    impact,
+    pulse,
     shimmer: (elapsed - COUNT_START) / 1000,
   };
 }
@@ -71,7 +83,8 @@ type AmountPose = ReturnType<typeof chanceGoldTiming>;
 function amountPlacement(pose: AmountPose, sourceWidth: number) {
   const full = Math.min(FULL_HEIGHT / CELL_HEIGHT, CHANCE_GOLD_WIDTH * FULL_WIDTH_RATIO / sourceWidth);
   const rest = Math.min(REST_HEIGHT / CELL_HEIGHT, CHANCE_GOLD_WIDTH * 0.90 / sourceWidth);
-  const scale = mix(mix(102 / CELL_HEIGHT, full, pose.approach), rest, pose.retreat);
+  const baseScale = mix(mix(102 / CELL_HEIGHT, full, pose.approach), rest, pose.retreat);
+  const scale = baseScale * (1 + HEARTBEAT_SCALE * pose.pulse);
   return { x: pose.x, y: pose.y, roll: pose.roll, w: sourceWidth * scale, h: CELL_HEIGHT * scale, scale };
 }
 
