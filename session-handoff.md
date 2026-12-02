@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・聴感レビュー待ち】添付の正しいElevenLabs #2でCOIN試聴を作り直す ／ Codex（OD） ／ 2026-12-03 ／ main
+- オーナー添付の `Dry_arcade_cabinet_c_#2-1796224980974.wav` を前半に採用して、初代COINの重低音3発を元音量・元間隔で接続。`outputs/audio-review/coin-elevenlabs-splice-v2/coin-elevenlabs-02-splice.v2.wav`（2.360秒）。前半0.760秒を使用し、0.800秒から後半に接続。前回別の#2を用いた試聴v1は別フォルダーに保持。
+- 確認：全デコード、48 kHzステレオ、最大−5.75 dBTP、接続の2.5 msを除いた後半PCMが初代と一致。聴感とゲーム反映は未実施。main同期済み・未統合ブランチなし。今回の記録のみローカルコミット、先行作業を含むpushは保留。
+
 ### 【完了・聴感確認待ち】チャンス報酬の戻りを旧版の打点に同期 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - 旧版の数字連番は約2.1秒で正面に戻り、報酬SEの低い打点は約2.16秒。3拍目のスローを0.43秒に調整し、1.97秒から0.19秒で中央・水平に戻す。
 - 変更は `chanceGoldMotion.ts`、`ChancePointsRevealView.tsx`、`ChancePointsRevealOverlay.tsx`、`chancePointsRevealStore.ts`、`sfxStore.ts`。ゲーム内ではSEの再生時刻で数字を進め、SEの時計がない場合は背景の再生時刻を使う。音付きR1試写は `outputs/text-production/chance-points-gold-v7/chance-points-r1-review.v7.mp4`。
@@ -2412,6 +2416,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**COINの指定ElevenLabs #2接続試聴 v2（2026-12-03、OD）:** オーナー添付 `Dry_arcade_cabinet_c_#2-1796224980974.wav` で前半を差し替え、初代の重低音三打を保持。`outputs/audio-review/coin-elevenlabs-splice-v2/`。全デコード・後半PCM一致を確認。聴感レビュー待ち、ゲーム未反映。
 
 **文字制作・チャンス報酬の効果音に合わせた着地（2026-12-03）** 3拍目のスローを0.43秒に調整し、1.97〜2.16秒の0.19秒で中央・水平に戻す。数字は報酬SEの再生時刻に同期。通常バトルで着地と+30の単一加算を確認。音付き試写は `outputs/text-production/chance-points-gold-v7/`。聴感とiPhone実機は確認待ち。
 
