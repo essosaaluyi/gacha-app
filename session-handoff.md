@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【更新・ゲーム内検証完了／レビュー待ち】チャンス報酬の3拍目と1秒のスロー ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指定。最初の2拍は発光に合わせて約12％拡大し、拍ごとに戻る。3拍目で一段大きく寄り、その状態から1秒かけてゆっくり拡大を続ける。
+- 更新。 `components/battle/chanceGoldMotion.ts` で3拍目の閃光の頂点から通常の大きさの1.28倍→1.35倍まで1秒をかける。2.54秒からイージーイーズで縮小し、2.98秒に中央の水平へ戻す。R1試写は `outputs/text-production/chance-points-gold-v6/chance-points-r1-review.v6.mp4`。
+- 確認。+20/+30/+50、光の3ピーク、初めの2拍で元の大きさまで戻ること、3拍目から1秒間の連続拡大と水平復帰、変更範囲の型・lint、試写6秒30fpsの全180コマ。通常バトルで予約した+30がDRAW後に一度だけ加算された。
+- 未確認。iPhone実機と採用。main同期済み。先行ローカルコミットを含むpushは保留。
+
 ### 【完了・聴感確認待ち】マギアレコード07の約3秒からの参考音切り出し ／ Codex（OD） ／ 2026-12-03 ／ main
 - オーナー指定のベル後の軽い打音を、保存済み07「赤い停止演出から攻撃へ」の映像から参考試聴用に切り出した。`outputs/audio-reference/2026-12-03/magia-07-post-bell/` の `magia-07-post-bell.v1.wav` は映像内3.00〜4.05秒、前後付き `magia-07-timing-context.v1.wav` は2.75〜4.25秒。
 - 確認：映像の3秒付近に攻撃演出への切り替わり、両WAVの全デコードと入力の指定区間とのサンプル一致、48 kHzステレオ。聴感・打音単体の分離・利用許諾は未確認。ゲームのCOIN音は初代のまま。
@@ -2383,6 +2389,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・チャンス報酬の3拍目のスロー（2026-12-03）** 1・2拍目は膨らんで戻り、3拍目はさらに寄って1秒間ゆっくり拡大。その後に中央の水平へ復帰。 `/chance-points-preview` と `outputs/text-production/chance-points-gold-v6/`。実DRAWで+30加算を確認、iPhone未確認。
 
 **マギアレコード07の参考音（2026-12-03、OD）:** `outputs/audio-reference/2026-12-03/magia-07-post-bell/` にベル後の指定箇所候補3.00〜4.05秒と前後付きを保存。元のミックスとサンプル一致。聴感照合待ち。ゲーム組み込みなし。
 

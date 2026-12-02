@@ -22,6 +22,9 @@ const FLASH_MS = 96;
 const FLASH_PEAK_MS = FLASH_MS / 2;
 const HEARTBEAT_RELEASE_MS = 82;
 const HEARTBEAT_SCALE = 0.12;
+const FINAL_HIT_SCALE = 0.28;
+const SLOW_PUSH_MS = 1000;
+const SLOW_PUSH_SCALE = 0.07;
 const ECHO_MS = 315;
 const SHUTTER_TAPS = [
   { time: 14, opacity: 0.42 },
@@ -34,7 +37,10 @@ const ECHO_HITS = [
   { delay: 166, x: 0.69, y: 0.56, size: 1.32, color: "#fff5af" },
   { delay: 332, x: 0.54, y: 0.50, size: 1.20, color: "#fff4cb" },
 ];
-const RETREAT_START = IMPACT_MS + ECHO_HITS[ECHO_HITS.length - 1].delay + FLASH_MS + 64;
+const EARLY_HITS = ECHO_HITS.slice(0, -1);
+const FINAL_HIT_MS = IMPACT_MS + ECHO_HITS[ECHO_HITS.length - 1].delay;
+const SLOW_PUSH_START = FINAL_HIT_MS + FLASH_PEAK_MS;
+const RETREAT_START = SLOW_PUSH_START + SLOW_PUSH_MS;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const easeOut = (value: number) => 1 - (1 - value) ** 3;
 const easyEase = (value: number) => value ** 3 * (10 + value * (6 * value - 15));
@@ -46,6 +52,19 @@ function heartbeatAt(age: number) {
   if (age < 0 || age >= FLASH_PEAK_MS + HEARTBEAT_RELEASE_MS) return 0;
   if (age <= FLASH_PEAK_MS) return easyEase(age / FLASH_PEAK_MS);
   return 1 - easyEase((age - FLASH_PEAK_MS) / HEARTBEAT_RELEASE_MS);
+}
+
+function amountScaleBoost(elapsed: number) {
+  if (elapsed < FINAL_HIT_MS) {
+    const earlyBeat = EARLY_HITS.reduce(
+      (peak, hit) => Math.max(peak, heartbeatAt(elapsed - IMPACT_MS - hit.delay)), 0,
+    );
+    return HEARTBEAT_SCALE * earlyBeat;
+  }
+
+  const punch = easyEase(clamp((elapsed - FINAL_HIT_MS) / FLASH_PEAK_MS));
+  const slowPush = clamp((elapsed - SLOW_PUSH_START) / SLOW_PUSH_MS);
+  return FINAL_HIT_SCALE * punch + SLOW_PUSH_SCALE * slowPush;
 }
 
 export function loadChanceGoldAtlas() {
@@ -61,7 +80,6 @@ export function chanceGoldTiming(elapsed: number, points: number, reducedMotion 
   const approach = easyEase(count);
   const retreat = reducedMotion ? 1 : easyEase(clamp((elapsed - RETREAT_START) / LAND_DURATION_MS));
   const impact = reducedMotion ? -1 : elapsed - IMPACT_MS;
-  const pulse = ECHO_HITS.reduce((peak, hit) => Math.max(peak, heartbeatAt(impact - hit.delay)), 0);
   return {
     visible: elapsed >= COUNT_START,
     displayed: reducedMotion ? points : Math.floor(points * count ** 1.13),
@@ -73,7 +91,7 @@ export function chanceGoldTiming(elapsed: number, points: number, reducedMotion 
     opacity: reducedMotion ? 1 : clamp((elapsed - COUNT_START) / 62),
     counting: !reducedMotion && count > 0 && count < 1,
     impact,
-    pulse,
+    scaleBoost: reducedMotion ? 0 : amountScaleBoost(elapsed),
     shimmer: (elapsed - COUNT_START) / 1000,
   };
 }
@@ -83,8 +101,8 @@ type AmountPose = ReturnType<typeof chanceGoldTiming>;
 function amountPlacement(pose: AmountPose, sourceWidth: number) {
   const full = Math.min(FULL_HEIGHT / CELL_HEIGHT, CHANCE_GOLD_WIDTH * FULL_WIDTH_RATIO / sourceWidth);
   const rest = Math.min(REST_HEIGHT / CELL_HEIGHT, CHANCE_GOLD_WIDTH * 0.90 / sourceWidth);
-  const baseScale = mix(mix(102 / CELL_HEIGHT, full, pose.approach), rest, pose.retreat);
-  const scale = baseScale * (1 + HEARTBEAT_SCALE * pose.pulse);
+  const pushedScale = mix(102 / CELL_HEIGHT, full, pose.approach) * (1 + pose.scaleBoost);
+  const scale = mix(pushedScale, rest, pose.retreat);
   return { x: pose.x, y: pose.y, roll: pose.roll, w: sourceWidth * scale, h: CELL_HEIGHT * scale, scale };
 }
 
