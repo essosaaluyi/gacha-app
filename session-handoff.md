@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【更新・ゲーム内検証完了／レビュー待ち】チャンス報酬の大寄りと3連エコーフラッシュ ／ Codex（文字制作） ／ 2026-12-02 ／ main
+- 添付の4.47〜6.63秒を66コマで確認。数字の面を走る白い筋、同じ輪郭が外へずれる残像、四辺を越える大寄り、縮小着地で中心から広がる光を確認。時刻付きの分析は `outputs/text-production/chance-points-gold-v3/reference-notes.md`。
+- 更新。 `components/battle/chanceGoldMotion.ts`。カウントを0.74秒から0.37秒、直前4サンプルでモーションブラー。正面のまま画面幅の約1.7倍まで寄る。1.36秒から132ms間隔で、数字の面と輪郭を使った光を大寄り・縮小・着地に3回発生。R1の本尺 `chance-points-r1-review.v3.mp4` と0.5倍速の確認用MP4を同フォルダーに保存。
+- 確認。+20/+30/+50、四辺の見切れ、3回の明るさのピーク、着地後の位置・角度、変更範囲の型とlint、MP4 6秒30fpsの全180コマを確認。通常バトルでは予約した+30をDRAWから再生し、加算が一度だけ記録された。
+- 未確認。iPhone実機と採用。main同期済み。先行ローカルコミットを含むpushは保留。
+
 ### 【完了・聴感レビュー待ち】既存COIN音から費用ゼロのバリエーション ／ Codex（OD） ／ 2026-12-02 ／ main
 - オーナー指定。初代 `coin-card.mp3` の「キラーン」を維持し、後半の元の打音だけを既設ツールで編集。A 同じ間隔で低音軽減、B 余韻と間隔を詰めた3打、C 元の打音を並べ替えた軽い5打。新規の音・ツール取得、ゲーム反映はなし。
 - `outputs/audio-review/coin-match-original-edits-v1/index.html` に単体とめくり音付き比較。元音→A 3.05秒→B 5.75秒→C 8.05秒。冒頭0.970秒の一致、打点、全WAVデコード、比較−2.66 dBTPを確認。後半40〜160 Hzは元音比で約6.7〜16.3 dB低下。
@@ -2329,6 +2335,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・チャンス報酬の大寄りと3連発（2026-12-02）** 0.37秒のブラー付きカウント、四辺を越える寄り、数字の輪郭から広がる3連の光。 `/chance-points-preview` と `outputs/text-production/chance-points-gold-v3/` に試写・スロー・参考分析。実DRAWで+30一回を確認。iPhoneと採用は未確認。
 
 **COIN成立SE 元音ベース3案（2026-12-02、OD）:** 初代のキラーンと打音素材を使用し、低音・間隔・打数を変えたA〜Cを `outputs/audio-review/coin-match-original-edits-v1/` に保存。めくり音付き比較と単体あり。全デコード・冒頭一致・低域低下を確認。次は聴感での選択。ゲームはv3のまま。
 

@@ -3,9 +3,10 @@ export const CHANCE_GOLD_HEIGHT = 618;
 export const CHANCE_GOLD_ATLAS = "/images/battle-assets/slotfx/chance-gold-glyphs.v1.webp";
 
 const COUNT_START = 490;
-const COUNT_END = 1230;
-const IMPACT_MS = 1540;
-const LAND_MS = 1900;
+const COUNT_END = 860;
+const PUSH_START = 950;
+const IMPACT_MS = 1360;
+const LAND_MS = 1775;
 const REST_HEIGHT = 362;
 const CELL_WIDTH = 384;
 const CELL_HEIGHT = 400;
@@ -14,6 +15,20 @@ const ADVANCE = 365;
 const PLUS_ADVANCE = 250;
 const CENTER_X = CHANCE_GOLD_WIDTH / 2;
 const CENTER_Y = CHANCE_GOLD_HEIGHT / 2;
+const ECHO_PADDING = 12;
+const FLASH_MS = 96;
+const ECHO_MS = 315;
+const SHUTTER_TAPS = [
+  { time: 14, opacity: 0.42 },
+  { time: 29, opacity: 0.29 },
+  { time: 45, opacity: 0.18 },
+  { time: 63, opacity: 0.09 },
+];
+const ECHO_HITS = [
+  { delay: 0, x: 0.41, y: 0.52, size: 1.08, color: "#fff5b9" },
+  { delay: 132, x: 0.69, y: 0.56, size: 1.32, color: "#fff5af" },
+  { delay: 264, x: 0.54, y: 0.50, size: 1.20, color: "#fff4cb" },
+];
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const easeOut = (value: number) => 1 - (1 - value) ** 3;
 
@@ -30,21 +45,32 @@ export function loadChanceGoldAtlas() {
 export function chanceGoldTiming(elapsed: number, points: number, reducedMotion = false) {
   const count = clamp((elapsed - COUNT_START) / (COUNT_END - COUNT_START));
   const approach = easeOut(count);
-  const punch = clamp((elapsed - COUNT_END) / (IMPACT_MS - COUNT_END)) ** 2.4;
-  const settle = easeOut(clamp((elapsed - IMPACT_MS) / (LAND_MS - IMPACT_MS)));
+  const punch = clamp((elapsed - PUSH_START) / (IMPACT_MS - PUSH_START)) ** 2.15;
+  const settleStart = IMPACT_MS + 63;
+  const settle = easeOut(clamp((elapsed - settleStart) / (LAND_MS - settleStart)));
   const recoil = Math.sin(Math.PI * settle);
-  const incomingHeight = 112 + 364 * approach + 220 * punch;
+  const incomingHeight = 102 + 326 * approach + 439 * punch;
   return {
     visible: elapsed >= COUNT_START,
     displayed: reducedMotion ? points : Math.floor(points * count ** 1.13),
     height: reducedMotion ? REST_HEIGHT : incomingHeight * (1 - settle) + REST_HEIGHT * settle - 19 * recoil,
-    x: reducedMotion ? CENTER_X : CENTER_X + (108 * (1 - approach) + 32 * punch) * (1 - settle),
-    y: reducedMotion ? CENTER_Y : CENTER_Y - (90 * (1 - approach) + 38 * punch) * (1 - settle) + 23 * recoil,
-    widthLimit: reducedMotion ? 0.90 : 0.96 + 0.32 * punch * (1 - settle),
-    opacity: reducedMotion ? 1 : clamp((elapsed - COUNT_START) / 100),
+    x: reducedMotion ? CENTER_X : CENTER_X + (125 * (1 - approach) + 21 * punch) * (1 - settle),
+    y: reducedMotion ? CENTER_Y : CENTER_Y - (96 * (1 - approach) + 23 * punch) * (1 - settle) + 26 * recoil,
+    widthLimit: reducedMotion ? 0.90 : 0.96 + 0.79 * punch * (1 - settle),
+    opacity: reducedMotion ? 1 : clamp((elapsed - COUNT_START) / 62),
+    counting: !reducedMotion && count > 0 && count < 1,
     impact: reducedMotion ? -1 : elapsed - IMPACT_MS,
     shimmer: (elapsed - COUNT_START) / 1000,
   };
+}
+
+type AmountPose = ReturnType<typeof chanceGoldTiming>;
+
+function amountPlacement(pose: AmountPose, sourceWidth: number) {
+  const scale = Math.min(pose.height / CELL_HEIGHT, CHANCE_GOLD_WIDTH * pose.widthLimit / sourceWidth);
+  const w = sourceWidth * scale;
+  const h = CELL_HEIGHT * scale;
+  return { left: pose.x - w / 2, top: pose.y - h / 2, w, h, scale };
 }
 
 function layer(width: number, height: number) {
@@ -84,6 +110,25 @@ function paintAmount(context: CanvasRenderingContext2D, image: HTMLImageElement,
   }
 }
 
+function paintEchoRim(rim: CanvasRenderingContext2D, amount: HTMLCanvasElement) {
+  const pad = ECHO_PADDING;
+  rim.clearRect(0, 0, rim.canvas.width, rim.canvas.height);
+  for (let index = 0; index < 12; index += 1) {
+    const angle = index * Math.PI / 6;
+    rim.drawImage(amount, pad + Math.cos(angle) * 5.5, pad + Math.sin(angle) * 5.5);
+  }
+  rim.globalCompositeOperation = "destination-out";
+  rim.drawImage(amount, pad, pad);
+  rim.globalCompositeOperation = "source-in";
+  const color = rim.createLinearGradient(0, pad, 0, pad + CELL_HEIGHT);
+  color.addColorStop(0, "#fffdf0");
+  color.addColorStop(0.52, "#fff8ae");
+  color.addColorStop(1, "#ffbd31");
+  rim.fillStyle = color;
+  rim.fillRect(0, 0, rim.canvas.width, rim.canvas.height);
+  rim.globalCompositeOperation = "source-over";
+}
+
 function flare(context: CanvasRenderingContext2D, x: number, y: number, size: number, opacity: number) {
   const radius = size * 2.8;
   const glow = context.createRadialGradient(x, y, 0, x, y, radius);
@@ -116,10 +161,10 @@ const glints = [
   { x: 0.11, y: 0.46, offset: 1.12, size: 0.031 },
 ];
 
-const impactRays = Array.from({ length: 22 }, (_, index) => ({
+const impactRays = Array.from({ length: 31 }, (_, index) => ({
   angle: index * 2.39996,
   length: 534 + (index * 179) % 330,
-  spread: (5 + (index * 7) % 13) * 0.008,
+  spread: (3 + (index * 7) % 9) * 0.0055,
 }));
 
 const fragments = Array.from({ length: 30 }, (_, index) => ({
@@ -164,17 +209,6 @@ function paintImpact(context: CanvasRenderingContext2D, age: number) {
     context.fill();
   }
 
-  for (const delay of [0, 85]) {
-    const wave = clamp((age - delay) / 430);
-    if (wave === 0 || wave === 1) continue;
-    const radius = 130 + 590 * easeOut(wave);
-    context.globalAlpha = 0.80 * (1 - wave) ** 1.6;
-    context.strokeStyle = delay ? "#ffb62c" : "#fff1a2";
-    context.lineWidth = 3 + 8 * (1 - wave);
-    context.beginPath();
-    context.ellipse(x, y, radius, radius * 0.64, 0, 0, Math.PI * 2);
-    context.stroke();
-  }
   context.globalCompositeOperation = "source-over";
 }
 
@@ -201,19 +235,82 @@ function paintFragments(context: CanvasRenderingContext2D, age: number) {
   }
 }
 
-function paintLandingFlash(context: CanvasRenderingContext2D, age: number) {
-  if (age < 18 || age > 168) return;
-  const strength = Math.sin(Math.PI * (age - 18) / 150) ** 2;
+function paintEchoHits(
+  context: CanvasRenderingContext2D,
+  rim: HTMLCanvasElement,
+  amount: HTMLCanvasElement,
+  lightMask: CanvasRenderingContext2D,
+  age: number,
+  points: number,
+  placement: ReturnType<typeof amountPlacement>,
+) {
+  if (age < 0 || age >= ECHO_HITS[ECHO_HITS.length - 1].delay + ECHO_MS) return;
+
   context.globalCompositeOperation = "screen";
-  context.globalAlpha = 0.84 * strength;
-  const bloom = context.createRadialGradient(CENTER_X, CENTER_Y, 12, CENTER_X, CENTER_Y, 302);
-  bloom.addColorStop(0, "#fffdf2");
-  bloom.addColorStop(0.26, "rgba(255, 241, 147, 0.74)");
-  bloom.addColorStop(0.64, "rgba(255, 202, 65, 0.34)");
-  bloom.addColorStop(1, "transparent");
-  context.fillStyle = bloom;
-  context.fillRect(CENTER_X - 302, CENTER_Y - 302, 604, 604);
-  flare(context, CENTER_X, CENTER_Y, 38 + 17 * strength, strength * 0.83);
+  for (const hit of ECHO_HITS) {
+    const local = age - hit.delay;
+    if (local < 0 || local >= ECHO_MS) continue;
+    const seed = chanceGoldTiming(IMPACT_MS + hit.delay, points);
+    const start = amountPlacement(seed, amount.width);
+    const flight = local / ECHO_MS;
+    const scale = start.scale * (1 + 0.63 * easeOut(flight));
+    const echoW = rim.width * scale;
+    const echoH = rim.height * scale;
+    const drift = (hit.x - 0.5) * 96 * easeOut(flight);
+    const fade = (1 - flight) ** 1.6;
+    context.shadowColor = hit.color;
+    context.shadowBlur = 24 * fade;
+    context.globalAlpha = 0.94 * fade;
+    context.drawImage(rim, seed.x - echoW / 2 + drift, seed.y - echoH / 2, echoW, echoH);
+    context.shadowBlur = 0;
+
+    if (local >= FLASH_MS) continue;
+    const strike = Math.sin(Math.PI * local / FLASH_MS) ** 1.25;
+    const originX = placement.left + placement.w * hit.x;
+    const originY = placement.top + placement.h * hit.y;
+    const radius = 215 * hit.size + 86 * local / FLASH_MS;
+    const bloom = context.createRadialGradient(originX, originY, 6, originX, originY, radius);
+    bloom.addColorStop(0, "#fffef9");
+    bloom.addColorStop(0.22, hit.color);
+    bloom.addColorStop(0.57, "rgba(255, 202, 50, 0.48)");
+    bloom.addColorStop(1, "transparent");
+    context.globalAlpha = strike * 0.98;
+    context.fillStyle = bloom;
+    context.fillRect(originX - radius, originY - radius, radius * 2, radius * 2);
+
+    const lightX = amount.width * hit.x;
+    const lightY = amount.height * hit.y;
+    const face = lightMask.createLinearGradient(lightX - 350, lightY + 103, lightX + 350, lightY - 103);
+    face.addColorStop(0, "transparent");
+    face.addColorStop(0.25, "rgba(255, 210, 89, 0.46)");
+    face.addColorStop(0.47, "#fffdf0");
+    face.addColorStop(0.62, "#fff4bc");
+    face.addColorStop(1, "transparent");
+    lightMask.clearRect(0, 0, amount.width, amount.height);
+    lightMask.drawImage(amount, 0, 0);
+    lightMask.globalCompositeOperation = "source-in";
+    lightMask.fillStyle = face;
+    lightMask.fillRect(0, 0, amount.width, amount.height);
+    lightMask.globalCompositeOperation = "source-over";
+    context.globalAlpha = strike * 0.88;
+    context.drawImage(lightMask.canvas, placement.left, placement.top, placement.w, placement.h);
+
+    context.strokeStyle = hit.color;
+    for (let index = 0; index < 14; index += 1) {
+      const ray = impactRays[index * 2];
+      const dx = Math.cos(ray.angle + hit.delay * 0.01);
+      const dy = Math.sin(ray.angle + hit.delay * 0.01);
+      const near = 23 + (index % 4) * 23;
+      const reach = near + radius * (0.40 + (index % 5) * 0.19) * (0.45 + local / FLASH_MS);
+      context.lineWidth = 1 + index % 3;
+      context.globalAlpha = strike * (0.32 + (index % 4) * 0.14);
+      context.beginPath();
+      context.moveTo(originX + dx * near, originY + dy * near);
+      context.lineTo(originX + dx * reach, originY + dy * reach);
+      context.stroke();
+    }
+    flare(context, originX, originY, 70 * hit.size, strike);
+  }
 }
 
 export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: number, reducedMotion: boolean) {
@@ -223,11 +320,14 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
   const width = PLUS_ADVANCE + digits * ADVANCE + 12;
   const amountLayer = layer(width, CELL_HEIGHT);
   const shine = layer(width, CELL_HEIGHT);
-  if (!context || !amountLayer || !shine) return null;
+  const trail = layer(width, CELL_HEIGHT);
+  const rim = layer(width + 2 * ECHO_PADDING, CELL_HEIGHT + 2 * ECHO_PADDING);
+  if (!context || !amountLayer || !shine || !trail || !rim) return null;
 
   let lastAmount = "";
   let lastUsedAtlas = false;
   let lastFrame = -1;
+  let echoReady = false;
 
   return (elapsed: number) => {
     const motion = chanceGoldTiming(elapsed, points, reducedMotion);
@@ -241,32 +341,30 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
     const amount = String(motion.displayed);
     if (amount !== lastAmount || hasAtlas !== lastUsedAtlas) {
       paintAmount(amountLayer, image, amount, digits);
+      echoReady = false;
       lastAmount = amount;
       lastUsedAtlas = hasAtlas;
     }
 
-    const scale = Math.min(motion.height / CELL_HEIGHT, (canvas.width * motion.widthLimit) / width);
-    const w = width * scale;
-    const h = CELL_HEIGHT * scale;
-    const left = motion.x - w / 2;
-    const top = motion.y - h / 2;
+    const placement = amountPlacement(motion, width);
+    const { left, top, w, h } = placement;
     const source = amountLayer.canvas;
     context.save();
 
     paintImpact(context, motion.impact);
-    if (motion.impact >= 0 && motion.impact < 540) {
-      context.globalCompositeOperation = "screen";
-      const restScale = Math.min(REST_HEIGHT / CELL_HEIGHT, (canvas.width * 0.9) / width);
-      for (const delay of [22, 103]) {
-        const t = clamp((motion.impact - delay) / 430);
-        if (t === 0 || t === 1) continue;
-        const echoScale = restScale * (1.20 + 0.64 * easeOut(t));
-        const echoW = width * echoScale;
-        const echoH = CELL_HEIGHT * echoScale;
-        context.globalAlpha = 0.58 * (1 - t) ** 1.6;
-        context.drawImage(source, CENTER_X - echoW / 2, CENTER_Y - echoH / 2, echoW, echoH);
+    // Integrate earlier sizes, positions and values into the short exposure
+    // while the count is moving. Draw the current value sharply above it.
+    if (motion.counting) {
+      context.shadowColor = "#ffc75c";
+      context.shadowBlur = 12;
+      for (const tap of SHUTTER_TAPS) {
+        const earlier = chanceGoldTiming(elapsed - tap.time, points);
+        if (!earlier.visible) continue;
+        paintAmount(trail, image, String(earlier.displayed), digits);
+        const p = amountPlacement(earlier, width);
+        context.globalAlpha = tap.opacity * earlier.opacity;
+        context.drawImage(trail.canvas, p.left, p.top, p.w, p.h);
       }
-      context.globalCompositeOperation = "source-over";
     }
 
     context.globalAlpha = motion.opacity;
@@ -281,11 +379,10 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
       const sweep = ((motion.shimmer + 0.06) % 1.23) / 1.23;
       const x = -175 + (width + 380) * sweep;
       const beam = shine.createLinearGradient(x - 105, 155, x + 105, 245);
-      const energy = motion.impact >= 0 ? (1 - clamp(motion.impact / 265)) ** 1.5 : 0;
       beam.addColorStop(0, "transparent");
       beam.addColorStop(0.34, "rgba(255, 197, 38, 0.05)");
-      beam.addColorStop(0.49, `rgba(255, 246, 184, ${0.42 + energy * 0.28})`);
-      beam.addColorStop(0.54, `rgba(255, 255, 236, ${0.65 + energy * 0.29})`);
+      beam.addColorStop(0.49, "rgba(255, 246, 184, 0.54)");
+      beam.addColorStop(0.54, "rgba(255, 255, 236, 0.77)");
       beam.addColorStop(0.64, "rgba(255, 219, 102, 0.25)");
       beam.addColorStop(1, "transparent");
 
@@ -300,16 +397,16 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
 
       if (motion.impact >= 0) {
         paintFragments(context, motion.impact);
+        if (!echoReady) {
+          paintEchoRim(rim, source);
+          echoReady = true;
+        }
+        paintEchoHits(context, rim.canvas, source, shine, motion.impact, points, placement);
         for (const glint of glints) {
           const age = (motion.impact / 1000 + glint.offset) % 1.29;
           const intensity = Math.sin(Math.PI * clamp(age / 0.29)) ** 2;
           if (intensity > 0.01) flare(context, left + w * glint.x, top + h * glint.y, h * glint.size, intensity);
         }
-        if (energy > 0) {
-          flare(context, CENTER_X - w * 0.20, CENTER_Y - h * 0.20, 57, energy);
-          flare(context, CENTER_X + w * 0.28, CENTER_Y + h * 0.22, 41, energy * 0.88);
-        }
-        paintLandingFlash(context, motion.impact);
       }
     }
     context.restore();
