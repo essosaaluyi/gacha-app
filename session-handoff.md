@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【制作完了・レビュー待ち】フェイタル「対決」DRAW 1：敵1のタイトル素材 ／ Codex ／ 2026-12-02 ／ main
+- `docs/codex-request-fatal-assets.md` と `docs/fatal-mode-cutlist-reference.md` 第8章の先行分 #1・#2。`public/images/battle-assets/fatal/` に人物 `e1-title.v1.webp` と暗紫の背景 `e1-title-bg.v1.webp`（各1920×1080）、仮名 `e1-title-name-placeholder.v1.webp`（ENEMY 1、1152×218）、仮の二つ名 `e1-title-epithet-placeholder.v1.webp`（EPITHET、680×88）。人物と2枚のロゴは透過。組み込み時に独立して動かし、書き換えられる。
+- 敵1の現行カードと `e1beforehit.v1.mp4` の3.2秒を参照し、組み込みImageGenで作成。4枚の生成PNG原本は `D:/asset-sources/gacha-app/public/images/battle-assets/fatal/` に版付き保存、SHA-256一致。合成例・座標・プロンプト・確認結果は `outputs/fatal-mode/e1-title-v1/`（`e1-title-preview.v1.png`、`README.md`、`imagegen-prompts.md`、`validation.json`）。
+- 確認：4枚のWebPを全画素デコード、寸法・透過、仮ロゴの綴り、原寸と480×270での見え方を確認。未確認：Claudeのゲーム内組み込み、iPhone実機、採用。次は先行素材のレビュー、正式名決定後の差し替え、#1bの約2秒のループと後続カット。Claudeのゲーム実装は制作範囲外。
+- 音は指定の `OD｜オーディオスペシャリスト` に依頼し、初稿が完了。`outputs/fatal-mode/e1-duel-audio-od-v1/` に、対決曲40.00秒・決着音0.98秒・DRAW音0.26秒とまとめ試聴 `00-duel-cue-audition.v1.m4a`。ODがデコード・尺・ピーク・曲のループ端を確認。聴感・映像との同期・iPhone・本番採用は未確認。
+- mainのfetch/pull --ff-only成功、未統合ブランチなし。既存の筐体・ドック・引き継ぎの別差分を保全し、今回の素材と本記録だけをコミット。先行ローカルコミットをまとめるpushは保留。
+
 ### 【制作完了・レビュー待ち】鏡面ゴールドの数字0〜9 ／ Codex（文字制作） ／ 2026-12-02 ／ main
 - 成果。フレア付きのF案の1を組み込み、広い金の正面、面取り、角度連動の反射と光の粒を0・2〜9に展開。 `outputs/text-production/slot-digits-f-gold-v1/` に静止画一覧、試写MP4、各透過PNG、各72コマの透過WebP、静止用アトラスと座標JSON、素材ZIPを保存。
 - 再生成。 `tools/slotfx/slot-digit-f-outlines.cjs` が個別の字形・発光位置、`tools/slotfx/render-slot-digits-f-gold.cjs` が共通の金・回転、`tools/slotfx/render-slot-one-f-flare.cjs` がフレア。再生成と更新箇所は `docs/game-text-production-guide.md` の F-family mirror-gold numerals。
@@ -2280,6 +2287,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**フェイタル「対決」敵1タイトル先行素材（2026-12-02、Codex・OD）:** `public/images/battle-assets/fatal/e1-title*.v1.webp` の4枚（1920×1080の透過人物＋背景、仮名ENEMY 1と仮の二つ名EPITHET）。合成例と配置は `outputs/fatal-mode/e1-title-v1/README.md`。画像の寸法・透過と原寸／小画面表示を確認。ODの曲・低音・DRAW音は `outputs/fatal-mode/e1-duel-audio-od-v1/` の試聴用初稿。ゲーム内組み込み・採用・iPhoneは未確認。次はタイトルのレビュー、#1bのループと後続カット。正式な敵名・二つ名はオーナー決定待ち。
 
 **文字制作・鏡面ゴールド0〜9（2026-12-02）** `outputs/text-production/slot-digits-f-gold-v1/` に静止画、2.4秒のフレア試写、透過素材ZIP。既承認の1を収録。0・2〜9の形・光は共通スクリプトで更新できる。ゲーム内表示と採用は未確認。
 
