@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v8：白い芯の個別放電 ／ Codex ／ 2026-12-03 ／ main
+- VSを囲う電撃を、白い芯と細い青の縁を持つ短い個別放電に変更。VSの上・横・下の13か所に、位置・向き・点灯タイミングの異なる放電を分散。0.25秒の合体、衝突時のフレア、青銀タイトルは前版を使用。
+- `outputs/fatal-mode/destiny-battle-matchup-mock-v8/` に登場込みMP4、3秒の待機GIF、前版との比較、VSと光の透過WebP180枚（0000–0035が登場、0036–0179が待機）。
+- 確認：衝突と待機の複数コマを目視。試写180コマとGIF72コマを全デコード。待機中の放電の位置と光量が変化し、次周期の先頭と画素が一致。採用・ゲーム組み込み・iPhone実機は未確認。
+- main同期済み・未統合ブランチなし。今回の記録のみローカルコミット。先行ローカルコミットを含むpushは保留。
+
 ### 【完了・ローカル反映】採用したCOIN成立SE v4をゲームに反映 ／ Codex（OD） ／ 2026-12-03 ／ main
 - オーナー承認の接続試聴v2と同一のWAVを `public/audio/se/coin-card.v4.wav` に配置。前半は添付ElevenLabs #2、後半は初代の重低音三打。`lib/audio/sfxStore.ts` の参照と `app/se-workstation/catalog.ts` の説明を更新。3枚目のめくり開始、モード条件、音量設定は維持。
 - 確認：採用試聴版とバイト一致、2.36秒・48 kHzステレオWAVの全デコード、対象Lint。模擬Web Audioで通常バトル・ボーナス・試聴から新WAVを先頭再生し、COLLECTIONでは無音を確認。共有プレビューに接続できず、実ゲーム・iPhoneでの再生は未確認。
@@ -2427,6 +2433,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v8（2026-12-03）:** VSの電撃を白芯・細い青縁の短い個別放電に変更。0.25秒の衝突とフレア、3秒待機ループ。試写と透過連番は `outputs/fatal-mode/destiny-battle-matchup-mock-v8/`。採用とゲーム組み込みは未実施。
 
 **COIN成立SE v4採用（2026-12-03、OD）:** 前半はオーナー指定のElevenLabs #2、後半は初代の重低音3発。承認済み試聴v2と同一の `public/audio/se/coin-card.v4.wav` にゲームのローカル参照を変更。デコード・対象Lint・模擬再生を確認。実機と商用公開条件は未確認。
 
