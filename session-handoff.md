@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v3：帯なしの立体タイトル ／ Codex ／ 2026-12-02 ／ main
+- オーナー指示：中央帯を廃止。`D:/asset-sources/gacha-app/after-effects/references/vithagoras-8756016/3d_title_free (変換済み).aep` のコピーをAfter Effects 2026で開き、コンポ `3d_title_free` の文字を `DESTINY BATTLE` に変更。元のフォント `GFKaishokk-E`、英字の収まりのため161に調整。元のAEPはハッシュで保全確認。
+- 成果：`outputs/fatal-mode/destiny-battle-matchup-mock-v3/` の編集用 `destiny-battle-template.v3.aep`、45°の独立した透過タイトル `destiny-battle-title.v3.png`、合成PNG、3秒ループGIF（768×432／60コマ）とMP4（1920×1080／24fps／72コマ）。確認版はフレーム32を透過合成し、文字の周囲につながる黒地を除いた。v2の背景・人物・カードは出力ハッシュ一致、炎も同じ連番。
+- 確認：After Effectsレンダラーで実際に書き出し、画面の見え方とタイトルのアルファ、両試写の尺と全コマを確認。レンダラーでSaber・VC Color Vibranceは未検出。確認版は描画できた銀の面と金の縁を使用し、2エフェクトがそろった状態・iPhone・ゲーム内・採用は未確認。次はオーナーの画面レビューと人物選定後の差し替え、組み込みはClaude担当。
+- main同期済み、未統合ブランチなし。v1・v2、制作中の文字・筐体・人物と他者の未コミット差分を保全。今回の引き継ぎのみローカルコミット、先行コミットを含むpushは保留。
+
 ### 【完了】COIN成立音を初代に戻す ／ Codex（OD） ／ 2026-12-02 ／ main
 - オーナー聴感で初代を選択。`lib/audio/sfxStore.ts` のCOIN参照を `coin-card.mp3` に戻し、v3専用の音量補正を解除。`app/se-workstation/catalog.ts` のCOIN説明も更新。試聴版・音源は保全。
 - 確認：初代MP3を全デコード、対象Lint、初回差し替え前のコミットと対象2ファイル・MP3が一致。実ゲーム再生は未確認。main同期済み・未統合ブランチなし。今回分のみローカルコミット、先行作業を含むpushは保留。
@@ -2340,6 +2346,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v3（2026-12-02）:** 中央帯を外し、VithagorasのAfter Effectsテンプレートのコピーで `DESTINY BATTLE` を編集し、銀面・金縁のタイトルを45°に合成。v2の炎・カード・仮人物を使った3秒の試写、編集できるAEP、タイトル透過PNGは `outputs/fatal-mode/destiny-battle-matchup-mock-v3/`。Saber・VC Color Vibranceが未検出の状態での描画。採用・ゲーム組み込みは未実施。
 
 **COIN成立SE 初代採用（2026-12-02、OD）:** 比較試聴後、オーナーが初代を選択。ゲームは `coin-card.mp3` と初代の再生レベルへ復帰。v2／v3・元音編集3案は試聴資料。デコードと対象Lint確認、実ゲームは未確認。
 
