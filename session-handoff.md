@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【試作・ゲーム内検証完了／レビュー待ち】チャンス報酬の鏡面ゴールド数字 ／ Codex（文字制作） ／ 2026-12-02 ／ main
+- 成果。通常バトルのChance報酬で、0〜9・新しい＋をアトラスから額に合わせて合成。背景の約0.49秒からカウントアップ、1.41秒で確定してエコー、2.22秒までに縮み、背景映像が終わるまで左右回転・反射・星を継続。プレイ中のキャラ背景を参照し、`/chance-points-preview` はR1固定で+20/+30/+50を再生。
+- 更新。 `components/battle/ChancePointsRevealOverlay.tsx`、`ChancePointsRevealView`、`chanceGoldMotion.ts` と公開アトラス `chance-gold-glyphs.v1.webp`。 `tools/slotfx/render-chance-gold-atlas.cjs` に承認済みの1のPNGと新しい出力名を渡して再生成。試写は `outputs/text-production/chance-points-gold-v1/chance-points-r1-review.v1.mp4`。
+- 確認。ブラウザーで3段階、拡大・縮小・終盤の回転、旧数字連番の取得なしを確認。通常バトルでR1を召喚し、開発用に+30を予約してDRAW、再生後に+30の加算が一件だけ記録されたことを確認。変更範囲の型とlint、試写30fpsの全180コマを確認。
+- 未確認。YouTube Shorts本編は取得できず、オーナーの説明を基に制作。iPhone実機と採用は未確認。全体の型チェックは既存の `outputs/` のブラウザー拡張ファイルで停止。main同期済み。先行ローカルコミットを含むpushは保留。
+
 ### 【制作完了・レビュー待ち】フェイタル「対決」DRAW 1：敵1のタイトル素材 ／ Codex ／ 2026-12-02 ／ main
 - `docs/codex-request-fatal-assets.md` と `docs/fatal-mode-cutlist-reference.md` 第8章の先行分 #1・#2。`public/images/battle-assets/fatal/` に人物 `e1-title.v1.webp` と暗紫の背景 `e1-title-bg.v1.webp`（各1920×1080）、仮名 `e1-title-name-placeholder.v1.webp`（ENEMY 1、1152×218）、仮の二つ名 `e1-title-epithet-placeholder.v1.webp`（EPITHET、680×88）。人物と2枚のロゴは透過。組み込み時に独立して動かし、書き換えられる。
 - 敵1の現行カードと `e1beforehit.v1.mp4` の3.2秒を参照し、組み込みImageGenで作成。4枚の生成PNG原本は `D:/asset-sources/gacha-app/public/images/battle-assets/fatal/` に版付き保存、SHA-256一致。合成例・座標・プロンプト・確認結果は `outputs/fatal-mode/e1-title-v1/`（`e1-title-preview.v1.png`、`README.md`、`imagegen-prompts.md`、`validation.json`）。
@@ -2287,6 +2293,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・チャンス報酬（2026-12-02）** ゲーム内の数字を鏡面金0〜9＋の合成へ差し替え。R1の再生は `/chance-points-preview`、6秒の試写は `outputs/text-production/chance-points-gold-v1/`。実DRAWで+30が一度だけ加算されるところまで確認。iPhoneと採用は未確認。
 
 **フェイタル「対決」敵1タイトル先行素材（2026-12-02、Codex・OD）:** `public/images/battle-assets/fatal/e1-title*.v1.webp` の4枚（1920×1080の透過人物＋背景、仮名ENEMY 1と仮の二つ名EPITHET）。合成例と配置は `outputs/fatal-mode/e1-title-v1/README.md`。画像の寸法・透過と原寸／小画面表示を確認。ODの曲・低音・DRAW音は `outputs/fatal-mode/e1-duel-audio-od-v1/` の試聴用初稿。ゲーム内組み込み・採用・iPhoneは未確認。次はタイトルのレビュー、#1bのループと後続カット。正式な敵名・二つ名はオーナー決定待ち。
 

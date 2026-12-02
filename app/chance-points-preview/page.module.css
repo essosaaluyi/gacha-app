@@ -1,0 +1,40 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  padding: 20px;
+  background: #0c0d12;
+  color: #ffe4a0;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 1250px);
+  aspect-ratio: 1250 / 618;
+  margin-inline: auto;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.controls button {
+  min-width: 74px;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid #8d7541;
+  border-radius: 6px;
+  color: inherit;
+  background: #24212a;
+  font: 700 16px/1 system-ui, sans-serif;
+}
+
+.controls button[aria-pressed="true"] {
+  color: #1e1406;
+  background: #f7d585;
+}

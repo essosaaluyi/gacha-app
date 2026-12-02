@@ -218,7 +218,11 @@ async function renderBatch(reference, output, mode) {
   if (mode === 'stills') await writeAtlas(output, order);
 }
 
-renderBatch(process.argv[2], process.argv[3], process.argv[4]).catch(error => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+module.exports = { renderArt };
+
+if (require.main === module) {
+  renderBatch(process.argv[2], process.argv[3], process.argv[4]).catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
