@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【制作完了・レビュー待ち】鏡面ゴールドの数字0〜9 ／ Codex（文字制作） ／ 2026-12-02 ／ main
+- 成果。フレア付きのF案の1を組み込み、広い金の正面、面取り、角度連動の反射と光の粒を0・2〜9に展開。 `outputs/text-production/slot-digits-f-gold-v1/` に静止画一覧、試写MP4、各透過PNG、各72コマの透過WebP、静止用アトラスと座標JSON、素材ZIPを保存。
+- 再生成。 `tools/slotfx/slot-digit-f-outlines.cjs` が個別の字形・発光位置、`tools/slotfx/render-slot-digits-f-gold.cjs` が共通の金・回転、`tools/slotfx/render-slot-one-f-flare.cjs` がフレア。再生成と更新箇所は `docs/game-text-production-guide.md` の F-family mirror-gold numerals。
+- 確認。左右の傾き・フレア・約56pxの並びを目視。10字分の透過WebP 720コマをデコードして余白と両端一致を確認。比較MP4 72コマ、1の原本と再生成72コマの一致、ZIPの収録数を確認。
+- 未確認。新規9字は共通スクリプトで再生成する方式。新規のAfter Effects編集プロジェクト化、ゲーム内表示、iPhone実機、採用は未実施。先行ローカルコミットを含む push は保留。
+
 ### 【試写完了・レビュー待ち】金の1にレンズフレアと光の粒 ／ Codex（文字制作） ／ 2026-12-02 ／ main
 - 成果。鏡面金の1の肩と台座から、短いフレアに続いて小さな光の粒が飛ぶ2.4秒。 `outputs/text-production/slot-digit-1-f-tilt-v4/` に MP4、静止画3コマ、透過PNG 72枚を保存。
 - 再生成。 `tools/slotfx/render-slot-one-f-flare.cjs` に金ピカ版 v3 の `render/` と空の出力先を指定。スクリプトの各発光点で位置、発光ピーク、粒の飛距離と寿命を調整できる。
@@ -2274,6 +2280,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・鏡面ゴールド0〜9（2026-12-02）** `outputs/text-production/slot-digits-f-gold-v1/` に静止画、2.4秒のフレア試写、透過素材ZIP。既承認の1を収録。0・2〜9の形・光は共通スクリプトで更新できる。ゲーム内表示と採用は未確認。
 
 **文字制作・F のレンズフレア（2026-12-02）** `outputs/text-production/slot-digit-1-f-tilt-v4/` に肩と台座から光の粒が飛ぶ試写、静止画、透過連番。元の After Effects 連番に合成。編集プロジェクト化、ゲーム内表示、採用は未確認。
 

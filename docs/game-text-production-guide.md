@@ -92,6 +92,23 @@ For a hero title, render the Blender beauty with face and rim mattes and the glo
 
 When the camera rotates and the work needs to stay inside After Effects, Adobe's Advanced 3D renderer can extrude shape layers and apply materials. Review its lighting in the target shot before using the same settings for a batch. [Adobe’s extrusion and material settings](https://helpx.adobe.com/after-effects/desktop/work-with-3d-composition/extruding-text-and-shape-layers/extruding-text-shapes.html)
 
+### F-family mirror-gold numerals
+
+The 0–9 set is in `outputs/text-production/slot-digits-f-gold-v1/`. It carries over the approved After Effects render and flares for **1**. The nine new outlines use the same broad front, warm cast-metal depth, dark keyline and sharp reflections, with a shared turn and two short bursts of light.
+
+- Edit the outlines and two light origins in [slot-digit-f-outlines.cjs](../tools/slotfx/slot-digit-f-outlines.cjs). The first contour is the exterior and later contours are cutouts. The coordinates use the same 640 px design space as F. Check the open gaps in 3 and 5 and the counters of 4, 6, 8 and 9 at rest and at maximum tilt.
+- Adjust the shared poses, front reflection and sidewall in [render-slot-digits-f-gold.cjs](../tools/slotfx/render-slot-digits-f-gold.cjs). The [flare renderer](../tools/slotfx/render-slot-one-f-flare.cjs) sets the two peaks and each spark's flight and decay. Keep the first and last pose identical for clean loops. Use the static set to check the forms at 56 px before exporting a new version.
+- Static output includes individual transparent PNGs and a 2560 × 1024 transparent WebP atlas with JSON cell coordinates. The motion export contains 72 alpha WebPs per digit at 720 × 720 and 30 fps. Use the MP4 for review. Keep the atlas and JSON together and give any game-bound revisions new versioned filenames.
+
+Rebuild a batch from the repository root. Point `$one` to the approved 72-frame RGBA render and use a fresh output folder for each revision.
+
+```powershell
+$one = 'outputs/text-production/slot-digit-1-f-tilt-v4/render'
+$batch = 'outputs/text-production/slot-digits-f-gold-next'
+node tools/slotfx/render-slot-digits-f-gold.cjs $one "$batch/source" stills
+node tools/slotfx/render-slot-digits-f-gold.cjs $one "$batch/motion" motion
+```
+
 ## After Effects production
 
 The stock-effects **Gold Slot Text** sample is in `outputs/after-effects/slot-gold-native-v1/`. The one-second comp is 640 × 640 at 30 fps. It uses Georgia Bold, linked text layers, alpha track mattes, Gradient Ramp and Gaussian Blur. The contour and offset text layers supply the bezel and depth, while one moving masked ribbon supplies the sweep.

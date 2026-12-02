@@ -66,7 +66,7 @@ function star(x, y, width, height, waist, fill) {
 function flare(emitter, frame, elapsed) {
   const pulse = Math.exp(-Math.pow(elapsed / (elapsed < 0 ? 0.055 : 0.084), 2));
   if (pulse < 0.012) return '';
-  const [x, y] = anchorAt(emitter.anchors, frame);
+  const [x, y] = emitter.project(frame);
   const reach = 0.58 + 0.42 * pulse;
   return `<g opacity="${pulse}">
     <circle cx="${x}" cy="${y}" r="${43 * reach}" fill="url(#amber)" opacity="0.81"/>
@@ -81,7 +81,7 @@ function sparks(emitter, elapsed) {
   return emitter.sparks.map(([dx, dy, delay, life, size], index) => {
     const age = (elapsed - delay) / life;
     if (age <= 0 || age >= 1) return '';
-    const [originX, originY] = anchorAt(emitter.anchors, (emitter.peak + delay) * fps);
+    const [originX, originY] = emitter.project((emitter.peak + delay) * fps);
     const distance = 1 - Math.pow(1 - age, 2.45);
     const x = originX + dx * distance;
     const y = originY + dy * distance + 13 * age * age;
@@ -97,6 +97,13 @@ function sparks(emitter, elapsed) {
   }).join('');
 }
 
+function flareMarkup(sources, frame) {
+  return sources.map(source => {
+    const elapsed = frame / fps - source.peak;
+    return flare(source, frame, elapsed) + sparks(source, elapsed);
+  }).join('');
+}
+
 async function render(input, output) {
   if (!input || !output || path.resolve(input) === path.resolve(output)) {
     throw new Error('Supply distinct directories: node render-slot-one-f-flare.cjs <v3 frames> <empty v4 directory>');
@@ -106,11 +113,12 @@ async function render(input, output) {
   await fs.mkdir(output, { recursive: true });
   if ((await fs.readdir(output)).length) throw new Error('The output directory must be empty.');
 
+  const tracked = emitters.map(emitter => ({
+    ...emitter,
+    project: frame => anchorAt(emitter.anchors, frame),
+  }));
   for (const [frame, name] of names.entries()) {
-    const art = emitters.map(emitter => {
-      const elapsed = frame / fps - emitter.peak;
-      return flare(emitter, frame, elapsed) + sparks(emitter, elapsed);
-    }).join('');
+    const art = flareMarkup(tracked, frame);
     const source = path.join(input, name);
     const target = path.join(output, name);
     if (!art) {
@@ -129,7 +137,11 @@ async function render(input, output) {
   console.log(`Rendered ${frameCount} frames to ${output}`);
 }
 
-render(process.argv[2], process.argv[3]).catch(error => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+module.exports = { emitters, flareMarkup, gradients };
+
+if (require.main === module) {
+  render(process.argv[2], process.argv[3]).catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
