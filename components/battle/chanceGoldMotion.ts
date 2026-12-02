@@ -3,10 +3,12 @@ export const CHANCE_GOLD_HEIGHT = 618;
 export const CHANCE_GOLD_ATLAS = "/images/battle-assets/slotfx/chance-gold-glyphs.v1.webp";
 
 const COUNT_START = 490;
-const COUNT_END = 860;
-const PUSH_START = 950;
-const IMPACT_MS = 1360;
-const LAND_MS = 1775;
+const COUNT_END = 1040;
+const IMPACT_MS = 1160;
+const LAND_DURATION_MS = 440;
+const FULL_HEIGHT = 618;
+const FULL_WIDTH_RATIO = 1.16;
+const FULL_ROLL = -10 * Math.PI / 180;
 const REST_HEIGHT = 362;
 const CELL_WIDTH = 384;
 const CELL_HEIGHT = 400;
@@ -26,11 +28,14 @@ const SHUTTER_TAPS = [
 ];
 const ECHO_HITS = [
   { delay: 0, x: 0.41, y: 0.52, size: 1.08, color: "#fff5b9" },
-  { delay: 132, x: 0.69, y: 0.56, size: 1.32, color: "#fff5af" },
-  { delay: 264, x: 0.54, y: 0.50, size: 1.20, color: "#fff4cb" },
+  { delay: 166, x: 0.69, y: 0.56, size: 1.32, color: "#fff5af" },
+  { delay: 332, x: 0.54, y: 0.50, size: 1.20, color: "#fff4cb" },
 ];
+const RETREAT_START = IMPACT_MS + ECHO_HITS[ECHO_HITS.length - 1].delay + FLASH_MS + 64;
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const easeOut = (value: number) => 1 - (1 - value) ** 3;
+const easyEase = (value: number) => value ** 3 * (10 + value * (6 * value - 15));
+const mix = (from: number, to: number, progress: number) => from + (to - from) * progress;
 
 let atlas: HTMLImageElement | undefined;
 
@@ -44,19 +49,16 @@ export function loadChanceGoldAtlas() {
 
 export function chanceGoldTiming(elapsed: number, points: number, reducedMotion = false) {
   const count = clamp((elapsed - COUNT_START) / (COUNT_END - COUNT_START));
-  const approach = easeOut(count);
-  const punch = clamp((elapsed - PUSH_START) / (IMPACT_MS - PUSH_START)) ** 2.15;
-  const settleStart = IMPACT_MS + 63;
-  const settle = easeOut(clamp((elapsed - settleStart) / (LAND_MS - settleStart)));
-  const recoil = Math.sin(Math.PI * settle);
-  const incomingHeight = 102 + 326 * approach + 439 * punch;
+  const approach = easyEase(count);
+  const retreat = reducedMotion ? 1 : easyEase(clamp((elapsed - RETREAT_START) / LAND_DURATION_MS));
   return {
     visible: elapsed >= COUNT_START,
     displayed: reducedMotion ? points : Math.floor(points * count ** 1.13),
-    height: reducedMotion ? REST_HEIGHT : incomingHeight * (1 - settle) + REST_HEIGHT * settle - 19 * recoil,
-    x: reducedMotion ? CENTER_X : CENTER_X + (125 * (1 - approach) + 21 * punch) * (1 - settle),
-    y: reducedMotion ? CENTER_Y : CENTER_Y - (96 * (1 - approach) + 23 * punch) * (1 - settle) + 26 * recoil,
-    widthLimit: reducedMotion ? 0.90 : 0.96 + 0.79 * punch * (1 - settle),
+    approach,
+    retreat,
+    x: CENTER_X + 125 * (1 - approach) * (1 - retreat),
+    y: CENTER_Y - mix(96, 11, approach) * (1 - retreat),
+    roll: FULL_ROLL * approach * (1 - retreat),
     opacity: reducedMotion ? 1 : clamp((elapsed - COUNT_START) / 62),
     counting: !reducedMotion && count > 0 && count < 1,
     impact: reducedMotion ? -1 : elapsed - IMPACT_MS,
@@ -67,10 +69,28 @@ export function chanceGoldTiming(elapsed: number, points: number, reducedMotion 
 type AmountPose = ReturnType<typeof chanceGoldTiming>;
 
 function amountPlacement(pose: AmountPose, sourceWidth: number) {
-  const scale = Math.min(pose.height / CELL_HEIGHT, CHANCE_GOLD_WIDTH * pose.widthLimit / sourceWidth);
-  const w = sourceWidth * scale;
-  const h = CELL_HEIGHT * scale;
-  return { left: pose.x - w / 2, top: pose.y - h / 2, w, h, scale };
+  const full = Math.min(FULL_HEIGHT / CELL_HEIGHT, CHANCE_GOLD_WIDTH * FULL_WIDTH_RATIO / sourceWidth);
+  const rest = Math.min(REST_HEIGHT / CELL_HEIGHT, CHANCE_GOLD_WIDTH * 0.90 / sourceWidth);
+  const scale = mix(mix(102 / CELL_HEIGHT, full, pose.approach), rest, pose.retreat);
+  return { x: pose.x, y: pose.y, roll: pose.roll, w: sourceWidth * scale, h: CELL_HEIGHT * scale, scale };
+}
+
+type AmountPlacement = ReturnType<typeof amountPlacement>;
+
+function drawAmountPlane(context: CanvasRenderingContext2D, image: HTMLCanvasElement, pose: AmountPlacement) {
+  context.save();
+  context.translate(pose.x, pose.y);
+  context.rotate(pose.roll);
+  context.drawImage(image, -pose.w / 2, -pose.h / 2, pose.w, pose.h);
+  context.restore();
+}
+
+function amountPoint(pose: AmountPlacement, u: number, v: number) {
+  const x = (u - 0.5) * pose.w;
+  const y = (v - 0.5) * pose.h;
+  const cos = Math.cos(pose.roll);
+  const sin = Math.sin(pose.roll);
+  return [pose.x + x * cos - y * sin, pose.y + x * sin + y * cos];
 }
 
 function layer(width: number, height: number) {
@@ -242,7 +262,7 @@ function paintEchoHits(
   lightMask: CanvasRenderingContext2D,
   age: number,
   points: number,
-  placement: ReturnType<typeof amountPlacement>,
+  placement: AmountPlacement,
 ) {
   if (age < 0 || age >= ECHO_HITS[ECHO_HITS.length - 1].delay + ECHO_MS) return;
 
@@ -254,20 +274,19 @@ function paintEchoHits(
     const start = amountPlacement(seed, amount.width);
     const flight = local / ECHO_MS;
     const scale = start.scale * (1 + 0.63 * easeOut(flight));
-    const echoW = rim.width * scale;
-    const echoH = rim.height * scale;
     const drift = (hit.x - 0.5) * 96 * easeOut(flight);
     const fade = (1 - flight) ** 1.6;
     context.shadowColor = hit.color;
     context.shadowBlur = 24 * fade;
     context.globalAlpha = 0.94 * fade;
-    context.drawImage(rim, seed.x - echoW / 2 + drift, seed.y - echoH / 2, echoW, echoH);
+    drawAmountPlane(context, rim, {
+      ...start, x: start.x + drift, w: rim.width * scale, h: rim.height * scale,
+    });
     context.shadowBlur = 0;
 
     if (local >= FLASH_MS) continue;
     const strike = Math.sin(Math.PI * local / FLASH_MS) ** 1.25;
-    const originX = placement.left + placement.w * hit.x;
-    const originY = placement.top + placement.h * hit.y;
+    const [originX, originY] = amountPoint(placement, hit.x, hit.y);
     const radius = 215 * hit.size + 86 * local / FLASH_MS;
     const bloom = context.createRadialGradient(originX, originY, 6, originX, originY, radius);
     bloom.addColorStop(0, "#fffef9");
@@ -293,7 +312,7 @@ function paintEchoHits(
     lightMask.fillRect(0, 0, amount.width, amount.height);
     lightMask.globalCompositeOperation = "source-over";
     context.globalAlpha = strike * 0.88;
-    context.drawImage(lightMask.canvas, placement.left, placement.top, placement.w, placement.h);
+    drawAmountPlane(context, lightMask.canvas, placement);
 
     context.strokeStyle = hit.color;
     for (let index = 0; index < 14; index += 1) {
@@ -347,7 +366,6 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
     }
 
     const placement = amountPlacement(motion, width);
-    const { left, top, w, h } = placement;
     const source = amountLayer.canvas;
     context.save();
 
@@ -361,9 +379,8 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
         const earlier = chanceGoldTiming(elapsed - tap.time, points);
         if (!earlier.visible) continue;
         paintAmount(trail, image, String(earlier.displayed), digits);
-        const p = amountPlacement(earlier, width);
         context.globalAlpha = tap.opacity * earlier.opacity;
-        context.drawImage(trail.canvas, p.left, p.top, p.w, p.h);
+        drawAmountPlane(context, trail.canvas, amountPlacement(earlier, width));
       }
     }
 
@@ -371,7 +388,7 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
     context.shadowColor = "#100600";
     context.shadowBlur = 22;
     context.shadowOffsetY = 8;
-    context.drawImage(source, left, top, w, h);
+    drawAmountPlane(context, source, placement);
     context.shadowBlur = 0;
     context.shadowOffsetY = 0;
 
@@ -393,7 +410,7 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
       shine.fillRect(0, 0, width, CELL_HEIGHT);
       shine.globalCompositeOperation = "source-over";
       context.globalCompositeOperation = "screen";
-      context.drawImage(shine.canvas, left, top, w, h);
+      drawAmountPlane(context, shine.canvas, placement);
 
       if (motion.impact >= 0) {
         paintFragments(context, motion.impact);
@@ -405,7 +422,9 @@ export function createChanceGoldPainter(canvas: HTMLCanvasElement, points: numbe
         for (const glint of glints) {
           const age = (motion.impact / 1000 + glint.offset) % 1.29;
           const intensity = Math.sin(Math.PI * clamp(age / 0.29)) ** 2;
-          if (intensity > 0.01) flare(context, left + w * glint.x, top + h * glint.y, h * glint.size, intensity);
+          if (intensity <= 0.01) continue;
+          const [x, y] = amountPoint(placement, glint.x, glint.y);
+          flare(context, x, y, placement.h * glint.size, intensity);
         }
       }
     }

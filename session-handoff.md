@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【更新・ゲーム内検証完了／レビュー待ち】チャンス報酬の左傾きと3拍の間 ／ Codex（文字制作） ／ 2026-12-02 ／ main
+- オーナー指定。カウントを0.37秒から0.55秒へ。数字の位置・拡大・左10度までの回転を同時にイージーイーズで進める。
+- 更新。 `components/battle/chanceGoldMotion.ts` で1.04秒から拡大姿勢を固定し、1.16秒から166ms間隔で鼓動フラッシュを3回。1.65秒から縮小・水平復帰を緩急付きで開始し、2.09秒に中央で完了。輪郭の残像と光も数字の傾きに追従。R1試写は `outputs/text-production/chance-points-gold-v4/chance-points-r1-review.v4.mp4`。
+- 確認。+20/+30/+50、3回の明るさのピークと各−10度、途中と最終の角度、拡大・縮小のイージング、変更範囲の型・lint、試写6秒30fpsの全180コマ。通常バトルで予約した+30をDRAWから再生し、一度だけ加算されたことを確認。
+- 未確認。iPhone実機と採用。main同期済み。先行ローカルコミットを含むpushは保留。
+
 ### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v3：帯なしの立体タイトル ／ Codex ／ 2026-12-02 ／ main
 - オーナー指示：中央帯を廃止。`D:/asset-sources/gacha-app/after-effects/references/vithagoras-8756016/3d_title_free (変換済み).aep` のコピーをAfter Effects 2026で開き、コンポ `3d_title_free` の文字を `DESTINY BATTLE` に変更。元のフォント `GFKaishokk-E`、英字の収まりのため161に調整。元のAEPはハッシュで保全確認。
 - 成果：`outputs/fatal-mode/destiny-battle-matchup-mock-v3/` の編集用 `destiny-battle-template.v3.aep`、45°の独立した透過タイトル `destiny-battle-title.v3.png`、合成PNG、3秒ループGIF（768×432／60コマ）とMP4（1920×1080／24fps／72コマ）。確認版はフレーム32を透過合成し、文字の周囲につながる黒地を除いた。v2の背景・人物・カードは出力ハッシュ一致、炎も同じ連番。
@@ -2346,6 +2352,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・チャンス報酬の左傾きと3拍（2026-12-02）** 0.55秒で数え上げながら拡大し、左10度の大きな数字のまま3発。発光後、イージーイーズで縮小して水平に戻す。 `/chance-points-preview` と `outputs/text-production/chance-points-gold-v4/`。実DRAWの+30加算確認、iPhone未確認。
 
 **DESTINY BATTLE v3（2026-12-02）:** 中央帯を外し、VithagorasのAfter Effectsテンプレートのコピーで `DESTINY BATTLE` を編集し、銀面・金縁のタイトルを45°に合成。v2の炎・カード・仮人物を使った3秒の試写、編集できるAEP、タイトル透過PNGは `outputs/fatal-mode/destiny-battle-matchup-mock-v3/`。Saber・VC Color Vibranceが未検出の状態での描画。採用・ゲーム組み込みは未実施。
 
