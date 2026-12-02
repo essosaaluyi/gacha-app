@@ -27,7 +27,7 @@ export const cues: Cue[] = [
   { id: "cardPlaced", title: "カードが台に着地", category: "筐体・カード", timing: "カードが表を向いてテーブルに収まった瞬間。AttackがTARGETに入る場合もこの着地音。", reference: cabinet },
   { id: "chanceCardLand", title: "Chanceカードの着地", category: "筐体・カード", timing: "Chanceがテーブルに収まった瞬間。通常のカード着地音と同時。", status: "条件付き" },
   { id: "reply", title: "Reply成立", category: "筐体・カード", timing: "Replyの手で3枚目のめくりを開始した瞬間。", detail: "素材の先頭0.70秒をスキップ。COLLECTIONの追加ピックではモードの制限で発音しない。", status: "条件付き" },
-  { id: "coinCard", title: "Coin成立", category: "筐体・カード", timing: "Coinの手で3枚目のめくりを開始した瞬間。", detail: "COLLECTIONの得点カードにも呼び出しはあるが、モードの制限で発音しない。", status: "条件付き" },
+  { id: "coinCard", title: "Coin成立", category: "筐体・カード", timing: "Coinの手で3枚目のめくりを開始した瞬間。", detail: "短い金属音 v2（0.38秒）。COLLECTIONの得点カードにも呼び出しはあるが、モードの制限で発音しない。", status: "条件付き" },
   { id: "discard", title: "古いカードの退場音", category: "筐体・カード", timing: "1回目のDRAW。裏向きカードの1枚目を排出口にセットする時に1回鳴る。", detail: "従来の描画経路では、旧カードの退場時に120ms間隔で鳴る。", reference: cabinet },
   { id: "attackOnTarget", title: "Attack専用の着地音（候補）", category: "筐体・カード", timing: "音源登録のみ。現行のAttack着地では通常のカード着地音が鳴る。", status: "未使用" },
   { id: "oldReveal", title: "旧めくり音ファイル", category: "筐体・カード", timing: "ファイルのみ。現行のめくり音は card-flip-only.v1.wav。", status: "未使用" },

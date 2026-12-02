@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・聴感レビュー待ち】COIN成立SEの短音化 ／ Codex（OD） ／ 2026-12-02 ／ main
+- オーナー指定で、3枚目のめくり開始時に鳴るCOIN成立音を、2.57秒の旧音源から0.38秒のオリジナル金属音に差し替え。`public/audio/se/coin-card.v2.wav`、`lib/audio/sfxStore.ts` のCOIN参照、`app/se-workstation/catalog.ts` の説明を更新。発音タイミング・条件・他SEは維持。
+- `outputs/audio-review/coin-match-od-v2/` に旧版・軽いA（反映済み）・少し厚いB（0.49秒、比較用）の試聴。単体とめくり音の同時再生を比較可能。保存済みの参考番号はブラウザー制限で取得できず、通常小役の軽い打点を方向性に合成。第三者音源は新規素材に使用していない。
+- 新WAVの全デコード・48kHz/16-bit PCM・試聴ページのリンクとスクリプト構文、めくり音を既定レベルで重ねたピーク約−2.85 dBFS、対象Lintを確認。DRAWテストは旧音源参照でも同じ5件通過・6件失敗（既存テストの `CABINET_DRAW_CHARGE_MS` / `lastEjectAt` 不足）。COIN報酬の重複防止テストは前後とも通過。
+- 未確認：実ゲームの音、BGMとのバランス、オーナーの聴感、iPhone Safari。次は比較を聴いた評価で重さと余韻を調整。main同期済み・未統合ブランチなし。先行ローカル作業と筐体・チャンス報酬の差分を保全し、pushは保留。
+
 ### 【試作・ゲーム内検証完了／レビュー待ち】チャンス報酬の鏡面ゴールド数字 ／ Codex（文字制作） ／ 2026-12-02 ／ main
 - 成果。通常バトルのChance報酬で、0〜9・新しい＋をアトラスから額に合わせて合成。背景の約0.49秒からカウントアップ、1.41秒で確定してエコー、2.22秒までに縮み、背景映像が終わるまで左右回転・反射・星を継続。プレイ中のキャラ背景を参照し、`/chance-points-preview` はR1固定で+20/+30/+50を再生。
 - 更新。 `components/battle/ChancePointsRevealOverlay.tsx`、`ChancePointsRevealView`、`chanceGoldMotion.ts` と公開アトラス `chance-gold-glyphs.v1.webp`。 `tools/slotfx/render-chance-gold-atlas.cjs` に承認済みの1のPNGと新しい出力名を渡して再生成。試写は `outputs/text-production/chance-points-gold-v1/chance-points-r1-review.v1.mp4`。
@@ -2293,6 +2299,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**COIN成立SE（2026-12-02、OD）:** 3枚目のめくりと同時に鳴るCOIN音を0.38秒のオリジナル金属音 `public/audio/se/coin-card.v2.wav` に更新。旧版とA・Bの比較は `outputs/audio-review/coin-match-od-v2/index.html`。デコード・重ねたピーク・対象Lintを確認。実ゲーム、BGM、iPhone、聴感は確認待ち。
 
 **文字制作・チャンス報酬（2026-12-02）** ゲーム内の数字を鏡面金0〜9＋の合成へ差し替え。R1の再生は `/chance-points-preview`、6秒の試写は `outputs/text-production/chance-points-gold-v1/`。実DRAWで+30が一度だけ加算されるところまで確認。iPhoneと採用は未確認。
 

@@ -50,7 +50,7 @@ export const SFX = {
   // Chance predetermined on this draw (60% chance to fire at the press).
   chanceUpDraw: "/audio/se/chance-up-draw.mp3",
   // The revealed combination is Coin (fires with the last flip, like Reply).
-  coinCard: "/audio/se/coin-card.mp3",
+  coinCard: "/audio/se/coin-card.v2.wav",
   // A Chance symbol settles onto the table (0728).
   chanceCardLand: "/audio/se/chance-card-land.mp3",
   // The chance icon overlay appears over the cards (0728).
