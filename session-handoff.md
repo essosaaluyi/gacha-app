@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【更新・ゲーム内検証完了／レビュー待ち】チャンス報酬の飛び出しと中央着地 ／ Codex（文字制作） ／ 2026-12-02 ／ main
+- オーナー指定。添付録画の約4.6〜6.0秒を確認。画面を越えるピークと中央着地のメリハリを、既存のR1背景と鏡面ゴールド素材で再構成。
+- 更新。 `chanceGoldMotion.ts` と `ChancePointsRevealView`。正面を保って位置と拡大縮小で動かし、1.23秒に額が確定、1.54秒付近で両端を越え、1.90秒までに中央着地。着地に短い閃光、残像、金の光線と火花。中央の数字には表面の反射と星が続く。試写は `outputs/text-production/chance-points-gold-v2/chance-points-r1-review.v2.mp4`。
+- 確認。共有プレビューで+20/+30/+50、ピークの画面両端、着地後の中心と向き、変更範囲の型・lint、6秒30fpsの全180コマを確認。通常バトルで予約した+30をDRAWから再生し、+30が一度だけ加算されたことを確認。
+- 未確認。iPhone実機と採用。main同期済み。先行ローカルコミットを含むpushは保留。
+
 ### 【完了・聴感レビュー待ち】COIN成立SEの後半だけを軽い連打に調整 ／ Codex（OD） ／ 2026-12-02 ／ main
 - オーナー指定。v2の金属単音から、初代 `coin-card.mp3` の「キラーン」を冒頭0.974秒まで残し、1秒付近からの重い三連打だけを軽い五連打に変更。参考07「赤い停止演出から攻撃へ」の文脈動画約3秒は音の方向性に使用し、連打は合成。参考素材の音声は混ぜていない。
 - 変更：`public/audio/se/coin-card.v3.wav`（1.77秒・48 kHz・16-bitステレオ）、`lib/audio/sfxStore.ts` の参照と正規化補正、`app/se-workstation/catalog.ts` の説明。第三停止の条件は維持。`outputs/audio-review/coin-match-od-v3/` に元音と修正版をめくり音と重ねた試聴、制作元、測定値。
@@ -2312,6 +2318,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・チャンス報酬の中央着地（2026-12-02）** 数字は正面のまま画面両端を越えて中央に着地し、閃光・残像・火花を重ねる。 `/chance-points-preview` と `outputs/text-production/chance-points-gold-v2/`。実DRAWで+30の加算を確認。iPhoneと採用は確認待ち。
 
 **COIN成立SE v3（2026-12-02、OD）:** 初代のキラーンを保持し、後半だけを07の方向性に沿ったオリジナルの軽い5打へ調整。`public/audio/se/coin-card.v3.wav` が現行。比較は `outputs/audio-review/coin-match-od-v3/index.html`。素材と重ねた音の測定完了。聴感と実ゲームは確認待ち。
 

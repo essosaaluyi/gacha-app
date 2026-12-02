@@ -100,7 +100,7 @@ export default function ChancePointsRevealView({
       />
       <canvas
         ref={canvasRef}
-        className={`${styles.media} ${styles.digits}`}
+        className={styles.media}
         width={CHANCE_GOLD_WIDTH}
         height={CHANCE_GOLD_HEIGHT}
         role="img"
