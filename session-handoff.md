@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】上位レア11枚のチャンス報酬を確認 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- 承認済みv7のカウントアップ・3拍・2.16秒での着地はバトルで全カードに共通適用済み。SR1〜4、SSR1〜4、UR1〜3の各背景と+20／+30／+50を確認した。
+- `app/chance-points-preview/page.tsx` と同CSSにカード切り替え・音付き再生を追加。共通素材と今後の確認手順は `docs/game-text-production-guide.md` に追記。SR1 +20、SSR1 +30、UR1 +50の音付き試写は `outputs/text-production/chance-points-gold-upper-rarities-v1/chance-points-upper-rarities.v1.mp4`。
+- 確認。11枚×3額の第三拍・中央水平着地、+30で全11背景の目視、試写の音と着地、音付き再生の再スタート、390px幅、型・lint。通常バトルでUR1背景を一時停止しても着地はSEに同期し、再開後に+50が一度だけ入った。
+- 未確認。iPhone実機。次のカード追加時は同じプレビューで3額を検証する。main同期済み・未統合ブランチなし。今回分はローカルコミット、先行作業を含むpushは保留。
+
 ### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v8：白い芯の個別放電 ／ Codex ／ 2026-12-03 ／ main
 - VSを囲う電撃を、白い芯と細い青の縁を持つ短い個別放電に変更。VSの上・横・下の13か所に、位置・向き・点灯タイミングの異なる放電を分散。0.25秒の合体、衝突時のフレア、青銀タイトルは前版を使用。
 - `outputs/fatal-mode/destiny-battle-matchup-mock-v8/` に登場込みMP4、3秒の待機GIF、前版との比較、VSと光の透過WebP180枚（0000–0035が登場、0036–0179が待機）。
@@ -2433,6 +2439,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・上位レアのチャンス報酬（2026-12-03）** 承認済みの共通演出をSR・SSR・UR全11枚の+20／+30／+50で確認。 `/chance-points-preview` にカード選択・音付き再生を追加し、通常バトルのUR1で音同期と+50の一回加算を確認。代表3枚の試写は `outputs/text-production/chance-points-gold-upper-rarities-v1/`。iPhone実機は未確認。
 
 **DESTINY BATTLE v8（2026-12-03）:** VSの電撃を白芯・細い青縁の短い個別放電に変更。0.25秒の衝突とフレア、3秒待機ループ。試写と透過連番は `outputs/fatal-mode/destiny-battle-matchup-mock-v8/`。採用とゲーム組み込みは未実施。
 

@@ -122,6 +122,14 @@ The stock-effects **Gold Slot Text** sample is in `outputs/after-effects/slot-go
 3. For rendered 3D, import the RGBA PNG sequence, keep its source fps and interpret alpha as **Straight – Unmatted** when that matches the render. For a hero shot, match the camera first and apply bloom and any travel or impact in the wrapper comp. Use 16 bpc for gradient work and confirm that the web export matches the intended sRGB appearance. [Adobe’s footage and alpha guidance](https://helpx.adobe.com/after-effects/desktop/work-with-footage-items/import-and-interpret-footage-items/importing-interpreting-footage-items.html)
 4. List approved copy and locale, style, target size, pivot, durations and revision in a batch sheet. Use one wrapper comp per approved string with instance controls for the copy where possible. Queue the wrappers as RGBA PNG sequences. Encode alpha WebP frames or pack a Pixi atlas with a stable frame order and pivot. For long phrases, review line breaks and spacing in each locale before the batch renders.
 
+## Chance reward amounts
+
+Battle composes the gold amount from `chance-gold-glyphs.v1.webp` over the active card’s six-second background in `public/videos/points-gain-mp4/`. All rarities share the motion in [chanceGoldMotion.ts](../components/battle/chanceGoldMotion.ts). The amount (+20, +30 or +50) and background are inputs to the same renderer.
+
+Use the approved R1 timing as the baseline for SR, SSR and UR. The blur-assisted count runs from 0.49 to 1.04 seconds. The three echo flashes peak at about 1.21, 1.37 and 1.54 seconds, with the largest push on the third. The last push continues until 1.97 seconds. The amount then eases back to the center and levels out at the 2.16-second impact in `points-gained.mp3`. The settled gold face keeps its moving highlight.
+
+For a new card, add its background under the configured card name and test each amount on [the Chance reward preview](/chance-points-preview). Choose the card and amount, then use **音付きで再生** to verify the landing against the impact. Check readability on each background, especially during the crop at maximum scale and after the return. Change the shared timing in the renderer when revising the motion for the whole family. Keep one versioned atlas and export MP4s as review copies when needed.
+
 ## Revision and game handoff
 
 1. Record the source path, font and license, preset, text or glyph set, render size, advance/pivot, frame count and target screen for each approved version. Keep Blender and After Effects masters, PNG originals and any third-party projects in the shared source drive. Version both the render and its parent master whenever a change affects the output.

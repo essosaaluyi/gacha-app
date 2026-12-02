@@ -16,14 +16,23 @@
   margin-inline: auto;
 }
 
-.controls {
+.controls,
+.rewards {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 8px;
 }
 
-.controls button {
+.cardPicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls button,
+.cardPicker select {
   min-width: 74px;
   min-height: 44px;
   padding-inline: 14px;
