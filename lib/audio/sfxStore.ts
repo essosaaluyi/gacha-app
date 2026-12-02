@@ -50,7 +50,7 @@ export const SFX = {
   // Chance predetermined on this draw (60% chance to fire at the press).
   chanceUpDraw: "/audio/se/chance-up-draw.mp3",
   // The revealed combination is Coin (fires with the last flip, like Reply).
-  coinCard: "/audio/se/coin-card.v2.wav",
+  coinCard: "/audio/se/coin-card.v3.wav",
   // A Chance symbol settles onto the table (0728).
   chanceCardLand: "/audio/se/chance-card-land.mp3",
   // The chance icon overlay appears over the cards (0728).
@@ -127,6 +127,9 @@ const SFX_START_OFFSET_S: Partial<Record<SfxName, number>> = {
 // Per-cue mix trim applied on top of normalisation, for cues that should sit
 // deliberately forward or back in the mix. 1 = normalised level.
 const SFX_MIX: Partial<Record<SfxName, number>> = {
+  // The toned-down tail lowers the file peak. Keep the original chime level
+  // after normalization (new file peak / original file peak).
+  coinCard: 0.427,
   // Fires three times in quick succession as the hand clears.
   discard: 0.7,
 };

@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了・聴感レビュー待ち】COIN成立SEの後半だけを軽い連打に調整 ／ Codex（OD） ／ 2026-12-02 ／ main
+- オーナー指定。v2の金属単音から、初代 `coin-card.mp3` の「キラーン」を冒頭0.974秒まで残し、1秒付近からの重い三連打だけを軽い五連打に変更。参考07「赤い停止演出から攻撃へ」の文脈動画約3秒は音の方向性に使用し、連打は合成。参考素材の音声は混ぜていない。
+- 変更：`public/audio/se/coin-card.v3.wav`（1.77秒・48 kHz・16-bitステレオ）、`lib/audio/sfxStore.ts` の参照と正規化補正、`app/se-workstation/catalog.ts` の説明。第三停止の条件は維持。`outputs/audio-review/coin-match-od-v3/` に元音と修正版をめくり音と重ねた試聴、制作元、測定値。
+- 確認：冒頭0.974秒の量子化後サンプル一致、チャイムのゲーム再生利得差0.01 dB未満、後半ピーク約7.4 dB低下、5打・全WAVのデコード・試聴リンク・対象Lint。めくり音と重ねたTrue Peakは約−2.87 dBTP。
+- 未確認：聴感、実ゲームでのBGMとのバランスとiPhone。共有プレビューは停止中。次はオーナー試聴で連打の軽さ・テンポを確認。main同期済み、ローカル記録のみ。先行ローカル作業を含むpushは保留。
+
 ### 【モック完了・人物案制作中】DESTINY BATTLEの対戦相手紹介 ／ Codex・シン ／ 2026-12-02 ／ main
 - オーナー指定：DRAW 1は対戦相手の名前が出る画面から。左R1、右敵1。英語の「DESTINY BATTLE」を一行で斜めに傾け、2画面の境目にする。敵名・二つ名は仮。今回の画面制作は静止モック。
 - `outputs/fatal-mode/destiny-battle-matchup-mock-v1/destiny-battle-matchup.v1.png`（1920×1080）が全体案。左は既存R1の3体とTRIPLETS BABY DRAGON、右は既存敵1と仮のENEMY 1／EPITHET。境目は下 (648,1080) から上 (1272,0) へ約60°。人物なし台紙 `destiny-battle-base.v1.png` のほか、背景、タイトル帯、名前を分離し、差し替え用のレンダースクリプトと配置を同フォルダーに保存。青緑／紫は陣営の見分けに使用。
@@ -2306,6 +2312,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**COIN成立SE v3（2026-12-02、OD）:** 初代のキラーンを保持し、後半だけを07の方向性に沿ったオリジナルの軽い5打へ調整。`public/audio/se/coin-card.v3.wav` が現行。比較は `outputs/audio-review/coin-match-od-v3/index.html`。素材と重ねた音の測定完了。聴感と実ゲームは確認待ち。
 
 **DESTINY BATTLEの対戦相手紹介（2026-12-02）:** オーナー指定のDRAW 1の新しい起点は、R1が左、敵1が右、英語タイトルを一行で約60°傾けた斜め分割。`outputs/fatal-mode/destiny-battle-matchup-mock-v1/` の全体案・台紙・透過帯・名前を参照。敵名・二つ名は仮。専用人物はシンに各3案を依頼、次はオーナーが選び差し替え。ゲーム未組み込み、Claudeが担当。
 
