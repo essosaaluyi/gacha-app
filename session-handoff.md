@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v7：倍速の登場と光・電撃の強化 ／ Codex ／ 2026-12-03 ／ main
+- VとSの衝突を0.50秒から0.25秒へ短縮し、48fpsで書き出した。衝突点の白い光源、横に伸びるフレア、放射光と火花を追加。待機は0.75秒から3秒周期で、枝分かれする青〜青紫の稲妻を走らせる。
+- 成果は `outputs/fatal-mode/destiny-battle-matchup-mock-v7/` の登場込みMP4、待機GIF、前版と光を比較できる画像、VSとエフェクトの透過WebP180枚（0000–0035が登場、0036–0179が待機）、タイミング設定。前版の人物・炎・青銀タイトルを使用した。
+- 確認：書き出した映像の登場・衝突・待機をフレームで目視、MP4全180コマとGIF全72コマをデコード、放電とVSが待機周期の先頭で画素一致。採用・ゲーム組み込み・iPhone実機は未確認。フレアの合成をさらに仕上げる場合はAfter Effects、立体への映り込みが必要ならBlenderが候補。
+- main同期済み・未統合ブランチなし。今回の記録のみローカルコミット、先行ローカルコミットを含むpushは保留。
+
 ### 【完了・聴感レビュー待ち】添付の正しいElevenLabs #2でCOIN試聴を作り直す ／ Codex（OD） ／ 2026-12-03 ／ main
 - オーナー添付の `Dry_arcade_cabinet_c_#2-1796224980974.wav` を前半に採用して、初代COINの重低音3発を元音量・元間隔で接続。`outputs/audio-review/coin-elevenlabs-splice-v2/coin-elevenlabs-02-splice.v2.wav`（2.360秒）。前半0.760秒を使用し、0.800秒から後半に接続。前回別の#2を用いた試聴v1は別フォルダーに保持。
 - 確認：全デコード、48 kHzステレオ、最大−5.75 dBTP、接続の2.5 msを除いた後半PCMが初代と一致。聴感とゲーム反映は未実施。main同期済み・未統合ブランチなし。今回の記録のみローカルコミット、先行作業を含むpushは保留。
@@ -2416,6 +2422,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v7（2026-12-03）:** 飛び込みを倍速にして0.25秒で衝突。横に抜けるフレアと放射光を強化し、0.75秒から3秒周期の枝分かれする電撃。48fps試写・待機GIF・透過連番は `outputs/fatal-mode/destiny-battle-matchup-mock-v7/`。採用とゲーム組み込みは未実施。
 
 **COINの指定ElevenLabs #2接続試聴 v2（2026-12-03、OD）:** オーナー添付 `Dry_arcade_cabinet_c_#2-1796224980974.wav` で前半を差し替え、初代の重低音三打を保持。`outputs/audio-review/coin-elevenlabs-splice-v2/`。全デコード・後半PCM一致を確認。聴感レビュー待ち、ゲーム未反映。
 
