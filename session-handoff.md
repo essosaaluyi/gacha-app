@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了・ローカル反映】採用したCOIN成立SE v4をゲームに反映 ／ Codex（OD） ／ 2026-12-03 ／ main
+- オーナー承認の接続試聴v2と同一のWAVを `public/audio/se/coin-card.v4.wav` に配置。前半は添付ElevenLabs #2、後半は初代の重低音三打。`lib/audio/sfxStore.ts` の参照と `app/se-workstation/catalog.ts` の説明を更新。3枚目のめくり開始、モード条件、音量設定は維持。
+- 確認：採用試聴版とバイト一致、2.36秒・48 kHzステレオWAVの全デコード、対象Lint。模擬Web Audioで通常バトル・ボーナス・試聴から新WAVを先頭再生し、COLLECTIONでは無音を確認。共有プレビューに接続できず、実ゲーム・iPhoneでの再生は未確認。
+- main同期済み・未統合ブランチなし。ローカルコミットのみ。前半の生成音はElevenLabs無料枠由来のため、商用公開に載せる前に利用条件の確認が必要。先行ローカル作業を含むpushと本番公開は行っていない。
+
 ### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v7：倍速の登場と光・電撃の強化 ／ Codex ／ 2026-12-03 ／ main
 - VとSの衝突を0.50秒から0.25秒へ短縮し、48fpsで書き出した。衝突点の白い光源、横に伸びるフレア、放射光と火花を追加。待機は0.75秒から3秒周期で、枝分かれする青〜青紫の稲妻を走らせる。
 - 成果は `outputs/fatal-mode/destiny-battle-matchup-mock-v7/` の登場込みMP4、待機GIF、前版と光を比較できる画像、VSとエフェクトの透過WebP180枚（0000–0035が登場、0036–0179が待機）、タイミング設定。前版の人物・炎・青銀タイトルを使用した。
@@ -2422,6 +2427,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**COIN成立SE v4採用（2026-12-03、OD）:** 前半はオーナー指定のElevenLabs #2、後半は初代の重低音3発。承認済み試聴v2と同一の `public/audio/se/coin-card.v4.wav` にゲームのローカル参照を変更。デコード・対象Lint・模擬再生を確認。実機と商用公開条件は未確認。
 
 **DESTINY BATTLE v7（2026-12-03）:** 飛び込みを倍速にして0.25秒で衝突。横に抜けるフレアと放射光を強化し、0.75秒から3秒周期の枝分かれする電撃。48fps試写・待機GIF・透過連番は `outputs/fatal-mode/destiny-battle-matchup-mock-v7/`。採用とゲーム組み込みは未実施。
 
