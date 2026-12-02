@@ -124,6 +124,8 @@ The stock-effects **Gold Slot Text** sample is in `outputs/after-effects/slot-go
 
 ## Chance reward amounts
 
+The owner approved the current Chance reward numerals and plus sign on 2026-12-03. This approval covers +20, +30 and +50, including the count-up, three flashes and landing on the sound cue. [Game text inventory](game-text-inventory.md)
+
 Battle composes the gold amount from `chance-gold-glyphs.v1.webp` over the active card’s six-second background in `public/videos/points-gain-mp4/`. All rarities share the motion in [chanceGoldMotion.ts](../components/battle/chanceGoldMotion.ts). The amount (+20, +30 or +50) and background are inputs to the same renderer.
 
 Use the approved R1 timing as the baseline for SR, SSR and UR. The blur-assisted count runs from 0.49 to 1.04 seconds. The three echo flashes peak at about 1.21, 1.37 and 1.54 seconds, with the largest push on the third. The last push continues until 1.97 seconds. The amount then eases back to the center and levels out at the 2.16-second impact in `points-gained.mp3`. The settled gold face keeps its moving highlight.

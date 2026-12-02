@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】数字の採用確定とゲーム内文字の棚卸し ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナーがチャンス報酬の現行ゴールド数字と動きを採用。+20／+30／+50、3拍と2.16秒の着地を `docs/game-text-production-guide.md` に記録した。
+- `docs/game-text-inventory.md` に現行演出・通常UI・今後の仕様と試作を計51項目で記載。現行フェイタル突入の連番の題字は `DESTINY WARS`、仕様と対決試作は `DESTINY BATTLE`。無効の `REVERSAL!`、`RESULT +額 GET` と旧カットインも区別した。
+- 確認。表示元と条件、ガチャ・バトル・ボーナスのサンプルコマ、主要画像、資料の参照先100件。未確認。通常バトルのまれな分岐の全実機再生、全キャラ・全映像の全コマ。
+- 次はバトルの大文字から文言と見た目を確認。main同期済み・未統合ブランチなし。今回分をローカルコミット。先行作業を含むpushは保留。
+
 ### 【完了】上位レア11枚のチャンス報酬を確認 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - 承認済みv7のカウントアップ・3拍・2.16秒での着地はバトルで全カードに共通適用済み。SR1〜4、SSR1〜4、UR1〜3の各背景と+20／+30／+50を確認した。
 - `app/chance-points-preview/page.tsx` と同CSSにカード切り替え・音付き再生を追加。共通素材と今後の確認手順は `docs/game-text-production-guide.md` に追記。SR1 +20、SSR1 +30、UR1 +50の音付き試写は `outputs/text-production/chance-points-gold-upper-rarities-v1/chance-points-upper-rarities.v1.mp4`。
@@ -2439,6 +2445,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・チャンス報酬の数字採用と文字一覧（2026-12-03）** オーナーが+20／+30／+50の現行ゴールド数字と着地を承認。 `docs/game-text-inventory.md` に現行・予定・試作の文字と参照元を記録。次の確認はバトルの大文字。フェイタル突入連番の `DESTINY WARS` と試作の `DESTINY BATTLE` の食い違いを照合済み。
 
 **文字制作・上位レアのチャンス報酬（2026-12-03）** 承認済みの共通演出をSR・SSR・UR全11枚の+20／+30／+50で確認。 `/chance-points-preview` にカード選択・音付き再生を追加し、通常バトルのUR1で音同期と+50の一回加算を確認。代表3枚の試写は `outputs/text-production/chance-points-gold-upper-rarities-v1/`。iPhone実機は未確認。
 
