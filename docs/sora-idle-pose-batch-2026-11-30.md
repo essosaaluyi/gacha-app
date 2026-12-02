@@ -63,3 +63,14 @@ SSR3・UR1・UR2のv1も保全。生成8回、最終5枚。SSR1 v6の採用判�
 | SSR4 | `SSR4-white-sword-man-shoulder-carry.gpt.v1.png` | 水平構えは取り下げ。右手で柄を握り、細身の刃を右肩の後ろから背中側へ担ぐ。左手を下ろし、片側の肩当てが刃の一部を隠す。1448×1086。 |
 
 ファイルは`outputs/idle-animation-review/pose-sheets/`に保存。GPT内画像生成で制作し、実使用プロンプト6件は同フォルダの`ally-idle-guard-ideas.gpt.2026-12-01.prompts.json`。全て静止画で目視・寸法確認済み。採用、ゲーム内の見切れ、透過と動画化は未確認。
+
+## 2026-12-02の原カード寄せとバトル向き
+
+| キャラ | 提示ファイル | 確認内容 |
+| --- | --- | --- |
+| UR3 | `UR3-abandoned-doll-cel-battle-six-poses.gpt.v2.png` | 原カードの磁器外装、頭の形、暗い機構と赤い配線を参照。ダブルストライカーの輪郭とまとまったセル影に揃え、6案の足・腰・肩・頭を右奥へ。1536×1024。 |
+| UR1 | `UR1-mami-confident-battle-idle.gpt.v2.png` | 原カードの青黒髪、深い青緑の首布、生成りの衣装を参照。足幅を広げ、右手は腰、左手は低く開く。細かな線・粒状感を整理。1024×1536。 |
+| UR2 | `UR2-double-striker-x-guard.gpt.v2.png` | 原カードの髪とエメラルド系の布色を参照。背面斜めから、両手が別々の柄を握り、刃がX字に一度だけ重なる。1448×1086。 |
+| SSR4 | `SSR4-white-sword-man-waist-downstroke.gpt.v1.png` | 原カードの白金の鎧と細身の剣を参照。右手の柄は腰横、剣先は前方斜め下で床際。左手は柄を持たずに下ろす。1448×1086。 |
+
+現行筐体の味方左手前・敵右奥の配置、保存済みのステージ対峙とR3角度参照を使った。共有プレビューへの接続はタイムアウト・接続不可。目の位置や見切れの実画面確認、透過、動画化、組み込みは未実施。最終4画像を開いて目視・寸法を確認。ファイルと実使用プロンプト7件`ally-idle-original-card-battle-facing.gpt.2026-12-02.prompts.json`は`outputs/idle-animation-review/pose-sheets/`。GPT内画像生成を使用。
