@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【配信完了・JUDGE初稿作成】チャンス報酬数字と文字デザイン ／ Codex（文字制作） ／ 2026-12-04 ／ main
+- オーナー承認の金色の +20／+30／+50 を本番へ配信。既存の15枚のキャラ背景に対応し、カウントアップ、3拍のフラッシュ、効果音の2.16秒に合わせた中央着地を採用。描画・音同期の必要差分を GitHub の `main` に push（`94ba47f`）。Vercel の本番デプロイが READY となり、公開 `/battle` の HTTP 200 と透過 WebP の Git ブロブ一致を確認した。
+- 配信用ツリーで本番ビルドと型検査、3種類の額・着地・動きを減らす設定を確認。先行の共有開発環境で実バトルと上位カードの33通りを確認。公開環境のプレイ通し・iPhone実機は未確認。
+- 文字デザインは確定文言の `JUDGE` から着手。青い判定背景に合わせ、銀色の正面・ベベル・立体の奥行きを試作。`outputs/text-production/judge-title-study-v1/` に背景合成 JPG、透過 PNG、編集可能な Blender 原本を保存した。文字の動き・ゲーム反映はデザイン確認後。
+
 ### 【比較パネル完了・レビュー待ち】DESTINY BATTLE v10：参考B〜Lと対決の11枚 ／ Codex ／ 2026-12-04 ／ main
 - Aは前シーンとして除き、参考のF002を0秒に設定。`outputs/fatal-mode/destiny-battle-matchup-storyboard-v10/index.html` でB〜Lを左右比較。新規の1920×1080パネル11枚、一覧、各区間と代表時刻、映像化時の動きを保存。
 - B〜Fは中央から広がる炎、巨大なVS輪郭、手前に迫るVS、0.70秒の白抜け、約0.93秒で円形バースト越しに両者・上下帯・顔の斜め下のカード。青銀タイトルの打ち込みはF後半の1.15秒を目安。G以降は題字が下帯上に収まり、前後の炎と電撃で待機。上下帯は既存の文言・設定を使ったパネル用描画。
@@ -2557,6 +2562,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・数字の配信とJUDGE初稿（2026-12-04）** チャンス報酬 +20／+30／+50 を `94ba47f` で本番へ配信。公開バトルと数字素材の応答を確認。次工程の `JUDGE` は `outputs/text-production/judge-title-study-v1/` の銀色の立体タイトルを確認してから、使用する場面と動きを詰める。
 
 **DESTINY BATTLE v10比較パネル（2026-12-04）** Aを外しBを0秒として、B〜Lを `outputs/fatal-mode/destiny-battle-matchup-storyboard-v10/index.html` に左右比較。中央の炎→大写しVS→白抜け→円形バースト越しに両者・帯・カード。青銀題字の着地は約1.15秒案。H〜Jは光の反応候補。映像化は比較レビュー後。
 
