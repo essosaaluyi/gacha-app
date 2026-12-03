@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】上位ボーナスと報酬選択の文言3件を記録 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー承認により、`DESTINY SUPER BONUS`、`DESTINY SUPER BONUS MAX`、`PICK A BONUS` を現行表記で確定。 `docs/game-text-inventory.md` の確定表と確認順を更新し、現行の記載と照合した。
+- 次は `EXTRA PICK A BONUS`、上限到達時の `MAX PAYOUT`、`ROUND COMPLETE`。main同期済み・未統合ブランチなし。記録のみローカルコミット。
+
 ### 【完了・聴感レビュー待ち】添付の短いSEを分析・試作 ／ Codex（OD） ／ 2026-12-03 ／ main
 - オーナーが自身の音と確認した添付 `Screen Recording 2026-12-03 231543.mp3` を分析。`outputs/audio-review/screen-recording-se-od-v1/index.html` で、24-bit WAVの原音転送、頭出し・短いフェード・音量を整えた編集用マスター、合成し直した近似の3種を比較可能。近似版は2試作から高域の強さと終盤の持ち上がりを調整。音源は48 kHzステレオ。
 - 確認：原音転送はMP3のデコード結果と24-bit精度でサンプル一致。編集用1.189秒・−3.08 dBTP。全デコード、リンク・試聴ページ構文、原音と近似版の帯域・エネルギー測定を実施。ローカルSE41点と照合した範囲では元マスターを特定できず。MP3以前の信号復元、聴感上の完全一致、ゲーム反映は未実施。
@@ -2526,6 +2530,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・上位ボーナスと報酬選択（2026-12-03）** `DESTINY SUPER BONUS`、`DESTINY SUPER BONUS MAX`、`PICK A BONUS` は現行表記で確定。次は `EXTRA PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE`。
 
 **オーナー添付SEの復元と近似（2026-12-03、OD）:** `outputs/audio-review/screen-recording-se-od-v1/` にデコード結果とサンプル一致する24-bit WAV、編集マスター、独立合成の近似を保存。全デコード・レベル確認済み。ゲーム未反映。
 
