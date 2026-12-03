@@ -50,7 +50,7 @@
 | 味方フェイタルモード突入 | 現行 `DESTINY WARS` ／ 確定 `DESTINY BATTLE` | 味方が競り合いに勝った後、フェイタルのDRAWで題字入りの連番を再生。正式表記は映像差し替え時に反映する。 [登場連番の再生](../components/battle/PlayerFatalModeOpeningInsertTest.tsx) · [現行の表示コマ](../public/videos/fatalmode-insert/0024.png) |
 | 味方フェイタルモード中 | `WIN FOR A BONUS!?` | 上下を走る帯。 [帯の初期設定](../components/battle/fatalfx/fatalFxSettings.ts#L167) |
 | フェイタル中の封印札 | `封`／`勝`／`－` | 画面下の札。現行の試験機能で有効。 [封印札](../components/battle/slotfx/SlotSeals.tsx) · [設定](../components/battle/slotfx/slotFxStore.ts) |
-| フェイタルの最終判定と操作待ち | 判定題字は現行 `DESTINY JUDGE` ／ 確定 `JUDGE`。操作待ちは現行 `DRAW!!!`。 | タイトル着地後に表示位置を変え、操作を促す文字を出す。 [判定画面](../components/battle/slotfx/SlotJudge.tsx) |
+| フェイタルの最終判定と操作待ち | 判定題字は現行 `DESTINY JUDGE` ／ 確定 `JUDGE`。操作待ちの現行表示は `DRAW!!!`。 | 操作指示の文言確認はスキップ。新しい競り合いシーンで、操作指示の要否と出し方を確認する。 [現行の判定画面](../components/battle/slotfx/SlotJudge.tsx) |
 | 敵撃破 | `ENEMY DOWN!` | 虹色の大テロップ。 [敵撃破の発火](../components/battle/slotfx/SlotFxLayer.tsx#L113) |
 | 味方敗北・手札切れ | `PLAYER DEFEATED`／`Game Over`／`No cards remaining` | 敗北題字は画像。手札切れは文字表示。 [敗北画面](../components/battle/BattleHUD.tsx#L63) |
 
@@ -87,7 +87,7 @@
 | --- | --- | --- | --- |
 | 最新試作・採用待ち | 味方と敵の対決画面 | 青銀の `DESTINY BATTLE`、中央 `VS`、両陣営の名前。名前はカードによって差し替える。 | [v8引き継ぎ](../session-handoff.md) · [対決の演出仕様](fatal-mode-cutlist-reference.md) |
 | 素材試作・組み込み待ち | 対決のDRAW 1、敵の名乗り | 敵名ロゴ、二つ名、決めの一言、宿敵の記録。敵1には仮の名前・二つ名素材があり、表示文言はオーナー確認待ち。 | [敵タイトル制作依頼](codex-request-fatal-assets.md) · [敵1仮字素材](../public/images/battle-assets/fatal) |
-| 演出設計 | 対決の攻防・最終決着・成功後 | 判定、勝利のロゴ、報酬・報酬UPなどの短文。既存の `DESTINY JUDGE` や `ENEMY DOWN!` に続く設計案として扱い、追加・置き換えと正式文言は確認が必要。 | [フェイタルの構成案](fatal-mode-cutlist-reference.md) |
+| 演出設計 | 対決の攻防・競り合い・最終決着・成功後 | 判定、勝利のロゴ、報酬・報酬UPなどの短文。最終判定後の操作待ちに当たる箇所は新しい競り合いシーンになる予定。操作指示の要否と出し方はその演出に合わせて確認する。 | [フェイタルの構成案](fatal-mode-cutlist-reference.md) |
 | 現行文言の確定待ち | 前兆カットインのキャラ別セリフ | 実装は84文。敵1のEliasの3文は原文を保持。ほかはキャラシートとの照合と採用確認を行う。 | [セリフ仕様](../PROJECT_BIBLE.md#attack-fakeout-inserts) · [現行文言](../lib/battle-pixi/state/attackFakeoutInsertStore.ts#L60) |
 | 仕様検討 | 召喚前の勝率・報酬の選択 | 選んだカードと相手に応じた勝率・勝利報酬や保証の説明。確率と表示文言は設計待ち。 | [企画の検討記録](../PROJECT_BIBLE.md#current-development-priorities) |
 | 能力案の資料 | キャラ固有能力の発動と状態 | 例は敵カウンター上の `HOLD` と残りターン、回避結果の `DODGE`／`MISS`、補正値や発動済み表示。能力が採用された時に発火と文言を確認する。 | [固有能力の資料](../design-source/battle-presentation/CHARACTER_ABILITY_NOTES_RECOVERED.md#ability-matrix) |
@@ -104,7 +104,7 @@
 
 ## 次に確定する順番の案
 
-1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE` に確定。次は判定画面の操作指示 `DRAW!!!`。その後、`ROUND / VS`、`ATTACK!`、`PLAYER’S ATTACK`、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
+1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE` に確定。判定後の操作指示は競り合いシーンの確認時に扱う。次は通常バトルのラウンド開始表示。その後、`ATTACK!`、`PLAYER’S ATTACK`、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
 2. **報酬とモードの題字。** `BAR CHANCE / AIM!!`、3段階のボーナスロゴ、`LAST`、`PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE` を、確定済みの数字と同じ画面に並べる。
 3. **差し替わる文字。** 敵名・二つ名・宿敵の記録、キャラ別セリフ、手札と実用ラベル。ロゴ用の字と、名前・回数・説明など頻繁に更新する文字の扱いを決める。
 
