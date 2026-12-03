@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】ミリオンゴッドSGG効果音の参考集と対決タイトル金属SE ／ Codex（OD） ／ 2026-12-03 ／ main
+- オーナー依頼のSGG効果音は `outputs/audio-reference/2026-12-03/million-god-sgg/index.html` に整理。スマスロ「神々の軌跡」の公式SEトラック、赤7揃い・赤扉・SGG突入の実戦3例、SGG中を探す動画3本、背景曲の聞き分け資料。元動画の時刻付きリンクは投稿者のチャプターと照合した。個々の打点・聴感・公式トラック内の演出対応は未確認。
+- 別依頼の対決タイトル用「ガチン」は `outputs/fatal-mode/destiny-battle-title-stamp-od-v1/title-stamp-metal.v1.wav`。オリジナルの硬い金属一撃、48 kHz・24-bitステレオ、0.415秒・−3.70 dBTP。打点はファイル先頭（−40 dBFS到達0.063 ms）。WAV全デコードを確認。先頭を試写の約0.521秒に置く。同期は対決チャット担当、聴感と映像合成は未確認。
+- main同期済み・未統合ブランチなし。ゲーム・試写・他者作業は保全。記録のみローカルコミット、先行作業を含むpushは保留。
+
 ### 【完了】最終判定後の操作指示を競り合いシーンの確認に移す ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー指定で `DRAW!!!` の文言確認をスキップ。新しい競り合いシーンで操作指示の要否と出し方を確認する。確定済みの最終判定題字は `JUDGE`。
 - `docs/game-text-inventory.md` に判断を反映し、現行表示と確定表を照合。次は通常バトルのラウンド開始表示。main同期済み・未統合ブランチなし。今回の記録をローカルコミット。
@@ -2463,6 +2468,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**SGG効果音参考集とタイトル「ガチン」（2026-12-03、OD）:** `outputs/audio-reference/2026-12-03/million-god-sgg/index.html` に公式SEと場面別リンク。対決タイトルの金属一撃は `outputs/fatal-mode/destiny-battle-title-stamp-od-v1/title-stamp-metal.v1.wav`（先頭打点、0.415秒、−3.70 dBTP）。試写同期は対決チャット。
 
 **文字制作・最終判定後の操作指示（2026-12-03）** `DRAW!!!` の文言確認はスキップ。新しい競り合いシーンで操作指示の要否と出し方を確認する。次は通常バトルのラウンド開始表示。
 
