@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了・聴感レビュー待ち】対決タイトル「ガチーン」の反射音と残響を追加 ／ Codex（OD） ／ 2026-12-03 ／ main
+- オーナー指定でv1の硬い打点を維持し、短いエコー、広がるリバーブ、伸びる金属音を追加。成果は `outputs/fatal-mode/destiny-battle-title-stamp-od-v2/title-stamp-metal.v2.wav`（1.150秒、48 kHz・24-bitステレオ）。
+- 確認：冒頭12 msがv1とサンプル一致、打点は先頭、−3.70 dBTP、全区間デコード。−40 dBFS以上の最終点はv1約0.176秒からv2約0.520秒へ。聴感と映像同期は未確認。同期する場合はv9の着地0.521秒へWAVの先頭を配置。
+- main同期済み・未統合ブランチなし。前版・試写・ゲーム実装は保全。今回の記録のみローカルコミット、先行作業を含むpushは保留。
+
 ### 【完了】競り合いの文言確認を保留 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー指示。競り合いシーンの採否が未定のため `PLAYER’S ATTACK` は保留。判定後の操作指示も場面構成が決まってから扱う。
 - `docs/game-text-inventory.md` で現行表示と保留を照合。次は敵撃破時の `ENEMY DOWN!`。main同期済み・未統合ブランチなし。今回の記録をローカルコミット。
@@ -2492,6 +2497,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**対決タイトル「ガチーン」v2（2026-12-03、OD）:** `outputs/fatal-mode/destiny-battle-title-stamp-od-v2/title-stamp-metal.v2.wav`。冒頭はv1と同じ、後半に反射・残響と金属の伸びを追加。1.150秒、−3.70 dBTP、先頭打点。聴感と実映像同期は未確認。
 
 **文字制作・競り合いの文言保留（2026-12-03）** `PLAYER’S ATTACK` と判定後の操作指示は、競り合いシーンの採否が決まってから確認する。次は `ENEMY DOWN!`。
 
