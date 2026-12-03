@@ -55,7 +55,7 @@ export default function RoundInsert() {
 
         {/* Provisional slot-style title; the original stays behind the flag. */}
         {SLOT_FX.enabled && SLOT_FX.roundTitle ? (
-          <SlotRoundTitle roundText={state.roundText} enemyName={state.enemyName} />
+          <SlotRoundTitle roundText={state.roundText} />
         ) : (
           <div className="round-insert-title-wrap" data-text={state.roundText}>
             <div className="round-insert-text" data-text={state.roundText}>

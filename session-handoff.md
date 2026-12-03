@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】ラウンド開始からVSと敵名の表記を外す ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指定でラウンド開始の `VS`＋敵名を削除。 `RoundInsert.tsx`、`SlotRoundTitle.tsx`、`SlotFxPreview.tsx`、`SlotFx.module.css` と文字一覧を更新。敵画像の代替テキストは保持。
+- 確認。通常バトルのROUND 1を目視し、敵画像と番号の表示、相手見出しの削除、手札選択までを確認。試写で通常とEXTRAを確認。対象型検査とlintはエラーなし（既存img警告2件）。iPhone実機は未確認。
+- 次の文言確認は `ATTACK!`。main同期済み・未統合ブランチなし。今回の変更をローカルコミット。
+
 ### 【音付き試写完了・レビュー待ち】DESTINY BATTLE v9：タイトル着地「ガチン」 ／ Codex ／ 2026-12-03 ／ main
 - オーナー指定。`OD｜オーディオスペシャリスト` の新規金属SE `outputs/fatal-mode/destiny-battle-title-stamp-od-v1/title-stamp-metal.v1.wav` を、タイトルが着地して火花が散る第25フレーム（48fps、0.520833秒、48kHzで25000サンプル）に一発だけ配置。
 - 成果は `outputs/fatal-mode/destiny-battle-matchup-mock-v9-audio/destiny-battle-title-slam-with-sound.v9.mp4`。3.75秒、フルHD、48fps、48kHzステレオ。元の無音試写も同名上書きせず保持。
@@ -2478,6 +2483,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・ラウンド開始の対戦相手表記（2026-12-03）** オーナー指定で `VS`＋敵名を削除。通常バトルのROUND 1と手札選択、試写のEXTRAを確認。次は `ATTACK!`。
 
 **DESTINY BATTLE v9音付き試写（2026-12-03）:** ODの金属SEを下段タイトルの着地・火花の0.520833秒に同期。`outputs/fatal-mode/destiny-battle-matchup-mock-v9-audio/`。映像ハッシュと打点一致を確認、ゲーム組み込みは未実施。
 

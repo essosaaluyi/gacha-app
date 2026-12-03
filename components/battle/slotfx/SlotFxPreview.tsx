@@ -73,7 +73,7 @@ export default function SlotFxPreview() {
           <div className={frame.stage} style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, background: `#223 url(${BACKDROP}) center / cover` }}>
             {round && (
               <div key={round.key} style={{ position: "absolute", inset: 0, background: "rgba(5,6,10,.82)" }}>
-                <SlotRoundTitle roundText={round.text} enemyName="Enemy 1" />
+                <SlotRoundTitle roundText={round.text} />
               </div>
             )}
             <SlotFxLayer live={false} />

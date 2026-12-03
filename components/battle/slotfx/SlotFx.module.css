@@ -327,34 +327,13 @@
 .roundNumber { font-size: 48cqh; }
 .roundExtra { font-size: 12cqh; }
 
-/* The opponent: a thin white serif under a gold hairline. */
-.roundVersus {
-  margin: 16cqh 0 0 1cqw;
-  padding: 2cqh 8cqw 0 0;
-  font-family: "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", serif;
-  font-size: 7.5cqh;
-  white-space: nowrap;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #fff;
-  border-top: 0.35cqh solid #ffd76a;
-  border-image: linear-gradient(90deg, #fff6cf, #ffd76a 40%, rgba(255, 215, 106, 0)) 1;
-  text-shadow: 0 0 1.6cqh rgba(255, 30, 40, 0.95), 0 0.3cqh 0.8cqh #000;
-  animation: slotVersusIn 420ms 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.roundVersus b { color: #ff3b3b; font-weight: 400; margin-right: 1.8cqw; }
-
 @keyframes slotRoundIn {
   0% { opacity: 0; translate: -30cqw 0; scale: 1.4; }
   100% { opacity: 1; translate: 0 0; scale: 1; }
 }
-@keyframes slotVersusIn {
-  0% { opacity: 0; translate: -12cqw 0; }
-  100% { opacity: 1; translate: 0 0; }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .words, .roundInner, .roundVersus { animation-duration: 1ms; animation-iteration-count: 1; }
+  .words, .roundInner { animation-duration: 1ms; animation-iteration-count: 1; }
   .sway { animation: none; transform: rotateZ(-4deg); }
   .ring, .flash, .glyphShine, .glint, .spark { animation: none; }
 }
