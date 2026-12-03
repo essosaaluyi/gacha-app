@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】狙い指示と通常ボーナスの文言3件を記録 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー承認により、BAR CHANCEの `AIM!!`、通常ボーナスの `DESTINY BONUS`、最終ゲームの `LAST` を現行表記で確定。 `docs/game-text-inventory.md` の確定表と確認順を更新し、現行の記載と照合した。
+- 次は `DESTINY SUPER BONUS`、`DESTINY SUPER BONUS MAX`、収集ゲームの `PICK A BONUS`。main同期済み・未統合ブランチなし。記録のみローカルコミット。
+
 ### 【完了】Game Overの暫定方針を記録 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー指示で手札切れの `Game Over` は当面使用し、画面を見直す段階で再確認。 `docs/game-text-inventory.md` の現行表示と確認順を更新した。
 - 以後は文言確認を3件ずつ。次は `AIM!!`、通常ボーナスの `DESTINY BONUS`、`LAST`。main同期済み・未統合ブランチなし。記録のみローカルコミット。
@@ -2517,6 +2521,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・BAR CHANCEと通常ボーナス（2026-12-03）** `AIM!!`、`DESTINY BONUS`、`LAST` は現行表記で確定。次はスーパー、スーパーMAX、`PICK A BONUS`。
 
 **文字制作・Game Overの暫定方針（2026-12-03）** `Game Over` は当面使用。以後の確認は3件ずつで、次は `AIM!!`、通常ボーナスの `DESTINY BONUS`、`LAST`。
 
