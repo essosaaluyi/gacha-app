@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】フェイタル最終判定の題字を記録 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナーが最終判定の大タイトルを `JUDGE` に確定。 `docs/game-text-inventory.md` の採用表と現行の題字欄を更新し、現行コンポーネントと照合した。
+- 判定画面への適用は文字制作段階。次の文言確認は操作指示の `DRAW!!!`。main同期済み・未統合ブランチなし。今回の記録をローカルコミット。
+
 ### 【モック改訂完了・レビュー待ち】DESTINY BATTLE v9：青銀タイトルの打ち込みと火花 ／ Codex ／ 2026-12-03 ／ main
 - VSは0.25秒で合体。青銀の下段タイトルは0.35秒から手前下方向より入り、0.52秒で打ち込まれる。着地で一瞬つぶれて小さく反発し、両端から少量の金属火花が飛ぶ。0.75秒からは下段が固定され、v8の電撃が続く。
 - 成果は `outputs/fatal-mode/destiny-battle-matchup-mock-v9/` の48fps試写MP4、登場の繰り返しGIF、下段タイトルと火花だけの透過WebP36コマ、タイミング設定。v8の対決素材を使用した映像試写。
@@ -2455,6 +2459,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・フェイタル最終判定の文言確定（2026-12-03）** 大タイトルは `JUDGE`。 `docs/game-text-inventory.md` に記録。次に操作指示の `DRAW!!!` を確認する。
 
 **DESTINY BATTLE v9（2026-12-03）:** VSが0.25秒に合体したあと、下段の青銀タイトルが0.52秒に打ち込まれ、短く跳ね返って両端から火花。`outputs/fatal-mode/destiny-battle-matchup-mock-v9/` に試写と独立したタイトル透過連番。採用とゲーム組み込みは未実施。
 

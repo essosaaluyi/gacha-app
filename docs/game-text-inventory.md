@@ -4,7 +4,12 @@
 
 **確定済みの数字**はチャンス1枚成立後の報酬 `+20`／`+30`／`+50`。金色の数字とプラス、カウントアップ、3拍のフラッシュ、効果音の約2.16秒で中央に着地する版を採用する。バトルではR・SR・SSR・URで共通。以降の制作で数字を併記する場合は、まずこの見た目と読みやすさを基準にする。 [制作ガイド](game-text-production-guide.md#chance-reward-amounts) · [数字の描画とタイミング](../components/battle/chanceGoldMotion.ts)
 
-**確定済みの文言**は、味方フェイタルモードに入る瞬間の大タイトル `DESTINY BATTLE`（2026-12-03）。 [モード突入仕様](../PROJECT_BIBLE.md#player-fatal-mode-opening-insert)
+## 確定した文言
+
+| 場面 | 正式表記 | 決定日 |
+| --- | --- | --- |
+| 味方フェイタルモードに入る瞬間の大タイトル | `DESTINY BATTLE` | 2026-12-03 |
+| フェイタルの最終判定の大タイトル | `JUDGE` | 2026-12-03 |
 
 ## 現行の演出文字
 
@@ -45,7 +50,7 @@
 | 味方フェイタルモード突入 | 現行 `DESTINY WARS` ／ 確定 `DESTINY BATTLE` | 味方が競り合いに勝った後、フェイタルのDRAWで題字入りの連番を再生。正式表記は映像差し替え時に反映する。 [登場連番の再生](../components/battle/PlayerFatalModeOpeningInsertTest.tsx) · [現行の表示コマ](../public/videos/fatalmode-insert/0024.png) |
 | 味方フェイタルモード中 | `WIN FOR A BONUS!?` | 上下を走る帯。 [帯の初期設定](../components/battle/fatalfx/fatalFxSettings.ts#L167) |
 | フェイタル中の封印札 | `封`／`勝`／`－` | 画面下の札。現行の試験機能で有効。 [封印札](../components/battle/slotfx/SlotSeals.tsx) · [設定](../components/battle/slotfx/slotFxStore.ts) |
-| フェイタルの最終判定と操作待ち | `DESTINY JUDGE`／`DRAW!!!` | タイトル着地後に表示位置を変え、操作を促す文字を出す。 [判定画面](../components/battle/slotfx/SlotJudge.tsx) |
+| フェイタルの最終判定と操作待ち | 判定題字は現行 `DESTINY JUDGE` ／ 確定 `JUDGE`。操作待ちは現行 `DRAW!!!`。 | タイトル着地後に表示位置を変え、操作を促す文字を出す。 [判定画面](../components/battle/slotfx/SlotJudge.tsx) |
 | 敵撃破 | `ENEMY DOWN!` | 虹色の大テロップ。 [敵撃破の発火](../components/battle/slotfx/SlotFxLayer.tsx#L113) |
 | 味方敗北・手札切れ | `PLAYER DEFEATED`／`Game Over`／`No cards remaining` | 敗北題字は画像。手札切れは文字表示。 [敗北画面](../components/battle/BattleHUD.tsx#L63) |
 
@@ -99,7 +104,7 @@
 
 ## 次に確定する順番の案
 
-1. **バトルの大文字。** フェイタル突入の文言は `DESTINY BATTLE` に確定。次は最終判定の題字。その後、操作の `DRAW!!!`、`ROUND / VS`、`ATTACK!`、`PLAYER’S ATTACK`、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
+1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE` に確定。次は判定画面の操作指示 `DRAW!!!`。その後、`ROUND / VS`、`ATTACK!`、`PLAYER’S ATTACK`、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
 2. **報酬とモードの題字。** `BAR CHANCE / AIM!!`、3段階のボーナスロゴ、`LAST`、`PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE` を、確定済みの数字と同じ画面に並べる。
 3. **差し替わる文字。** 敵名・二つ名・宿敵の記録、キャラ別セリフ、手札と実用ラベル。ロゴ用の字と、名前・回数・説明など頻繁に更新する文字の扱いを決める。
 
