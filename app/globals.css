@@ -7788,8 +7788,7 @@ body.page-video-active .trust-page {
   display: none;
 }
 
-/* Production player-defeated overlay. The frame and title lockup remain
-   dominant; DOM is used only for the dynamic continue count and action cue. */
+/* The game-over plate uses the shared defeat frame. */
 .battle-defeat-overlay,
 .battle-game-over {
   position: absolute;
@@ -7831,14 +7830,6 @@ body.page-video-active .trust-page {
   justify-items: center;
   gap: clamp(8px, 2vh, 16px);
   z-index: 1;
-}
-
-.battle-defeat-title-art {
-  display: block;
-  width: min(82%, 430px);
-  height: auto;
-  object-fit: contain;
-  animation: battleDefeatImpact .36s cubic-bezier(.17,.76,.28,1.26) both;
 }
 
 .battle-defeat-continue {

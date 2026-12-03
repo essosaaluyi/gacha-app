@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】味方敗北の大見出しを外す ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指定で味方敗北の画像見出し `PLAYER DEFEATED` とその表示枠を外した。 `BattleHUD.tsx`、`app/globals.css`、`docs/game-text-inventory.md` を更新。読み上げ用の状態通知は保持。
+- 確認。PCで旧敗北状態と手札切れを再現し、敗北画像を出さず、手札切れでは `Game Over` と `No cards remaining` を表示し、結果画面に進むことを確認。型検査・lintはエラーなし（既存img警告2件）。iPhone実機は未確認。
+- 次は手札切れの `Game Over`。main同期済み・未統合ブランチなし。今回の変更をローカルコミット。
+
 ### 【完了】敵撃破の大テロップを削除 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー指定で `ENEMY DOWN!` を削除。 `SlotFxLayer.tsx`、`SlotFxPreview.tsx`、`slotFxStore.ts` と `docs/game-text-inventory.md` を更新。
 - 確認。PCで本体の敵撃破処理を呼び、撃破の記録・表示通知が各1回、画面の大テロップは表示されず、ボーナス開始待ちになることを確認。型検査とlintはエラーなし（既存の警告1件）。抽選から撃破までの通しプレイとiPhoneは未確認。
@@ -2502,6 +2507,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・味方敗北の見出し（2026-12-03）** `PLAYER DEFEATED` の画面表示を削除。PCで旧敗北状態、手札切れの `Game Over`、結果画面への遷移を確認。次は `Game Over` の文言確認。
 
 **文字制作・敵撃破の大テロップ（2026-12-03）** オーナー指定で `ENEMY DOWN!` を削除。PCの本体で撃破処理を再現し、表示なしとボーナス開始待ちを確認。次は `PLAYER DEFEATED`。
 

@@ -62,13 +62,7 @@ export default function BattleHUD() {
 
       <div className="battle-defeat-layer">
         {showPlayerDefeated && (
-          <div className="battle-defeat-overlay" role="status" aria-live="assertive">
-            <img className="battle-defeat-frame" src="/images/battle-ui/production/v1/transparent/player-defeated-overlay-frame-v1.png" alt="" />
-            <div className="battle-defeat-content">
-              <img className="battle-defeat-title-art" src="/images/battle-ui/production/v1/transparent/player-defeated-title-v1.png" alt="" />
-              <span className="sr-only">Player Defeated</span>
-            </div>
-          </div>
+          <span className="sr-only" role="status" aria-live="assertive">Player Defeated</span>
         )}
 
         {showGameOver && !showPlayerDefeated && (
