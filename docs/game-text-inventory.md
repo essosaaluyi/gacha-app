@@ -112,10 +112,10 @@
 - `CUT IN` は現在のカード画像を使う割り込みの補助ラベル。役札の説明用カットイン、`BAR ALIGN`、`ATTACK RESULT`、章タイトル `DAYTIME FIELD`／`PLAYER FATAL`／`ENEMY FATAL` は旧案・残存定義。 [カットイン定義](../lib/battle-pixi/presentation/cutInRules.ts) · [描画](../components/battle/BattleInterruptCutIn.tsx#L63)
 - 管理画面と制作・検証用の `*-preview`、`*-workstation`、`*-lab`、`/battle-sim`、エフェクトテストの操作ラベルは管理用として扱う。現行の `/battle` と同じ文字は本表の該当箇所を参照する。
 
-## 次に確定する順番の案
+## 文言Q&Aの結果（2026-12-03）
 
-1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE`、通常ラウンド開始は `ROUND`＋番号に確定。競り合いに関わる `PLAYER’S ATTACK` と判定後の操作指示は、場面構成が決まるまで保留。 `ENEMY DOWN!` と `PLAYER DEFEATED` は画面から削除済み。手札切れの `Game Over` は当面使用する。
-2. **報酬とモードの題字。** `AIM!!`、3段階のボーナス突入タイトル、`LAST`、`PICK A BONUS` は現行表記で確定。次は `EXTRA PICK A BONUS`、上限到達時の `MAX PAYOUT`、終了時の `ROUND COMPLETE` を確認する。
-3. **差し替わる文字。** 敵名・二つ名・宿敵の記録、キャラ別セリフ、手札と実用ラベル。ロゴ用の字と、名前・回数・説明など頻繁に更新する文字の扱いを決める。
+- 採用と削除の判断は冒頭の確定表に記録。新しい表記の `DESTINY BATTLE` と `JUDGE` は、それぞれの画面を制作する段階で反映する。
+- `Game Over`、`EXTRA PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE` を含む残りの現行文言は当面そのまま使い、個別のQ&Aはここで一区切りとする。
+- 競り合いに関わる `PLAYER’S ATTACK` と判定後の操作指示は、場面構成が決まった時点で扱う。
 
 この一覧はソースの発火条件・表示先と、主なロゴ画像およびガチャ・バトル突入・ボーナス映像のサンプルコマを照合して作成した。稀な分岐の全実機再生と、全キャラクターカード・全演出映像の全コマ確認は未実施。

@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】ゲーム内文言のQ&Aを一区切り ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指定で残りの文言は当面現行表記を使い、個別のQ&Aを一旦終了。 `docs/game-text-inventory.md` に確定済みの文言と削除、暫定維持の方針を記録。
+- `DESTINY BATTLE` と `JUDGE` の画面への反映は制作段階。競り合いの文言は場面構成の決定後に扱う。資料の記載を照合。main同期済み・未統合ブランチなし。記録のみローカルコミット。
+
 ### 【完了・採用判断待ち】バトル待機背景3カットのキャラ合成 ／ Codex ／ 2026-12-03 ／ main
 - 依頼書に沿って R1・敵1の既存透過フレームを合成。成果は `outputs/battle-bg-3d/cuts-v1-with-chars/` の原寸16枚、A/B一覧 `comparison-sheet.png`、①③のB両端一覧 `motion-endpoints-B.png`、正面照合、`placement.json`、README、再生成スクリプト。
 - 正面の前例は籠が収まる画角と生成版の敵1。A は指定CSSと contain・上揃えを再現し、R1の籠下が切れることを数値と画像で照合。正面Bで前例に近い大きさと接地点に合わせた。入力の実測は887×443。
@@ -2542,6 +2546,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・文言Q&Aの一区切り（2026-12-03）** 残りの現行文言は当面使用。確定と削除の判断は `docs/game-text-inventory.md` に記録。競り合いの文言は場面構成の決定後に扱う。
 
 **バトル待機背景3カットの合成確認（2026-12-03）** `outputs/battle-bg-3d/cuts-v1-with-chars/` に R1・敵1 のA/B原寸16枚、代表コマ一覧、Bの両端、CSS％配置表。①俯瞰Bが第一候補。②の床と③の手前草・中間補間に要確認。採用決定後に Claude が配置と背景切り替えを担当。
 
