@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 味方フェイタルモードに入る瞬間の大タイトル | `DESTINY BATTLE` | 2026-12-03 |
 | フェイタルの最終判定の大タイトル | `JUDGE` | 2026-12-03 |
+| 通常ラウンド開始の大タイトル | `ROUND`＋番号（例 `ROUND 1`、`ROUND 2`） | 2026-12-03 |
 
 ## 現行の演出文字
 
@@ -30,7 +31,7 @@
 | --- | --- | --- |
 | バトル入場、音声を有効にする操作 | `BATTLE START`／`CLICK / TAP TO ENABLE SOUND` | 開始ボタン。 [開始画面](../components/battle/BattleScreen.tsx#L1308) |
 | バトルのオープニング映像 | `DESTINY WARS` | 金色ロゴが映像に入っている。 [オープニングMP4](../public/videos/openings/battle-opening.v2.mp4) |
-| 各ラウンドの登場 | `ROUND`＋ラウンド番号、延長時の `EXTRA`、`VS`＋敵名 | 現行は金・紫の文字、敵名は差し替え。元の題字表示も切り替え用に残る。 [ラウンドタイトル](../components/battle/slotfx/SlotRoundTitle.tsx) · [ラウンド挿入](../components/battle/RoundInsert.tsx) |
+| 各ラウンドの登場 | 通常は現行の `ROUND`＋番号で確定。延長時は `EXTRA`、対戦相手は `VS`＋敵名。 | 現行は金・紫の文字、敵名は差し替え。元の題字表示も切り替え用に残る。 [ラウンドタイトル](../components/battle/slotfx/SlotRoundTitle.tsx) · [ラウンド挿入](../components/battle/RoundInsert.tsx) |
 | 手札選択・召喚とカード詳細 | `YOUR HAND`、手札枚数と味方名、`PLAYER CARD`、ドラッグ先と召喚確認、`W RATE`・能力・期待報酬 | 画面上の操作・情報表示。 [召喚](../components/battle/BattleSummonPanel.tsx) · [召喚ドック](../components/battle/cabinet/CabinetPlayerDock.tsx) · [カード詳細](../components/battle/CardOverviewDialog.tsx) |
 | 3枚の役札 | `ATTACK`／`DEFENSE`／`REPLY`／`COIN`／`BAR`／`CHANCE`／`EMPTY` | カード面に入っている。BARには中央の題字もある。 [役札の画像参照](../lib/battle-pixi/presentation/battleSymbolImages.ts) |
 | リーチ | `REACH` | 2枚がそろいテンパイした場合の帯。COIN・BAR・DEFENSE・REPLYで配色が変わる。 [リーチ表示](../components/battle/ReelComboOverlay.tsx) |
@@ -104,7 +105,7 @@
 
 ## 次に確定する順番の案
 
-1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE` に確定。判定後の操作指示は競り合いシーンの確認時に扱う。次は通常バトルのラウンド開始表示。その後、`ATTACK!`、`PLAYER’S ATTACK`、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
+1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE`、通常ラウンド開始は `ROUND`＋番号に確定。判定後の操作指示は競り合いシーンの確認時に扱う。次はラウンド開始に出る対戦相手の表記。その後、`ATTACK!`、`PLAYER’S ATTACK`、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
 2. **報酬とモードの題字。** `BAR CHANCE / AIM!!`、3段階のボーナスロゴ、`LAST`、`PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE` を、確定済みの数字と同じ画面に並べる。
 3. **差し替わる文字。** 敵名・二つ名・宿敵の記録、キャラ別セリフ、手札と実用ラベル。ロゴ用の字と、名前・回数・説明など頻繁に更新する文字の扱いを決める。
 
