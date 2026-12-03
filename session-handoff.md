@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】Game Overの暫定方針を記録 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指示で手札切れの `Game Over` は当面使用し、画面を見直す段階で再確認。 `docs/game-text-inventory.md` の現行表示と確認順を更新した。
+- 以後は文言確認を3件ずつ。次は `AIM!!`、通常ボーナスの `DESTINY BONUS`、`LAST`。main同期済み・未統合ブランチなし。記録のみローカルコミット。
+
 ### 【分析・反映案完了】DESTINY BATTLE：添付参考映像の全コマ分析 ／ Codex ／ 2026-12-03 ／ main
 - 添付 `20261203-1403-07.1341029.mp4` は5.589秒・169コマ。元の表示時刻で原寸PNGを全コマ抽出し、12区間の代表画像、秒ごとの一覧、39の観察区間と各コマの明度・差分を記録。成果は `outputs/fatal-mode/destiny-battle-title-reference-20261203/index.html` と同フォルダーの `frame-analysis.csv`、`sheets/`。
 - 観察：F002（0.051秒）の炎、F016（0.518秒）の縦題字、F023（0.751秒）の白桃の放射、F030（0.984秒）で左右の顔が揃う。以降は構図を固定し、周囲の光やリール側の反応を動かす。実際の制作手順、収録で見えるリール明滅の原因、録画前後は未確認。比較は映像と視覚効果。
@@ -2513,6 +2517,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・Game Overの暫定方針（2026-12-03）** `Game Over` は当面使用。以後の確認は3件ずつで、次は `AIM!!`、通常ボーナスの `DESTINY BONUS`、`LAST`。
 
 **DESTINY BATTLE参考の全コマ分析（2026-12-03）** `outputs/fatal-mode/destiny-battle-title-reference-20261203/index.html` に5.589秒・169コマ・12区間と現行v9の比較。先に光、続いて顔の順に注目。現行への案はVSで顔の明るさを戻し、0.521秒の題字着地に短い接地光。制作は未実施。
 

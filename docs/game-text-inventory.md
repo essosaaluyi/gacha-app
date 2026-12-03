@@ -56,7 +56,7 @@
 | フェイタル中の封印札 | `封`／`勝`／`－` | 画面下の札。現行の試験機能で有効。 [封印札](../components/battle/slotfx/SlotSeals.tsx) · [設定](../components/battle/slotfx/slotFxStore.ts) |
 | フェイタルの最終判定と操作待ち | 判定題字は現行 `DESTINY JUDGE` ／ 確定 `JUDGE`。操作待ちの現行表示は `DRAW!!!`。 | 操作指示の文言確認は保留。判定後の演出が決まった時点で、操作指示の要否と出し方を確認する。 [現行の判定画面](../components/battle/slotfx/SlotJudge.tsx) |
 | 敵撃破 | 筐体のログに `Enemy Defeated!` | 撃破をログに記録し、次のDRAWで始まるボーナスを準備する。 [撃破処理](../lib/battle-pixi/stage/handleBattleEnemyDefeated.ts) |
-| 手札切れ | `Game Over`／`No cards remaining` | 結果ページへ移る前に表示。 [手札切れの画面](../components/battle/BattleHUD.tsx#L68) |
+| 手札切れ | `Game Over`／`No cards remaining` | 結果ページへ移る前に表示。見出しの `Game Over` は当面使用し、画面を見直す段階で再確認する（2026-12-03）。 [手札切れの画面](../components/battle/BattleHUD.tsx#L68) |
 
 ### BAR CHANCE・ボーナス・精算
 
@@ -108,8 +108,8 @@
 
 ## 次に確定する順番の案
 
-1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE`、通常ラウンド開始は `ROUND`＋番号に確定。競り合いに関わる `PLAYER’S ATTACK` と判定後の操作指示は、場面構成が決まるまで保留。 `ENEMY DOWN!` と `PLAYER DEFEATED` は画面から削除済み。次は手札切れの見出し `Game Over`。
-2. **報酬とモードの題字。** `BAR CHANCE / AIM!!`、3段階のボーナスロゴ、`LAST`、`PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE` を、確定済みの数字と同じ画面に並べる。
+1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE`、通常ラウンド開始は `ROUND`＋番号に確定。競り合いに関わる `PLAYER’S ATTACK` と判定後の操作指示は、場面構成が決まるまで保留。 `ENEMY DOWN!` と `PLAYER DEFEATED` は画面から削除済み。手札切れの `Game Over` は当面使用する。
+2. **報酬とモードの題字。** 文言確認は以後3件ずつ。先に狙い指示の `AIM!!`、通常ボーナスの `DESTINY BONUS`、最終ゲームの `LAST` を確認する。
 3. **差し替わる文字。** 敵名・二つ名・宿敵の記録、キャラ別セリフ、手札と実用ラベル。ロゴ用の字と、名前・回数・説明など頻繁に更新する文字の扱いを決める。
 
 この一覧はソースの発火条件・表示先と、主なロゴ画像およびガチャ・バトル突入・ボーナス映像のサンプルコマを照合して作成した。稀な分岐の全実機再生と、全キャラクターカード・全演出映像の全コマ確認は未実施。
