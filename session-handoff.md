@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】フェイタル突入の正式表記を記録 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナーが味方フェイタル突入の大タイトルを `DESTINY BATTLE` と確定。 `docs/game-text-inventory.md` に正式表記と現行映像の題字を記録し、プロジェクト仕様と照合した。
+- 映像の差し替えは次の制作段階。次の文言確認はフェイタル最終判定の題字。main同期済み・未統合ブランチなし。今回の記録をローカルコミット。
+
 ### 【完了】数字の採用確定とゲーム内文字の棚卸し ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナーがチャンス報酬の現行ゴールド数字と動きを採用。+20／+30／+50、3拍と2.16秒の着地を `docs/game-text-production-guide.md` に記録した。
 - `docs/game-text-inventory.md` に現行演出・通常UI・今後の仕様と試作を計51項目で記載。現行フェイタル突入の連番の題字は `DESTINY WARS`、仕様と対決試作は `DESTINY BATTLE`。無効の `REVERSAL!`、`RESULT +額 GET` と旧カットインも区別した。
@@ -2445,6 +2449,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・フェイタル突入の文言確定（2026-12-03）** 味方フェイタル突入の大タイトルは `DESTINY BATTLE`。 `docs/game-text-inventory.md` に記録。現行の題字入り連番への反映は映像差し替え時。次に最終判定の題字を確認する。
 
 **文字制作・チャンス報酬の数字採用と文字一覧（2026-12-03）** オーナーが+20／+30／+50の現行ゴールド数字と着地を承認。 `docs/game-text-inventory.md` に現行・予定・試作の文字と参照元を記録。次の確認はバトルの大文字。フェイタル突入連番の `DESTINY WARS` と試作の `DESTINY BATTLE` の食い違いを照合済み。
 

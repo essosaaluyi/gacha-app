@@ -4,6 +4,8 @@
 
 **確定済みの数字**はチャンス1枚成立後の報酬 `+20`／`+30`／`+50`。金色の数字とプラス、カウントアップ、3拍のフラッシュ、効果音の約2.16秒で中央に着地する版を採用する。バトルではR・SR・SSR・URで共通。以降の制作で数字を併記する場合は、まずこの見た目と読みやすさを基準にする。 [制作ガイド](game-text-production-guide.md#chance-reward-amounts) · [数字の描画とタイミング](../components/battle/chanceGoldMotion.ts)
 
+**確定済みの文言**は、味方フェイタルモードに入る瞬間の大タイトル `DESTINY BATTLE`（2026-12-03）。 [モード突入仕様](../PROJECT_BIBLE.md#player-fatal-mode-opening-insert)
+
 ## 現行の演出文字
 
 ### タイトル・ガチャ
@@ -40,7 +42,7 @@
 | --- | --- | --- |
 | 敵の危険域と攻撃予告 | 敵頭上の `DANGER`・`FATAL`＋残りG、警告テープの `DANGER`、`ENEMY'S ATTACK`＋敵名 | 常時メーターと警告カットインで別表示。 [敵カウンター](../components/battle/EnemyAttackCounter.tsx#L65) · [警告カットイン](../components/battle/EnemyFatalTease.tsx) |
 | フェイタル攻撃の仮カット | `PLAYER`／`ENEMY`、`ATTACK`＋攻撃側の名前 | 攻撃フェーズの仮表示。 [攻撃カット](../components/battle/FatalAttackPlaceholder.tsx) |
-| 味方フェイタルモード突入 | `DESTINY WARS` | 現行のPNG連番に入った銀色題字。味方が勝った後に予約し、フェイタルのDRAWで再生。仕様と対決試作の題字は `DESTINY BATTLE`。 [登場連番の再生](../components/battle/PlayerFatalModeOpeningInsertTest.tsx) · [表示コマ](../public/videos/fatalmode-insert/0024.png) · [R4試作仕様](../PROJECT_BIBLE.md#player-fatal-mode-opening-insert) |
+| 味方フェイタルモード突入 | 現行 `DESTINY WARS` ／ 確定 `DESTINY BATTLE` | 味方が競り合いに勝った後、フェイタルのDRAWで題字入りの連番を再生。正式表記は映像差し替え時に反映する。 [登場連番の再生](../components/battle/PlayerFatalModeOpeningInsertTest.tsx) · [現行の表示コマ](../public/videos/fatalmode-insert/0024.png) |
 | 味方フェイタルモード中 | `WIN FOR A BONUS!?` | 上下を走る帯。 [帯の初期設定](../components/battle/fatalfx/fatalFxSettings.ts#L167) |
 | フェイタル中の封印札 | `封`／`勝`／`－` | 画面下の札。現行の試験機能で有効。 [封印札](../components/battle/slotfx/SlotSeals.tsx) · [設定](../components/battle/slotfx/slotFxStore.ts) |
 | フェイタルの最終判定と操作待ち | `DESTINY JUDGE`／`DRAW!!!` | タイトル着地後に表示位置を変え、操作を促す文字を出す。 [判定画面](../components/battle/slotfx/SlotJudge.tsx) |
@@ -97,7 +99,7 @@
 
 ## 次に確定する順番の案
 
-1. **バトルの大文字。** `ROUND / VS`、`ATTACK!`、`PLAYER’S ATTACK`、フェイタル突入と対決の題字、`DESTINY JUDGE / DRAW!!!`、`ENEMY DOWN!`、`PLAYER DEFEATED` を先に並べ、文言と見た目を決める。
+1. **バトルの大文字。** フェイタル突入の文言は `DESTINY BATTLE` に確定。次は最終判定の題字。その後、操作の `DRAW!!!`、`ROUND / VS`、`ATTACK!`、`PLAYER’S ATTACK`、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
 2. **報酬とモードの題字。** `BAR CHANCE / AIM!!`、3段階のボーナスロゴ、`LAST`、`PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE` を、確定済みの数字と同じ画面に並べる。
 3. **差し替わる文字。** 敵名・二つ名・宿敵の記録、キャラ別セリフ、手札と実用ラベル。ロゴ用の字と、名前・回数・説明など頻繁に更新する文字の扱いを決める。
 
