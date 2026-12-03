@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】敵撃破の大テロップを削除 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指定で `ENEMY DOWN!` を削除。 `SlotFxLayer.tsx`、`SlotFxPreview.tsx`、`slotFxStore.ts` と `docs/game-text-inventory.md` を更新。
+- 確認。PCで本体の敵撃破処理を呼び、撃破の記録・表示通知が各1回、画面の大テロップは表示されず、ボーナス開始待ちになることを確認。型検査とlintはエラーなし（既存の警告1件）。抽選から撃破までの通しプレイとiPhoneは未確認。
+- 次は味方敗北の `PLAYER DEFEATED`。main同期済み・未統合ブランチなし。今回の変更をローカルコミット。
+
 ### 【完了・聴感レビュー待ち】対決タイトル「ガチーン」の反射音と残響を追加 ／ Codex（OD） ／ 2026-12-03 ／ main
 - オーナー指定でv1の硬い打点を維持し、短いエコー、広がるリバーブ、伸びる金属音を追加。成果は `outputs/fatal-mode/destiny-battle-title-stamp-od-v2/title-stamp-metal.v2.wav`（1.150秒、48 kHz・24-bitステレオ）。
 - 確認：冒頭12 msがv1とサンプル一致、打点は先頭、−3.70 dBTP、全区間デコード。−40 dBFS以上の最終点はv1約0.176秒からv2約0.520秒へ。聴感と映像同期は未確認。同期する場合はv9の着地0.521秒へWAVの先頭を配置。
@@ -2497,6 +2502,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・敵撃破の大テロップ（2026-12-03）** オーナー指定で `ENEMY DOWN!` を削除。PCの本体で撃破処理を再現し、表示なしとボーナス開始待ちを確認。次は `PLAYER DEFEATED`。
 
 **対決タイトル「ガチーン」v2（2026-12-03、OD）:** `outputs/fatal-mode/destiny-battle-title-stamp-od-v2/title-stamp-metal.v2.wav`。冒頭はv1と同じ、後半に反射・残響と金属の伸びを追加。1.150秒、−3.70 dBTP、先頭打点。聴感と実映像同期は未確認。
 

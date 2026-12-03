@@ -4,10 +4,6 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { getEvents, subscribeGameEvents } from "@/lib/events/gameEventStore";
 import { getBarChanceState } from "@/lib/battle-pixi/state/barChanceStore";
-import {
-  getEnemyDefeatPresentationKey,
-  subscribeEnemyDefeatPresentation,
-} from "@/lib/battle-pixi/state/enemyDefeatPresentationStore";
 import SlotBackdrop, { TONE_BACKDROP, warmSlotBackdrops } from "./SlotBackdrop";
 import CabinetSpotlightArms from "./CabinetSpotlightArms";
 import SlotCabinetLights from "./SlotCabinetLights";
@@ -106,19 +102,10 @@ function useBattleSignals(live: boolean) {
       if (paid > 0) showSlotAward(paid);
     });
 
-    let defeatKey = getEnemyDefeatPresentationKey();
-    const unsubscribeDefeat = subscribeEnemyDefeatPresentation(() => {
-      const next = getEnemyDefeatPresentationKey();
-      if (next === defeatKey) return;
-      defeatKey = next;
-      if (SLOT_FX.telops) showSlotTelop({ main: "ENEMY DOWN!", tone: "rainbow", durationMs: 1700 });
-    });
-
     return () => {
       window.removeEventListener("battle:vfx-card-landed", onLanded);
       window.clearTimeout(idle);
       unsubscribeEvents();
-      unsubscribeDefeat();
     };
   }, [live]);
 }
@@ -166,7 +153,7 @@ export default function SlotFxLayer({ live = true }: { live?: boolean }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Dev console: __slotFx.award(120), __slotFx.telop("ENEMY DOWN!", "rainbow"), __slotFx.stop("Attack", true),
+  // Dev console: __slotFx.award(120), __slotFx.telop("BONUS", "gold"), __slotFx.stop("Attack", true),
   // __slotFx.judge.start() / .pull() / .result(true) / .clear()
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;

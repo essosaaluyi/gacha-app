@@ -14,8 +14,6 @@ export const SLOT_FX = {
   roundTitle: true,
   /** The landings that tell: a blip of the cabinet's frame, and for the biggest a flash over the screen. See landingTier. */
   stopFlash: true,
-  /** Scene telops such as ENEMY DOWN!. */
-  telops: true,
   /** The Fatal Mode judge: DESTINY JUDGE, the dispenser and DRAW!!!, crack or freeze. */
   judge: true,
   /** TEST: the sealed cards of Fatal Mode, one laid per game, turned at the judge (slotSealStore). */

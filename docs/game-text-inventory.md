@@ -13,6 +13,7 @@
 | 通常ラウンド開始の大タイトル | `ROUND`＋番号（例 `ROUND 1`、`ROUND 2`） | 2026-12-03 |
 | ラウンド開始の対戦相手表記 | `VS`＋敵名を省く | 2026-12-03 |
 | Attack札が対象位置に止まったときのテロップ | `ATTACK!` を省く | 2026-12-03 |
+| 敵を倒したときの大テロップ | `ENEMY DOWN!` を省く | 2026-12-03 |
 
 ## 現行の演出文字
 
@@ -53,7 +54,7 @@
 | 味方フェイタルモード中 | `WIN FOR A BONUS!?` | 上下を走る帯。 [帯の初期設定](../components/battle/fatalfx/fatalFxSettings.ts#L167) |
 | フェイタル中の封印札 | `封`／`勝`／`－` | 画面下の札。現行の試験機能で有効。 [封印札](../components/battle/slotfx/SlotSeals.tsx) · [設定](../components/battle/slotfx/slotFxStore.ts) |
 | フェイタルの最終判定と操作待ち | 判定題字は現行 `DESTINY JUDGE` ／ 確定 `JUDGE`。操作待ちの現行表示は `DRAW!!!`。 | 操作指示の文言確認は保留。判定後の演出が決まった時点で、操作指示の要否と出し方を確認する。 [現行の判定画面](../components/battle/slotfx/SlotJudge.tsx) |
-| 敵撃破 | `ENEMY DOWN!` | 虹色の大テロップ。 [敵撃破の発火](../components/battle/slotfx/SlotFxLayer.tsx#L113) |
+| 敵撃破 | 筐体のログに `Enemy Defeated!` | 撃破をログに記録し、次のDRAWで始まるボーナスを準備する。 [撃破処理](../lib/battle-pixi/stage/handleBattleEnemyDefeated.ts) |
 | 味方敗北・手札切れ | `PLAYER DEFEATED`／`Game Over`／`No cards remaining` | 敗北題字は画像。手札切れは文字表示。 [敗北画面](../components/battle/BattleHUD.tsx#L63) |
 
 ### BAR CHANCE・ボーナス・精算
@@ -106,7 +107,7 @@
 
 ## 次に確定する順番の案
 
-1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE`、通常ラウンド開始は `ROUND`＋番号に確定。競り合いに関わる `PLAYER’S ATTACK` と判定後の操作指示は、場面構成が決まるまで保留。次は敵撃破時の `ENEMY DOWN!`。その後、`PLAYER DEFEATED` などを確認する。
+1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE`、通常ラウンド開始は `ROUND`＋番号に確定。競り合いに関わる `PLAYER’S ATTACK` と判定後の操作指示は、場面構成が決まるまで保留。敵撃破の大テロップ `ENEMY DOWN!` は削除済み。次は味方敗北時の `PLAYER DEFEATED`。
 2. **報酬とモードの題字。** `BAR CHANCE / AIM!!`、3段階のボーナスロゴ、`LAST`、`PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE` を、確定済みの数字と同じ画面に並べる。
 3. **差し替わる文字。** 敵名・二つ名・宿敵の記録、キャラ別セリフ、手札と実用ラベル。ロゴ用の字と、名前・回数・説明など頻繁に更新する文字の扱いを決める。
 
