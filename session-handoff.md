@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】ATTACK札の着地テロップを削除 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指定で的中時の `ATTACK!` を外した。 `SlotFxLayer.tsx`、`SlotFxPreview.tsx`、`slotFxStore.ts`、`docs/game-text-inventory.md` を更新。
+- 確認。PCの通常バトル画面に着地通知を再現し、赤い発光が出てテロップが出ないことを確認。試写で `ENEMY DOWN!` が再生できること、型検査・lintにエラーがないことを確認（既存警告1件）。着地効果音の呼び出しはコードで照合し、実音とiPhoneは未確認。
+- 次は通常バトルの競り合い決着に出る `PLAYER’S ATTACK`。main同期済み・未統合ブランチなし。今回の変更をローカルコミット。
+
 ### 【完了】ラウンド開始からVSと敵名の表記を外す ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー指定でラウンド開始の `VS`＋敵名を削除。 `RoundInsert.tsx`、`SlotRoundTitle.tsx`、`SlotFxPreview.tsx`、`SlotFx.module.css` と文字一覧を更新。敵画像の代替テキストは保持。
 - 確認。通常バトルのROUND 1を目視し、敵画像と番号の表示、相手見出しの削除、手札選択までを確認。試写で通常とEXTRAを確認。対象型検査とlintはエラーなし（既存img警告2件）。iPhone実機は未確認。
@@ -2483,6 +2488,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・ATTACK札の着地テロップ（2026-12-03）** オーナー指定で `ATTACK!` を削除し、着地の赤い発光と文字が出ないことをPCで確認。次は通常バトルの競り合い決着の `PLAYER’S ATTACK`。
 
 **文字制作・ラウンド開始の対戦相手表記（2026-12-03）** オーナー指定で `VS`＋敵名を削除。通常バトルのROUND 1と手札選択、試写のEXTRAを確認。次は `ATTACK!`。
 

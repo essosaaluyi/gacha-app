@@ -84,8 +84,6 @@ function useBattleSignals(live: boolean) {
       if (tier === "telling" || tier === "climax") {
         showSlotStop({ order, tone: STOP_TONES[symbol] ?? "plain", strong: tier === "climax" });
       }
-      // A Chance says so with its frame and the wave; only a hit gets words.
-      if (SLOT_FX.telops && symbol === "Attack" && onTarget) showSlotTelop({ main: "ATTACK!", tone: "fire", size: "small", durationMs: 1200 });
       // A hand left unfinished must not make the next hand start at stop 2.
       window.clearTimeout(idle);
       idle = window.setTimeout(() => { order = 0; }, 8000);
@@ -168,7 +166,7 @@ export default function SlotFxLayer({ live = true }: { live?: boolean }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Dev console: __slotFx.award(120), __slotFx.telop("ATTACK!", "fire"), __slotFx.stop("Attack", true),
+  // Dev console: __slotFx.award(120), __slotFx.telop("ENEMY DOWN!", "rainbow"), __slotFx.stop("Attack", true),
   // __slotFx.judge.start() / .pull() / .result(true) / .clear()
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;

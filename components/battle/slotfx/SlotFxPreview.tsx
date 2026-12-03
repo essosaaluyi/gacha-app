@@ -19,7 +19,6 @@ const BACKDROP = "/images/battle-assets/stage-day-field-cabinet.v2.webp";
 
 const AWARDS = [3, 15, 45, 120, 500];
 const TELOPS: { main: string; tone: SlotTone; size: "big" | "small" }[] = [
-  { main: "ATTACK!", tone: "fire", size: "small" },
   { main: "CHANCE!", tone: "rainbow", size: "small" },
   { main: "ENEMY DOWN!", tone: "rainbow", size: "big" },
   { main: "FATAL!", tone: "violet", size: "big" },

@@ -12,6 +12,7 @@
 | フェイタルの最終判定の大タイトル | `JUDGE` | 2026-12-03 |
 | 通常ラウンド開始の大タイトル | `ROUND`＋番号（例 `ROUND 1`、`ROUND 2`） | 2026-12-03 |
 | ラウンド開始の対戦相手表記 | `VS`＋敵名を省く | 2026-12-03 |
+| Attack札が対象位置に止まったときのテロップ | `ATTACK!` を省く | 2026-12-03 |
 
 ## 現行の演出文字
 
@@ -36,11 +37,10 @@
 | 手札選択・召喚とカード詳細 | `YOUR HAND`、手札枚数と味方名、`PLAYER CARD`、ドラッグ先と召喚確認、`W RATE`・能力・期待報酬 | 画面上の操作・情報表示。 [召喚](../components/battle/BattleSummonPanel.tsx) · [召喚ドック](../components/battle/cabinet/CabinetPlayerDock.tsx) · [カード詳細](../components/battle/CardOverviewDialog.tsx) |
 | 3枚の役札 | `ATTACK`／`DEFENSE`／`REPLY`／`COIN`／`BAR`／`CHANCE`／`EMPTY` | カード面に入っている。BARには中央の題字もある。 [役札の画像参照](../lib/battle-pixi/presentation/battleSymbolImages.ts) |
 | リーチ | `REACH` | 2枚がそろいテンパイした場合の帯。COIN・BAR・DEFENSE・REPLYで配色が変わる。 [リーチ表示](../components/battle/ReelComboOverlay.tsx) |
-| Attack札が対象位置に止まる | `ATTACK!` | 炎色の小テロップ。 [発火条件](../components/battle/slotfx/SlotFxLayer.tsx#L88) |
 | チャンス予告 | `CHANCE` | 札の上に出るロゴ画像。 [チャンスロゴ](../public/images/chanceicon.webp) · [表示](../components/battle/ChanceIconOverlay.tsx) |
 | チャンス1枚のポイント当選、次のDRAWで公開 | `+20`／`+30`／`+50` | 採用確定。前回の試写と同じ共通描画。 [報酬表示](../components/battle/ChancePointsRevealView.tsx) |
 | 攻撃の前兆カットイン | 話者名・IDと英文セリフ | 味方・敵の枠に表示。コード上は味方15体・敵13体に3文ずつ。セリフ原文は一元管理されている。 [台詞の定義](../lib/battle-pixi/state/attackFakeoutInsertStore.ts#L60) · [表示](../components/battle/AttackFakeoutInsert.tsx) |
-| 競り合いで味方側が勝つ | `PLAYER’S ATTACK` | 銀色の大文字。上記の `ATTACK!` とは発火が別。 [競り合いの勝者表示](../components/battle/AttackLandRevealOverlay.tsx#L265) · [題字](../components/battle/AttackLandCallout.tsx) |
+| 通常バトルの競り合いで味方側が勝つ | `PLAYER’S ATTACK` | 競り合いの決着で出る銀色の大文字。 [競り合いの勝者表示](../components/battle/AttackLandRevealOverlay.tsx#L265) · [題字](../components/battle/AttackLandCallout.tsx) |
 | ポイント計上 | `+額 P`、ボーナス中の `BONUS`・累計・加算値 | 上部の合計へ向かう加算表示。 [ポイント表示](../components/battle/BattlePoints.tsx) · [加算演出](../components/battle/PointGainFx.tsx) |
 
 ### フェイタル・判定・敗北
@@ -106,7 +106,7 @@
 
 ## 次に確定する順番の案
 
-1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE`、通常ラウンド開始は `ROUND`＋番号に確定。判定後の操作指示は競り合いシーンの確認時に扱う。次は `ATTACK!`。その後、`PLAYER’S ATTACK`、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
+1. **バトルの大文字。** フェイタル突入は `DESTINY BATTLE`、最終判定は `JUDGE`、通常ラウンド開始は `ROUND`＋番号に確定。判定後の操作指示は競り合いシーンの確認時に扱う。次は通常バトルの競り合いが決着したときの `PLAYER’S ATTACK`。その後、`ENEMY DOWN!`、`PLAYER DEFEATED` などを確認する。
 2. **報酬とモードの題字。** `BAR CHANCE / AIM!!`、3段階のボーナスロゴ、`LAST`、`PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE` を、確定済みの数字と同じ画面に並べる。
 3. **差し替わる文字。** 敵名・二つ名・宿敵の記録、キャラ別セリフ、手札と実用ラベル。ロゴ用の字と、名前・回数・説明など頻繁に更新する文字の扱いを決める。
 
