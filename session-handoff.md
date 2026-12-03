@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【音付き試写完了・レビュー待ち】DESTINY BATTLE v9：タイトル着地「ガチン」 ／ Codex ／ 2026-12-03 ／ main
+- オーナー指定。`OD｜オーディオスペシャリスト` の新規金属SE `outputs/fatal-mode/destiny-battle-title-stamp-od-v1/title-stamp-metal.v1.wav` を、タイトルが着地して火花が散る第25フレーム（48fps、0.520833秒、48kHzで25000サンプル）に一発だけ配置。
+- 成果は `outputs/fatal-mode/destiny-battle-matchup-mock-v9-audio/destiny-battle-title-slam-with-sound.v9.mp4`。3.75秒、フルHD、48fps、48kHzステレオ。元の無音試写も同名上書きせず保持。
+- 確認：映像データがv9とハッシュ一致。全180コマと音声をデコードし、打点の位置が出力上で25000サンプルと一致。出力ピーク約−3.57dBFS。オーナーの聴感・採用、ゲーム組み込み、iPhone実機は未確認。
+- main同期済み・未統合ブランチなし。今回の記録のみローカルコミット。先行ローカルコミットを含むpushは保留。
+
 ### 【完了】通常ラウンド開始の表記を記録 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナーが現行の `ROUND`＋番号（`ROUND 1`、`ROUND 2` など）を承認。 `docs/game-text-inventory.md` の確定表を更新し、現行表示と照合した。
 - 次はラウンド開始の `VS`＋敵名。main同期済み・未統合ブランチなし。今回の記録をローカルコミット。
@@ -2472,6 +2478,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v9音付き試写（2026-12-03）:** ODの金属SEを下段タイトルの着地・火花の0.520833秒に同期。`outputs/fatal-mode/destiny-battle-matchup-mock-v9-audio/`。映像ハッシュと打点一致を確認、ゲーム組み込みは未実施。
 
 **文字制作・通常ラウンド開始の表記確定（2026-12-03）** 現行の `ROUND`＋番号を採用。 `docs/game-text-inventory.md` に記録。次は `VS`＋敵名の表記。
 
