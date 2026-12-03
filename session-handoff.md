@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【反映案更新・試作前】DESTINY BATTLE：炎から白抜け・完成構図まで ／ Codex ／ 2026-12-03 ／ main
+- オーナーが添付映像の注目点を補足。炎が広がる→大写しの文字が中央に収まる→白抜け→円形バーストと粒子越しに左右の顔と上下帯が見える流れを、`outputs/fatal-mode/destiny-battle-title-reference-20261203/index.html` と全コマ観察へ反映。
+- 試作案では中央のVSに白と円形バーストをまとめ、光が引くコマに既存 `FatalModeBand` の上下帯と両者のカードを揃える。カードは左側の顔の右下・右側の顔の左下を初期案にし、青銀題字は下帯上へ。待機はキャラの微動、遅い背面炎、少し速い外周炎、既存の個別放電で構成する。
+- 確認：既存上下帯の実装と既定文言、参考のF030以降、169行の再生成、ブラウザーの代表コマと新案を照合。キャラ自体の揺れと発光・収録由来の差は分離未確認。今回の変更は資料。試作、採用、ゲーム反映は未実施。main同期済み・未統合ブランチなし。記録のみローカルコミット、先行作業を含むpushは保留。
+
 ### 【完了】上位ボーナスと報酬選択の文言3件を記録 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー承認により、`DESTINY SUPER BONUS`、`DESTINY SUPER BONUS MAX`、`PICK A BONUS` を現行表記で確定。 `docs/game-text-inventory.md` の確定表と確認順を更新し、現行の記載と照合した。
 - 次は `EXTRA PICK A BONUS`、上限到達時の `MAX PAYOUT`、`ROUND COMPLETE`。main同期済み・未統合ブランチなし。記録のみローカルコミット。
@@ -2530,6 +2535,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE反映案の更新（2026-12-03）** 炎の広がり→大写しのVS着地→白抜け→円形バースト・粒子越しの両者と既存上下帯。カードは各顔の斜め下、青銀題字は下帯上。待機はキャラ微動・背面炎・外周炎。`outputs/fatal-mode/destiny-battle-title-reference-20261203/index.html#plan` に初稿案。試作は未実施。
 
 **文字制作・上位ボーナスと報酬選択（2026-12-03）** `DESTINY SUPER BONUS`、`DESTINY SUPER BONUS MAX`、`PICK A BONUS` は現行表記で確定。次は `EXTRA PICK A BONUS`、`MAX PAYOUT`、`ROUND COMPLETE`。
 
