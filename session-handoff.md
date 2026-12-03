@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】競り合いの文言確認を保留 ／ Codex（文字制作） ／ 2026-12-03 ／ main
+- オーナー指示。競り合いシーンの採否が未定のため `PLAYER’S ATTACK` は保留。判定後の操作指示も場面構成が決まってから扱う。
+- `docs/game-text-inventory.md` で現行表示と保留を照合。次は敵撃破時の `ENEMY DOWN!`。main同期済み・未統合ブランチなし。今回の記録をローカルコミット。
+
 ### 【完了】ATTACK札の着地テロップを削除 ／ Codex（文字制作） ／ 2026-12-03 ／ main
 - オーナー指定で的中時の `ATTACK!` を外した。 `SlotFxLayer.tsx`、`SlotFxPreview.tsx`、`slotFxStore.ts`、`docs/game-text-inventory.md` を更新。
 - 確認。PCの通常バトル画面に着地通知を再現し、赤い発光が出てテロップが出ないことを確認。試写で `ENEMY DOWN!` が再生できること、型検査・lintにエラーがないことを確認（既存警告1件）。着地効果音の呼び出しはコードで照合し、実音とiPhoneは未確認。
@@ -2488,6 +2492,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**文字制作・競り合いの文言保留（2026-12-03）** `PLAYER’S ATTACK` と判定後の操作指示は、競り合いシーンの採否が決まってから確認する。次は `ENEMY DOWN!`。
 
 **文字制作・ATTACK札の着地テロップ（2026-12-03）** オーナー指定で `ATTACK!` を削除し、着地の赤い発光と文字が出ないことをPCで確認。次は通常バトルの競り合い決着の `PLAYER’S ATTACK`。
 
