@@ -2,9 +2,11 @@
 
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
 import { readAllyPresentation, allyPresentationKey, ALLY_PRESENTATION_KEY, type AllyPresentation } from "@/lib/battle-pixi/presentation/allyPresentation";
 import allyStyles from "./AllyPresentation.module.css";
+import { R1RigCanvas, type R1RigStatus } from "./rigby/R1RigCanvas";
 
 import {
   getBattlePresentationFlow,
@@ -1145,6 +1147,7 @@ function CharacterSequence({
   onInspect,
   summoning = false,
   player = false,
+  rigby = false,
 }: {
   name: string;
   preset: RevealPreset;
@@ -1153,13 +1156,17 @@ function CharacterSequence({
   /** The ally's summon is running: light round it and a white silhouette (no card, owner 2026-11-29). */
   summoning?: boolean;
   player?: boolean;
+  rigby?: boolean;
 }) {
   const [phase, setPhase] = useState<"hidden" | "stand" | "idle">("hidden");
   const [frameIndex, setFrameIndex] = useState(0);
   const idleOnly = isIdleOnlyPreset(preset);
   const idleEpoch = useRef<number | null>(null);
+  const [rigStatus, setRigStatus] = useState<R1RigStatus>("loading");
+  const rigReady = rigby && rigStatus === "ready";
 
   useEffect(() => {
+    if (rigReady) return;
     let cancelled = false;
     let timeoutId = 0;
     const startTime = performance.now() - (persistent ? preset.timeline.idle.startMs : 0);
@@ -1217,7 +1224,7 @@ function CharacterSequence({
       cancelled = true;
       window.clearTimeout(timeoutId);
     };
-  }, [preset, persistent, idleOnly]);
+  }, [preset, persistent, idleOnly, rigReady]);
 
   if (phase === "hidden") {
     return null;
@@ -1266,7 +1273,7 @@ function CharacterSequence({
           preload="auto"
           aria-hidden="true"
         />
-      ) : (
+      ) : !rigReady && (
         <img
           className={`battle-spawn-character${materializing ? ` ${allyStyles.idleReveal}` : ""}`}
           src={frame}
@@ -1281,6 +1288,11 @@ function CharacterSequence({
           } as CSSProperties}
         />
       )}
+      {rigby && <R1RigCanvas
+        className="battle-spawn-character"
+        style={{ position: "absolute", inset: 0, pointerEvents: "none", filter: "none" }}
+        onStatus={setRigStatus}
+      />}
       {summoning && !preset.sequenceVideo && (
         <AllySummonFx frame={frame} />
       )}
@@ -1449,6 +1461,7 @@ function SpawnActor({
   onInspect,
   placement,
   animateSummon = false,
+  rigby = false,
 }: {
   side: "player" | "enemy";
   cardImage: string;
@@ -1458,6 +1471,7 @@ function SpawnActor({
   onInspect?: (origin: HTMLElement) => void;
   placement?: AllyPresentation;
   animateSummon?: boolean;
+  rigby?: boolean;
 }) {
   const { actorRef, probeRef } = useCharacterFxAnchor(preset, !persistent, side);
   return (
@@ -1502,7 +1516,8 @@ function SpawnActor({
       </>}
       <div className="battle-spawn-character-shadow" />
 
-      <CharacterSequence name={name} preset={preset} persistent={persistent} onInspect={onInspect} summoning={animateSummon} player={side === "player"} />
+      <CharacterSequence key={rigby ? "rigby" : "sequence"} name={name} preset={preset}
+        persistent={persistent} onInspect={onInspect} summoning={animateSummon} player={side === "player"} rigby={rigby} />
     </div>
   );
 }
@@ -1529,7 +1544,7 @@ export function AllyPresentationPreview({ character, placement, animateSummon, s
 
 function FighterPresentation({
   side, identity, enemyId, name, cardImage, basePreset, status, startedAt,
-  onInspect,
+  onInspect, rigby = false,
 }: {
   side: "player" | "enemy";
   identity: string | number;
@@ -1540,6 +1555,7 @@ function FighterPresentation({
   status: "waiting" | "absent" | "summoning" | "ready";
   startedAt: number | null;
   onInspect?: (origin: HTMLElement) => void;
+  rigby?: boolean;
 }) {
   const r1 = side === "player" && basePreset === revealPresets.r1TripletsBabyDragon;
   const [preset, setPreset] = useState(() => r1 ? basePreset : loadSavedPreset(basePreset));
@@ -1587,10 +1603,12 @@ function FighterPresentation({
   if (status === "waiting" || status === "absent") return null;
   return <SpawnActor side={side} name={name} cardImage={cardImage}
     preset={preset} persistent={customSummon || status === "ready"}
-    animateSummon={customSummon && status === "summoning"} onInspect={onInspect} placement={placement} />;
+    animateSummon={customSummon && status === "summoning"} onInspect={onInspect} placement={placement}
+    rigby={rigby && r1 && status === "ready"} />;
 }
 
 export default function BattleSpawnScene({ onInspect }: { onInspect?: (side: "player" | "enemy", origin: HTMLElement) => void }) {
+  const rigby = useSearchParams().get("r1-rig") === "1";
   const [enemy, setEnemy] = useState(getCurrentEnemy);
   const [player, setPlayer] = useState(getCurrentPlayerBattleCard);
   const [playerIndex, setPlayerIndex] = useState(getPlayerBattleCardIndex);
@@ -1625,7 +1643,7 @@ export default function BattleSpawnScene({ onInspect }: { onInspect?: (side: "pl
             identity={playerIndex} name={getPlayerCharacterName(player).label}
             cardImage={player.image} basePreset={playerPresetFor(player)}
             onInspect={onInspect ? origin => onInspect("player", origin) : undefined}
-            status={summon.player} startedAt={summon.playerStartedAt} />
+            status={summon.player} startedAt={summon.playerStartedAt} rigby={rigby} />
         )}
       </div>
     </div>

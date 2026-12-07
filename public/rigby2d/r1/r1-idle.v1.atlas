@@ -1,0 +1,19 @@
+r1-idle.v1.png
+size: 1024, 2048
+filter: Linear, Linear
+basket_back
+bounds: 2, 885, 836, 433
+basket_front
+bounds: 2, 2, 836, 444
+center
+bounds: 2, 448, 296, 435
+center_blink
+bounds: 300, 448, 296, 435
+left
+bounds: 2, 1320, 220, 327
+left_blink
+bounds: 224, 1320, 220, 327
+right
+bounds: 446, 1320, 210, 312
+right_blink
+bounds: 658, 1320, 210, 312

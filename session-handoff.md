@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【試験実装完了・レビュー待ち】R1の2Dスケルタル待機・Rigby2D制作環境 ／ Codex ／ 2026-12-07 ／ main
+- Rigby2D 0.6.2を固定。Windowsポータブル版、CLI、Pyodide、Codex MCPを用意。公式MammothでMCPの61ツール列挙、ボーンと回転キーの追加、ポーズ評価、Python実行とJSON書き出しを検証。MCPは登録済みで新規セッションから使う。
+- 現行バトルの `idle.v2/0000.webp` を籠・三つ子に切り分け、31ボーン、ウェイト付きメッシュ、前脚IK3つ、ひれの物理制約3つ、9.6秒の待機にした。編集原本は `tools/rigby2d/projects/r1-idle.v1.rigby`。再生成手順・検証・Spine比較は `docs/r1-rigby2d-pipeline.md`。
+- `/r1-rig-preview`で原画比較と検査表示。実バトルは `/battle?start=summon&ally=R1&enemy=1&r1-rig=1` でR1を召喚。今回のコードは `app/r1-rig-preview/`、`components/battle/{BattleSpawnScene.tsx,rigby/}`、`public/rigby2d/`、`tools/rigby2d/`、パッケージ定義と資料。筐体・Blenderの既存未コミット作業を保全。
+- Edgeの実バトルで平均約60fps。iPhone 15相当のWindows WebKitで召喚・描画を確認し、実バトルの速度は実験約2.3fps、連番約2.4fps。ループ境界の頭部移動は最大0.11px、IKの接地誤差は最大0.09px。原本のGPUレンダー、アセット不達時の代替表示、分離した本番ビルドを確認。
+- 未検証はiPhone実機とGPU総メモリ。不可視の翼膜・尾・遠側の脚の動き、待機以外のモーション、品質と制作効率のSpine同等性は次工程。次の担当はCodex。オーナーの試写確認に合わせて、可視範囲のモーションを調整し、可動域拡張が必要ならレイヤー原画を詰める。main同期済み、未統合ブランチなし。先行ローカルコミットを含むpushは保留。
+
 ### 【配信完了・JUDGE初稿作成】チャンス報酬数字と文字デザイン ／ Codex（文字制作） ／ 2026-12-04 ／ main
 - オーナー承認の金色の +20／+30／+50 を本番へ配信。既存の15枚のキャラ背景に対応し、カウントアップ、3拍のフラッシュ、効果音の2.16秒に合わせた中央着地を採用。描画・音同期の必要差分を GitHub の `main` に push（`94ba47f`）。Vercel の本番デプロイが READY となり、公開 `/battle` の HTTP 200 と透過 WebP の Git ブロブ一致を確認した。
 - 配信用ツリーで本番ビルドと型検査、3種類の額・着地・動きを減らす設定を確認。先行の共有開発環境で実バトルと上位カードの33通りを確認。公開環境のプレイ通し・iPhone実機は未確認。
@@ -2562,6 +2569,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1のスケルタル待機（2026-12-07）** Rigby2D 0.6.2の編集原本、実バトルの `r1-rig=1` と `/r1-rig-preview` を追加。現行の籠入り原画を使用。MCP・CLI・Windowsエディター・Edge・WebKit検証済み。iPhone実機と別角度の全身リグは次段階。起動手順と測定値は `docs/r1-rigby2d-pipeline.md`。
 
 **文字制作・数字の配信とJUDGE初稿（2026-12-04）** チャンス報酬 +20／+30／+50 を `94ba47f` で本番へ配信。公開バトルと数字素材の応答を確認。次工程の `JUDGE` は `outputs/text-production/judge-title-study-v1/` の銀色の立体タイトルを確認してから、使用する場面と動きを詰める。
 

@@ -1,0 +1,147 @@
+.page {
+  min-height: 100dvh;
+  background: #101720;
+  color: #e6edf3;
+  color-scheme: dark;
+  padding: clamp(20px, 4vw, 56px);
+  font-family: system-ui, sans-serif;
+}
+
+.header,
+.toolbar,
+.comparison {
+  max-width: 1800px;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.5vw, 3rem);
+  letter-spacing: -0.04em;
+}
+
+.header p {
+  margin: 4px 0 0;
+  color: #a4b2c1;
+  font-size: 0.9rem;
+}
+
+.battleLink,
+.toolbar button,
+.toolbar select {
+  border: 1px solid #475d71;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: inherit;
+  background: #222e3b;
+  font: inherit;
+}
+
+.battleLink {
+  border-color: #65a99b;
+  color: #b2f4e1;
+  text-decoration: none;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  border-block: 1px solid #304152;
+  margin-block: 24px 20px;
+  padding-block: 12px;
+}
+
+.toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 0.88rem;
+}
+
+.toolbar input {
+  accent-color: #7cdbbe;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.toolbar select {
+  appearance: none;
+  padding-inline-end: 28px;
+  background-image: linear-gradient(45deg, transparent 50%, #b4c4d2 50%),
+    linear-gradient(135deg, #b4c4d2 50%, transparent 50%);
+  background-position: right 15px center, right 10px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.toolbar button:disabled {
+  opacity: 0.65;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.comparison h2 {
+  margin: 0 0 8px;
+  color: #b4c4d2;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #34495c;
+  border-radius: 8px;
+  background-color: #203142;
+  background-image: radial-gradient(ellipse at 50% 35%, #314c5d, #1b2736);
+}
+
+.field {
+  background: #637c76 url("/images/battle-assets/stage-day-field-cabinet.v3.webp") center / cover no-repeat;
+}
+
+.gameSize {
+  aspect-ratio: 1250 / 618;
+}
+
+.character {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  pointer-events: none;
+}
+
+.gameSize .character {
+  filter: none;
+}
+
+.status {
+  min-height: 1.3em;
+  margin: 7px 0 0;
+  color: #b4c4d2;
+}
+
+@media (max-width: 640px) {
+  .comparison {
+    grid-template-columns: 1fr;
+  }
+}
