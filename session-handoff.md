@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【試写完了・レビュー待ち】R1の耳ひれのパタパタ ／ Codex ／ 2026-12-08 ／ main
+- 現行待機の複製にRigby2D MCPで、顔横のひれ3本の回転キーを追加。三つ子に時差をつけて短い羽ばたきを加えた。全景GIF・顔寄りGIF・編集原本・再実行用Pythonは `outputs/rigby2d/r1-ear-flutter/`。
+- 確認は編集原本の構造、同梱画像の完全一致、変更が3本の回転トラックのみ、両GIFの192コマ全デコード・9.6秒ループ・代表コマ目視。次はオーナーの試写確認。ゲームへの採用は未決定。先行コミットを含むpushは保留。
+
 ### 【完了】R1待機のGIF試写 ／ Codex ／ 2026-12-08 ／ main
 - Rigby2DのR1原本をWindows版エディターで20fps出力。現行バトル背景の静止画と合成し、籠全体が入る試写を `outputs/rigby2d/r1-gif-preview/r1-idle-battle.v1.gif` に保存。
 - 確認は720×450、192コマ全デコード、9.6秒の無限ループ、代表コマ目視。用途は試写。先行コミットを含むpushは保留。
@@ -2573,6 +2577,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1の耳ひれ試写（2026-12-08）** `outputs/rigby2d/r1-ear-flutter/` に全景・顔寄りGIFとRigby2D原本。MCPで3本のひれの回転を編集。採用判断待ち。
 
 **R1待機GIF（2026-12-08）** 現行バトル背景に籠全体を合成した9.6秒の試写は `outputs/rigby2d/r1-gif-preview/r1-idle-battle.v1.gif`。
 
