@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【構図・カード開き試写完了】R1を参考フレームに重ねた床・人物・3Dカード合わせ ／ Codex ／ 2026-12-08 ／ main
+- 添付の有効画面と既存Blenderの床を半透明で照合。床境界と縁の標準的な照合点誤差は2.2px、4.6px。先頭R1の足元を参考の791pxに対し790px、冠を27pxへ。左右の幼竜は後ろへ組み直した。参考の人物とR1の体型差は残る。
+- `lib/card-3d/runtime.ts` の角丸・厚み付きメッシュを読み出してBlenderで2枚複製し、左に表向きの現行R1カード、右に伏せ札。四隅の照合誤差は5.5pxと14.4px。左だけ伏せてから開く2秒の試写を作成。
+- 成果は `outputs/battle-bg-3d/r1-reference-layout-v1/` の `reference-fit-review.jpg`、`r1-reference-matched.png`、開きGIF・MP4、藁の別案、42%ガイドを入れた `r1-reference-layout.v1.blend` と `layout-notes.md`。GIFとMP4の40コマ、静止画と最後のコマ一致を確認。今回は構図・カード単体の試写。ゲーム反映は次の段階。先行作業を含むpushは保留。
+
 ### 【正面素材・合成完了】最新R1の正面・右上目線のローアングル試写 ／ Codex ／ 2026-12-08 ／ main
 - オーナーの修正に従い、三つ子の胸・両目・前脚を正面に向け、視線をやや右上に上げて中央寄りに配置。最新の採用デザインはシンの12/7制作記録で確認した12/3の選定案5。青白い独立した幼竜3体を内蔵画像生成で新規制作。
 - 素材と合成は `outputs/battle-bg-3d/r1-reference-front-v1/` の `r1-front-cutout.v1.png` と `r1-front-battle.v1.png`。前回のBlenderステージの高さ36cm・上向き9°の背景を再利用。配置は群の中心が幅51.3%、前列接地が高さ93.8%、カードなし。
@@ -2592,6 +2597,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1の参考画角・カード照合（2026-12-08）** 半透明で床を合わせ、正面R1の前後と既存3Dカード2枚を配置。比較、構図、左カード開き、藁の別案、編集用Blenderは `outputs/battle-bg-3d/r1-reference-layout-v1/`。オーナー確認待ち。
 
 **R1の正面・右上目線（2026-12-08）** シンの最新選定案5を基準に、正面の独立した三つ子を中央寄りに置いた低い視点の静止画。正面透過と合成は `outputs/battle-bg-3d/r1-reference-front-v1/`。
 
