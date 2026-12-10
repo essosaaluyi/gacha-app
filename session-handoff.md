@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【Blender試写完了】右の伏せ札を表向きカードと同程度まで浮かせる ／ Codex ／ 2026-12-10 ／ main
+- シネマ試写から右の伏せ札だけを垂直に移動。左の表向きカードの下端に合わせ、40フレーム目で両カードの下端は床から約21cm。右カードと床の落ち影の間が見える。画面上で右カードがR1の足元に少し重なる。
+- `outputs/battle-bg-3d/r1-cinematic-staging-v1/` の `r1-cinematic-staging.v4.blend`、`r1-cinematic-study.v4.png`、`r1-cinematic-clean-plate.v4.png`。Blender再読込とテクスチャ内包、1〜40フレームでのカメラ・左カード・R1・照明の変換一致、右カードの高さと試写上の落ち影を確認。オーナーの構図確認待ち。先行作業を含むpushは保留。
+
 ### 【Blender試写完了】R1試写の空・カード影・シネマコンポジット ／ Codex ／ 2026-12-10 ／ main
 - 承認済みのv3構図を複製し、画角とカメラ・カード2枚・三つ子の配置を継承。右上から暖色の太陽を当てて立ち札の落ち影を床に出し、カードの座標を参照する床材で伏せ札に柔らかい接地影を追加。
 - オーナー添付は空の配色と雲の陰影の参照。内蔵画像生成で群青から水色へ変わる空と大きな積雲を新規制作。Blenderのコンポジット `R1 | Anime Cinema` で空・薄い水色の大気・青い影と暖かい日差しを調整し、弱いフレア、反射と周辺の色分散を追加。
@@ -2607,6 +2611,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1の右伏せ札の浮き（2026-12-10）** 左の表向きカードに下端を合わせて約21cm浮かせた。編集原本とキャラ生成用の背景は `outputs/battle-bg-3d/r1-cinematic-staging-v1/` のv4。
 
 **R1のシネマ試写（2026-12-10）** 承認構図に劇画調の空、カード2枚の影、Blenderコンポジットを追加。編集原本・試写・キャラ生成用の背景は `outputs/battle-bg-3d/r1-cinematic-staging-v1/` のv3。
 
