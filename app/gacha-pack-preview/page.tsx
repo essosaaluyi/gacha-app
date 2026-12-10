@@ -1,5 +1,6 @@
 "use client";
 
+import { playerCardFrontImage } from "@/lib/cards/cardAssets";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { useRef, useState } from "react";
@@ -11,11 +12,11 @@ const PackReveal3D = dynamic(() => import("@/components/gacha/PackReveal3D"), {
   loading: () => <p role="status">Loading pack...</p>,
 });
 const FIXTURE_CARDS = [
-  { name: "R1", rarity: "R", image: "/images/cards/player/R1/card.v2.webp" },
-  { name: "SR1", rarity: "SR", image: "/images/cards/player/SR1/card.webp" },
-  { name: "SSR1", rarity: "SSR", image: "/images/cards/player/SSR1/card.webp" },
-  { name: "UR1", rarity: "UR", image: "/images/cards/player/UR1/card.webp" },
-  { name: "R2", rarity: "R", image: "/images/cards/player/R2/card.v2.webp" },
+  { name: "R1", rarity: "R", image: playerCardFrontImage("R1") },
+  { name: "SR1", rarity: "SR", image: playerCardFrontImage("SR1") },
+  { name: "SSR1", rarity: "SSR", image: playerCardFrontImage("SSR1") },
+  { name: "UR3", rarity: "UR", image: playerCardFrontImage("UR3") },
+  { name: "R2", rarity: "R", image: playerCardFrontImage("R2") },
 ] as const;
 const SINGLE_CARD = FIXTURE_CARDS.slice(0, 1);
 

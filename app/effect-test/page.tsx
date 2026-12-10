@@ -1,5 +1,6 @@
 "use client";
 
+import { playerCardFrontImage } from "@/lib/cards/cardAssets";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { RevealHandle, RevealStats } from "@/components/vfx/CardRevealCanvas";
@@ -21,10 +22,10 @@ const CardRevealCanvas = dynamic(() => import("@/components/vfx/CardRevealCanvas
 const QUALITIES = ["high", "medium", "low", "minimal"] as const;
 const RARITIES = ["SR", "SSR", "UR"] as const;
 const CARDS = [
-  { label: "UR1", image: "/images/UR1.png" },
-  { label: "UR2", image: "/images/UR2.png" },
-  { label: "SSR1", image: "/images/SSR1.png" },
-  { label: "SR1", image: "/images/SR1.png" },
+  { label: "UR1", image: playerCardFrontImage("UR1") },
+  { label: "UR2", image: playerCardFrontImage("UR2") },
+  { label: "SSR1", image: playerCardFrontImage("SSR1") },
+  { label: "SR1", image: playerCardFrontImage("SR1") },
 ];
 
 const BENCHMARK_SECONDS = 10;

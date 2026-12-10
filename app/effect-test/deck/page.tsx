@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { DeckFxHandle, Outcome } from "@/components/vfx/DeckFxStage";
 import TopBar from "@/components/TopBar";
+import { playerCardFrontImage } from "@/lib/cards/cardAssets";
 
 /**
  * three.js and the VFX layer are ~150 KB gzipped. Loading them lazily and
@@ -115,7 +116,7 @@ export default function DeckEffectsPage() {
             ref={cardRef}
             className="absolute left-12 top-8 w-[116px] h-[164px] rounded-xl bg-cover bg-center shadow-2xl transition-opacity"
             style={{
-              backgroundImage: "url(/images/SSR1.png)",
+              backgroundImage: `url(${playerCardFrontImage("SSR1")})`,
               opacity: phase === "dealing" || phase === "landed" ? 1 : 0,
               transform:
                 phase === "dealing" || phase === "landed"

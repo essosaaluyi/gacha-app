@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
+import { currentCardFrontImage, enemyCardFrontImage, PLAYER_CARD_BACK_IMAGE, playerCardFrontImage } from "@/lib/cards/cardAssets";
 import { readAllyPresentation, allyPresentationKey, ALLY_PRESENTATION_KEY, type AllyPresentation } from "@/lib/battle-pixi/presentation/allyPresentation";
 import allyStyles from "./AllyPresentation.module.css";
 import { R1RigCanvas, type R1RigStatus } from "./rigby/R1RigCanvas";
@@ -312,7 +312,7 @@ const enemyOnePreset = {
   id: "enemy-one",
   name: "Enemy 1",
   storageKey: "enemy-one-layer-workstation-timeline-v3",
-  cardImage: "/images/cards/enemy/enemy1/card.webp",
+  cardImage: enemyCardFrontImage(1),
   // Match the workstation's intended on-stage canvas size. The PNG source is
   // 960px wide, but the reveal layout is authored at this display width.
   characterFrameWidth: 430,
@@ -355,7 +355,7 @@ const enemyTwoPreset = {
   id: "enemy-two",
   name: "Enemy 2",
   storageKey: "enemy-two-layer-workstation-timeline-v1",
-  cardImage: "/images/cards/enemy/enemy2/card.webp",
+  cardImage: enemyCardFrontImage(2),
   characterFrameWidth: 430,
   standFrameCount: 120,
   idleFrameCount: 120,
@@ -398,7 +398,7 @@ const enemyFourPreset = {
   id: "enemy-four",
   name: "Enemy 4",
   storageKey: "enemy-four-layer-workstation-timeline-v1",
-  cardImage: "/images/cards/enemy/enemy4/card.webp",
+  cardImage: enemyCardFrontImage(4),
   characterFrameWidth: 430,
   standFrameCount: 122,
   idleFrameCount: 122,
@@ -442,7 +442,7 @@ const enemySixPreset = {
   id: "enemy-six",
   name: "Enemy 6",
   storageKey: "enemy-six-layer-workstation-timeline-v1",
-  cardImage: "/images/cards/enemy/enemy6/card.webp",
+  cardImage: enemyCardFrontImage(6),
   characterFrameWidth: 430,
   standFrameCount: 122,
   idleFrameCount: 122,
@@ -483,7 +483,7 @@ const enemySevenPreset = {
   id: "enemy-seven",
   name: "Enemy 7",
   storageKey: "enemy-seven-layer-workstation-timeline-v1",
-  cardImage: "/images/cards/enemy/enemy7/card.webp",
+  cardImage: enemyCardFrontImage(7),
   characterFrameWidth: 430,
   standFrameCount: 119,
   idleFrameCount: 119,
@@ -527,7 +527,7 @@ const enemyEightPreset = {
   id: "enemy-eight",
   name: "Enemy 8",
   storageKey: "enemy-eight-layer-workstation-timeline-v1",
-  cardImage: "/images/cards/enemy/enemy8/card.webp",
+  cardImage: enemyCardFrontImage(8),
   characterFrameWidth: 430,
   standFrameCount: 121,
   idleFrameCount: 121,
@@ -652,7 +652,7 @@ const revealPresets = {
     id: "mami",
     name: "Mami",
     storageKey: "mami-layer-workstation-timeline-v3",
-    cardImage: "/images/cards/player/UR1/card.webp",
+    cardImage: playerCardFrontImage("UR1"),
     standFrameCount: 87,
     idleFrameCount: 90,
     standFrameMs: 34,
@@ -677,7 +677,7 @@ const revealPresets = {
     id: "r1-triplets-baby-dragon",
     name: "Triplets Baby Dragon",
     storageKey: "r1-triplets-baby-dragon-layer-workstation-timeline-v2",
-    cardImage: "/images/cards/player/R1/card.v2.webp",
+    cardImage: playerCardFrontImage("R1"),
     standFrameCount: 82,
     idleFrameCount: 94,
     standFrameMs: 36,
@@ -702,7 +702,7 @@ const revealPresets = {
     id: "green-scale-dragon",
     name: "Green Scale Dragon",
     storageKey: "green-scale-dragon-layer-workstation-timeline-v3",
-    cardImage: "/images/cards/player/R2/card.v2.webp",
+    cardImage: playerCardFrontImage("R2"),
     standFrameCount: 90,
     idleFrameCount: 94,
     standFrameMs: 33,
@@ -727,7 +727,7 @@ const revealPresets = {
     id: "dragon-raider",
     name: "Dragon Raider",
     storageKey: "dragon-raider-layer-workstation-timeline-v1",
-    cardImage: "/images/cards/player/R3/card.v2.webp",
+    cardImage: playerCardFrontImage("R3"),
     standFrameCount: 83,
     idleFrameCount: 66,
     standFrameMs: 36,
@@ -752,7 +752,7 @@ const revealPresets = {
     id: "young-knight",
     name: "Young Knight",
     storageKey: "young-knight-layer-workstation-timeline-v3",
-    cardImage: "/images/cards/player/R4/card.v2.webp",
+    cardImage: playerCardFrontImage("R4"),
     standFrameCount: 45,
     idleFrameCount: 85,
     standFrameMs: 40,
@@ -777,7 +777,7 @@ const revealPresets = {
     id: "necro-runner",
     name: "Necro Runner",
     storageKey: "necro-runner-layer-workstation-timeline-v1",
-    cardImage: "/images/cards/player/SR1/card.webp",
+    cardImage: playerCardFrontImage("SR1"),
     // 2026-11-23: the owner's After Effects back-view loop (121 frames, 960x960).
     standFrameCount: 121,
     idleFrameCount: 121,
@@ -803,7 +803,7 @@ const revealPresets = {
     id: "red-torn-dragon",
     name: "Red Torn Dragon",
     storageKey: "red-torn-dragon-layer-workstation-timeline-v5",
-    cardImage: "/images/cards/player/SR2/card.v2.webp",
+    cardImage: playerCardFrontImage("SR2"),
     characterFrameWidth: 1280,
     standFrameCount: 95,
     idleFrameCount: 95,
@@ -825,7 +825,7 @@ const revealPresets = {
     id: "vigilante",
     name: "Vigilante",
     storageKey: "vigilante-layer-workstation-timeline-v9",
-    cardImage: "/images/cards/player/SR3/card.v2.webp",
+    cardImage: playerCardFrontImage("SR3"),
     // The back-view loop is framed in the same 2:3 canvas as the approved still.
     characterFrameWidth: 1248,
     standFrameCount: 1,
@@ -846,7 +846,7 @@ const revealPresets = {
     id: "night-crawler",
     name: "Night Crawler",
     storageKey: "night-crawler-layer-workstation-timeline-v1",
-    cardImage: "/images/cards/player/SR4/card.v2.webp",
+    cardImage: playerCardFrontImage("SR4"),
     standFrameCount: 104,
     idleFrameCount: 104,
     standFrameMs: 40,
@@ -871,7 +871,7 @@ const revealPresets = {
     id: "thunder-dragon",
     name: "Thunder Dragon",
     storageKey: "thunder-dragon-layer-workstation-timeline-v4",
-    cardImage: "/images/cards/player/SSR1/card.webp",
+    cardImage: playerCardFrontImage("SSR1"),
     // 2026-11-29: the owner's 5-second seamless idle (100 frames at 20fps,
     // 1280x720 transparent WebP, same canvas size as the old PNG loop).
     characterFrameWidth: 1112,
@@ -893,7 +893,7 @@ const revealPresets = {
     id: "blood-man",
     name: "Blood Man",
     storageKey: "blood-man-layer-workstation-timeline-v3",
-    cardImage: "/images/cards/player/SSR2/card.v2.webp",
+    cardImage: playerCardFrontImage("SSR2"),
     characterFrameWidth: 1280,
     standFrameCount: 91,
     idleFrameCount: 91,
@@ -915,7 +915,7 @@ const revealPresets = {
     id: "ghost-of-emperor",
     name: "Ghost of Emperor",
     storageKey: "ghost-of-emperor-layer-workstation-timeline-v3",
-    cardImage: "/images/cards/player/SSR3/card.v2.webp",
+    cardImage: playerCardFrontImage("SSR3"),
     characterFrameWidth: 1120,
     standFrameCount: 124,
     idleFrameCount: 124,
@@ -941,7 +941,7 @@ const revealPresets = {
     id: "white-knight",
     name: "White Knight",
     storageKey: "white-knight-layer-workstation-timeline-v1",
-    cardImage: "/images/cards/player/SSR4/card.v2.webp",
+    cardImage: playerCardFrontImage("SSR4"),
     characterFrameWidth: 960,
     standFrameCount: 95,
     idleFrameCount: 95,
@@ -967,7 +967,7 @@ const revealPresets = {
     id: "double-striker",
     name: "Double Striker",
     storageKey: "double-striker-layer-workstation-timeline-v1",
-    cardImage: "/images/cards/player/UR2/card.v2.webp",
+    cardImage: playerCardFrontImage("UR2"),
     characterFrameWidth: 960,
     standFrameCount: 124,
     idleFrameCount: 124,
@@ -993,7 +993,7 @@ const revealPresets = {
     id: "broken-doll",
     name: "Broken Doll",
     storageKey: "broken-doll-layer-workstation-timeline-v1",
-    cardImage: "/images/cards/player/UR3/card.v2.webp",
+    cardImage: playerCardFrontImage("UR3"),
     characterFrameWidth: 960,
     standFrameCount: 124,
     idleFrameCount: 124,
@@ -1504,7 +1504,7 @@ function SpawnActor({
         />
         <img
           className="battle-spawn-card-front"
-          src={cardImage}
+          src={currentCardFrontImage(cardImage)}
           alt={`${name} card`}
         />
       </div>}

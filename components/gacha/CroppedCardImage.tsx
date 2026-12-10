@@ -1,5 +1,5 @@
 import { CARD_DISPLAY_FACE_BACKGROUND, CARD_DISPLAY_FRAME, getCardDisplayCrop } from "@/components/gacha/pack-reveal/cardDisplayCrop";
-import { currentPlayerCardImage } from "@/lib/cards/cardAssets";
+import { currentCardFrontImage } from "@/lib/cards/cardAssets";
 
 type Props = {
   src: string;
@@ -12,7 +12,8 @@ const UNCROPPED = { left: 0, top: 0, right: 0, bottom: 0 };
 
 /** Shared display crop for final fronts and inspection. The asset URL is unchanged. */
 export default function CroppedCardImage({ src, alt, inspection = false, onError }: Props) {
-  const crop = getCardDisplayCrop(src) ?? UNCROPPED;
+  const image = currentCardFrontImage(src);
+  const crop = getCardDisplayCrop(image) ?? UNCROPPED;
   const width = 1 - crop.left - crop.right;
   const height = 1 - crop.top - crop.bottom;
   const frame = CARD_DISPLAY_FRAME;
@@ -30,7 +31,7 @@ export default function CroppedCardImage({ src, alt, inspection = false, onError
       }}
     >
       <img
-        src={currentPlayerCardImage(src)}
+        src={image}
         alt={alt}
         draggable={false}
         onError={onError}

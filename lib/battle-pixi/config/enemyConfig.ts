@@ -2,6 +2,7 @@ import {
   battleEnemies as configuredBattleEnemies,
   enemySelectionGroups,
 } from "@/lib/game-config/generated";
+import { currentCardFrontImage } from "@/lib/cards/cardAssets";
 
 export type EnemyId =
   | 1 | 2 | 3 | 4 | 5 | 6 | 7
@@ -14,7 +15,9 @@ export type BattleEnemy = {
   attackCounter: number;
 };
 
-export const battleEnemies = configuredBattleEnemies as Record<EnemyId, BattleEnemy>;
+export const battleEnemies = Object.fromEntries(
+  Object.values(configuredBattleEnemies).map(enemy => [enemy.id, { ...enemy, image: currentCardFrontImage(enemy.image) }]),
+) as Record<EnemyId, BattleEnemy>;
 
 export const NORMAL_BATTLE_ROUNDS = 5;
 export type NormalBattleRounds = 5 | 10;

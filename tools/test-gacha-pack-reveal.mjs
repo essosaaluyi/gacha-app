@@ -7,8 +7,7 @@ import ts from "typescript";
 
 const nodeRequire = createRequire(import.meta.url);
 const emptyComponent = () => null;
-/** The fronts redrawn as v2 (lib/cards/cardAssets.ts): a stored path to one is shown as the v2 file. */
-const currentFront = image => image.replace(/\/(R[1-4]|SR[2-4]|SSR[2-4]|UR[23])\/card\.webp$/, "/$1/card.v2.webp");
+const currentFront = image => image.replace(/\/(R[1-4]|SR[1-4]|SSR[1-4]|UR[1-3])\/card(?:\.v2)?\.webp$/, "/$1/card.v3.webp");
 
 function deferred() {
   let resolve;
@@ -184,32 +183,30 @@ test("final list drag visibly tilts, resets on release/cancel, suppresses drag c
   assert.equal(visitElements(tree, el => el.type === "img")[0].props.draggable, false);
 });
 
-test("all 15 fronts share the same 2:3 shape and keep their artwork crop and URL", async () => {
+test("all 15 saved fronts display the current rounded layout at the full 2:3 size", async () => {
   const page = createPage();
   await page.initialize();
   const ids = ["R1", "R2", "R3", "R4", "SR1", "SR2", "SR3", "SR4", "SSR1", "SSR2", "SSR3", "SSR4", "UR1", "UR2", "UR3"];
-  const results = ids.map(name => ({ name, rarity: name.replace(/\d+$/, ""), image: `/images/cards/player/${name}/card.webp` }));
+  const results = ids.map((name, index) => ({
+    name, rarity: name.replace(/\d+$/, ""), image: `/images/cards/player/${name}/card${index % 2 ? ".v2" : ""}.webp`,
+  }));
   const before = JSON.stringify(results);
   const tree = page.grid({ results, setSelectedImage() {} });
   const images = visitElements(tree, el => el.type === "img");
-  // A stored path is shown as the card's current front (the v2 fronts lost their white ground, 2026-11-18).
   assert.deepEqual(images.map(image => image.props.src), results.map(card => currentFront(card.image)));
-  assert.ok(parseFloat(images[0].props.style.width) > 100);
-  assert.ok(parseFloat(images[1].props.style.width) > 100);
-  assert.ok(images.every(image => parseFloat(image.props.style.width) > 100));
   const buttons = visitElements(tree, el => el.type === "button");
   const viewports = visitElements(tree, el => el.props["data-testid"] === "cropped-card-image");
   const overlays = visitElements(tree, el => el.type === "svg");
   const contours = visitElements(tree, el => el.type === "path" && el.props.strokeWidth === "2");
   const frame = page.frame();
   assert.equal(frame.aspectRatio, 2 / 3);
-  assert.equal(frame.clipPath, "polygon(3% 0%, 97% 0%, 100% 2%, 100% 98%, 97% 100%, 3% 100%, 0% 98%, 0% 2%)");
+  assert.equal(frame.clipPath, "inset(0 round 2.5% / 1.66667%)");
   assert.equal(overlays.length, 11);
   assert.ok(overlays.every(overlay => overlay.props.style.clipPath === frame.clipPath));
   for (let i = 0; i < ids.length; i++) {
-    const crop = page.crop(results[i].image);
-    assert.equal(images[i].props.style.width, `${100 / (1 - crop.left - crop.right)}%`);
-    assert.equal(images[i].props.style.height, `${100 / (1 - crop.top - crop.bottom)}%`);
+    assert.equal(page.crop(images[i].props.src), null);
+    assert.equal(images[i].props.style.width, "100%");
+    assert.equal(images[i].props.style.height, "100%");
     assert.equal(buttons[i].props.style.aspectRatio, frame.aspectRatio);
     assert.equal(viewports[i].props.style.aspectRatio, frame.aspectRatio);
     assert.equal(viewports[i].props.style.clipPath, frame.clipPath);
@@ -222,7 +219,7 @@ test("all 15 fronts share the same 2:3 shape and keep their artwork crop and URL
   assert.equal(JSON.stringify(results), before);
 });
 
-for (const preview of [false, true]) test(`${preview ? "preview" : "real gacha"} inspection renders the shared crop and keeps the original URL`, async () => {
+for (const preview of [false, true]) test(`${preview ? "preview" : "real gacha"} inspection shows the full current front for saved URLs`, async () => {
   const page = createPage({ preview });
   if (preview) {
     await page.initialize();
@@ -241,14 +238,9 @@ for (const preview of [false, true]) test(`${preview ? "preview" : "real gacha"}
     const image = visitElements(page.render(), el => el.type === "img" && ["Full card", "Enlarged card"].includes(el.props.alt))[0];
     assert.equal(image.props.src, currentFront(src));
     assert.equal(image.props.draggable, false);
-    if (name === "OTHER") {
-      assert.equal(image.props.style.width, "100%");
-      assert.equal(image.props.style.left, "0%");
-    } else {
-      assert.ok(parseFloat(image.props.style.width) > 100);
-      assert.ok(parseFloat(image.props.style.left) < 0);
-      assert.ok(parseFloat(image.props.style.top) < 0);
-    }
+    assert.equal(image.props.style.width, "100%");
+    assert.equal(image.props.style.left, "0%");
+    assert.equal(image.props.style.top, "0%");
     const viewport = visitElements(page.render(), el => el.props["data-testid"] === "cropped-card-image")[0];
     assert.equal(viewport.props.style.overflow, "hidden");
     const frame = visitElements(page.render(), el => el.props["data-testid"] === "player-card-frame")[0];
@@ -260,8 +252,27 @@ test("preview is development-only and contains existing art with no paid/persist
   const source = readFileSync(new URL("../app/gacha-pack-preview/page.tsx", import.meta.url), "utf8");
   assert.match(source, /process\.env\.NODE_ENV !== "development"\) notFound\(\)/);
   assert.doesNotMatch(source, /supabase|localStorage|wallet|pullMany|saveUserResults|saveGuestResults/);
-  for (const image of source.matchAll(/image: "([^"]+)"/g)) {
-    assert.ok(readFileSync(new URL(`../public${image[1]}`, import.meta.url)).length > 0);
+  const names = [...source.matchAll(/image: playerCardFrontImage\("([^"]+)"\)/g)].map(([, name]) => name);
+  assert.equal(names.length, 5);
+  for (const name of names) {
+    assert.ok(readFileSync(new URL(`../public/images/cards/player/${name}/card.v3.webp`, import.meta.url)).length > 0);
+  }
+});
+
+test("all fighter cards and the shared back are 720×1080 and use the same rounded alpha", async () => {
+  const sharp = nodeRequire("sharp");
+  const players = ["R", "SR", "SSR", "UR"].flatMap(rarity =>
+    Array.from({ length: rarity === "UR" ? 3 : 4 }, (_, i) => `player/${rarity}${i + 1}/card.v3.webp`));
+  const enemies = Array.from({ length: 13 }, (_, i) => `enemy/enemy${i + 1}/card.v3.webp`);
+  let reference;
+  for (const file of [...players, ...enemies, "player/card-back.v3.webp"]) {
+    const bytes = readFileSync(new URL(`../public/images/cards/${file}`, import.meta.url));
+    const { data, info } = await sharp(bytes).extractChannel("alpha").raw().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [720, 1080]);
+    assert.equal(data[0], 0);
+    assert.equal(data[360], 255);
+    if (reference) assert.ok(data.equals(reference), `alpha differs for ${file}`);
+    else reference = data;
   }
 });
 

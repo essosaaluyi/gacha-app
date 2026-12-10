@@ -3,6 +3,8 @@
 
 // white/blue/green/red/rainbow are the 子役 cut-in ladder (fatalCutInPlan.ts); gold is the
 // workstation's original top colour, kept for its saved settings.
+import { playerCardFrontImage } from "@/lib/cards/cardAssets";
+
 export type FatalTier = "white" | "blue" | "green" | "red" | "gold" | "rainbow";
 
 export const FATAL_TIERS: FatalTier[] = ["white", "blue", "green", "red", "gold", "rainbow"];
@@ -142,7 +144,7 @@ export const DEFAULT_FATAL_FX: FatalFxSettings = {
     dim: 0.45,
     flash: 0.85,
     edgeWidth: 6,
-    imageSrc: "/images/cards/player/R1/card.v2.webp",
+    imageSrc: playerCardFrontImage("R1"),
     imageZoom: 1.6,
     imageOffsetX: 0,
     imageOffsetY: 20.5,

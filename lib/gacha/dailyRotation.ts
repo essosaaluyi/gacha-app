@@ -9,8 +9,9 @@ import {
   rarityRates,
 } from "@/lib/game-config/generated";
 import { patchConfig } from "@/lib/game-config/patchConfig";
+import { currentPlayerCardImage } from "@/lib/cards/cardAssets";
 
-const pool: Card[] = configuredCards.map((card) => ({ ...card }));
+const pool: Card[] = configuredCards.map((card) => ({ ...card, image: currentPlayerCardImage(card.image) }));
 
 const RARITY_ORDER = ["UR", "SSR", "SR", "R"];
 

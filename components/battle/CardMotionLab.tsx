@@ -1,5 +1,6 @@
 "use client";
 
+import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
 import type { CSSProperties } from "react";
 import { useLayoutEffect, useRef, useState } from "react";
 import styles from "./CardMotionLab.module.css";
@@ -205,7 +206,7 @@ export default function CardMotionLab() {
               disabled={state !== "floating"}
               onClick={() => placeCard(index)}
             >
-              <span className={styles.cardBack}><img src="/images/cards/player/card-back-latest.png" alt="" /></span>
+              <span className={styles.cardBack}><img src={PLAYER_CARD_BACK_IMAGE} alt="" /></span>
               <span className={styles.cardFace}><img src={cardFaces[index]} alt="" /></span>
               <span className={styles.cardGlow} />
               <span className={styles.cardShadow} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { playerCardFrontImage } from "@/lib/cards/cardAssets";
 import Image from "next/image";
 
 import Link from "next/link";
@@ -70,7 +71,7 @@ export default function MenuPage() {
         {canResume && <div className="site-menu-resume"><button type="button" onClick={handleResume}>Continue your battle →</button><button type="button" onClick={handleDismissResume}>Dismiss saved session</button></div>}
         <section className="site-menu-hero">
           <div><p className="site-eyebrow">WELCOME TO DESTINY WARS</p><h1>A new pack.<br /><span>Endless possibilities.</span></h1><p>Find your next favorite character.<br />Open a pack, build your hand, and step into battle.</p><Link href="/gacha" className="site-primary">Pull and play<SiteIcon name="arrow" /></Link></div>
-          <div className="site-menu-art"><Image unoptimized width={400} height={600} src="/images/cards/player/UR1/card.webp" alt="Discover rare Destiny Wars characters" /></div>
+          <div className="site-menu-art"><Image unoptimized width={400} height={600} src={playerCardFrontImage("UR1")} alt="Discover rare Destiny Wars characters" /></div>
         </section>
         <div className="site-menu-links"><Link href="/inventory" className="site-menu-link"><SiteIcon name="cards" /><span>Card Archive<small>Your collection, all in one place</small></span><SiteIcon name="arrow" /></Link><Link href="/history" className="site-menu-link"><SiteIcon name="history" /><span>Pull History<small>Look back at your discoveries</small></span><SiteIcon name="arrow" /></Link><Link href="/how-to-play" className="site-menu-link"><SiteIcon name="help" /><span>How to Play<small>A quick guide to your first battle</small></span><SiteIcon name="arrow" /></Link></div>
       </div>

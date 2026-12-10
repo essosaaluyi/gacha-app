@@ -801,6 +801,9 @@ export default function BattlePixiStage({
       let setCount=0;
       let landingCorners: number[][] | null=null;
       let measuredGeometry: unknown=null;
+      // Layout is defined in the original table-card units, independently of the art resolution.
+      const backW = 600;
+      const backH = 900;
       const emitCabinetPile = (state: "set" | "launching" | "consumed") => {
         const cabinet = wrapperRef.current?.closest(".bcab-air-cabinet");
         const surface = pixiApp.canvas.getBoundingClientRect();
@@ -813,8 +816,8 @@ export default function BattlePixiStage({
         const sizedHandoff = handoff && cabinetBounds ? { ...handoff,
           // Rotation precedes the table's non-uniform pitch. Swap the scale
           // axes for the DOM portrait image before rotating it 90 degrees.
-          nativeWidth: cardBackArtTexture.width * L.CARD_SCALE,
-          nativeHeight: cardBackArtTexture.height * L.CARD_SCALE,
+          nativeWidth: backW * L.CARD_SCALE,
+          nativeHeight: backH * L.CARD_SCALE,
           scaleX: surface.width / STAGE.WIDTH * 1920 / cabinetBounds.width,
           scaleY: surface.height / STAGE.HEIGHT * 1080 / cabinetBounds.height,
         } : null;
@@ -841,9 +844,7 @@ export default function BattlePixiStage({
           Assets.load("/images/card-table.webp"),
           Assets.load("/images/card-holder.webp"),
           Assets.load("/images/draw-button.webp"),
-          // Unified card back: every surface (disk pile, table, non-cabinet mode)
-          // uses the v8 cabinet design (same 600x900 canvas as the legacy back,
-          // so every scale/position stays identical).
+          // The table and cabinet pile use the shared card-back artwork.
           Assets.load(PLAYER_CARD_BACK_IMAGE),
           // Lossless WebP: the visible pixels are identical to the old PNGs.
           ...symbolNames.map((name) =>
@@ -854,12 +855,12 @@ export default function BattlePixiStage({
       // The DOM disk pile (.bcab-back, 136x198) shows this art inside a 9px
       // rounded rect with a 2px --gold-deep border. Bake the identical framing
       // into the Pixi back texture so table cards match the disk exactly.
-      const backW = cardBackArtTexture.width;
-      const backH = cardBackArtTexture.height;
       const diskScale = backW / 136;
       const backRadius = 9 * diskScale;
       const backBorder = 2 * diskScale;
       const backArt = new Sprite(cardBackArtTexture);
+      backArt.width = backW;
+      backArt.height = backH;
       const backMask = new Graphics()
         .roundRect(0, 0, backW, backH, backRadius)
         .fill(0xffffff);

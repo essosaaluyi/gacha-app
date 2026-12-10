@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { currentPlayerCardImage, resolvePlayerCardBack } from "@/lib/cards/cardAssets";
 import type { RevealCard, RevealScene } from "./types";
-import { CARD_DISPLAY_FACE_BACKGROUND, CARD_DISPLAY_FRAME, CARD_DISPLAY_OUTLINE, getCardDisplayCrop } from "./cardDisplayCrop";
+import { CARD_DISPLAY_CORNER_RATIO, CARD_DISPLAY_FACE_BACKGROUND, CARD_DISPLAY_FRAME, getCardDisplayCrop } from "./cardDisplayCrop";
 
 const ease = (n: number) => { const t = THREE.MathUtils.clamp(n, 0, 1); return t * t * (3 - 2 * t); };
 const CARD_HEIGHT = 3;
@@ -147,9 +147,13 @@ export async function createRevealScene(host: HTMLDivElement, cards: readonly Re
     const glossMeshes: THREE.Mesh[] = [];
     const cardSpacing = 0.02;
     const edge = material(new THREE.MeshStandardMaterial({ color: 0xece8e2, clippingPlanes, roughness: 0.48 }));
-    const shape = new THREE.Shape(CARD_DISPLAY_OUTLINE.map(([x, y]) =>
-      new THREE.Vector2((x / 100 - 0.5) * CARD_WIDTH, (0.5 - y / 100) * CARD_HEIGHT),
-    ));
+    const shape = new THREE.Shape();
+    const w = CARD_HALF_WIDTH, h = CARD_HALF_HEIGHT, r = CARD_WIDTH * CARD_DISPLAY_CORNER_RATIO;
+    shape.moveTo(-w + r, -h);
+    shape.absarc(w - r, -h + r, r, -Math.PI / 2, 0, false);
+    shape.absarc(w - r, h - r, r, 0, Math.PI / 2, false);
+    shape.absarc(-w + r, h - r, r, Math.PI / 2, Math.PI, false);
+    shape.absarc(-w + r, -h + r, r, Math.PI, 3 * Math.PI / 2, false);
     shape.closePath();
     const faceGeometry = geometry(new THREE.ShapeGeometry(shape));
     const uv = faceGeometry.getAttribute("uv");

@@ -8,8 +8,8 @@
 //          cabinetEject3DGeometry.ts). The root is fitted to the measured bay quads, the
 //          table/bays come from the real game screen behind a transparent canvas.
 import * as THREE from "three";
-import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
-import { getCardDisplayCrop } from "@/components/gacha/pack-reveal/cardDisplayCrop";
+import { currentPlayerCardImage, PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
+import { CARD_DISPLAY_CORNER_RATIO, getCardDisplayCrop } from "@/components/gacha/pack-reveal/cardDisplayCrop";
 import { playSfx, type SfxName } from "@/lib/audio/sfxStore";
 import { CABINET_EJECT3D_DISTANCE, CABINET_EJECT3D_STAGE, createCabinetEject3DPlan, type CabinetEject3DGeometry } from "@/lib/battle-pixi/presentation/cabinetEject3DGeometry";
 import {
@@ -267,7 +267,7 @@ export function mountCard3DLab(host: HTMLElement, fronts: readonly string[], onS
   }
 
   // ── Cards ───────────────────────────────────────────────────────────
-  const shape = roundedRect(CARD.width, CARD.height, CARD.radius);
+  const shape = roundedRect(CARD.width, CARD.height, CARD.width * CARD_DISPLAY_CORNER_RATIO);
   const faceGeo = own(faceGeometry(shape, CARD.width, CARD.height));
   const edgeGeo = own(new THREE.ExtrudeGeometry(shape, { depth: CARD.thickness, bevelEnabled: false, curveSegments: 8 }));
   edgeGeo.translate(0, 0, -CARD.thickness / 2);
@@ -280,7 +280,8 @@ export function mountCard3DLab(host: HTMLElement, fronts: readonly string[], onS
     t.repeat.set(1 - c.left - c.right, 1 - c.top - c.bottom); t.offset.set(c.left, c.bottom);
     return t;
   };
-  const backTex = loadTex(PLAYER_CARD_BACK_IMAGE, { left: 4 / 600, right: 4 / 600, top: 2 / 900, bottom: 2 / 900 }, 600, 900);
+  const fullImage = { left: 0, top: 0, right: 0, bottom: 0 };
+  const backTex = loadTex(PLAYER_CARD_BACK_IMAGE, fullImage, 720, 1080);
   // Printed card under a hard acrylic coat: matte ink, tight crisp highlights (no milky haze).
   const gloss = { roughness: 0.62, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, specularIntensity: 0.25 };
   const backMat = own(new THREE.MeshPhysicalMaterial({ map: backTex, ...gloss, envMapIntensity: 0.45 }));
@@ -298,9 +299,9 @@ export function mountCard3DLab(host: HTMLElement, fronts: readonly string[], onS
     const slot = dealSlotFor(i), s = slots[slot];
     const rarity = url.match(/\/player\/(R|SR|SSR|UR)\d/)?.[1] ?? "R";
     const color = new THREE.Color(RARITY_COLOR[rarity]);
-    const large = /\/(UR2|UR3)\//.test(url);
-    const crop = getCardDisplayCrop(url) ?? { left: 0, top: 0, right: 0, bottom: 0 };
-    const front = own(new THREE.MeshPhysicalMaterial({ map: loadTex(url, crop, large ? 1024 : 600, large ? 1536 : 900), ...gloss, emissive: "#ffffff", emissiveIntensity: 0, envMapIntensity: 0.55 }));
+    const image = currentPlayerCardImage(url);
+    const crop = getCardDisplayCrop(image) ?? fullImage;
+    const front = own(new THREE.MeshPhysicalMaterial({ map: loadTex(image, crop, 720, 1080), ...gloss, emissive: "#ffffff", emissiveIntensity: 0, envMapIntensity: 0.55 }));
     const group = new THREE.Group();
     const edge = new THREE.Mesh(edgeGeo, [hidden, edgeMat]); edge.castShadow = true;
     const f = new THREE.Mesh(faceGeo, front); f.position.z = CARD.thickness / 2 + 0.0006; f.castShadow = true;

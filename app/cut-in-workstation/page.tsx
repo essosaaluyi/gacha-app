@@ -1,5 +1,6 @@
 "use client";
 
+import { playerCardFrontImage } from "@/lib/cards/cardAssets";
 import {
   useCallback,
   useEffect,
@@ -10,7 +11,7 @@ import {
 import BattleInterruptCutIn from "@/components/battle/BattleInterruptCutIn";
 import { playSfx, unlockSfx } from "@/lib/audio/sfxStore";
 
-const DEFAULT_ASSET = "/images/cards/player/R1/card.v2.webp";
+const DEFAULT_ASSET = playerCardFrontImage("R1");
 
 // The battle cabinet screen these overlays actually render into.
 const STAGE_W = 1250;

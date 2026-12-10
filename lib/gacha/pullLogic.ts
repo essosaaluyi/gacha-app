@@ -3,7 +3,7 @@ import {
   rarityRates,
 } from "@/lib/game-config/generated";
 import { patchConfig } from "@/lib/game-config/patchConfig";
-import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
+import { currentPlayerCardImage, PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
 
 export type Card = {
   name: string;
@@ -14,6 +14,7 @@ export type Card = {
 
 export const cards: Card[] = configuredCards.map((card) => ({
   ...card,
+  image: currentPlayerCardImage(card.image),
   backImage: PLAYER_CARD_BACK_IMAGE,
 }));
 
