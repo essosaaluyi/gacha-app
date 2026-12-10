@@ -47,7 +47,7 @@
 .fallbackStack { position: absolute; top: 50%; left: 50%; width: auto; height: min(80%, 390px); max-width: 80%; aspect-ratio: 2 / 3; transform: translate(-50%, -50%); }
 .fallbackStack img { position: relative; width: 100%; height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 12px 50px #000a; }
 .fallbackStack strong { position: absolute; left: 8%; right: 8%; top: 40%; text-align: center; background: #020609d9; padding: 14px; }
-.fallbackEdge { position: absolute; inset: 0; transform: translate(7px, 7px); border-radius: 10px; border: 3px solid #d7cba8; background: #181c25; box-shadow: 3px 3px #817963, 6px 6px #353431; }
+.fallbackEdge { position: absolute; inset: 0; transform: translate(3px, 3px); border-radius: 10px; border: 1px solid #ece8e2; background: #181c25; box-shadow: 1px 1px 2px #0009; }
 @keyframes aurora { to { transform: rotate(360deg); } }
 @keyframes sparkle { 0%, 100% { opacity: .12; transform: scale(.45) translateY(5px); } 50% { opacity: .95; transform: scale(1.1) translateY(-6px); } }
 @media (max-width: 540px) { .header { font-size: 10px; } .controls { gap: 10px; padding: 14px 12px max(20px, env(safe-area-inset-bottom)); } .controls button { padding-inline: 17px; font-size: 12px; } .controls .skip { padding-inline: 13px; } }

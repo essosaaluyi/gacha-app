@@ -184,11 +184,11 @@ test("final list drag visibly tilts, resets on release/cancel, suppresses drag c
   assert.equal(visitElements(tree, el => el.type === "img")[0].props.draggable, false);
 });
 
-test("all 15 fronts share cropped image/root/contour geometry and retain native proportions and URLs", async () => {
+test("all 15 fronts share a 2:3 frame across rarities and keep their crop, contour and URL", async () => {
   const page = createPage();
   await page.initialize();
   const ids = ["R1", "R2", "R3", "R4", "SR1", "SR2", "SR3", "SR4", "SSR1", "SSR2", "SSR3", "SSR4", "UR1", "UR2", "UR3"];
-  const results = ids.map(name => ({ name, rarity: "R", image: `/images/cards/player/${name}/card.webp` }));
+  const results = ids.map(name => ({ name, rarity: name.replace(/\d+$/, ""), image: `/images/cards/player/${name}/card.webp` }));
   const before = JSON.stringify(results);
   const tree = page.grid({ results, setSelectedImage() {} });
   const images = visitElements(tree, el => el.type === "img");
@@ -200,13 +200,12 @@ test("all 15 fronts share cropped image/root/contour geometry and retain native 
   const buttons = visitElements(tree, el => el.type === "button");
   const viewports = visitElements(tree, el => el.props["data-testid"] === "cropped-card-image");
   const contours = visitElements(tree, el => el.type === "path" && el.props.strokeWidth === "2");
-  const sharp = nodeRequire("sharp");
   for (let i = 0; i < ids.length; i++) {
     const crop = page.crop(results[i].image);
     const frame = page.frame(results[i].image);
-    const metadata = await sharp(new URL(`../public${results[i].image}`, import.meta.url).pathname.slice(1)).metadata();
-    const expectedRatio = metadata.width * (1 - crop.left - crop.right) / (metadata.height * (1 - crop.top - crop.bottom));
-    assert.ok(Math.abs(frame.aspectRatio - expectedRatio) < 1e-10);
+    assert.equal(frame.aspectRatio, 2 / 3);
+    assert.equal(images[i].props.style.width, `${100 / (1 - crop.left - crop.right)}%`);
+    assert.equal(images[i].props.style.height, `${100 / (1 - crop.top - crop.bottom)}%`);
     assert.equal(buttons[i].props.style.aspectRatio, frame.aspectRatio);
     assert.equal(viewports[i].props.style.aspectRatio, frame.aspectRatio);
     assert.equal(viewports[i].props.style.clipPath, frame.clipPath);

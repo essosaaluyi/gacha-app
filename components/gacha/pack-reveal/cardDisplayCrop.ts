@@ -4,6 +4,8 @@
  * SR1/SSR1/UR1 already have alpha removal, so use their surviving alpha bounds.
  */
 type Profile = { width: number; height: number; left: number; top: number; right: number; bottom: number; rounded: boolean };
+export const CARD_DISPLAY_ASPECT_RATIO = 2 / 3;
+
 const R: Profile = { width: 600, height: 900, left: 11, top: 11, right: 10, bottom: 10, rounded: true };
 const METAL: Profile = { width: 600, height: 900, left: 24, top: 16, right: 24, bottom: 12, rounded: false };
 const LARGE: Profile = { width: 1024, height: 1536, left: 40, top: 24, right: 40, bottom: 24, rounded: false };
@@ -29,10 +31,9 @@ export function getCardDisplayCrop(image: string) {
 /** One boundary for the actual image clip, card root and illuminated SVG contour. */
 export function getCardDisplayFrame(image: string) {
   const p = profile(image);
-  const aspectRatio = p ? (p.width - p.left - p.right) / (p.height - p.top - p.bottom) : 2 / 3;
   const rounded = p?.rounded ?? true;
   return {
-    aspectRatio,
+    aspectRatio: CARD_DISPLAY_ASPECT_RATIO,
     clipPath: rounded ? "inset(0 round 2.5%)" : "polygon(3% 0, 97% 0, 100% 2%, 100% 98%, 97% 100%, 3% 100%, 0 98%, 0 2%)",
     outlinePath: rounded
       ? "M2.5 0H97.5A2.5 2.5 0 0 1 100 2.5V97.5A2.5 2.5 0 0 1 97.5 100H2.5A2.5 2.5 0 0 1 0 97.5V2.5A2.5 2.5 0 0 1 2.5 0Z"

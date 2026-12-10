@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【実装・共有プレビュー確認完了】パック開封の全カードを薄型・同一サイズへ統一 ／ Codex ／ 2026-12-10 ／ main
+- 開封3Dの台紙厚みを0.007から0.003（従来の約43%）、表と裏の距離を0.008から0.0034、束の間隔を0.046から0.020に。側面は白系。画像切り抜き後の比率で幅を変えていた処理を外し、3Dの全15種を2×3、結果一覧・共通カード枠・代替表示も2:3に統一。絵柄ごとの切り抜きと角の形を継承。
+- 変更は `components/gacha/pack-reveal/{scene,cardDisplayCrop}.ts`、`components/gacha/PackReveal3D.module.css`、`tools/test-gacha-pack-reveal.mjs`。Three.jsで旧新15枚の実寸、共有開発プレビューのPCと390px幅で5枚開封・全レアリティ・結果一覧・拡大と、画像失敗時の代替表示を確認。アプリの型チェック、対象lint、開封・5枚購入の関連テスト27件通過。GPUはEdgeのソフトウェア描画。実機・本番配信は未確認。
+- 広域チェックの既存問題は、廃止済みShuffleボタンを探す戦闘順序テスト1件と、全体tscが outputs 内のブラウザープロファイル・旧作業ツリーを拾う2件。証跡は `outputs/ui-review/2026-12-10/pack-card-cleanup/`。オーナーの見た目確認待ち。先行ローカル作業を含むpushは保留。
+
 ### 【Blender試写完了】右の伏せ札を表向きカードと同程度まで浮かせる ／ Codex ／ 2026-12-10 ／ main
 - シネマ試写から右の伏せ札だけを垂直に移動。左の表向きカードの下端に合わせ、40フレーム目で両カードの下端は床から約21cm。右カードと床の落ち影の間が見える。画面上で右カードがR1の足元に少し重なる。
 - `outputs/battle-bg-3d/r1-cinematic-staging-v1/` の `r1-cinematic-staging.v4.blend`、`r1-cinematic-study.v4.png`、`r1-cinematic-clean-plate.v4.png`。Blender再読込とテクスチャ内包、1〜40フレームでのカメラ・左カード・R1・照明の変換一致、右カードの高さと試写上の落ち影を確認。オーナーの構図確認待ち。先行作業を含むpushは保留。
@@ -2611,6 +2616,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**パック開封のカード寸法（2026-12-10）** 15種共通2:3、厚み約43%、白系の薄い側面と間隔。PC・390px幅の開封と画像失敗時の代替表示を確認。共有プレビューは `/gacha-pack-preview`。
 
 **R1の右伏せ札の浮き（2026-12-10）** 左の表向きカードに下端を合わせて約21cm浮かせた。編集原本とキャラ生成用の背景は `outputs/battle-bg-3d/r1-cinematic-staging-v1/` のv4。
 

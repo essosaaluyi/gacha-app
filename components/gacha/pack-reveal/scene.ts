@@ -1,9 +1,14 @@
 import * as THREE from "three";
 import { resolvePlayerCardBack } from "@/lib/cards/cardAssets";
 import type { RevealCard, RevealScene } from "./types";
-import { getCardDisplayCrop, getCardDisplayFrame } from "./cardDisplayCrop";
+import { CARD_DISPLAY_ASPECT_RATIO, getCardDisplayCrop, getCardDisplayFrame } from "./cardDisplayCrop";
 
 const ease = (n: number) => { const t = THREE.MathUtils.clamp(n, 0, 1); return t * t * (3 - 2 * t); };
+const CARD_HEIGHT = 3;
+const CARD_HALF_HEIGHT = CARD_HEIGHT / 2;
+const CARD_HALF_WIDTH = CARD_HEIGHT * CARD_DISPLAY_ASPECT_RATIO / 2;
+const CARD_THICKNESS = 0.003;
+const CARD_FACE_Z = CARD_THICKNESS / 2 + 0.0002;
 
 /** Real meshes only: six-sided card stock plus separate front/back artwork. */
 export async function createRevealScene(host: HTMLDivElement, cards: readonly RevealCard[], packImage: string, reduced: boolean, onReady: () => void, onFailure: () => void, signal: AbortSignal): Promise<RevealScene> {
@@ -136,45 +141,44 @@ export async function createRevealScene(host: HTMLDivElement, cards: readonly Re
     const packMouth = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.6);
     const clippingPlanes = [packMouth];
     const glossMeshes: THREE.Mesh[] = [];
-    const cardSpacing = 0.046;
-    const edge = material(new THREE.MeshStandardMaterial({ color: 0xc5bc99, clippingPlanes, roughness: 0.48, metalness: 0.25 }));
+    const cardSpacing = 0.02;
+    const edge = material(new THREE.MeshStandardMaterial({ color: 0xece8e2, clippingPlanes, roughness: 0.48 }));
     art.forEach(({ front, back }, i) => {
       const card = new THREE.Group();
       const chamfered = getCardDisplayFrame(cards[i].image).clipPath.startsWith("polygon");
       const shape = new THREE.Shape();
       const cornerX = chamfered ? 0.06 : 0.05;
       const cornerY = chamfered ? 0.06 : 0.075;
-      shape.moveTo(-1 + cornerX, -1.5);
-      shape.lineTo(1 - cornerX, -1.5);
+      const w = CARD_HALF_WIDTH;
+      const h = CARD_HALF_HEIGHT;
+      shape.moveTo(-w + cornerX, -h);
+      shape.lineTo(w - cornerX, -h);
       const corner = (x: number, y: number, endX: number, endY: number) => {
         if (chamfered) shape.lineTo(endX, endY);
         else shape.quadraticCurveTo(x, y, endX, endY);
       };
-      corner(1, -1.5, 1, -1.5 + cornerY);
-      shape.lineTo(1, 1.5 - cornerY);
-      corner(1, 1.5, 1 - cornerX, 1.5);
-      shape.lineTo(-1 + cornerX, 1.5);
-      corner(-1, 1.5, -1, 1.5 - cornerY);
-      shape.lineTo(-1, -1.5 + cornerY);
-      corner(-1, -1.5, -1 + cornerX, -1.5);
+      corner(w, -h, w, -h + cornerY);
+      shape.lineTo(w, h - cornerY);
+      corner(w, h, w - cornerX, h);
+      shape.lineTo(-w + cornerX, h);
+      corner(-w, h, -w, h - cornerY);
+      shape.lineTo(-w, -h + cornerY);
+      corner(-w, -h, -w + cornerX, -h);
       shape.closePath();
 
       // Stock, face and sheen share the outline so no rectangular corners protrude.
       const faceGeometry = geometry(new THREE.ShapeGeometry(shape));
       const uv = faceGeometry.getAttribute("uv");
       for (let vertex = 0; vertex < uv.count; vertex++) {
-        uv.setXY(vertex, (uv.getX(vertex) + 1) / 2, (uv.getY(vertex) + 1.5) / 3);
+        uv.setXY(vertex, (uv.getX(vertex) + w) / (2 * w), (uv.getY(vertex) + h) / CARD_HEIGHT);
       }
-      const stockGeometry = geometry(new THREE.ExtrudeGeometry(shape, { depth: 0.007, bevelEnabled: false }));
-      stockGeometry.translate(0, 0, -0.0035);
-      // Equal physical height; preserve the cropped front's native proportions.
-      const frontImage = front.image as HTMLCanvasElement;
-      card.scale.x = (frontImage.width / frontImage.height) / (2 / 3);
+      const stockGeometry = geometry(new THREE.ExtrudeGeometry(shape, { depth: CARD_THICKNESS, bevelEnabled: false }));
+      stockGeometry.translate(0, 0, -CARD_THICKNESS / 2);
       card.add(new THREE.Mesh(stockGeometry, edge));
       const a = new THREE.Mesh(faceGeometry, material(new THREE.MeshBasicMaterial({ map: front, transparent: true, alphaTest: 0.08, clippingPlanes })));
-      a.position.z = 0.004;
+      a.position.z = CARD_FACE_Z;
       const b = new THREE.Mesh(faceGeometry, material(new THREE.MeshBasicMaterial({ map: back, transparent: true, alphaTest: 0.08, clippingPlanes })));
-      b.position.z = -0.004;
+      b.position.z = -CARD_FACE_Z;
       b.rotation.y = Math.PI;
       card.add(a, b);
       const rarity = cards[i].rarity;
@@ -193,13 +197,12 @@ export async function createRevealScene(host: HTMLDivElement, cards: readonly Re
             }`,
         }));
         const gloss = new THREE.Mesh(faceGeometry, sheen);
-        gloss.position.z = 0.005;
+        gloss.position.z = CARD_FACE_Z + 0.0003;
         gloss.visible = false;
         glossMeshes.push(gloss);
         card.add(gloss);
       }
-      // Foil stock stays thin. Depth spacing exposes the next printed rim on tilt.
-      card.position.set(i * 0.008, -i * 0.012, -i * cardSpacing);
+      card.position.set(i * 0.004, -i * 0.006, -i * cardSpacing);
       stack.add(card);
       cardGroups.push(card);
     });
