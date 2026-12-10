@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【Blender試写完了】左札の下縁支点・伏せ面の見え方とR1の色調整 ／ Codex ／ 2026-12-10 ／ main
+- 既存の表位置の下縁に `Left card | lower-edge hinge` を追加。Xのみで伏せから回転し、下縁の両端が40フレームで固定（計測誤差0.0002mm未満）。伏せ時の投影面積は4,072→31,959px²。裏面の反射を抑え、表位置と左札の接地影を維持。
+- Cの透過と原画の梱包はそのままに、R1のシェーダーのみ暖色の彩度を抑えて青い空の反射を影に追加。`outputs/battle-bg-3d/r1-hinged-card-reveal-v1/` のGIF・MP4・比較・編集用Blender。保存シーンを再読込し、2.6秒の書き出しと色・モーションを確認。ゲーム統合は未実施。先行ローカル作業を含むpushは保留。
+
 ### 【Blender試写完了】右札を外した左札のめくり試写 ／ Codex ／ 2026-12-10 ／ main
 - 最新の参照カットを複製。右の札とその日光影および床マテリアルの接地影を試写から外した。左札は伏せ→起き上がり→表の既存動作を使用。GIF・MP4では開始0.10秒と終了0.50秒のホールドを足した。
 - `outputs/battle-bg-3d/r1-single-card-reveal-v1/` の `r1-single-card-reveal.v1.{gif,mp4,blend}`。Blender再読込でカメラ・R1・左札の40フレームと面の開閉、右札の非表示と左札専用の接地影を確認。エンコード後の動画をデコードし、伏せ・途中・表を目視。ゲーム統合は未実施。先行ローカル作業を含むpushは保留。
@@ -2651,6 +2655,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**左札の下縁ヒンジ・R1カラーコレクション（2026-12-10）** 下縁固定で開く左札に更新。裏面が読めるよう調整し、R1を昼の舞台になじませた。資料は `outputs/battle-bg-3d/r1-hinged-card-reveal-v1/`。
 
 **左札のみの開き試写（2026-12-10）** 最新画角の右札とその影を外した別版。GIF・MP4・編集用Blenderは `outputs/battle-bg-3d/r1-single-card-reveal-v1/`。
 
