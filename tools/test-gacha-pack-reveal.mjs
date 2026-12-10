@@ -184,7 +184,7 @@ test("final list drag visibly tilts, resets on release/cancel, suppresses drag c
   assert.equal(visitElements(tree, el => el.type === "img")[0].props.draggable, false);
 });
 
-test("all 15 fronts share a 2:3 frame across rarities and keep their crop, contour and URL", async () => {
+test("all 15 fronts share the same 2:3 shape and keep their artwork crop and URL", async () => {
   const page = createPage();
   await page.initialize();
   const ids = ["R1", "R2", "R3", "R4", "SR1", "SR2", "SR3", "SR4", "SSR1", "SSR2", "SSR3", "SSR4", "UR1", "UR2", "UR3"];
@@ -199,11 +199,15 @@ test("all 15 fronts share a 2:3 frame across rarities and keep their crop, conto
   assert.ok(images.every(image => parseFloat(image.props.style.width) > 100));
   const buttons = visitElements(tree, el => el.type === "button");
   const viewports = visitElements(tree, el => el.props["data-testid"] === "cropped-card-image");
+  const overlays = visitElements(tree, el => el.type === "svg");
   const contours = visitElements(tree, el => el.type === "path" && el.props.strokeWidth === "2");
+  const frame = page.frame();
+  assert.equal(frame.aspectRatio, 2 / 3);
+  assert.equal(frame.clipPath, "polygon(3% 0%, 97% 0%, 100% 2%, 100% 98%, 97% 100%, 3% 100%, 0% 98%, 0% 2%)");
+  assert.equal(overlays.length, 11);
+  assert.ok(overlays.every(overlay => overlay.props.style.clipPath === frame.clipPath));
   for (let i = 0; i < ids.length; i++) {
     const crop = page.crop(results[i].image);
-    const frame = page.frame(results[i].image);
-    assert.equal(frame.aspectRatio, 2 / 3);
     assert.equal(images[i].props.style.width, `${100 / (1 - crop.left - crop.right)}%`);
     assert.equal(images[i].props.style.height, `${100 / (1 - crop.top - crop.bottom)}%`);
     assert.equal(buttons[i].props.style.aspectRatio, frame.aspectRatio);
@@ -392,7 +396,7 @@ function createPage({ member = false, ten = 1000, single = 100, canPay = true, p
     unmount: () => cleanups.splice(0).forEach(cleanup => cleanup()),
     grid: props => load('components/gacha/ResultGrid.tsx').default(props),
     crop: src => load('components/gacha/pack-reveal/cardDisplayCrop.ts').getCardDisplayCrop(src),
-    frame: src => load('components/gacha/pack-reveal/cardDisplayCrop.ts').getCardDisplayFrame(src),
+    frame: () => load('components/gacha/pack-reveal/cardDisplayCrop.ts').CARD_DISPLAY_FRAME,
     text: () => text(tree), setUser: next => { user = next; },
     selection: props => load("components/gacha/PullSelection.tsx").default(props) };
 }

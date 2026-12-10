@@ -1,12 +1,13 @@
 import * as THREE from "three";
-import { resolvePlayerCardBack } from "@/lib/cards/cardAssets";
+import { currentPlayerCardImage, resolvePlayerCardBack } from "@/lib/cards/cardAssets";
 import type { RevealCard, RevealScene } from "./types";
-import { CARD_DISPLAY_ASPECT_RATIO, getCardDisplayCrop, getCardDisplayFrame } from "./cardDisplayCrop";
+import { CARD_DISPLAY_FACE_BACKGROUND, CARD_DISPLAY_FRAME, CARD_DISPLAY_OUTLINE, getCardDisplayCrop } from "./cardDisplayCrop";
 
 const ease = (n: number) => { const t = THREE.MathUtils.clamp(n, 0, 1); return t * t * (3 - 2 * t); };
 const CARD_HEIGHT = 3;
 const CARD_HALF_HEIGHT = CARD_HEIGHT / 2;
-const CARD_HALF_WIDTH = CARD_HEIGHT * CARD_DISPLAY_ASPECT_RATIO / 2;
+const CARD_WIDTH = CARD_HEIGHT * CARD_DISPLAY_FRAME.aspectRatio;
+const CARD_HALF_WIDTH = CARD_WIDTH / 2;
 const CARD_THICKNESS = 0.003;
 const CARD_FACE_Z = CARD_THICKNESS / 2 + 0.0002;
 
@@ -96,15 +97,12 @@ export async function createRevealScene(host: HTMLDivElement, cards: readonly Re
         canvas.height = Math.round(sh * scale);
         const ctx = canvas.getContext("2d");
         if (!ctx) { loaded.dispose(); reject(new Error("Canvas unavailable")); return; }
-        ctx.save();
-        if (crop) {
-          // Match DOM fronts/inspection, including opaque source corner matte.
-          ctx.scale(canvas.width / 100, canvas.height / 100);
-          ctx.clip(new Path2D(getCardDisplayFrame(url).outlinePath));
-          ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (!trim) {
+          // Printed faces stay opaque inside the shared mesh, including gaps in the source alpha.
+          ctx.fillStyle = CARD_DISPLAY_FACE_BACKGROUND;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
         ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-        ctx.restore();
         let output = canvas;
         if (trim) {
           const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -135,7 +133,13 @@ export async function createRevealScene(host: HTMLDivElement, cards: readonly Re
   try {
     const [packArt, art] = await Promise.all([
       texture(packImage, true),
-      Promise.all(cards.map(async card => ({ front: await texture(card.image), back: await texture(resolvePlayerCardBack(card.backImage)) }))),
+      Promise.all(cards.map(async card => {
+        const [front, back] = await Promise.all([
+          texture(currentPlayerCardImage(card.image)),
+          texture(resolvePlayerCardBack(card.backImage)),
+        ]);
+        return { front, back };
+      })),
     ]);
     if (destroyed) throw new Error("Reveal disposed");
     const packMouth = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.6);
@@ -143,41 +147,24 @@ export async function createRevealScene(host: HTMLDivElement, cards: readonly Re
     const glossMeshes: THREE.Mesh[] = [];
     const cardSpacing = 0.02;
     const edge = material(new THREE.MeshStandardMaterial({ color: 0xece8e2, clippingPlanes, roughness: 0.48 }));
+    const shape = new THREE.Shape(CARD_DISPLAY_OUTLINE.map(([x, y]) =>
+      new THREE.Vector2((x / 100 - 0.5) * CARD_WIDTH, (0.5 - y / 100) * CARD_HEIGHT),
+    ));
+    shape.closePath();
+    const faceGeometry = geometry(new THREE.ShapeGeometry(shape));
+    const uv = faceGeometry.getAttribute("uv");
+    for (let vertex = 0; vertex < uv.count; vertex++) {
+      uv.setXY(vertex, (uv.getX(vertex) + CARD_HALF_WIDTH) / CARD_WIDTH, (uv.getY(vertex) + CARD_HALF_HEIGHT) / CARD_HEIGHT);
+    }
+    const stockGeometry = geometry(new THREE.ExtrudeGeometry(shape, { depth: CARD_THICKNESS, bevelEnabled: false }));
+    stockGeometry.translate(0, 0, -CARD_THICKNESS / 2);
+
     art.forEach(({ front, back }, i) => {
       const card = new THREE.Group();
-      const chamfered = getCardDisplayFrame(cards[i].image).clipPath.startsWith("polygon");
-      const shape = new THREE.Shape();
-      const cornerX = chamfered ? 0.06 : 0.05;
-      const cornerY = chamfered ? 0.06 : 0.075;
-      const w = CARD_HALF_WIDTH;
-      const h = CARD_HALF_HEIGHT;
-      shape.moveTo(-w + cornerX, -h);
-      shape.lineTo(w - cornerX, -h);
-      const corner = (x: number, y: number, endX: number, endY: number) => {
-        if (chamfered) shape.lineTo(endX, endY);
-        else shape.quadraticCurveTo(x, y, endX, endY);
-      };
-      corner(w, -h, w, -h + cornerY);
-      shape.lineTo(w, h - cornerY);
-      corner(w, h, w - cornerX, h);
-      shape.lineTo(-w + cornerX, h);
-      corner(-w, h, -w, h - cornerY);
-      shape.lineTo(-w, -h + cornerY);
-      corner(-w, -h, -w + cornerX, -h);
-      shape.closePath();
-
-      // Stock, face and sheen share the outline so no rectangular corners protrude.
-      const faceGeometry = geometry(new THREE.ShapeGeometry(shape));
-      const uv = faceGeometry.getAttribute("uv");
-      for (let vertex = 0; vertex < uv.count; vertex++) {
-        uv.setXY(vertex, (uv.getX(vertex) + w) / (2 * w), (uv.getY(vertex) + h) / CARD_HEIGHT);
-      }
-      const stockGeometry = geometry(new THREE.ExtrudeGeometry(shape, { depth: CARD_THICKNESS, bevelEnabled: false }));
-      stockGeometry.translate(0, 0, -CARD_THICKNESS / 2);
       card.add(new THREE.Mesh(stockGeometry, edge));
-      const a = new THREE.Mesh(faceGeometry, material(new THREE.MeshBasicMaterial({ map: front, transparent: true, alphaTest: 0.08, clippingPlanes })));
+      const a = new THREE.Mesh(faceGeometry, material(new THREE.MeshBasicMaterial({ map: front, clippingPlanes })));
       a.position.z = CARD_FACE_Z;
-      const b = new THREE.Mesh(faceGeometry, material(new THREE.MeshBasicMaterial({ map: back, transparent: true, alphaTest: 0.08, clippingPlanes })));
+      const b = new THREE.Mesh(faceGeometry, material(new THREE.MeshBasicMaterial({ map: back, clippingPlanes })));
       b.position.z = -CARD_FACE_Z;
       b.rotation.y = Math.PI;
       card.add(a, b);
@@ -202,7 +189,7 @@ export async function createRevealScene(host: HTMLDivElement, cards: readonly Re
         glossMeshes.push(gloss);
         card.add(gloss);
       }
-      card.position.set(i * 0.004, -i * 0.006, -i * cardSpacing);
+      card.position.z = -i * cardSpacing;
       stack.add(card);
       cardGroups.push(card);
     });

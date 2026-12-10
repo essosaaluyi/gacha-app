@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import CroppedCardImage from "@/components/gacha/CroppedCardImage";
-import { getCardDisplayFrame } from "@/components/gacha/pack-reveal/cardDisplayCrop";
+import { CARD_DISPLAY_FRAME } from "@/components/gacha/pack-reveal/cardDisplayCrop";
 import styles from "./ResultGrid.module.css";
 
 type Props = {
@@ -25,7 +25,7 @@ const RARITY_EDGE: Record<string, { colors: readonly string[]; bloom: string; gl
 /** Presentation only: existing owner retains clicks, selection, order and state. */
 export default function CardFrame({ src, alt, rarity, inspection = false, fill = false, plain = false }: Props) {
   const gradientId = useId().replace(/:/g, "");
-  const frame = getCardDisplayFrame(src);
+  const frame = CARD_DISPLAY_FRAME;
   const edge = RARITY_EDGE[rarity] ?? RARITY_EDGE.R;
   const body = (
     <span data-testid="player-card-frame" className="pointer-events-none" style={{
@@ -34,7 +34,7 @@ export default function CardFrame({ src, alt, rarity, inspection = false, fill =
       height: inspection ? "auto" : "100%", margin: "0 auto",
     }}>
       <CroppedCardImage src={src} alt={alt} />
-          {!plain && rarity !== "R" && <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" style={{ filter: `drop-shadow(0 0 3px ${edge.bloom})` }}>
+          {!plain && rarity !== "R" && <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none" style={{ clipPath: frame.clipPath, filter: `drop-shadow(0 0 3px ${edge.bloom})` }}>
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
                 {edge.colors.map((color, stop) => <stop key={stop} offset={`${stop / 3 * 100}%`} stopColor={color} />)}
@@ -48,7 +48,7 @@ export default function CardFrame({ src, alt, rarity, inspection = false, fill =
     </span>
   );
   return inspection || fill ? body : (
-    <span className="pointer-events-none" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", aspectRatio: "2 / 3" }}>
+    <span className="pointer-events-none" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", aspectRatio: frame.aspectRatio }}>
       {body}
     </span>
   );

@@ -44,10 +44,9 @@
 .controls button:disabled { opacity: .4; cursor: wait; }
 .controls .skip { color: #c2c6cc; border-color: #ffffff20; background: #ffffff06; font-size: 11px; padding-inline: 18px; }
 .opening { position: absolute; bottom: 18px; width: 100%; text-align: center; font-size: 11px; letter-spacing: .16em; color: #e4d5af; pointer-events: none; }
-.fallbackStack { position: absolute; top: 50%; left: 50%; width: auto; height: min(80%, 390px); max-width: 80%; aspect-ratio: 2 / 3; transform: translate(-50%, -50%); }
-.fallbackStack img { position: relative; width: 100%; height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 12px 50px #000a; }
+.fallbackStack { position: absolute; top: 50%; left: 50%; width: auto; height: min(80%, 390px, 120vw); transform: translate(-50%, -50%); }
 .fallbackStack strong { position: absolute; left: 8%; right: 8%; top: 40%; text-align: center; background: #020609d9; padding: 14px; }
-.fallbackEdge { position: absolute; inset: 0; transform: translate(3px, 3px); border-radius: 10px; border: 1px solid #ece8e2; background: #181c25; box-shadow: 1px 1px 2px #0009; }
+.fallbackEdge { position: absolute; inset: 0; transform: translate(3px, 3px); border: 1px solid #ece8e2; background: #181c25; }
 @keyframes aurora { to { transform: rotate(360deg); } }
 @keyframes sparkle { 0%, 100% { opacity: .12; transform: scale(.45) translateY(5px); } 50% { opacity: .95; transform: scale(1.1) translateY(-6px); } }
 @media (max-width: 540px) { .header { font-size: 10px; } .controls { gap: 10px; padding: 14px 12px max(20px, env(safe-area-inset-bottom)); } .controls button { padding-inline: 17px; font-size: 12px; } .controls .skip { padding-inline: 13px; } }

@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import type { PointerEvent } from "react";
 import CardFrame from "@/components/gacha/CardFrame";
-import { getCardDisplayFrame } from "@/components/gacha/pack-reveal/cardDisplayCrop";
+import { CARD_DISPLAY_FRAME } from "@/components/gacha/pack-reveal/cardDisplayCrop";
 
 type Card = {
   name: string;
@@ -44,16 +44,14 @@ export default function ResultGrid({ results, setSelectedImage }: Props) {
 
   return (
     <div className="mx-auto grid w-full max-w-[510px] grid-cols-5 gap-1.5 sm:gap-3" data-testid="gacha-result-grid">
-      {results.map((card, index) => {
-        const frame = getCardDisplayFrame(card.image);
-        return (
-        <div key={card.name + "-" + index} className="w-full aspect-[2/3] flex items-center justify-center">
+      {results.map((card, index) => (
+        <div key={card.name + "-" + index} className="w-full" style={{ aspectRatio: CARD_DISPLAY_FRAME.aspectRatio }}>
         <button
           type="button"
           aria-label={"Inspect " + card.name}
           title="Drag to tilt; click or press Enter to inspect."
-          className="relative h-full cursor-grab active:cursor-grabbing select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          style={{ aspectRatio: frame.aspectRatio, width: "auto", touchAction: "pan-y", background: "transparent", padding: 0, border: 0, transform: "perspective(850px) rotateX(0deg) rotateY(0deg)" }}
+          className="relative block h-full w-full cursor-grab active:cursor-grabbing select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          style={{ aspectRatio: CARD_DISPLAY_FRAME.aspectRatio, touchAction: "pan-y", background: "transparent", padding: 0, border: 0, transform: "perspective(850px) rotateX(0deg) rotateY(0deg)" }}
           onPointerDown={(event) => {
             if (!event.isPrimary || event.button !== 0) return;
             suppressClick.current = null;
@@ -88,8 +86,7 @@ export default function ResultGrid({ results, setSelectedImage }: Props) {
           <CardFrame src={card.image} alt={card.name} rarity={card.rarity} fill />
         </button>
         </div>
-        );
-      })}
+      ))}
     </div>
   );
 }

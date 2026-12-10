@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { currentPlayerCardImage, resolvePlayerCardBack } from "@/lib/cards/cardAssets";
+import { resolvePlayerCardBack } from "@/lib/cards/cardAssets";
+import CroppedCardImage from "./CroppedCardImage";
 import type { RevealCard, RevealScene } from "./pack-reveal/types";
-import { getCardDisplayCrop } from "./pack-reveal/cardDisplayCrop";
+import { CARD_DISPLAY_FRAME } from "./pack-reveal/cardDisplayCrop";
 import styles from "./PackReveal3D.module.css";
 
 export type PackReveal3DProps = {
@@ -127,7 +128,6 @@ export default function PackReveal3D({ cards, onComplete, packImage = "/images/p
   };
   const card = cards[index];
   const rarity = phase === "opening" ? "R" : card?.rarity ?? "R";
-  const crop = !missingImage && card ? getCardDisplayCrop(card.image) : null;
 
   return (
     <section className={styles.root} data-rarity={rarity} data-phase={phase} data-current-index={index} data-renderer={fallback ? "fallback" : "webgl"} data-reduced={reduced} aria-label="カードパック開封">
@@ -139,12 +139,9 @@ export default function PackReveal3D({ cards, onComplete, packImage = "/images/p
         onPointerLeave={() => { if (!pointer.current) scene.current?.tilt(0, 0); }} onDragStart={event => event.preventDefault()}
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (!event.repeat) advance(); } }}>
         <div className={styles.canvas} ref={host} aria-hidden="true" />
-        {fallback && card && <div className={styles.fallbackStack}>
-          <div className={styles.fallbackEdge} />
-          <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", borderRadius: 10 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={missingImage ? resolvePlayerCardBack(card.backImage) : currentPlayerCardImage(card.image)} alt="" onError={() => setMissingImage(true)} draggable={false} style={crop ? { position: "absolute", maxWidth: "none", objectFit: "fill", width: `${100 / (1 - crop.left - crop.right)}%`, height: `${100 / (1 - crop.top - crop.bottom)}%`, left: `${-100 * crop.left / (1 - crop.left - crop.right)}%`, top: `${-100 * crop.top / (1 - crop.top - crop.bottom)}%` } : undefined} />
-          </div>
+        {fallback && card && <div className={styles.fallbackStack} style={{ aspectRatio: CARD_DISPLAY_FRAME.aspectRatio }}>
+          <div className={styles.fallbackEdge} style={{ clipPath: CARD_DISPLAY_FRAME.clipPath }} />
+          <CroppedCardImage src={missingImage ? resolvePlayerCardBack(card.backImage) : card.image} alt="" onError={() => setMissingImage(true)} />
           {missingImage && <strong>{card.rarity} · {card.name}</strong>}
         </div>}
         {phase === "opening" && <p className={styles.opening}>パックを開封中…</p>}
