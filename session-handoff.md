@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【Blender試写・Rigby2D原本完了】R1の待機リグと伏せ札への反応 ／ Codex ／ 2026-12-11 ／ main
+- 採用Cの梱包画像に25ボーンとウェイトを設定。4.8秒の待機で三つ子の呼吸・まばたき・耳ひれを別位相にし、目線が先に動き、左→中央→右の順で首が追う。Blenderでは待機NLAに反応を重ね、Rigby2Dでは編集用に `idle` と `card_notice` を収録。
+- 左札が光って伏せたまま現れる5.6秒。粒子、床への光、左側の鱗と藁への短い反射を追加。開きの旧アクションは保持。成果は `outputs/battle-bg-3d/r1-card-notice-v1/` の全景MP4/GIF、顔寄りGIF、編集用 `r1-card-notice.v1.blend` と `outputs/rigby2d/r1-card-notice-v1/r1-nest-card-notice.v1.rigby`。
+- Blender再読込で112フレーム、待機を止めずに反応をミュートできること、巣の固定、目線の順序を確認。Rigby2D CLIの構造・画像・JSON/バイナリ検証とMCPのポーズ評価、プレビュー全フレームのデコードを完了。別角度の描き足し、ゲーム統合、実機は未確認。先行ローカル作業を含むpushは保留。
+
 ### 【完了・採用判断待ち】バトル待機背景A・B・Cの比較画像 ／ Codex ／ 2026-12-11 ／ main
 - オーナー希望で、谷を見下ろす風の関門・草原の決闘場・大樹の円形聖域を画像化。正面の画角を参照し、現行のR1・敵1と接地影を同じ位置・倍率で合成。
 - 成果は `outputs/battle-bg-3d/battlefield-concepts-v1/`。背景のみ3枚、原寸比較用3枚、スマホ用縦一覧 `battlefield-abc.jpg`、生成指示、再合成スクリプト。Gmail下書きに縦一覧を添付し、添付を照合済み。
@@ -2660,6 +2665,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**C案の待機と伏せ札への反応（2026-12-11）** 25ボーンの待機と、伏せ札が光って現れたことに気づく芝居を制作。試写とBlenderデータは `outputs/battle-bg-3d/r1-card-notice-v1/`、Rigby2D原本は `outputs/rigby2d/r1-card-notice-v1/`。
 
 **バトル待機背景A・B・Cの比較（2026-12-11）** 風の関門・草原・大樹を同じ正面画角とR1・敵1の配置で比較。`outputs/battle-bg-3d/battlefield-concepts-v1/` に縦一覧・背景・合成。採用判断待ち。
 
