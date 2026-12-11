@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【通し試写完了・レビュー待ち】DESTINY BATTLE v17：R2対Mourning Talon - Elias ／ Codex ／ 2026-12-12 ／ main
+- 左に指定のR2「Green Scale Dragon」1920×1080原画、右に指定のNME1「Mourning Talon - Elias」1254×1254原画を配置。R2の両目と口、Eliasの片目が青いVS・題字・帯から外れる位置に調整。下隅は対応する現行カード面。確定R1原画とv16の試写は既存のパスに保管。
+- `outputs/fatal-mode/destiny-battle-matchup-v17/` に音付きB〜L通しMP4（5.55秒、60fps）、対戦静止画、衝撃波の静止画、12コマの確認画像、制作コード。冒頭56コマ、B〜Lの打点、1.150秒の題字着地、AAC音声はv16と照合。白抜け後のThree.js素材はv16を使用。
+- 全333コマをデコードし、白抜け・両者の初出・金色の波・題字着地・待機・H/I/Jの代表コマを目視。ゲーム組み込みとiPhone実機は未確認。main同期済み・未統合ブランチなし。先行作業を含むpushは保留。
+
 ### 【Three.js合成試写完了】札の着地に白い発光・光線と前景のきらめき ／ Codex ／ 2026-12-12 ／ main
 - 札が表で止まる48フレームで白いフラッシュを最大にし、50までに減衰。Three.jsで白い縁光・23本の細い光線と、カードより手前から飛ぶ白い光点・星形の粒子46個に更新。フラッシュのあと、粒子が載る範囲を絵柄側に寄せ、名称・説明文の領域を保護。
 - `outputs/battle-bg-3d/r1-card-activation-v2/` に4秒のGIFとMP4、Three.jsソースと確認画像。RTX 3060のWebGLで透明33コマ、最終GIF/MP4全80コマをデコード。GIFでフラッシュ後の文字領域の画素差0、前景粒子の配置と発光コマを照合。ゲーム組み込みは未実施。先行作業を含むpushは保留。
@@ -2731,6 +2736,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v17（2026-12-12）** v16の尺と演出で左を新R2咆哮、右を新Eliasの片目に差し替え。音付き5.55秒の試写と静止画は `outputs/fatal-mode/destiny-battle-matchup-v17/`。R1の確定原画とv16は別対戦用に保管。レビュー待ち。
 
 **R1札の活性化v2（2026-12-12）** 表で止まる瞬間の白フラッシュ、縁からの光線、前景の白いきらめき。`outputs/battle-bg-3d/r1-card-activation-v2/`。
 
