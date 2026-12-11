@@ -167,6 +167,12 @@ The battle should support overlay-style events that can interrupt or sit above t
 
 Each visual event should be connected to battle state, card state, or result state.
 
+### Card set and activation effects
+
+- On a face-down set, peak the white flash as the card settles. Let a broad blue-violet halo spread from the card and fade over roughly 0.7 seconds, bringing the card back into view.
+- On a face-up activation, hit the stop with a brief white flash. Give the strongest light streaks up to about one projected card width of travel from the edge, then let white sparkles in front of the card finish the 1.5–2 second fade.
+- Restore the name and ability text within about 0.15 seconds of the face-up flash. Keep the longer light around the edge and over the artwork, and leave a clear beat to read the card.
+
 ## Magic Circle Omen
 
 When the player draws an Empty result:

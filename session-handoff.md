@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【Three.js合成試写完了】R1札 v3：セット時の発光と表向きの余韻 ／ Codex ／ 2026-12-12 ／ main
+- 添付映像をコマ送りで確認し、伏せ札が止まる18コマ目に白い面発光と青紫のにじみを追加。約0.7秒かけて裏柄を戻す。表向きは従来の48コマ目で白く発光し、光線を広げ、カード手前の白い粒子を約2秒残す。カメラ、下縁ヒンジ、三つ子の呼吸と軽い反応は承認済みの素材を使用。
+- `outputs/battle-bg-3d/r1-card-activation-v3/` に4.7秒のGIF、MP4、Three.jsの制作コードとテンポの確認画像。RTX 3060で透過78コマを収録し、GIFとMP4の各94コマを全デコード。前後の発光、印刷面、最後の消灯を確認。
+- `PROJECT_BIBLE.md` の「Card set and activation effects」に発光の打点、規模と余韻、文字の可読性を記録。ゲーム組み込みとiPhone実機は未確認。確認待ち。先行作業を含むpushは保留。
+
 ### 【通し試写完了・レビュー待ち】DESTINY BATTLE v20：VSの真横に両者の顔 ／ Codex ／ 2026-12-12 ／ main
 - オーナー指定の今後の共通構図は、両者の顔を大写しにし、目元と口元が読める高さでVSのすぐ左右に並べる。R3はv19比1.35倍に寄せて中央側・下へ、Eliasは左・下へ調整。R3の拳は下端にかかる。v20を今後の対戦タイトルにおける顔の配置基準にする。
 - `outputs/fatal-mode/destiny-battle-matchup-v20/` に音付き5.55秒のMP4、GIF、静止画、着地・題字・待機のv19比較画像と制作コード。
@@ -2751,6 +2756,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1札の活性化v3（2026-12-12）** 添付映像を参考に、伏せ札セット時は白い面と青紫のにじみ、表向きは長い光線と白い前景の粒子に調整。4.7秒のGIFとMP4は `outputs/battle-bg-3d/r1-card-activation-v3/`。演出の基準は `PROJECT_BIBLE.md`。確認待ち。
 
 **DESTINY BATTLE v20・今後の共通構図（2026-12-12）** 両者の顔を大写しにし、目と口が読める高さでVSのすぐ左右に並べる。R3・Eliasの試写と前版比較を配置の基準に使用。成果は `outputs/fatal-mode/destiny-battle-matchup-v20/`。
 
