@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【冒頭調整試写完了・レビュー待ち】DESTINY BATTLE v16：炎の中のV/Sと金色の衝撃波 ／ Codex ／ 2026-12-12 ／ main
+- V→Sの輪郭に白金色の芯と濃い縁を加え、文字が走る間だけ中央の炎の明るさを落とした。白抜け後の波は金色の帯に厚みを持たせ、対戦画面の初出0.933秒から5コマ後の1.017秒に左右端へ到達。Three.jsで火花の一部をカメラ側へ飛ばし、近づくにつれて大きくなるようにした。
+- `outputs/fatal-mode/destiny-battle-matchup-v16/` にB〜L通しMP4（音付き）、参考と並べたMP4、冒頭GIF、前版との比較コマ、GPU素材36枚と制作コード。
+- 両MP4の333コマとGIFの44コマを全デコード。輪郭と波・粒をv15との比較で目視、左右端への到達を素材の画素で照合。変更64コマ・共通269コマ、B〜Lの打点とAAC音声の同一性を確認。main同期済み・未統合ブランチなし。映像の採用、ゲーム組み込み、iPhone実機は未確認。先行作業を含むpushは保留。
+
 ### 【冒頭改訂試写完了・レビュー待ち】DESTINY BATTLE v15：V/Sの輪郭とThree.jsの金色衝撃波 ／ Codex ／ 2026-12-12 ／ main
 - Vの輪郭は0.233秒から、Sは0.350秒から、複数の残像が順に手前へ拡大。青い実体はVが0.467秒、Sが0.550秒から入り、0.700秒の白抜けで揃う。0.933秒の対決表示で金色の波の縁が広がり、手前と奥へ粒が散る。
 - 金色の波・光条・粒をThree.js r185のWebGLで新規制作し、RTX 3060のD3D11で36枚を書き出して合成。`outputs/fatal-mode/destiny-battle-matchup-v15/` にB〜L通しMP4、参考と並べたMP4、冒頭GIF、GPU素材と制作コード。音はv14同期済みのAACを使用。
@@ -2705,6 +2710,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v16（2026-12-12）** V/S輪郭の白金の芯と濃い縁、中央の炎の減光、厚い金の波と手前に迫る火花を追加。対戦画面が見えてから5コマで波が左右端へ。通し・参考比較・冒頭GIFは `outputs/fatal-mode/destiny-battle-matchup-v16/`。試写レビュー待ち。
 
 **DESTINY BATTLE v15（2026-12-12）** V→Sの輪郭の残像が順に拡大し、0.700秒で着地・白抜け。0.933秒の対決表示にThree.jsの金色の波と粒。通し・比較MP4と冒頭GIFは `outputs/fatal-mode/destiny-battle-matchup-v15/`。ゲーム組み込みは未実施。
 
