@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【通し試写完了・レビュー待ち】DESTINY BATTLE v20：VSの真横に両者の顔 ／ Codex ／ 2026-12-12 ／ main
+- オーナー指定の今後の共通構図は、両者の顔を大写しにし、目元と口元が読める高さでVSのすぐ左右に並べる。R3はv19比1.35倍に寄せて中央側・下へ、Eliasは左・下へ調整。R3の拳は下端にかかる。v20を今後の対戦タイトルにおける顔の配置基準にする。
+- `outputs/fatal-mode/destiny-battle-matchup-v20/` に音付き5.55秒のMP4、GIF、静止画、着地・題字・待機のv19比較画像と制作コード。
+- MP4の333コマとGIFの111コマを全デコードし、両者の顔とVSの位置関係を代表コマで目視。冒頭56コマ、打点、カードと原画の参照、AACはv19と照合。ゲーム組み込みとiPhone実機は未確認。main同期済み・未統合ブランチなし。先行作業を含むpushは保留。
+
 ### 【通し試写完了・レビュー待ち】DESTINY BATTLE v19：R3の顔アップ ／ Codex ／ 2026-12-12 ／ main
 - R3のアニメB案をv18比1.74倍に寄せ、着地直後から待機まで両目と食いしばった口を大きく見せる構図に修正。手前の拳は対戦出現時に見え、題字が着地すると下に重なる。R3カードとEliasはv18と同じ素材を使用。
 - `outputs/fatal-mode/destiny-battle-matchup-v19/` に音付き5.55秒のMP4、GIF、静止画、v18との画角比較、制作コード。
@@ -2746,6 +2751,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v20・今後の共通構図（2026-12-12）** 両者の顔を大写しにし、目と口が読める高さでVSのすぐ左右に並べる。R3・Eliasの試写と前版比較を配置の基準に使用。成果は `outputs/fatal-mode/destiny-battle-matchup-v20/`。
 
 **DESTINY BATTLE v19（2026-12-12）** R3の顔をv18比1.74倍に寄せ、目元と口元を出現から待機まで見せる。拳は題字の着地後に重なる。試写と比較は `outputs/fatal-mode/destiny-battle-matchup-v19/`。レビュー待ち。
 
