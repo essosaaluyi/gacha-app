@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【Blender通し試写・Rigby2D更新完了】R1の顔向き・伏せ札から開くまで ／ Codex ／ 2026-12-12 ／ main
+- 内蔵ImageGenでC案の中央の頭部・上首を画面左下に向けた別角度を制作。左右の三つ子・卵・藁を元の絵から保ち、まばたきと首の動きに合わせて第32フレームで向き素材を切り替え。素材・指示・通しGIF、寄りGIF、MP4、編集用Blenderは `outputs/battle-bg-3d/r1-turn-and-reveal-v1/`。
+- 伏せ札の発光出現後、一拍置いて前の下縁ヒンジのアクションを55〜77フレームで再使用。待機の呼吸を継続し、顔の向きを保って、眼球側だけ札の投影上昇量を追う。5.1秒、20fps。Rigby2D原本 `outputs/rigby2d/r1-turn-and-reveal-v1/r1-turn-and-reveal.v1.rigby` の `card_turn_and_reveal` に29ボーン、2つの画像、切替・視線キーとカードのタイミングイベント。
+- Blender再読込で全102フレームの下縁固定・待機継続・眼球追従・頭部切替を検証。Rigby2D CLIとMCPで構造・対象画像・目のポーズを確認。全動画をデコード確認。既存のゲーム実装への統合と実機確認は未実施。先行ローカルコミットを含むpushは保留。
+
 ### 【比較パネル・待機試写更新完了】DESTINY BATTLE v13：青い題字・垂直の境界・最新R1 ／ Codex ／ 2026-12-12 ／ main
 - 参考映像の深い青、水色の縁、青白い反射を目安にVSと下段題字を再調色。VSの文字面を明るくし、背景とキャラの分け目を幅中央960pxの垂直線にした。VSの反射と題字の中央から広がる艶は3秒周期。
 - 「アルア」は左のR1として、シンの別チャットの対決C最新版が使用した `outputs/character-art/r1-card-face-brave-expressions-2026-12-11-v6/r1-card-face-brave-expressions.v6.png` に差し替え。原画ハッシュを制作記録と照合し、三つ子の表情が読める角度と位置を確認。成果は `outputs/fatal-mode/destiny-battle-matchup-storyboard-v13/` のB〜L原寸11枚・比較ページ・MP4/GIF・青いVSの文字別透過PNG。
@@ -2685,6 +2690,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1の顔向きと札が開く通し試写（2026-12-12）** 中央の顔を伏せ札へ向ける別角度を追加。待機を重ねたまま下縁ヒンジで起こし、目だけで追う。試写は `outputs/battle-bg-3d/r1-turn-and-reveal-v1/`。
 
 **DESTINY BATTLE v13（2026-12-12）** VSと題字を濃い青・水色・青白い艶で揃え、中央は縦の境界。左はシンの最新対決Cが使用したR1原画。B〜L比較と3秒待機試写は `outputs/fatal-mode/destiny-battle-matchup-storyboard-v13/index.html`。全編映像化は未実施。
 
