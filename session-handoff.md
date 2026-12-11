@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【Blender通し試写完了】R1三つ子の段階的な顔向き ／ Codex ／ 2026-12-12 ／ main
+- 内蔵ImageGenで中央の中間角度と左右それぞれの中間・伏せ札向きの描き起こしを追加。目・鼻・口・とさかの座標を対応づけ、顔ごとの角度素材を中割り。25ボーンの既存ウェイトに25段階の画像を載せ、左→中央→右の開始は23、28、34フレーム。着地・巣・卵・胴体はC案を使う。
+- 既存の光と札のタイミングを用い、全員が見て一拍置いてから55〜77フレームで同じ下縁ヒンジ動作。開く間も呼吸と眼球側の追従を継続。通しGIF・寄りGIF・MP4・Blender原本・素材・生成指示は `outputs/battle-bg-3d/r1-triplet-turns-v1/`。
+- Blender再読込で102フレームの表示枚数・素材梱包・ヒンジ支点・呼吸と目線を確認。5.1秒の各書き出しを全コマデコードし、寄りと全景を目視確認。Rigby2D原本の更新とゲーム組み込みは未実施。先行ローカル作業を含むpushは保留。
+
 ### 【連続試写完了・レビュー待ち】DESTINY BATTLE v14：B〜Lの映像と参考同期 ／ Codex ／ 2026-12-12 ／ main
 - v13の青いVS・縦の境界・シンのR1最新原画で、B〜Lを5.55秒・60fpsの連続試写へ。Bを0秒、Cの巨大輪郭を0.233秒、Dの大写しVSを0.467秒、Eの着地と白抜けを0.700秒、Fの両者・帯・カードの初出を0.933秒に置く。青い題字の打ち込みとODの金属SEを1.150秒。H/I/Jは右・中央・左の局所光、K〜Lは待機。
 - `outputs/fatal-mode/destiny-battle-matchup-v14/` の `destiny-battle-B-to-L.v14.mp4`、参考と横に並ぶ `reference-timing-comparison.v14.mp4`、`timing.json` とコマ照合画像。参考は抽出済みF002〜168から、B先頭を0秒にそろえて比較向けに再構成。
@@ -2695,6 +2700,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1三つ子の段階的な顔向き（2026-12-12）** 中央と左右の中割りを追加し、左→中央→右の順に伏せ札へ顔を向け、前回の下縁ヒンジで札を起こす通し試写。`outputs/battle-bg-3d/r1-triplet-turns-v1/`。
 
 **DESTINY BATTLE v14（2026-12-12）** v13の青い題字・縦分け・最新R1でB〜Lを5.55秒に映像化。B=0秒、VS着地・白抜け0.700秒、両者出現0.933秒、題字と「ガチン」1.150秒。通し・比較動画は `outputs/fatal-mode/destiny-battle-matchup-v14/`。ゲーム組み込みは未実施。
 
