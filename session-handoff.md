@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【比較パネル・待機試写更新完了】DESTINY BATTLE v11：顔アップ・隅のカード・VSの艶 ／ Codex ／ 2026-12-11 ／ main
+- カードを題字の両脇の下隅に移動。青銀題字は原寸1,736px（幅の90.4%）に広げ、下縁を帯に少し重ねた。上下帯はともに左回転5°。顔は前版に対し左1.23倍・右1.26倍。
+- VSのざらつきを落として金属の陰影を強め、VからSへ白い反射を3秒周期で走らせた。`outputs/fatal-mode/destiny-battle-matchup-storyboard-v11/` にB〜L原寸11枚・比較ページ・MP4/GIF・VSの文字別透過PNG。
+- 確認：原寸11枚とブラウザー比較画像22枚、待機の72コマ・3秒・周期の先頭画素、反射が左から右へ移ること、題字幅を照合。今回の動画は待機の確認用。全編の映像化・ゲーム組み込み・iPhone実機・採用判断は未確認。main同期済み・未統合ブランチなし。今回の記録のみローカルコミット、先行作業を含むpushは保留。
+
 ### 【Blender試写・Rigby2D原本完了】R1の待機リグと伏せ札への反応 ／ Codex ／ 2026-12-11 ／ main
 - 採用Cの梱包画像に25ボーンとウェイトを設定。4.8秒の待機で三つ子の呼吸・まばたき・耳ひれを別位相にし、目線が先に動き、左→中央→右の順で首が追う。Blenderでは待機NLAに反応を重ね、Rigby2Dでは編集用に `idle` と `card_notice` を収録。
 - 左札が光って伏せたまま現れる5.6秒。粒子、床への光、左側の鱗と藁への短い反射を追加。開きの旧アクションは保持。成果は `outputs/battle-bg-3d/r1-card-notice-v1/` の全景MP4/GIF、顔寄りGIF、編集用 `r1-card-notice.v1.blend` と `outputs/rigby2d/r1-card-notice-v1/r1-nest-card-notice.v1.rigby`。
@@ -2665,6 +2670,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v11（2026-12-11）** 下両隅にカード、幅90%の青銀題字、上下帯とも左に5°、両者の顔アップ。VSの金属面を磨き、白い反射がVからSへ走る3秒ループ。`outputs/fatal-mode/destiny-battle-matchup-storyboard-v11/index.html` にB〜L比較と待機試写。全編映像化は未実施。
 
 **C案の待機と伏せ札への反応（2026-12-11）** 25ボーンの待機と、伏せ札が光って現れたことに気づく芝居を制作。試写とBlenderデータは `outputs/battle-bg-3d/r1-card-notice-v1/`、Rigby2D原本は `outputs/rigby2d/r1-card-notice-v1/`。
 
