@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【比較パネル・待機試写更新完了】DESTINY BATTLE v12：青銀題字の艶と黒赤VS ／ Codex ／ 2026-12-12 ／ main
+- 青銀題字の中央から両端へ白銀の反射が広がるようにした。VSは表面の粒を抑えた黒い金属に深紅の縁と反射を入れ、斜めのハイライトを走らせた。二つのハイライトの開始をずらした3秒周期。
+- `outputs/fatal-mode/destiny-battle-matchup-storyboard-v12/` にB〜L原寸11枚・比較ページ・MP4/GIF・黒赤VSの文字別透過PNG。確認：反射の中心が左右に離れること、文字の透過形状、周期端の画素一致、MP4/GIF各72コマの全デコード、比較ブラウザーの22枚とプレイヤー表示。
+- 採用、全編の映像化、ゲーム組み込み、iPhone実機は未確認。main同期済み・未統合ブランチなし。今回の記録のみローカルコミット、先行作業を含むpushは保留。
+
 ### 【静止画試作完了・採用判断待ち】谷の奥行きを取り入れた待機背景 ／ Codex ／ 2026-12-12 ／ main
 - オーナーが参考1『Eternal Strands』の奥行きを好評。現行の石床・低い縁・橋・城を構図の基準に、縁の外に落ちる崖と川、橋、霞で段をつけた山を独自の背景として試作。
 - `outputs/battle-bg-3d/valley-depth-v1/` に背景のみ、正面合成、現行との比較、生成指示、再合成コード。現行のR1・敵1の待機素材とCSSの４値を両方に使用。Gmail下書きの比較画像を照合済み。
@@ -2675,6 +2680,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v12（2026-12-12）** 青銀題字の真ん中から両端へ艶が広がり、黒いVSには深紅と白の斜め反射。3秒待機試写とB〜L比較は `outputs/fatal-mode/destiny-battle-matchup-storyboard-v12/index.html`。全編映像化は未実施。
 
 **谷の奥行きを取り入れた待機背景（2026-12-12）** 低い縁の奥に崖・川・橋・霞んだ山を重ねた正面試作。`outputs/battle-bg-3d/valley-depth-v1/` に現行比較・背景・合成。採用判断待ち。
 
