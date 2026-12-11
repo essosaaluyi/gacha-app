@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【通し試写完了・レビュー待ち】DESTINY BATTLE v19：R3の顔アップ ／ Codex ／ 2026-12-12 ／ main
+- R3のアニメB案をv18比1.74倍に寄せ、着地直後から待機まで両目と食いしばった口を大きく見せる構図に修正。手前の拳は対戦出現時に見え、題字が着地すると下に重なる。R3カードとEliasはv18と同じ素材を使用。
+- `outputs/fatal-mode/destiny-battle-matchup-v19/` に音付き5.55秒のMP4、GIF、静止画、v18との画角比較、制作コード。
+- 白抜けまでの56コマと右半分の全333コマ、カット打点、AACがv18と一致。MP4の333コマとGIFの111コマを全デコードし、着地と待機の目・口を目視確認。ゲーム組み込みとiPhone実機は未確認。main同期済み・未統合ブランチなし。先行作業を含むpushは保留。
+
 ### 【通し試写完了・レビュー待ち】DESTINY BATTLE v18：R3対Mourning Talon - Elias ／ Codex ／ 2026-12-12 ／ main
 - 左を選定済みのR3「Dragon Raider」アニメB案の1920×1080版と現行R3カードに差し替え。目元、食いしばった口元と手前の拳を優先し、上へ引いた手は上帯・画面端にかかる配置。右のEliasはv17と全333コマの合成素材で画素一致。R1・R2の確定原画とv16・v17の試写を既存パスに保管。
 - `outputs/fatal-mode/destiny-battle-matchup-v18/` に音付きB〜L通しMP4（5.55秒、60fps）、チャット表示用GIF、対戦・衝撃波静止画、12コマの確認画像と制作コード。
@@ -2741,6 +2746,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v19（2026-12-12）** R3の顔をv18比1.74倍に寄せ、目元と口元を出現から待機まで見せる。拳は題字の着地後に重なる。試写と比較は `outputs/fatal-mode/destiny-battle-matchup-v19/`。レビュー待ち。
 
 **DESTINY BATTLE v18（2026-12-12）** 左に選定済みのR3アニメB案と現行R3カードを配置。右のEliasと演出はv17のまま。5.55秒の音付きMP4とGIFは `outputs/fatal-mode/destiny-battle-matchup-v18/`。既存のR1・R2各版を保管。レビュー待ち。
 
