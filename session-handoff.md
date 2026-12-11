@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【比較パネル・待機試写更新完了】DESTINY BATTLE v13：青い題字・垂直の境界・最新R1 ／ Codex ／ 2026-12-12 ／ main
+- 参考映像の深い青、水色の縁、青白い反射を目安にVSと下段題字を再調色。VSの文字面を明るくし、背景とキャラの分け目を幅中央960pxの垂直線にした。VSの反射と題字の中央から広がる艶は3秒周期。
+- 「アルア」は左のR1として、シンの別チャットの対決C最新版が使用した `outputs/character-art/r1-card-face-brave-expressions-2026-12-11-v6/r1-card-face-brave-expressions.v6.png` に差し替え。原画ハッシュを制作記録と照合し、三つ子の表情が読める角度と位置を確認。成果は `outputs/fatal-mode/destiny-battle-matchup-storyboard-v13/` のB〜L原寸11枚・比較ページ・MP4/GIF・青いVSの文字別透過PNG。
+- 確認：VSの文字面の明度上昇、題字の透過と反射、中央線の位置、ループ端の画素、MP4/GIF各72コマ、ブラウザー比較画像22枚。全編映像化・ゲーム組み込み・iPhone実機は未確認。main同期済み・未統合ブランチなし。今回の記録のみローカルコミット、先行作業を含むpushは保留。
+
 ### 【比較パネル・待機試写更新完了】DESTINY BATTLE v12：青銀題字の艶と黒赤VS ／ Codex ／ 2026-12-12 ／ main
 - 青銀題字の中央から両端へ白銀の反射が広がるようにした。VSは表面の粒を抑えた黒い金属に深紅の縁と反射を入れ、斜めのハイライトを走らせた。二つのハイライトの開始をずらした3秒周期。
 - `outputs/fatal-mode/destiny-battle-matchup-storyboard-v12/` にB〜L原寸11枚・比較ページ・MP4/GIF・黒赤VSの文字別透過PNG。確認：反射の中心が左右に離れること、文字の透過形状、周期端の画素一致、MP4/GIF各72コマの全デコード、比較ブラウザーの22枚とプレイヤー表示。
@@ -2680,6 +2685,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v13（2026-12-12）** VSと題字を濃い青・水色・青白い艶で揃え、中央は縦の境界。左はシンの最新対決Cが使用したR1原画。B〜L比較と3秒待機試写は `outputs/fatal-mode/destiny-battle-matchup-storyboard-v13/index.html`。全編映像化は未実施。
 
 **DESTINY BATTLE v12（2026-12-12）** 青銀題字の真ん中から両端へ艶が広がり、黒いVSには深紅と白の斜め反射。3秒待機試写とB〜L比較は `outputs/fatal-mode/destiny-battle-matchup-storyboard-v12/index.html`。全編映像化は未実施。
 
