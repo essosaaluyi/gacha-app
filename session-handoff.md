@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【連続試写完了・レビュー待ち】DESTINY BATTLE v14：B〜Lの映像と参考同期 ／ Codex ／ 2026-12-12 ／ main
+- v13の青いVS・縦の境界・シンのR1最新原画で、B〜Lを5.55秒・60fpsの連続試写へ。Bを0秒、Cの巨大輪郭を0.233秒、Dの大写しVSを0.467秒、Eの着地と白抜けを0.700秒、Fの両者・帯・カードの初出を0.933秒に置く。青い題字の打ち込みとODの金属SEを1.150秒。H/I/Jは右・中央・左の局所光、K〜Lは待機。
+- `outputs/fatal-mode/destiny-battle-matchup-v14/` の `destiny-battle-B-to-L.v14.mp4`、参考と横に並ぶ `reference-timing-comparison.v14.mp4`、`timing.json` とコマ照合画像。参考は抽出済みF002〜168から、B先頭を0秒にそろえて比較向けに再構成。
+- 確認：両MP4全333コマと本編音声をデコード。比較版のB/E/F/H/I/J/Lを抽出元と照合、冒頭炎面積の増加・白抜け・F初出を目視。SE打点は55200サンプル（48kHz）で一致。採用、操作条件、ゲーム組み込み、iPhone実機は未確認。main同期済み・未統合ブランチなし。今回の記録のみローカルコミット、先行作業を含むpushは保留。
+
 ### 【Blender通し試写・Rigby2D更新完了】R1の顔向き・伏せ札から開くまで ／ Codex ／ 2026-12-12 ／ main
 - 内蔵ImageGenでC案の中央の頭部・上首を画面左下に向けた別角度を制作。左右の三つ子・卵・藁を元の絵から保ち、まばたきと首の動きに合わせて第32フレームで向き素材を切り替え。素材・指示・通しGIF、寄りGIF、MP4、編集用Blenderは `outputs/battle-bg-3d/r1-turn-and-reveal-v1/`。
 - 伏せ札の発光出現後、一拍置いて前の下縁ヒンジのアクションを55〜77フレームで再使用。待機の呼吸を継続し、顔の向きを保って、眼球側だけ札の投影上昇量を追う。5.1秒、20fps。Rigby2D原本 `outputs/rigby2d/r1-turn-and-reveal-v1/r1-turn-and-reveal.v1.rigby` の `card_turn_and_reveal` に29ボーン、2つの画像、切替・視線キーとカードのタイミングイベント。
@@ -2690,6 +2695,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v14（2026-12-12）** v13の青い題字・縦分け・最新R1でB〜Lを5.55秒に映像化。B=0秒、VS着地・白抜け0.700秒、両者出現0.933秒、題字と「ガチン」1.150秒。通し・比較動画は `outputs/fatal-mode/destiny-battle-matchup-v14/`。ゲーム組み込みは未実施。
 
 **R1の顔向きと札が開く通し試写（2026-12-12）** 中央の顔を伏せ札へ向ける別角度を追加。待機を重ねたまま下縁ヒンジで起こし、目だけで追う。試写は `outputs/battle-bg-3d/r1-turn-and-reveal-v1/`。
 
