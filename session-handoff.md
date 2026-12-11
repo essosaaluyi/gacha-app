@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【Three.js合成試写完了】札の着地に白い発光・光線と前景のきらめき ／ Codex ／ 2026-12-12 ／ main
+- 札が表で止まる48フレームで白いフラッシュを最大にし、50までに減衰。Three.jsで白い縁光・23本の細い光線と、カードより手前から飛ぶ白い光点・星形の粒子46個に更新。フラッシュのあと、粒子が載る範囲を絵柄側に寄せ、名称・説明文の領域を保護。
+- `outputs/battle-bg-3d/r1-card-activation-v2/` に4秒のGIFとMP4、Three.jsソースと確認画像。RTX 3060のWebGLで透明33コマ、最終GIF/MP4全80コマをデコード。GIFでフラッシュ後の文字領域の画素差0、前景粒子の配置と発光コマを照合。ゲーム組み込みは未実施。先行作業を含むpushは保留。
+
 ### 【Three.js合成試写完了】R1札の発光とリング演出 ／ Codex ／ 2026-12-12 ／ main
 - 修正版の札開きの48フレームを起点に、3点の輝き・カードの縁発光・大小のリングを追加。Blenderのカメラと札の輪郭をThree.js r185へ出し、RTX 3060で透明33コマを描画。カード輪郭内は合成から除外した。
 - `outputs/battle-bg-3d/r1-card-activation-v1/` に全景4秒のGIFとMP4、Three.jsソース、座標、透明素材、Blenderの舞台元データ。ピークを含む合成のカード面67,981画素は元の映像と同一。GIFで発光前とピークの色差は平均0.025/255未満。両動画全80フレームをデコード。ゲーム統合は未実施。先行作業を含むpushは保留。
@@ -2727,6 +2731,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1札の活性化v2（2026-12-12）** 表で止まる瞬間の白フラッシュ、縁からの光線、前景の白いきらめき。`outputs/battle-bg-3d/r1-card-activation-v2/`。
 
 **R1のカード活性化演出（2026-12-12）** 既存の開きにThree.jsの縁発光とリングを追加。印刷面を保護した4秒試写は `outputs/battle-bg-3d/r1-card-activation-v1/`。
 
