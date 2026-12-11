@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【静止画試作完了・採用判断待ち】谷の奥行きを取り入れた待機背景 ／ Codex ／ 2026-12-12 ／ main
+- オーナーが参考1『Eternal Strands』の奥行きを好評。現行の石床・低い縁・橋・城を構図の基準に、縁の外に落ちる崖と川、橋、霞で段をつけた山を独自の背景として試作。
+- `outputs/battle-bg-3d/valley-depth-v1/` に背景のみ、正面合成、現行との比較、生成指示、再合成コード。現行のR1・敵1の待機素材とCSSの４値を両方に使用。Gmail下書きの比較画像を照合済み。
+- 確認：1776×888の両合成、同じキャラの画素、背景上部、比較画像を照合。未確認：採用、別アングル、動画、ゲーム表示。採用後はClaudeとBlender上の谷・橋の配置を調整。先行ローカルコミットを含むpushは保留。
+
 ### 【比較パネル・待機試写更新完了】DESTINY BATTLE v11：顔アップ・隅のカード・VSの艶 ／ Codex ／ 2026-12-11 ／ main
 - カードを題字の両脇の下隅に移動。青銀題字は原寸1,736px（幅の90.4%）に広げ、下縁を帯に少し重ねた。上下帯はともに左回転5°。顔は前版に対し左1.23倍・右1.26倍。
 - VSのざらつきを落として金属の陰影を強め、VからSへ白い反射を3秒周期で走らせた。`outputs/fatal-mode/destiny-battle-matchup-storyboard-v11/` にB〜L原寸11枚・比較ページ・MP4/GIF・VSの文字別透過PNG。
@@ -2670,6 +2675,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**谷の奥行きを取り入れた待機背景（2026-12-12）** 低い縁の奥に崖・川・橋・霞んだ山を重ねた正面試作。`outputs/battle-bg-3d/valley-depth-v1/` に現行比較・背景・合成。採用判断待ち。
 
 **DESTINY BATTLE v11（2026-12-11）** 下両隅にカード、幅90%の青銀題字、上下帯とも左に5°、両者の顔アップ。VSの金属面を磨き、白い反射がVからSへ走る3秒ループ。`outputs/fatal-mode/destiny-battle-matchup-storyboard-v11/index.html` にB〜L比較と待機試写。全編映像化は未実施。
 
