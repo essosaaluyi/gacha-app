@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【通し試写完了・レビュー待ち】DESTINY BATTLE v18：R3対Mourning Talon - Elias ／ Codex ／ 2026-12-12 ／ main
+- 左を選定済みのR3「Dragon Raider」アニメB案の1920×1080版と現行R3カードに差し替え。目元、食いしばった口元と手前の拳を優先し、上へ引いた手は上帯・画面端にかかる配置。右のEliasはv17と全333コマの合成素材で画素一致。R1・R2の確定原画とv16・v17の試写を既存パスに保管。
+- `outputs/fatal-mode/destiny-battle-matchup-v18/` に音付きB〜L通しMP4（5.55秒、60fps）、チャット表示用GIF、対戦・衝撃波静止画、12コマの確認画像と制作コード。
+- MP4の333コマとGIFの111コマを全デコード。白抜けまでの56コマ、B〜L打点、題字の着地、AAC音声をv17と照合。表情と拳は着地・衝撃波・待機の代表コマで目視確認。ゲーム組み込みとiPhone実機は未確認。main同期済み・未統合ブランチなし。先行作業を含むpushは保留。
+
 ### 【通し試写完了・レビュー待ち】DESTINY BATTLE v17：R2対Mourning Talon - Elias ／ Codex ／ 2026-12-12 ／ main
 - 左に指定のR2「Green Scale Dragon」1920×1080原画、右に指定のNME1「Mourning Talon - Elias」1254×1254原画を配置。R2の両目と口、Eliasの片目が青いVS・題字・帯から外れる位置に調整。下隅は対応する現行カード面。確定R1原画とv16の試写は既存のパスに保管。
 - `outputs/fatal-mode/destiny-battle-matchup-v17/` に音付きB〜L通しMP4（5.55秒、60fps）、対戦静止画、衝撃波の静止画、12コマの確認画像、制作コード。冒頭56コマ、B〜Lの打点、1.150秒の題字着地、AAC音声はv16と照合。白抜け後のThree.js素材はv16を使用。
@@ -2736,6 +2741,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v18（2026-12-12）** 左に選定済みのR3アニメB案と現行R3カードを配置。右のEliasと演出はv17のまま。5.55秒の音付きMP4とGIFは `outputs/fatal-mode/destiny-battle-matchup-v18/`。既存のR1・R2各版を保管。レビュー待ち。
 
 **DESTINY BATTLE v17（2026-12-12）** v16の尺と演出で左を新R2咆哮、右を新Eliasの片目に差し替え。音付き5.55秒の試写と静止画は `outputs/fatal-mode/destiny-battle-matchup-v17/`。R1の確定原画とv16は別対戦用に保管。レビュー待ち。
 
