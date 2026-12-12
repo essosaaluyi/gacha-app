@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【SR4反映・SSR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 承認済みSR4を public/images/battle-assets/destiny-title/sr4.v1.webp とワークステーションの roster.ts に登録。共有プレビューでNight Crawler選択、赤いセンサー3基とEliasの対戦表示を目視確認。対象lint通過。
+- outputs/fatal-mode/destiny-battle-matchup-v29-sr4/ の5.55秒・音付きMP4全333コマをデコード。冒頭56コマ、2枚の静止画のElias側、AACはv28と一致。ゲーム本編・iPhone実機は未確認。
+- SSR1「Great Thunder Dragon」は6パネルC案A04を正面寄りに再生成。outputs/character-art/ssr1-great-thunder-dragon-C-A04-battle-title-v1/ に元コマ、1672×941 PNGと生成指示を保存。顔と稲妻の核を目視・PNGデコード済み。採用確認待ち。
+
 ### 【SR3反映・SR4初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 採用済みSR3 A02「振り向く目元」を public/images/battle-assets/destiny-title/sr3.v1.webp とワークステーションの roster.ts に追加。共有プレビューでVigilante選択・Eliasとの対戦表示を目視確認。
 - outputs/fatal-mode/destiny-battle-matchup-v28-sr3/ の5.55秒・音付きMP4全333コマをデコード。冒頭56コマ、2枚の静止画のElias側、AACはv27と一致。ゲーム本編とiPhone実機は未確認。
