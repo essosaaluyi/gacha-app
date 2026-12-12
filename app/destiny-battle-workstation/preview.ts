@@ -1,4 +1,5 @@
 import type { PreviewFighter } from "./roster";
+import { defaultFraming, sameFraming, type PortraitFraming } from "./framing";
 
 export const sceneVideo = "/videos/battle-assets/destiny-title/scene.v1.mp4";
 const fps = 60;
@@ -20,6 +21,7 @@ const fragmentSource = `
   varying vec2 uv;
   uniform sampler2D movie, leftPortrait, rightPortrait, leftCard, rightCard;
   uniform vec4 leftBox, rightBox;
+  uniform vec2 movedPortraits;
   uniform float frame;
 
   vec3 moviePart(vec2 origin, vec2 size) {
@@ -33,6 +35,14 @@ const fragmentSource = `
 
   vec3 blendScreen(vec3 base, vec3 light) {
     return 1.0 - (1.0 - base) * (1.0 - light);
+  }
+
+  vec3 portraitColor(sampler2D source, vec2 p, vec4 box, float moved, vec3 backdrop) {
+    vec2 position = p - box.xy;
+    vec3 color = texture2D(source, position / box.zw).rgb;
+    if (moved < 0.5) return color;
+    vec2 edges = min(position, box.zw - position);
+    return mix(backdrop, color, smoothstep(0.0, 24.0, min(edges.x, edges.y)));
   }
 
   vec3 cornerCard(vec3 base, sampler2D image, vec2 point, vec2 center, float angle, vec3 edgeColor) {
@@ -61,9 +71,9 @@ const fragmentSource = `
     bool left = uv.x < 0.5;
     vec3 color;
     if (left) {
-      color = texture2D(leftPortrait, (p - leftBox.xy) / leftBox.zw).rgb;
+      color = portraitColor(leftPortrait, p, leftBox, movedPortraits.x, vec3(0.028, 0.072, 0.100));
     } else {
-      color = texture2D(rightPortrait, (p - rightBox.xy) / rightBox.zw).rgb;
+      color = portraitColor(rightPortrait, p, rightBox, movedPortraits.y, vec3(0.054, 0.038, 0.086));
     }
 
     vec3 back = moviePart(vec2(960.0, 0.0), tile);
@@ -160,6 +170,7 @@ export function createTitlePreview(
   });
   gl.viewport(0, 0, canvas.width, canvas.height);
   const boxes = ["leftBox", "rightBox"].map((name) => gl.getUniformLocation(program, name));
+  const movedPortraits = gl.getUniformLocation(program, "movedPortraits");
   const frameUniform = gl.getUniformLocation(program, "frame");
 
   const images = new Map<string, Promise<HTMLImageElement>>();
@@ -169,6 +180,7 @@ export function createTitlePreview(
   const cardContext = cardThumbnail.getContext("2d");
   if (cardContext) cardContext.imageSmoothingQuality = "high";
   let pair: { key: string; fighters: readonly [PreviewFighter, PreviewFighter] } | undefined;
+  let adjustment: { key: string; sides: readonly [PortraitFraming, PortraitFraming] } | undefined;
   let lastDrawn = "";
   let selection = 0;
   let frameRequest = 0;
@@ -198,12 +210,20 @@ export function createTitlePreview(
     if (!pair || disposed || video.seeking || video.readyState < video.HAVE_CURRENT_DATA) return;
     const frame = Math.round(seconds * fps);
     const offsets = breathing(frame);
+    const left = adjustment?.key === pair.key ? adjustment.sides[0] : defaultFraming;
+    const right = adjustment?.key === pair.key ? adjustment.sides[1] : defaultFraming;
     upload(0, video);
     gl.uniform1f(frameUniform, frame);
+    gl.uniform2f(movedPortraits, Number(!sameFraming(left, defaultFraming)), Number(!sameFraming(right, defaultFraming)));
     pair.fighters.forEach(({ box: [x, y, width, height] }, side) => {
       const [dx, dy] = offsets[side];
-      gl.uniform4f(boxes[side], alignToPreviewPixel(x + dx), alignToPreviewPixel(y + dy),
-        alignToPreviewPixel(width), alignToPreviewPixel(height));
+      const framing = side === 0 ? left : right;
+      const scale = framing.scale / 100;
+      const centerX = side === 0 ? 480 : 1440;
+      const offsetX = centerX + (x - centerX) * scale + framing.x;
+      const offsetY = 540 + (y - 540) * scale + framing.y;
+      gl.uniform4f(boxes[side], alignToPreviewPixel(offsetX + dx), alignToPreviewPixel(offsetY + dy),
+        alignToPreviewPixel(width * scale), alignToPreviewPixel(height * scale));
     });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (lastDrawn !== pair.key) {
@@ -274,6 +294,10 @@ export function createTitlePreview(
       } catch {
         if (!disposed && revision === selection) onError("キャラクターの画像を読み込めませんでした。");
       }
+    },
+    setFraming(key: string, player: PortraitFraming, enemy: PortraitFraming) {
+      adjustment = { key, sides: [player, enemy] };
+      if (pair?.key === key && video.paused) displayMatchup();
     },
     play() {
       video.currentTime = 0;

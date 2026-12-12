@@ -1,6 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import FramingPanel from "./FramingPanel";
+import {
+  commitFraming,
+  defaultFraming,
+  emptyFramingSnapshot,
+  parseFramingSnapshot,
+  readFramingSnapshot,
+  sameFraming,
+  subscribeToFraming,
+  type FighterSide,
+  type FramingField,
+  type PortraitFraming,
+  type SavedFraming,
+} from "./framing";
 import { createTitlePreview, sceneVideo } from "./preview";
 import { enemies, players, type PreviewFighter } from "./roster";
 import styles from "./workstation.module.css";
@@ -38,12 +52,28 @@ export default function DestinyBattleWorkstation() {
   const [drawnPair, setDrawnPair] = useState("");
   const [previewError, setPreviewError] = useState("");
   const [playError, setPlayError] = useState("");
+  const [side, setSide] = useState<FighterSide>("player");
+  const [drafts, setDrafts] = useState<SavedFraming>({});
+  const [framingMessage, setFramingMessage] = useState("");
+  const rawFraming = useSyncExternalStore(subscribeToFraming, readFramingSnapshot, emptyFramingSnapshot);
+  const savedFraming = useMemo(() => parseFramingSnapshot(rawFraming), [rawFraming]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const previewRef = useRef<ReturnType<typeof createTitlePreview> | null>(null);
   const player = players.find((fighter) => fighter.id === playerId) ?? players[0];
   const enemy = enemies.find((fighter) => fighter.id === enemyId) ?? enemies[0];
-  const ready = drawnPair === `${player.id}/${enemy.id}` && !previewError;
+  const pairKey = `${player.id}/${enemy.id}`;
+  const ready = drawnPair === pairKey && !previewError;
+  const playerKey = `player:${player.id}`;
+  const enemyKey = `enemy:${enemy.id}`;
+  const savedPlayer = savedFraming[playerKey] ?? defaultFraming;
+  const savedEnemy = savedFraming[enemyKey] ?? defaultFraming;
+  const playerFraming = drafts[playerKey] ?? savedPlayer;
+  const enemyFraming = drafts[enemyKey] ?? savedEnemy;
+  const editingKey = side === "player" ? playerKey : enemyKey;
+  const editingFraming = side === "player" ? playerFraming : enemyFraming;
+  const playerDirty = !sameFraming(playerFraming, savedPlayer);
+  const enemyDirty = !sameFraming(enemyFraming, savedEnemy);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -71,13 +101,50 @@ export default function DestinyBattleWorkstation() {
     void previewRef.current?.select(player, enemy);
   }, [player, enemy]);
 
-  function changeFighter(side: "player" | "enemy", id: string) {
-    if (id === (side === "player" ? playerId : enemyId)) return;
+  useEffect(() => {
+    previewRef.current?.setFraming(pairKey, playerFraming, enemyFraming);
+  }, [pairKey, playerFraming, enemyFraming]);
+
+  function changeFighter(nextSide: FighterSide, id: string) {
+    if (id === (nextSide === "player" ? playerId : enemyId)) return;
     if (previewRef.current) setPreviewError("");
     setPlayError("");
     setDrawnPair("");
-    if (side === "player") setPlayerId(id);
+    setFramingMessage("");
+    setSide(nextSide);
+    if (nextSide === "player") setPlayerId(id);
     else setEnemyId(id);
+  }
+
+  function setDraft(framing: PortraitFraming) {
+    setDrafts((previous) => ({ ...previous, [editingKey]: framing }));
+    setFramingMessage("");
+  }
+
+  function changeFraming(field: FramingField, value: number) {
+    setDrafts((previous) => ({
+      ...previous,
+      [editingKey]: { ...(previous[editingKey] ?? savedFraming[editingKey] ?? defaultFraming), [field]: value },
+    }));
+    setFramingMessage("");
+  }
+
+  function savePairFraming() {
+    const changes: SavedFraming = {};
+    if (playerDirty) changes[playerKey] = playerFraming;
+    if (enemyDirty) changes[enemyKey] = enemyFraming;
+    try {
+      commitFraming(changes);
+      setDrafts((previous) => {
+        const next = { ...previous };
+        delete next[playerKey];
+        delete next[enemyKey];
+        return next;
+      });
+      setFramingMessage("このブラウザーに配置を保存しました。");
+    } catch {
+      setFramingMessage("配置を保存できませんでした。");
+    }
   }
 
   async function play() {
@@ -108,6 +175,19 @@ export default function DestinyBattleWorkstation() {
             <span aria-hidden="true">▶</span> 演出を再生
           </button>
         </div>
+
+        <FramingPanel
+          side={side}
+          fighterKey={editingKey}
+          framing={editingFraming}
+          dirty={playerDirty || enemyDirty}
+          canReset={!sameFraming(editingFraming, defaultFraming)}
+          message={framingMessage}
+          onSide={setSide}
+          onChange={changeFraming}
+          onReset={() => setDraft(defaultFraming)}
+          onCommit={savePairFraming}
+        />
 
         <div className={styles.stage} aria-busy={!ready && !previewError}>
           <canvas ref={canvasRef} width={1280} height={720} role="img"

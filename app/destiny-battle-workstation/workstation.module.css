@@ -89,9 +89,127 @@
 }
 
 .field select:focus-visible,
-.play:focus-visible {
+.play:focus-visible,
+.framing :focus-visible {
   outline: 2px solid #cbe2ff;
   outline-offset: 3px;
+}
+
+.framing {
+  margin-bottom: 14px;
+  border: 1px solid #394966;
+  border-radius: 8px;
+  background: #121a29;
+}
+
+.framing summary {
+  padding: 10px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.unsaved {
+  margin-inline-start: 12px;
+  color: #ffce93;
+  font-size: 12px;
+}
+
+.framingBody {
+  display: grid;
+  gap: 12px;
+  padding: 0 12px 12px;
+}
+
+.framingSides,
+.framingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.framing button {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid #465572;
+  border-radius: 6px;
+  background: #1a2639;
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.framing button[aria-pressed="true"] {
+  border-color: #8fbfff;
+  background: #263c59;
+}
+
+.framing button.commit {
+  border-color: #8fbfff;
+  background: #a8ceff;
+  color: #12223c;
+  font-weight: 700;
+}
+
+.framing button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.framingInputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.framingControl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+}
+
+.framingControl > label {
+  grid-column: 1 / -1;
+  color: #c8d2e4;
+  font-size: 13px;
+}
+
+.framingControl input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  accent-color: #a8ceff;
+}
+
+.measurement {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #c8d2e4;
+  font-size: 12px;
+}
+
+.measurement input {
+  width: 70px;
+  min-height: 34px;
+  border: 1px solid #465572;
+  border-radius: 6px;
+  padding-inline: 5px;
+  color-scheme: dark;
+  background: #0b101a;
+  color: #eff3fb;
+  font-size: 16px;
+}
+
+.framingActions {
+  justify-content: flex-end;
+}
+
+.framingActions p {
+  margin: 0 auto 0 0;
+  color: #c8d2e4;
+  font-size: 13px;
 }
 
 .stage {
@@ -137,5 +255,17 @@
 @media (max-width: 640px) {
   .controls {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .framingInputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .framingControl {
+    grid-template-columns: 4em minmax(0, 1fr) auto;
+  }
+
+  .framingControl > label {
+    grid-column: auto;
   }
 }

@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【実装・共有プレビュー確認完了】DESTINY BATTLEワークステーションの配置編集とコミット ／ Codex ／ 2026-12-13 ／ main
+- `/destiny-battle-workstation` の「イラスト調整」で左右を選び、サイズ・横・縦をスライダーか数値入力で編集。静止・演出の両方に反映。「コミット」で表示中の両者のうち変更された配置をキャラごとにこのブラウザーへ保存。「初期配置に戻す」もコミット前に確認できる。
+- `app/destiny-battle-workstation/` のUI・プレビュー描画・配置保存を更新。キャラの切替や更新時に保存値を使用。保存前の編集が再読込で消えること、左右の描画が独立することを確認。
+- 共有mainのEdgeで両側のライブ編集、両方の保存、再読込の復元、R4の未保存値の破棄、敵側だけのリセット、5.55秒の音付き再生、幅390pxを確認。対象lint・アプリ型チェック通過。証跡は `outputs/fatal-mode/destiny-title-workstation/framing-editor/`。iPhone実機・本番は未確認。先行作業を含むpushは保留。
+
 ### 【SR2反映・SR3 2案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 承認済みSR2口開け版を public/images/battle-assets/destiny-title/sr2.v1.webp に書き出し、対戦ワークステーションの roster.ts に追加。局所的な下部背景の延長で、顔と開いた口を題字の上に配置。共有プレビューでSR2選択と承認版Eliasとの表示を確認。
 - outputs/fatal-mode/destiny-battle-matchup-v27-sr2/ の5.55秒・音付きMP4を全333コマデコード。冒頭56コマ、2枚の静止画のElias側、AACはv26と一致。対象lint通過。ゲーム本編・iPhone実機は未確認。
@@ -2934,6 +2939,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLEの配置編集（2026-12-13）** `/destiny-battle-workstation` の「イラスト調整」で左右のサイズ・位置を変更。「コミット」でキャラ別に同じブラウザーへ保存。再読込と音付き再生をEdgeで確認。
 
 **DESTINY BATTLEのR1・R4画角（2026-12-12）** ワークステーションでR1を17%寄せ、R4を6.25%引き。R1は新しい `r1.v2.webp`。NME1と共通演出は同じ。比較は `outputs/fatal-mode/destiny-title-workstation/r1-r4-framing-v2/`。
 
