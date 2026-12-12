@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【原画修正完了・確認待ち】SR2 B04の口開け版 ／ シン（Codex） ／ 2026-12-12 ／ main
+- 初回劇場版アニメ版のSR2をベースに戻し、GPT内画像生成と部分合成で下顎を開いた差分を制作。outputs/character-art/sr2-b04-theatrical-open-mouth-v3/ に1672×941 PNGと生成指示を保存。
+- 両目と口周辺の編集範囲外は初回劇場版アニメ版と画素一致。開いた顎・歯・下端の余白を目視確認。タイトル反映は原画の採用確認後。
+
 ### 【実装・共有プレビュー確認完了】DESTINY BATTLEのキャラクター切替ワークステーション ／ Codex ／ 2026-12-12 ／ main
 - 共有プレビューの `/destiny-battle-workstation`。左右の選択で静止画とカードがすぐ切り替わり、「演出を再生」で5.55秒の音付き試写。味方はR1〜R4、SR1。敵は承認済みアニメ版NME1。初期はR3対NME1。R1は三つ子全員の目と口がVSの外に収まる画角。
 - `app/destiny-battle-workstation/` で選択・合成。v22系の冒頭・帯・VS・炎・衝撃波・題字・着地音を共通素材に分離。HPや対戦ロジックの変更なし。新キャラは対応する絵・カード・配置を `roster.ts` に登録。共通映像の再生成は `tools/render-destiny-title-workstation.cjs`。素材は `public/{images,videos}/battle-assets/destiny-title/`。
