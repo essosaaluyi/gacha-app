@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【復元・共有プレビュー確認完了】DESTINY BATTLEの5体を元の原画に復元 ／ Codex ／ 2026-12-13 ／ main
+- オーナー指示でSR4・SR3・SR2・R4・R2の原画参照と初期画角を、`6642c10` の差し替え前へ戻した。独立のSSR2登録を保全し、生成版5枚は履歴と素材フォルダに保管。
+- 今後の希望は、元絵を固定し、広げたキャンバスの外側だけをアウトペイントすること。元絵と追加領域を分け、元の画素を最後にそのまま重ねて保持する方針。今回の作業は復元と機能確認。
+- 共有mainのEdgeで5体の元WebPの読み込み、原画全体の表示と5.55秒の音付き再生を確認。差し替え前の座標と対象lintを照合。証跡は `outputs/fatal-mode/destiny-title-workstation/restore-original-framing/`。iPhone実機・本番は未確認。先行作業を含むpushは保留。
+
 ### 【反映・共有プレビュー確認完了】DESTINY BATTLEの調整用原画5体を引きで再生成 ／ Codex ／ 2026-12-13 ／ main
 - 内蔵画像生成でSR4・SR3・SR2・R4・R2を既存原画から引きで再制作。SR4の装甲と爪、SR3の耳と外套・足元、SR2の角と翼・前脚、R4の剣先と足元、R2のひれ・尾・爪を画面内に収めた。全点1672×941、周囲に背景の余白あり。
 - `public/images/battle-assets/destiny-title/` の該当5点を `*.v2.webp` として追加し、`app/destiny-battle-workstation/roster.ts` の参照と初期画角を調整。従来版は保全。原画・生成指示は `outputs/character-art/destiny-title-wide-2026-12-13/`。
@@ -2968,6 +2973,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLEの5体復元（2026-12-13）** SR4・SR3・SR2・R4・R2を旧原画と旧画角に戻した。今後の希望は元絵を固定し、周囲だけをアウトペイントで拡張する方式。
 
 **DESTINY BATTLEの調整用原画5体（2026-12-13）** SR4・SR3・SR2・R4・R2を引いた生成版に更新。ワークステーション内で5体の原画と全体表示を確認。原画・生成指示は `outputs/character-art/destiny-title-wide-2026-12-13/`。
 
