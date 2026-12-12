@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【SR3反映・SR4初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 採用済みSR3 A02「振り向く目元」を public/images/battle-assets/destiny-title/sr3.v1.webp とワークステーションの roster.ts に追加。共有プレビューでVigilante選択・Eliasとの対戦表示を目視確認。
+- outputs/fatal-mode/destiny-battle-matchup-v28-sr3/ の5.55秒・音付きMP4全333コマをデコード。冒頭56コマ、2枚の静止画のElias側、AACはv27と一致。ゲーム本編とiPhone実機は未確認。
+- SR4「Night Crawler」A02の赤いセンサー3基と装甲を保ち、正面の劇場版アニメ調をGPT内画像生成で制作。outputs/character-art/sr4-night-crawler-A02-battle-title-v1/ に原コマ・1672×941 PNG・生成指示を保存。PNGのデコードと目視確認済み、採用確認待ち。
+
 ### 【実装・共有プレビュー確認完了】DESTINY BATTLEワークステーションの配置編集とコミット ／ Codex ／ 2026-12-13 ／ main
 - `/destiny-battle-workstation` の「イラスト調整」で左右を選び、サイズ・横・縦をスライダーか数値入力で編集。静止・演出の両方に反映。「コミット」で表示中の両者のうち変更された配置をキャラごとにこのブラウザーへ保存。「初期配置に戻す」もコミット前に確認できる。
 - `app/destiny-battle-workstation/` のUI・プレビュー描画・配置保存を更新。キャラの切替や更新時に保存値を使用。保存前の編集が再読込で消えること、左右の描画が独立することを確認。
