@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【3種の通し試写完了】R1の3D伏せ札にハズレ・チャンス青赤を適用 ／ Codex ／ 2026-12-12 ／ main
+- `outputs/text-production/reveal-card-art-only-v4/` の確定PNG3枚を、既存の角丸3Dカードの表面テクスチャに適用。DRAW・名前欄・SIGNAL・BLUE・REDなし、概要欄は空白。青赤のCHANCE全字と紋章の収まりを目視。カメラ・札の厚さ・下縁の軸・R1の待機・発光は前回の試写と同じ段取り。
+- `outputs/battle-bg-3d/r1-card-outcomes-v1/` に3種の4.7秒GIF、3つの表面素材を内蔵したBlenderファイル、比較画像、制作コード。GIF各94コマを全デコードし、冒頭31コマの元画像、めくり、発光、表面を確認。ゲーム組み込みとiPhone実機は未実施。先行作業を含むpushは保留。
+
 ### 【SR1試写反映・SR2初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-12 ／ main
 - SR1「Necro Runner」の採用原画と現行カードを左側に配置。成果は outputs/fatal-mode/destiny-battle-matchup-v24-sr1/ の音付きMP4、GIF、静止画2枚と制作コード。
 - MP4全333コマ・GIF全111コマをデコード。冒頭56コマ、待機・衝撃波静止画のElias側、AACはv23と一致。ゲーム本編への組み込みとiPhone実機は未実施。
@@ -2866,6 +2870,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1の3D伏せ札・3種の結果面（2026-12-12）** 確定v4のハズレとチャンス青赤を3D札に適用。通しGIF3本とBlenderは `outputs/battle-bg-3d/r1-card-outcomes-v1/`。確認待ち。
 
 **伏せ札・文字欄の整理と青赤の再生成（2026-12-12）** ハズレ既存原画、青赤はCHANCEと紋章が画角に収まる再生成。DRAW枠と名前・情報欄を外し、概要欄は空。比較とPNGは `outputs/text-production/reveal-card-art-only-v4/`。
 
