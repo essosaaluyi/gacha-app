@@ -156,6 +156,64 @@
   cursor: default;
 }
 
+.framingLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.sourceFigure {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #394966;
+  border-radius: 6px;
+  background: #0b101a;
+}
+
+.sourceViewport {
+  display: grid;
+  place-items: center;
+  min-height: 182px;
+  padding: 3px;
+}
+
+.sourceArt {
+  position: relative;
+}
+
+.sourceArt img {
+  object-fit: contain;
+}
+
+.sourceGuide {
+  position: absolute;
+  border: 2px solid #99c7ff;
+  box-shadow: inset 0 0 0 1px #071024;
+  pointer-events: none;
+}
+
+.sourceFigure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border-top: 1px solid #394966;
+  color: #c8d2e4;
+  font-size: 12px;
+}
+
+.sourceFigure figcaption span {
+  color: #a8ceff;
+}
+
+.framingEditor {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
 .framingInputs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -254,6 +312,10 @@
 
 @media (max-width: 640px) {
   .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .framingLayout {
     grid-template-columns: minmax(0, 1fr);
   }
 

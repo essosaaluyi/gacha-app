@@ -1,7 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
-import { framingFields, framingOrder, type FighterSide, type FramingField, type PortraitFraming } from "./framing";
+import {
+  framingFields, framingOrder, resolvePortraitBox, visiblePortraitRange,
+  type FighterSide, type FramingField, type PortraitFraming,
+} from "./framing";
+import type { PreviewFighter } from "./roster";
 import styles from "./workstation.module.css";
 
 function FramingControl({
@@ -63,26 +68,54 @@ function FramingControl({
   );
 }
 
+function PortraitOverview({ fighter, side, framing }: {
+  fighter: PreviewFighter;
+  side: FighterSide;
+  framing: PortraitFraming;
+}) {
+  const [, , width, height] = fighter.box;
+  const range = visiblePortraitRange(resolvePortraitBox(fighter.box, side, framing), side);
+  return (
+    <figure className={styles.sourceFigure}>
+      <div className={styles.sourceViewport}>
+        <div className={styles.sourceArt} style={{ aspectRatio: `${width} / ${height}`, width: `min(100%, ${176 * width / height}px)` }}>
+          <Image
+            src={fighter.portrait}
+            alt={`${fighter.name}の原画全体`}
+            sizes="320px"
+            unoptimized
+            fill
+          />
+          {range && <div className={styles.sourceGuide} style={range} aria-hidden="true" />}
+        </div>
+      </div>
+      <figcaption>原画全体<span>{range ? "青枠は画面に入る範囲" : "現在は画面外"}</span></figcaption>
+    </figure>
+  );
+}
+
 export default function FramingPanel({
   side,
-  fighterKey,
+  fighter,
   framing,
   dirty,
   canReset,
   message,
   onSide,
   onChange,
+  onFit,
   onReset,
   onCommit,
 }: {
   side: FighterSide;
-  fighterKey: string;
+  fighter: PreviewFighter;
   framing: PortraitFraming;
   dirty: boolean;
   canReset: boolean;
   message: string;
   onSide: (side: FighterSide) => void;
   onChange: (field: FramingField, value: number) => void;
+  onFit: () => void;
   onReset: () => void;
   onCommit: () => void;
 }) {
@@ -94,15 +127,21 @@ export default function FramingPanel({
           <button type="button" aria-pressed={side === "player"} onClick={() => onSide("player")}>味方・左</button>
           <button type="button" aria-pressed={side === "enemy"} onClick={() => onSide("enemy")}>敵・右</button>
         </div>
-        <div className={styles.framingInputs}>
-          {framingOrder.map((field) => (
-            <FramingControl key={`${fighterKey}:${field}`} field={field} value={framing[field]} onChange={onChange} />
-          ))}
-        </div>
-        <div className={styles.framingActions}>
-          <p role="status">{message}</p>
-          <button type="button" onClick={onReset} disabled={!canReset}>初期配置に戻す</button>
-          <button type="button" className={styles.commit} onClick={onCommit} disabled={!dirty}>コミット</button>
+        <div className={styles.framingLayout}>
+          <PortraitOverview fighter={fighter} side={side} framing={framing} />
+          <div className={styles.framingEditor}>
+            <div className={styles.framingInputs}>
+              {framingOrder.map((field) => (
+                <FramingControl key={`${side}:${fighter.id}:${field}`} field={field} value={framing[field]} onChange={onChange} />
+              ))}
+            </div>
+            <div className={styles.framingActions}>
+              <p role="status">{message}</p>
+              <button type="button" onClick={onFit}>全体を収める</button>
+              <button type="button" onClick={onReset} disabled={!canReset}>初期配置に戻す</button>
+              <button type="button" className={styles.commit} onClick={onCommit} disabled={!dirty}>コミット</button>
+            </div>
+          </div>
         </div>
       </div>
     </details>

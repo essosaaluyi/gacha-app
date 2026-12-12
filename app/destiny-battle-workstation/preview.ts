@@ -1,5 +1,5 @@
 import type { PreviewFighter } from "./roster";
-import { defaultFraming, sameFraming, type PortraitFraming } from "./framing";
+import { defaultFraming, resolvePortraitBox, sameFraming, type PortraitFraming } from "./framing";
 
 export const sceneVideo = "/videos/battle-assets/destiny-title/scene.v1.mp4";
 const fps = 60;
@@ -19,7 +19,7 @@ const vertexSource = `
 const fragmentSource = `
   precision highp float;
   varying vec2 uv;
-  uniform sampler2D movie, leftPortrait, rightPortrait, leftCard, rightCard;
+  uniform sampler2D movie, leftPortrait, rightPortrait, leftCard, rightCard, leftBackdrop, rightBackdrop;
   uniform vec4 leftBox, rightBox;
   uniform vec2 movedPortraits;
   uniform float frame;
@@ -37,12 +37,26 @@ const fragmentSource = `
     return 1.0 - (1.0 - base) * (1.0 - light);
   }
 
-  vec3 portraitColor(sampler2D source, vec2 p, vec4 box, float moved, vec3 backdrop) {
+  vec3 portraitColor(sampler2D source, sampler2D palette, vec2 p, vec4 box, float moved, vec3 backdrop) {
     vec2 position = p - box.xy;
-    vec3 color = texture2D(source, position / box.zw).rgb;
+    vec2 imageUv = position / box.zw;
+    vec3 color = texture2D(source, imageUv).rgb;
     if (moved < 0.5) return color;
     vec2 edges = min(position, box.zw - position);
-    return mix(backdrop, color, smoothstep(0.0, 24.0, min(edges.x, edges.y)));
+    float distanceToEdge = min(edges.x, edges.y);
+    if (distanceToEdge >= 32.0) return color;
+
+    // The low-resolution palette is fixed to each half of the stage so no
+    // photograph edges stretch across the empty area around a portrait.
+    vec2 washUv = vec2(fract(uv.x * 2.0), uv.y);
+    vec3 wash = (
+      texture2D(palette, washUv + vec2(-0.16, -0.14)).rgb +
+      texture2D(palette, washUv + vec2( 0.16, -0.14)).rgb +
+      texture2D(palette, washUv + vec2(-0.16,  0.14)).rgb +
+      texture2D(palette, washUv + vec2( 0.16,  0.14)).rgb
+    ) * 0.25;
+    vec3 atmosphere = mix(backdrop, wash * 0.62, 0.84);
+    return mix(atmosphere, color, smoothstep(-12.0, 32.0, distanceToEdge));
   }
 
   vec3 cornerCard(vec3 base, sampler2D image, vec2 point, vec2 center, float angle, vec3 edgeColor) {
@@ -71,9 +85,9 @@ const fragmentSource = `
     bool left = uv.x < 0.5;
     vec3 color;
     if (left) {
-      color = portraitColor(leftPortrait, p, leftBox, movedPortraits.x, vec3(0.028, 0.072, 0.100));
+      color = portraitColor(leftPortrait, leftBackdrop, p, leftBox, movedPortraits.x, vec3(0.028, 0.072, 0.100));
     } else {
-      color = portraitColor(rightPortrait, p, rightBox, movedPortraits.y, vec3(0.054, 0.038, 0.086));
+      color = portraitColor(rightPortrait, rightBackdrop, p, rightBox, movedPortraits.y, vec3(0.054, 0.038, 0.086));
     }
 
     vec3 back = moviePart(vec2(960.0, 0.0), tile);
@@ -164,7 +178,7 @@ export function createTitlePreview(
   const position = gl.getAttribLocation(program, "position");
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  const textures = ["movie", "leftPortrait", "rightPortrait", "leftCard", "rightCard"].map((name, slot) => {
+  const textures = ["movie", "leftPortrait", "rightPortrait", "leftCard", "rightCard", "leftBackdrop", "rightBackdrop"].map((name, slot) => {
     gl.uniform1i(gl.getUniformLocation(program, name), slot);
     return makeTexture(gl, slot);
   });
@@ -179,6 +193,11 @@ export function createTitlePreview(
   cardThumbnail.height = 216;
   const cardContext = cardThumbnail.getContext("2d");
   if (cardContext) cardContext.imageSmoothingQuality = "high";
+  const backdropThumbnail = document.createElement("canvas");
+  backdropThumbnail.width = 12;
+  backdropThumbnail.height = 12;
+  const backdropContext = backdropThumbnail.getContext("2d");
+  if (backdropContext) backdropContext.imageSmoothingQuality = "high";
   let pair: { key: string; fighters: readonly [PreviewFighter, PreviewFighter] } | undefined;
   let adjustment: { key: string; sides: readonly [PortraitFraming, PortraitFraming] } | undefined;
   let lastDrawn = "";
@@ -214,17 +233,17 @@ export function createTitlePreview(
     const right = adjustment?.key === pair.key ? adjustment.sides[1] : defaultFraming;
     upload(0, video);
     gl.uniform1f(frameUniform, frame);
-    gl.uniform2f(movedPortraits, Number(!sameFraming(left, defaultFraming)), Number(!sameFraming(right, defaultFraming)));
-    pair.fighters.forEach(({ box: [x, y, width, height] }, side) => {
+    const edgeBlend = pair.fighters.map(({ box }, side) => {
       const [dx, dy] = offsets[side];
       const framing = side === 0 ? left : right;
-      const scale = framing.scale / 100;
-      const centerX = side === 0 ? 480 : 1440;
-      const offsetX = centerX + (x - centerX) * scale + framing.x;
-      const offsetY = 540 + (y - 540) * scale + framing.y;
-      gl.uniform4f(boxes[side], alignToPreviewPixel(offsetX + dx), alignToPreviewPixel(offsetY + dy),
-        alignToPreviewPixel(width * scale), alignToPreviewPixel(height * scale));
+      const [x, y, width, height] = resolvePortraitBox(box, side === 0 ? "player" : "enemy", framing);
+      gl.uniform4f(boxes[side], alignToPreviewPixel(x + dx), alignToPreviewPixel(y + dy),
+        alignToPreviewPixel(width), alignToPreviewPixel(height));
+      const start = side * 960;
+      const exposed = x > start || x + width < start + 960 || y > 0 || y + height < 1080;
+      return Number(exposed || !sameFraming(framing, defaultFraming));
     });
+    gl.uniform2f(movedPortraits, edgeBlend[0], edgeBlend[1]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (lastDrawn !== pair.key) {
       lastDrawn = pair.key;
@@ -280,7 +299,14 @@ export function createTitlePreview(
         const sources = await Promise.all([player.portrait, enemy.portrait, player.card, enemy.card].map(loadImage));
         if (disposed || revision !== selection) return;
         sources.forEach((source, index) => {
-          if (index < 2 || !cardContext) {
+          if (index < 2) {
+            upload(index + 1, source);
+            backdropContext?.clearRect(0, 0, backdropThumbnail.width, backdropThumbnail.height);
+            backdropContext?.drawImage(source, 0, 0, backdropThumbnail.width, backdropThumbnail.height);
+            upload(index + 5, backdropContext ? backdropThumbnail : source);
+            return;
+          }
+          if (!cardContext) {
             upload(index + 1, source);
             return;
           }

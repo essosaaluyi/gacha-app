@@ -6,6 +6,7 @@ import {
   commitFraming,
   defaultFraming,
   emptyFramingSnapshot,
+  fitPortraitInScene,
   parseFramingSnapshot,
   readFramingSnapshot,
   sameFraming,
@@ -71,6 +72,7 @@ export default function DestinyBattleWorkstation() {
   const playerFraming = drafts[playerKey] ?? savedPlayer;
   const enemyFraming = drafts[enemyKey] ?? savedEnemy;
   const editingKey = side === "player" ? playerKey : enemyKey;
+  const editingFighter = side === "player" ? player : enemy;
   const editingFraming = side === "player" ? playerFraming : enemyFraming;
   const playerDirty = !sameFraming(playerFraming, savedPlayer);
   const enemyDirty = !sameFraming(enemyFraming, savedEnemy);
@@ -178,13 +180,14 @@ export default function DestinyBattleWorkstation() {
 
         <FramingPanel
           side={side}
-          fighterKey={editingKey}
+          fighter={editingFighter}
           framing={editingFraming}
           dirty={playerDirty || enemyDirty}
           canReset={!sameFraming(editingFraming, defaultFraming)}
           message={framingMessage}
           onSide={setSide}
           onChange={changeFraming}
+          onFit={() => setDraft(fitPortraitInScene(editingFighter.box, side))}
           onReset={() => setDraft(defaultFraming)}
           onCommit={savePairFraming}
         />

@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【実装・共有プレビュー確認完了】DESTINY BATTLEワークステーションの原画全体表示 ／ Codex ／ 2026-12-13 ／ main
+- R1の左右半分に切り出した640×720素材を、三つ子が入る原画全体の1254×1254 `r1.v3.webp` に差し替え。三つの顔が左側に読める初期配置に調整し、引いたときの余白には原画から作ったぼかしを敷く。
+- 全キャラの編集欄に切らずに表示する「原画全体」と、画面に入る範囲を示す青枠を追加。「全体を収める」で選んだ絵をVS・帯・題字の外に収める。編集値は従来どおりコミット時にこのブラウザーへ保存。
+- 共有mainのEdgeで登録済み9キャラの原画・青枠・全体を収める操作、幅390px、音付き再生を確認。原画と全素材の寸法・画素を照合（SR2は原画下に背景を延長）。対象lint・アプリ型チェック通過。証跡は `outputs/fatal-mode/destiny-title-workstation/full-portrait-editor/`。iPhone実機、本番は未確認。先行作業を含むpushは保留。
+
 ### 【SR4反映・SSR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 承認済みSR4を public/images/battle-assets/destiny-title/sr4.v1.webp とワークステーションの roster.ts に登録。共有プレビューでNight Crawler選択、赤いセンサー3基とEliasの対戦表示を目視確認。対象lint通過。
 - outputs/fatal-mode/destiny-battle-matchup-v29-sr4/ の5.55秒・音付きMP4全333コマをデコード。冒頭56コマ、2枚の静止画のElias側、AACはv28と一致。ゲーム本編・iPhone実機は未確認。
@@ -2949,6 +2954,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLEの原画全体表示（2026-12-13）** R1を全体が残る `r1.v3.webp` に更新。全キャラのイラスト調整に原画・青い画面範囲・「全体を収める」を追加。共有Edgeで登録済み9キャラを確認。
 
 **DESTINY BATTLEの配置編集（2026-12-13）** `/destiny-battle-workstation` の「イラスト調整」で左右のサイズ・位置を変更。「コミット」でキャラ別に同じブラウザーへ保存。再読込と音付き再生をEdgeで確認。
 

@@ -160,24 +160,9 @@ async function writePortraits(assets) {
   await Promise.all(portraits.map(({ id, portrait }) =>
     sharp(path.join(project, portrait)).webp({ quality: 92 }).toFile(path.join(images, `${id.toLowerCase()}.v1.webp`))
   ));
-  // Fit all three R1 faces inside the left side, including the one nearest the VS.
-  const portrait = await raster(art.svg(`<defs>
-    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="672" x2="702" y1="0" y2="0">
-      <stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="height" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="136" y2="934">
-      <stop stop-color="white" stop-opacity="0"/><stop offset=".05" stop-color="white"/>
-      <stop offset=".87" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="edgeMask"><rect width="960" height="1080" fill="url(#edge)"/></mask>
-    <mask id="heightMask"><rect width="960" height="1080" fill="url(#height)"/></mask>
-  </defs><g mask="url(#heightMask)"><g mask="url(#edgeMask)">
-    <image x="-96" y="136" width="798" height="798" href="${assets.portraits[0]}"/>
-  </g></g>`), 1280, 720);
-  await sharp(assets.field).resize(1280, 720).png().toBuffer()
-    .then((field) => sharp(field).composite([tile(portrait)]).png().toBuffer())
-    .then((field) => sharp(field).extract({ left: 0, top: 0, width: 640, height: 720 })
-      .webp({ quality: 92 }).toFile(path.join(images, "r1.v2.webp")));
+  // Keep the original illustrated square. The split-screen crop belongs to the preview.
+  const r1 = Buffer.from(assets.portraits[0].split(",")[1], "base64");
+  await sharp(r1).webp({ quality: 92 }).toFile(path.join(images, "r1.v3.webp"));
 }
 
 async function main() {
