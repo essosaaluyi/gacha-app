@@ -1,0 +1,61 @@
+.status {
+  pointer-events: none;
+}
+
+:global(body:has(.data-counter-backdrop)) .status {
+  display: none;
+}
+
+.cue {
+  position: absolute;
+  z-index: 22;
+  top: 372px;
+  right: 298px;
+  padding: 5px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  background: #10171c;
+  color: #fff3d3;
+  box-shadow: 0 2px 8px #0009;
+  font: 700 22px/1.15 "Rajdhani", system-ui, sans-serif;
+  white-space: nowrap;
+  translate: 0 -50%;
+  transform: scale(var(--guidance-scale));
+  transform-origin: right center;
+}
+
+.cue::after {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 9px;
+  height: 9px;
+  border-right: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  background: #10171c;
+  content: "";
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.cue[data-draw-guidance="reveal"] {
+  top: 740px;
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: top center;
+}
+
+.cue[data-draw-guidance="reveal"]::after {
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.cue[data-compact] {
+  border-color: var(--gold-deep);
+  color: var(--gold-bright);
+}
+
+.cue[data-compact]::after {
+  border-color: var(--gold-deep);
+}

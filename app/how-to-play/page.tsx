@@ -24,8 +24,9 @@ export default function HowToPlayPage() {
             enemy, draw area, round progress, points, and enemy attack counter.
           </li>
           <li>
-            Press Draw to reveal three result slots. One slot is the target
-            slot for that draw.
+            Press <strong>DRAW</strong> once to set three cards, then press
+            {" "}<strong>DRAW</strong> again to deal them to the table. Tap or
+            click each of the three cards to reveal it.
           </li>
           <li>
             Read the result, continue drawing, and watch for battle endings,

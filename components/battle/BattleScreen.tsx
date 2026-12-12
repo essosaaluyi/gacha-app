@@ -59,8 +59,10 @@ import dynamic from "next/dynamic";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import {
@@ -120,7 +122,9 @@ import {
   subscribePlayerBattleCard,
   restorePlayerBattleHand,
 } from "@/lib/battle-pixi/state/playerBattleCardStore";
-import { startFatalMode } from "@/lib/battle-pixi/state/fatalModeStore";
+import { isFatalModeActive, startFatalMode, subscribeFatalMode } from "@/lib/battle-pixi/state/fatalModeStore";
+import { isEnemyAttackModeActive, subscribeEnemyAttackMode } from "@/lib/battle-pixi/state/enemyAttackModeStore";
+import { getPendingBattleHand } from "@/lib/battle-pixi/state/pendingBattleHandStore";
 import { armPlayerFatalModeOpening } from "@/lib/battle-pixi/state/playerFatalModeOpeningStore";
 import { getCurrentEnemy, restoreEnemy, subscribeCurrentEnemy } from "@/lib/battle-pixi/state/currentEnemyStore";
 import { battleEnemies, type EnemyId } from "@/lib/battle-pixi/config/enemyConfig";
@@ -149,6 +153,7 @@ import {
   getCabinetSignalState,
   subscribeCabinetSignals,
 } from "@/lib/battle-pixi/state/cabinetSignalStore";
+import drawGuidanceStyles from "./DrawGuidance.module.css";
 
 // Battle opening. The clip runs ~18s; the backstop is deliberately well past
 // that so a slow start never truncates it, and only catches a clip that never
@@ -248,6 +253,10 @@ export default function BattleScreen() {
   const [drawPressed, setDrawPressed] = useState(false);
   const [drawPressTick, setDrawPressTick] = useState(0);
   const [dealPhase, setDealPhase] = useState("idle");
+  const [resumedReveal, setResumedReveal] = useState(false);
+  const [settledCards, setSettledCards] = useState(0);
+  const [drawGuidanceLearned, setDrawGuidanceLearned] = useState(false);
+  const [dealPromptDismissed, setDealPromptDismissed] = useState(false);
   const [mixStartedAt, setMixStartedAt] = useState(0);
   const [ejectStartedAt, setEjectStartedAt] = useState(0);
   const [ejectEndedAt, setEjectEndedAt] = useState(0);
@@ -261,6 +270,7 @@ export default function BattleScreen() {
       const open = isCardOverviewOpen();
       setOverviewOpen(open);
       if (open) {
+        setDealPromptDismissed(false);
         setAutoEnabled(false);
         window.dispatchEvent(new CustomEvent("battle:set-auto", { detail: false }));
       }
@@ -269,6 +279,8 @@ export default function BattleScreen() {
   }, []);
   const [stageReady, setStageReady] = useState(false);
   const [battleMode, setBattleModeValue] = useState(getBattleMode);
+  const playerFatalActive = useSyncExternalStore(subscribeFatalMode, isFatalModeActive, () => false);
+  const enemyFatalActive = useSyncExternalStore(subscribeEnemyAttackMode, isEnemyAttackModeActive, () => false);
   const [enemy, setEnemy] = useState(getCurrentEnemy);
   const [activeCardIndex, setActiveCardIndex] = useState(getPlayerBattleCardIndex);
   const [selectedCardIndex, setSelectedCardIndex] = useState(getSelectedPlayerBattleCardIndex);
@@ -345,14 +357,35 @@ export default function BattleScreen() {
     return subscribePlayerBattleCard(sync);
   }, []);
 
+  const handleCardLanded = useEffectEvent((event: Event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const count = event.detail?.settledCount;
+    if (count !== 1 && count !== 2 && count !== 3) return;
+    setSettledCards(count);
+    if (count === 3 && !autoEnabled && getBattleMode() === "battle" &&
+      !isFatalModeActive() && !isEnemyAttackModeActive() && getBarChanceState().phase === "idle") {
+      setDrawGuidanceLearned(true);
+    }
+  });
+
   useEffect(() => {
-    const ready = () => setStageReady(true);
+    const ready = () => {
+      // A restored table can be playable while the cabinet's deal phase is still idle.
+      const pendingHand = getPendingBattleHand();
+      const fatalHand = getFatalPresentation();
+      setResumedReveal(pendingHand?.phase === "reveal" || (!pendingHand && fatalHand.plan !== null));
+      setSettledCards(fatalHand.plan ? fatalHand.stops : (pendingHand?.settledSlots.filter(Boolean).length ?? 0));
+      setStageReady(true);
+    };
+    const cardLanded = (event: Event) => handleCardLanded(event);
     window.addEventListener("battle:stage-ready", ready);
+    window.addEventListener("battle:vfx-card-landed", cardLanded);
     const detachEnemy = subscribeCurrentEnemy(() => setEnemy(getCurrentEnemy()));
     const detachMode = subscribeBattleMode(() => setBattleModeValue(getBattleMode()));
     const detachState = subscribeBattleState(() => setBattleStateValue(getBattleState()));
     return () => {
       window.removeEventListener("battle:stage-ready", ready);
+      window.removeEventListener("battle:vfx-card-landed", cardLanded);
       detachEnemy();
       detachMode();
       detachState();
@@ -390,6 +423,13 @@ export default function BattleScreen() {
         setPileState(state);
         setSetCount(event.detail?.setCount??3);
         if (event.detail?.phase) setDealPhase(event.detail.phase);
+        if (event.detail?.phase === "setting") {
+          setResumedReveal(false);
+          setSettledCards(0);
+        }
+        if (event.detail?.phase === "dealing" || event.detail?.phase === "idle") {
+          setDealPromptDismissed(false);
+        }
         setMixStartedAt(event.detail?.mixStartedAt ?? 0);
         setEjectStartedAt(event.detail?.ejectStartedAt ?? 0);
         setEjectEndedAt(event.detail?.ejectEndedAt ?? 0);
@@ -787,6 +827,32 @@ export default function BattleScreen() {
     ? !collectionResultReady
     : drawLocked);
 
+  const showDrawGuidance = battleMode === "battle" && battleState === "playing" &&
+    activeCardIndex !== null && audioReady && openingChecked && stageReady &&
+    !openingActive && !battleCoverActive && !autoEnabled && !overviewOpen && !quitConfirmOpen &&
+    !summonLocked && !collectionActive && !fatalPreview && !playerFatalActive && !enemyFatalActive &&
+    !ledsBlackedOut && barChanceState.phase === "idle" &&
+    fatalPresentation.phase !== "warning" && fatalPresentation.phase !== "attack";
+  const remainingCards = 3 - Math.max(settledCards, fatalPresentation.stops);
+  let drawGuidanceStep: "set" | "deal" | "reveal" | null = null;
+  let drawGuidanceText = "";
+  if (showDrawGuidance) {
+    if (dealPhase === "set" && !cabinetDrawLocked && !dealPromptDismissed) {
+      drawGuidanceStep = "deal";
+      drawGuidanceText = drawGuidanceLearned ? "Deal" : "DRAW again to deal";
+    } else if (presentationFlow.phase === "draw_reveal" && (dealPhase === "ready" || resumedReveal) &&
+      remainingCards > 0 && !cabinetSignals.chanceSweepActive) {
+      drawGuidanceStep = "reveal";
+      drawGuidanceText = drawGuidanceLearned ? "Reveal" : remainingCards === 3
+        ? "Tap the cards to reveal them"
+        : remainingCards === 2 ? "Reveal 2 remaining cards" : "Reveal the last card";
+    } else if (!drawGuidanceLearned && !cabinetDrawLocked && presentationFlow.phase === "next_round_ready" &&
+      (dealPhase === "idle" || dealPhase === "ready")) {
+      drawGuidanceStep = "set";
+      drawGuidanceText = "Press DRAW to set cards";
+    }
+  }
+
   // QA hook: window.__drawLock() says which of these is holding DRAW down.
   if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
     (window as unknown as { __drawLock?: () => unknown }).__drawLock = () => ({
@@ -844,6 +910,7 @@ export default function BattleScreen() {
       return;
     }
 
+    if (dealPhase === "setting" || dealPhase === "set") setDealPromptDismissed(true);
     window.dispatchEvent(
       new Event("battle:request-draw")
     );
@@ -1053,6 +1120,7 @@ export default function BattleScreen() {
               }
               data-pressed={drawPressed ? "true" : "false"}
               data-led-state={drawPressed || cabinetDrawLocked ? "off" : "on"}
+              aria-describedby={drawGuidanceStep === "set" || drawGuidanceStep === "deal" ? "battle-draw-guidance" : undefined}
               onPointerDown={() => { setDrawPressed(true); setDrawPressTick((n) => n + 1); }}
               onPointerUp={() => setDrawPressed(false)}
               onPointerCancel={() => setDrawPressed(false)}
@@ -1165,6 +1233,20 @@ export default function BattleScreen() {
               ))}
 
             </div>}
+          </div>
+
+          <div className={drawGuidanceStyles.status} role="status" aria-live="polite" aria-atomic="true">
+            {drawGuidanceStep && (
+              <span
+                id="battle-draw-guidance"
+                className={drawGuidanceStyles.cue}
+                data-draw-guidance={drawGuidanceStep}
+                data-compact={drawGuidanceLearned || undefined}
+                style={{ "--guidance-scale": Math.max(1, 0.64 / stageScale) } as CSSProperties}
+              >
+                {drawGuidanceText}
+              </span>
+            )}
           </div>
 
           {/* The hand is on screen from the start of the battle (owner 2026-11-22), not popped in once the

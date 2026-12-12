@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】A筐体の初回DRAW・めくり案内 ／ レン（調整）・キウイ（実装） ／ 2026-12-13 ／ main
+- 通常戦の初回手動操作で、DRAWのセット・排出と残りの伏せ札を操作先のそばに表示。1手完了後は「Deal」「Reveal」の短い案内に切り替える。AUTO・モーダル・特殊モードでは非表示。遊び方ガイドを2回のDRAWと3枚のめくりに揃えた。抽選、支払い、待ち時間、演出尺は変更なし。
+- 変更：`components/battle/BattleScreen.tsx`、`components/battle/DrawGuidance.module.css`、`app/how-to-play/page.tsx`。正規mainの共有プレビューでゲストR1対Elias、初回の3段階、手動3枚、次の手の短い案内、AUTO中の非表示と次の手の自動めくり、幅390px・動きを減らす設定、ガイドを確認。対象lintは0エラー・既存12警告、アプリ型検査通過。証跡は `outputs/ui-review/2026-12-13/draw-guidance/`。
+- 未確認：実機iPhone、保存からの再開のブラウザー実操作、本番。排出し終えた手の途中でAUTOをONにしてもその手を自動でめくらない既存挙動を確認。
+- 次の担当への依頼：演出改修の前に、伏せ札をセットした時点で右のプレイヤー向けログに「Cards: …」「No attack triggered.」が出る順序を直す。その手の公開済み情報は即時、未公開の出目・結果は札や決着の表示に同期。通常戦に加えてボーナス／Continue／AUTOのログを確認後、同じ出目で通常ハズレと発展のテンポを比較する。今回はログに変更なし。先行のローカル作業を含むpushは保留。
+
 ### 【SSR2反映・SSR3初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 承認済みSSR2を public/images/battle-assets/destiny-title/ssr2.v1.webp とワークステーションの roster.ts に登録。原画由来のWebPと一致。共有プレビューでBlood Man選択、顔と赤い刃、Eliasとの表示を目視確認。対象lint通過。
 - SSR3「Ghost of Emperor」はパネル素材A08の青い手と光をベースに再生成し、冠の上と手の外側に余白を追加。outputs/character-art/ssr3-ghost-of-emperor-A08-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存。PNGデコードと目視確認済み。
@@ -2978,6 +2984,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**A筐体の初回DRAW・めくり案内（2026-12-13）** 通常手のセット・排出・めくりを操作先のそばに表示し、ガイドの手順と一致させた。ゲスト手動、幅390px、型検査を確認。次は、札が伏せられている間に右ログが出目・攻撃結果を先出しする問題を直してから通常手の演出を比べる。
 
 **DESTINY BATTLEの5体復元（2026-12-13）** SR4・SR3・SR2・R4・R2を旧原画と旧画角に戻した。今後の希望は元絵を固定し、周囲だけをアウトペイントで拡張する方式。
 
