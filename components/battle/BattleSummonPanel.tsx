@@ -10,7 +10,7 @@ import type { BattleEnemy } from "@/lib/battle-pixi/config/enemyConfig";
 import { getPlayerCharacterName } from "@/lib/battle-pixi/config/characterNames";
 import CardOverviewDialog, { type CardOverviewData } from "./CardOverviewDialog";
 import styles from "./BattleSummonPanel.module.css";
-import { DropHint, PlacementFlight, PLACEMENT_TOTAL_MS, type LocalRect } from "./SummonPlacement";
+import { DropHint, type LocalRect } from "./SummonPlacement";
 
 export type BattleSummonChoice = { index: number; card: Card };
 export type BattleSummonPanelProps = {
@@ -64,7 +64,6 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
   const [locked, setLocked] = useState(false);
   const [observedSelection, setObservedSelection] = useState(selectedIndex);
   const [target, setTarget] = useState<{ card: LocalRect; dock: LocalRect; slot: LocalRect } | null>(null);
-  const [placement, setPlacement] = useState<{ image: string; rarity: string; from: { x: number; y: number } } | null>(null);
   const lastDrop = useRef<{ x: number; y: number } | null>(null);
   const summonTimer = useRef<number | null>(null);
   const unavailable = disabled || !enemy || locked;
@@ -282,9 +281,8 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
         <p id={`${id}-help`} className={styles.help}>{cards.length ? "クリックで概要 / ドラッグで召喚" : "召喚できるカードがありません"}</p>
         <p className={styles.srOnly}>EnterまたはSpaceで概要、Shift+Enterで召喚を確認。Escapeで閉じます。</p>
       </section>
-      {target && dropTargetRef && !unavailable && !displayed && !placement && cards.length > 0 &&
+      {target && dropTargetRef && !unavailable && !displayed && cards.length > 0 &&
         <DropHint target={target.card} dragging={Boolean(ghost)} over={Boolean(ghost?.inField)} />}
-      {placement && target && <PlacementFlight image={placement.image} rarity={placement.rarity} from={placement.from} dest={target.slot} bounds={target.dock} />}
       {ghost && <div className={styles.ghost} style={{ left: ghost.x, top: ghost.y }} aria-hidden="true" data-valid={ghost.inField}>
         <div className={styles.ghostArt}><CroppedCardImage src={ghost.choice.card.image} alt="" /></div>
         <span>{ghost.inField ? "離して召喚を確認" : dropTargetRef ? "左上の召喚ドックへ" : "フィールドへ"}</span>
@@ -294,13 +292,10 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
             if (!canConfirm || submitted.current) return;
             submitted.current = true;
             setLocked(true);
-            const from = lastDrop.current;
             setPending(null);
-            measureTarget();
-            if (!target || !from) { onSummon(); return; }
-            // Lay the card on the dock and let it read before the summon starts.
-            setPlacement({ image: pending.card.image, rarity: pending.card.rarity, from });
-            summonTimer.current = window.setTimeout(() => { summonTimer.current = null; onSummon(); }, PLACEMENT_TOTAL_MS);
+            // Owner 2026-12-12: no wait between placing the card and the summon (the old lay-and-read
+            // flight held it for PLACEMENT_TOTAL_MS); the dock shows the card and the summon starts at once.
+            onSummon();
           } : undefined} />
       {locked && <p className={styles.srOnly} role="status">召喚中です</p>}
     </div>

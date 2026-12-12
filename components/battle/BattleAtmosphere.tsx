@@ -509,7 +509,8 @@ export default function BattleAtmosphere() {
           />
         ))}
       </svg>
-      {labelKey > 0 && (
+      {/* Owner 2026-12-12: no stage name in play, only on the test page. */}
+      {param && labelKey > 0 && (
         <div
           key={labelKey}
           className={styles.label}

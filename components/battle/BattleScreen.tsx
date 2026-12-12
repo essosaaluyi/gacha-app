@@ -10,7 +10,6 @@ import FatalAttackPlaceholder from "@/components/battle/FatalAttackPlaceholder";
 import FatalModeBand from "@/components/battle/fatalfx/FatalModeBand";
 import FatalAttackCut from "@/components/battle/fatalfx/FatalAttackCut";
 import BattlePanorama from "@/components/battle/BattlePanorama";
-import BattleCameraCuts from "@/components/battle/BattleCameraCuts";
 import SlotFxLayer from "@/components/battle/slotfx/SlotFxLayer";
 import { getFatalPresentation, subscribeFatalPresentation, isFatalPresentationResolving } from "@/lib/battle-pixi/state/fatalPresentationStore";
 import { parseFatalPreview } from "@/lib/battle-pixi/core/enemyFatalRoll";
@@ -781,8 +780,9 @@ export default function BattleScreen() {
     battleState === "playing" && activeCardIndex === null;
   // Owner 2026-11-30: the player leads; their card can be summoned while the enemy's summon is still playing.
   const handSelectionVisible = summonPending;
+  // Owner 2026-12-12: DRAW works as soon as both summons have started (not when their animations end).
   const summonLocked = battleMode === "battle" &&
-    (presentationFlow.summon.enemy !== "ready" || presentationFlow.summon.player !== "ready");
+    (presentationFlow.summon.enemy === "waiting" || presentationFlow.summon.player === "absent");
   const cabinetDrawLocked = overviewOpen || !stageReady || summonLocked || (collectionActive
     ? !collectionResultReady
     : drawLocked);
@@ -975,7 +975,6 @@ export default function BattleScreen() {
                   <FatalModeBand />
                   <FatalAttackCut />
                   <BattlePanorama />
-                  <BattleCameraCuts />
                   <SlotFxLayer />
                   <AttackFakeoutInsert />
                   <FakeoutChanceReveal />

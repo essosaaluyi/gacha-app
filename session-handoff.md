@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【作業中】R1ハズレ演出・冒頭の左パンと横集中線 ／ Codex ／ 2026-12-12 ／ main
+- 右を向いたBlenderカメラを既存画角まで左パン。横集中線を加え、停止後に承認済みのハズレの伏せ札から開示までを接続。対象は `outputs/battle-bg-3d/r1-card-pan-v1/` と本記録。
+
+### 【依頼済み・Codex待ち】敵の攻撃カウンターをメーターから危険そうな数字カウンター（パチスロ風）へ ／ Claude（依頼書） ／ 2026-12-12 ／ main
+- オーナー指示で、Codex への依頼書 `docs/codex-request-enemy-attack-digit-counter.md` を作成。対象は `components/battle/EnemyAttackCounter.tsx`／`.module.css` の見た目だけで、ストアと攻撃判定のロジックは変えない。手順は、デザイン2〜3案を `outputs/enemy-attack-digit-counter/v1/` に置いてオーナーが選び、そのあと組み込む。Claude はコードをまだ変えていない。次の担当：Codex。
+
 ### 【3種の通し試写完了】R1の3D伏せ札にハズレ・チャンス青赤を適用 ／ Codex ／ 2026-12-12 ／ main
 - `outputs/text-production/reveal-card-art-only-v4/` の確定PNG3枚を、既存の角丸3Dカードの表面テクスチャに適用。DRAW・名前欄・SIGNAL・BLUE・REDなし、概要欄は空白。青赤のCHANCE全字と紋章の収まりを目視。カメラ・札の厚さ・下縁の軸・R1の待機・発光は前回の試写と同じ段取り。
 - `outputs/battle-bg-3d/r1-card-outcomes-v1/` に3種の4.7秒GIF、3つの表面素材を内蔵したBlenderファイル、比較画像、制作コード。GIF各94コマを全デコードし、冒頭31コマの元画像、めくり、発光、表面を確認。ゲーム組み込みとiPhone実機は未実施。先行作業を含むpushは保留。
@@ -8,9 +14,6 @@
 - SR1「Necro Runner」の採用原画と現行カードを左側に配置。成果は outputs/fatal-mode/destiny-battle-matchup-v24-sr1/ の音付きMP4、GIF、静止画2枚と制作コード。
 - MP4全333コマ・GIF全111コマをデコード。冒頭56コマ、待機・衝撃波静止画のElias側、AACはv23と一致。ゲーム本編への組み込みとiPhone実機は未実施。
 - GPT内画像生成でSR2「Red Torn Dragon」の初稿を制作。現行カードと顔寄り素材を参照し、白い鱗・赤い棘・青緑の翼を維持。outputs/character-art/sr2-red-torn-dragon-battle-title-gpt-v1/ に1672×941 PNGと生成指示を保存。採用はオーナー確認待ち。
-
-### 【作業中】DESTINY BATTLEのSR1反映とSR2初稿 ／ シン（Codex） ／ 2026-12-12 ／ main
-- 採用済みSR1原画をv23の対戦タイトル形式に反映し、SR2「Red Torn Dragon」のタイトル原画初稿をGPT内画像生成で制作。編集範囲は新規outputsとこの記録。
 
 ### 【R4試写反映・SR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-12 ／ main
 - v22の対戦タイトルの左を承認済みR4 C15のカメラ目線版とR4カードに差し替え、両目と口元をVS・題字の外に配置。成果は `outputs/fatal-mode/destiny-battle-matchup-v23-r4/` の音付きMP4、GIF、待機・衝撃波静止画と制作コード。
@@ -21,7 +24,15 @@
 - オーナー指示で右上のDRAWと枠、名前・SIGNAL欄、BLUE／RED、DETAILSと説明文を削除。絵柄は旧名前欄まで伸ばし、概要欄は空欄。ハズレは既存原画、青・赤は既存のCHANCEを参照し、文字と紋章の先端が収まる構図に再生成した。
 - 成果は `outputs/text-production/reveal-card-art-only-v4/reveal-cards-art-only.v4.jpg` と同フォルダの720×1080透過PNG3枚。UR3の外枠・透過、空欄、右上と旧名前欄の絵柄表示、72×108pxでの読み分けを確認。ゲーム組み込みと実機は未確認。引き継ぎのみローカルコミット。
 
-### 【完了・オーナー確認待ち・未コミット】A筐体 v31 を /battle（メイン）に反映 ／ Claude ／ 2026-12-12 ／ main
+### 【完了・オーナー確認待ち・未コミット】味方の召喚のテンポ：置いたらすぐ召喚・召喚中も DRAW 可・召喚の効果音を戻す ／ Claude ／ 2026-12-12 ／ main
+- オーナー指示「テンポよく」：カードを置いてから召喚までの待ち、召喚アニメ中の DRAW の鍵をなくす。味方の召喚の効果音を戻す。
+- 置いたらすぐ：`BattleSummonPanel.tsx` で、召喚の確認の後すぐ `onSummon()`。以前は置くアニメ（`PlacementFlight`、約 2.3 秒）の後だった。置くアニメは使わなくなった（`SummonPlacement.tsx` の `PlacementFlight` は残してある）。召喚の確認（「召喚しますか？」）はそのまま。
+- 召喚中も DRAW：`battlePresentationFlowStore.ts` の `areBattleSummonsReady()` を「両方の召喚が始まった」（敵が waiting でない・味方が absent でない）に変更。味方の召喚が始まった時点で、ラウンドの帯が出ていなければ `next_round_ready`（reason `summons-started`）にする。帯が出ている間は、今まで通り帯が消える時に開く。`BattleScreen.tsx` の `summonLocked` も同じ条件に。
+- 効果音：`BattleSpawnScene.tsx` で味方の召喚でも `characterSummon` を鳴らす（2026-11-30 に味方だけ止めていた）。
+- 確認：tsc・eslint エラーなし。`/battle?start=summon` で手札1を召喚 → 0.3 秒後に DRAW の鍵なし（味方は summoning のまま）→ DRAW を押すとカードがセットされ draw_reveal へ。コンソールのエラーなし。
+- 未確認：効果音が実際に聞こえるか（ブラウザでは音を確認できない）、ドラッグで置いたときの見た目、1 手の最後まで、敵の召喚中に DRAW したときの見た目の重なり。
+
+### 【完了・コミット済み 1d0217e】A筐体 v31 を /battle（メイン）に反映 ／ Claude ／ 2026-12-12 ／ main
 - オーナー決定：比較の結果、Claude の v31 をメインにする（Codex の実写調 v2 は PV 用）。
 - 変更：`app/battle/page.tsx` が `/cabinet-a-test` と同じ `CabinetATest`（v31 の静止画・3D の DRAW・3D のカード・台の光）を表示する。`components/battle/BattlePixiStage.tsx` の `configureCabinetTableBays()` は、`/battle` でも A筐体の差し込み口を使う（本番でも有効。以前は開発時の `/cabinet-a-test` だけ）。`app/cabinet-a-test/` は変更していない（/cabinet-a-test は開発用にそのまま残る）。
 - 確認：`tsc` で対象ファイルにエラーなし。`http://127.0.0.1:3000/battle` で A筐体が表示され、差し込み口の上書きが有効（`__CABINET_SLOT_QUADS_IN_USE__` が A筐体の値）、コンソールのエラーなし。
@@ -246,6 +257,7 @@
 - 確認（同日）：共有プレビューでクロスフェードの重なり、夕方・夜・朝の色、コンソールエラーなし。夜は最初暗すぎたので明るくした。未確認：5ドローごとに実際に切り替わる様子（ゲーム数からの計算のみで、実際に5回引いての確認はしていない）、オーナーの評価、iPhoneでの負荷（フィルターと重ね合わせ）。本格的な朝・夕・夜はBlenderで太陽と空を変えた動画を書き出す想定。コミットなし。
 - 変更（同日、オーナー指示「既存版に切り替えて」）：上の `BattleTimeOfDay` は11/29の時間帯・天気テスト `BattleAtmosphere` と重複していたため削除（新規ファイル2つを削除、`BattleScreen.tsx` の import と配置も削除）。代わりに `BattleAtmosphere.tsx` を変更：`?atmos=` なしでも常に表示し、ドロー数（games played）5回ごとに 朝→昼→夕方→夜 をくり返す（`stageForDraws`、`DRAWS_PER_STAGE = 5`）。切り替わり時は既存のラベル表示が出る。「朝」の設定を新規追加（淡い桃色のもや、右からの低い日差し、キャラの光なし）。嵐は周期に入れず、今後の天気（特定カード）用に残す。テスト用ボタンと風・雷の自動発生は `?atmos=` 付きのときだけ（従来どおり、ボタンに「朝」を追加）。カメラ寄りに合わせ、各層が背景の `translate`／`scale` も含めて追従するようにした。lint の3件（prefer-const、render中のref参照2件）は変更前からあるもの。
 - 確認（同日）：オーナー指示で Claude が共有プレビュー（`npm run dev`、3000番、main）を起動して確認。0ドローで朝（data-atmos=morning、テスト用ボタンは出ない）。オートプレイで5ドロー目に昼へ、10ドロー目に夕方へ切り替わり、ラベル「昼」「夕暮れ」が出た。カメラ寄り中も各層の transform に translate／scale が入り、色が背景と一緒に寄ることを数値で確認。朝の見た目は全画面スクショで確認（淡いもや）。コンソールエラーなし。未確認：夜への切り替わり（計算上は15ドロー目）、iPhoneでの重さ、オーナーの見た目判断。コミットなし。
+- 変更（同日、オーナー指示「カメラワークがくどいので寄りはなくす。朝・昼・夕方・夜のテキストもいらない」）：`BattleScreen.tsx` から `<BattleCameraCuts />` と import を外した（ファイル `BattleCameraCuts.tsx` は未使用のまま残してある。不要なら削除）。`BattleAtmosphere.tsx` の時間帯ラベルは `?atmos=` 付きのテスト時だけ表示。確認：共有プレビューでオートプレイ5ドロー、朝→昼に切り替わり、背景の scale は終始 none（寄りなし）、ラベル文字は一度も出なかった。コミットなし。
 
 ### 【試写完了・レビュー待ち】R1の耳ひれ独立素材と左右振り ／ Codex ／ 2026-12-08 ／ main
 - オーナー指摘を受け、顔横の耳ひれを三つ子それぞれの独立素材に切り出し、下の頬を補完。付け根を軸に正面の膜を投影し、横向きで広さと輪郭が変わる素材と青緑の側面を作成。既存の頭・呼吸・まばたきのキーを使い、耳のスロットだけ向きを切り替える。

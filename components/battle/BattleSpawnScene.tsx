@@ -1587,8 +1587,8 @@ function FighterPresentation({
     if (status !== "summoning" || startedAt === null) return;
     // Claim inside the cancellable frame so Strict Mode cleanup cannot consume the cue.
     const soundFrame = window.requestAnimationFrame(() => {
-      // the card-turning cue goes with the card: the player's summon shows none since 2026-11-29 (owner 2026-11-30)
-      if (claimBattleSummonSound(side, identity) && side === "enemy") playSfx("characterSummon");
+      // both sides sound the summon cue (owner 2026-12-12: bring the ally's back; it was muted on 2026-11-30)
+      if (claimBattleSummonSound(side, identity)) playSfx("characterSummon");
       if (duration === 0) completeBattleSummon(side, identity);
     });
     if (duration === 0) return () => window.cancelAnimationFrame(soundFrame);

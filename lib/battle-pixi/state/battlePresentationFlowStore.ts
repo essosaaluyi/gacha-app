@@ -78,8 +78,19 @@ export function canRequestBattleDraw() {
   return state.phase === "next_round_ready" && areBattleSummonsReady();
 }
 
+/**
+ * Owner 2026-12-12 (tempo): the battle may go on as soon as both summons have STARTED; their
+ * animations keep playing while the player draws. Before, DRAW waited for both to finish.
+ */
 export function areBattleSummonsReady() {
-  return state.summon.enemy === "ready" && state.summon.player === "ready";
+  return state.summon.enemy !== "waiting" && state.summon.player !== "absent";
+}
+
+/** A summon that started outside a round banner opens the draw at once (see areBattleSummonsReady). */
+function openDrawIfSummonsStarted() {
+  if (state.phase === "round_intro" && state.reason === "player-summon" && areBattleSummonsReady()) {
+    state = { ...state, phase: "next_round_ready", reason: "summons-started" };
+  }
 }
 
 export function prepareEnemySummon(enemyKey: string) {
@@ -91,14 +102,18 @@ export function prepareEnemySummon(enemyKey: string) {
 export function startEnemySummon() {
   if (!state.summon.enemyKey || state.summon.enemy !== "waiting") return;
   state = { ...state, summon: { ...state.summon, enemy: "summoning", enemyStartedAt: Date.now() } };
+  openDrawIfSummonsStarted();
   notify();
 }
 
 export function preparePlayerSummon(index: number) {
   if (state.summon.playerIndex === index && state.summon.player !== "absent") return;
   clearTeaseTimer();
-  state = { ...state, phase: "round_intro", reason: "player-summon",
+  // a round banner still on screen keeps its phase (hideRoundInsert opens the draw when it goes)
+  const bannerUp = state.phase === "round_intro" && state.reason.startsWith("round-intro:");
+  state = { ...state, ...(bannerUp ? {} : { phase: "round_intro" as const, reason: "player-summon" }),
     summon: { ...state.summon, playerIndex: index, player: "summoning", playerStartedAt: Date.now() } };
+  openDrawIfSummonsStarted();
   notify();
 }
 
