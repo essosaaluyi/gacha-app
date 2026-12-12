@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【SR2反映・SR3 2案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 承認済みSR2口開け版を public/images/battle-assets/destiny-title/sr2.v1.webp に書き出し、対戦ワークステーションの roster.ts に追加。局所的な下部背景の延長で、顔と開いた口を題字の上に配置。共有プレビューでSR2選択と承認版Eliasとの表示を確認。
+- outputs/fatal-mode/destiny-battle-matchup-v27-sr2/ の5.55秒・音付きMP4を全333コマデコード。冒頭56コマ、2枚の静止画のElias側、AACはv26と一致。対象lint通過。ゲーム本編・iPhone実機は未確認。
+- SR3「Vigilante」はA02「振り向く目元」、4パネルD案04「肩からフレームに飛び込む」を、各原コマと現行カードを参照してGPT内画像生成で再制作。outputs/character-art/sr3-vigilante-battle-title-ab-v1/ に原コマ・1672×941 PNG2枚と生成指示。両画像デコード・目視済み、採用確認待ち。
+
 ### 【実装・共有プレビュー確認完了】DESTINY BATTLEワークステーションのR1・R4画角 ／ Codex ／ 2026-12-12 ／ main
 - R1の三つ子の原画を直前のワークステーション表示比で17%拡大。三つの表情が左側、VSの外に収まる寄り。R4 Young Knightは6.25%引いて位置を調整、顔周りと肩の余白を広げた。
 - `roster.ts` にR1の `r1.v2.webp` とR4の配置を反映。R1のv1と原画は保管。再生成は `tools/render-destiny-title-workstation.cjs --portraits-only`。NME1の設定と共通演出は同じ。
