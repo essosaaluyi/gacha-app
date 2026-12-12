@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【通し試写完了・レビュー待ち】DESTINY BATTLE v22：両者の顔とVSの間隔 ／ Codex ／ 2026-12-12 ／ main
+- NME1をv21から約7%引き、片目を約60px右へ。R3も約6%引き、口元を約55px左へ（1280×720換算）。両者の顔の高さを保ち、VSと稲妻の外側で目と口が読める間隔を次の対戦にも適用する。
+- `outputs/fatal-mode/destiny-battle-matchup-v22/` に5.55秒の音付きMP4、GIF、対戦・衝撃波の静止画、v21との比較コマと制作コード。
+- MP4全333コマとGIF全111コマをデコード。登場・題字着地後・稲妻が動く待機の比較コマを目視。冒頭56コマ、カット打点、原画・カード、AACはv21と照合。ゲーム組み込みとiPhone実機は未確認。main同期済み・未統合ブランチなし。先行作業を含むpushは保留。
+
 ### 【通し試写完了・レビュー待ち】DESTINY BATTLE v21：Enemy1の画角を少し引く ／ Codex ／ 2026-12-12 ／ main
 - Eliasの表示倍率をv20から約11%下げ、琥珀色の片目を同じ位置に置いて兜と肩を広く見せた。v20のVS両脇に顔を置く構図を適用。
 - `outputs/fatal-mode/destiny-battle-matchup-v21/` に5.55秒の音付きMP4、GIF、着地・待機の静止画、制作コード。
@@ -2761,6 +2766,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v22・対戦共通構図（2026-12-12）** 両者を少し引き、NME1は右、R3は左へ。VSと稲妻に目・口が重ならない間隔を共通構図にする。通し試写・比較は `outputs/fatal-mode/destiny-battle-matchup-v22/`。
 
 **DESTINY BATTLE v21（2026-12-12）** Enemy1を片目の位置を維持して約11%引いた試写。音付きMP4・GIF・静止画は `outputs/fatal-mode/destiny-battle-matchup-v21/`。共通構図の基準はv20。
 
