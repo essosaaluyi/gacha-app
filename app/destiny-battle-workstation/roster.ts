@@ -24,6 +24,7 @@ const playerFraming = {
   SR2: [-510, -218, 1940, 1353],
   SR3: [-676, -46, 2048, 1152],
   SR4: [-548, -63, 2048, 1152],
+  SSR1: [-397, -143, 1792, 1008],
 } as const;
 
 const playerPortraitVersions: Record<string, number> = { R1: 3 };

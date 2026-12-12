@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【SSR1反映・SSR2初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 肩修正前のSSR1を public/images/battle-assets/destiny-title/ssr1.v1.webp とワークステーションの roster.ts に登録。承認原画由来のWebPと一致。共有プレビューで選択、顔と雷の核、Eliasとの表示を目視確認。対象lint通過。
+- SSR2「Blood Man」は6パネルA案A02を元に、頭・額・顎周りに余白を足して、赤い刃が前髪を照らす構図を劇場版アニメ調で制作。outputs/character-art/ssr2-film6-A-A02-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存。PNGデコード・目視確認済み。
+- SSR1はワークステーション反映、SSR2は原画の採用確認待ち。本編・iPhone実機は未確認。
+
 ### 【原画修正完了・確認待ち】SSR1 C案A04の肩接続修正 ／ シン（Codex） ／ 2026-12-13 ／ main
 - 画面左の肩と前脚が胸につながるように部分修正。outputs/character-art/ssr1-great-thunder-dragon-C-A04-shoulder-v2/ に1672×941 PNGと生成指示を保存。
 - つながりを目視し、部分合成で顔・雷の核の中心・右側の画素を保全。PNGデコードを確認。原画は保存、タイトル反映は未実施。
