@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【SSR3反映・UR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 採用済みSSR3の2枚目を public/images/battle-assets/destiny-title/ssr3.v1.webp とワークステーションの roster.ts に登録。原画からのWebPと一致、共有プレビューで冠・青い手・Eliasとの表示を目視確認。対象lint通過。
+- UR1「マミ」は6パネルC案A04「空と髪に紫と橙の光が分かれて映る」を基に再生成。緑の両目をカメラへ向け、紫と橙の分かれた光と髪の流れを残した。outputs/character-art/ur1-mami-film6-C-A04-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存し、PNGデコードと目視確認。
+- UR1は原画の採用確認待ち。ゲーム本編・iPhone実機は未確認。
+
 ### 【正面の原画・通し試写完了】SR3 Vigilante・ハズレのカード開示カット v1 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - オーナー指示を受けてSR3をカメラ正面へ。現行カード・背面と映画調6パネルA01/A06を照合し、覆面、手印、赤帯、銀青の尾、足元がつながる全身原画を新規生成。正面のまま伏せ札へ視線を落とす。
 - `outputs/battle-bg-3d/sr3-card-reveal-v1/` に正面の透過PNG、R1・カード原画との比較JPG、5.6秒の通しGIF、正面原画とハズレ面を内蔵した編集用Blender、制作記録を保存。横集中線と発光は同フォルダの合成工程で引き継いだ。
