@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【比較パネル更新完了】伏せ札の開示カード面・文字欄の整理と青赤の再生成 ／ Codex（文字制作） ／ 2026-12-12 ／ main
+- オーナー指示で右上のDRAWと枠、名前・SIGNAL欄、BLUE／RED、DETAILSと説明文を削除。絵柄は旧名前欄まで伸ばし、概要欄は空欄。ハズレは既存原画、青・赤は既存のCHANCEを参照し、文字と紋章の先端が収まる構図に再生成した。
+- 成果は `outputs/text-production/reveal-card-art-only-v4/reveal-cards-art-only.v4.jpg` と同フォルダの720×1080透過PNG3枚。UR3の外枠・透過、空欄、右上と旧名前欄の絵柄表示、72×108pxでの読み分けを確認。ゲーム組み込みと実機は未確認。引き継ぎのみローカルコミット。
+
 ### 【比較パネル更新完了】伏せ札の開示カード面・既存素材の3種 ／ Codex（文字制作） ／ 2026-12-12 ／ main
 - オーナー指定でハズレ・チャンス青・チャンス赤の3種に変更。既存の `empty-master.png` と、保管済みの青・赤の `winged-hyperreal-studio-v2.png` を引用。文字と色を保った絵柄をUR3 v3の枠に配置した。
 - 追加指定により、右上バッジ・名前・右側情報・概要欄へキャラクターカードと同じ位置・書体で比較用の仮文言を配置。成果は `outputs/text-production/reveal-card-existing-art-v2/reveal-cards-character-layout.v3.jpg`。
@@ -2782,6 +2786,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**伏せ札・文字欄の整理と青赤の再生成（2026-12-12）** ハズレ既存原画、青赤はCHANCEと紋章が画角に収まる再生成。DRAW枠と名前・情報欄を外し、概要欄は空。比較とPNGは `outputs/text-production/reveal-card-art-only-v4/`。
 
 **伏せ札・既存原画の3種（2026-12-12）** オーナー指定でハズレと既存CHANCEの青・赤を使用。UR3の右上バッジ・名前・右側情報・概要と同じ配置・書体で仮文言を入れた比較は `outputs/text-production/reveal-card-existing-art-v2/reveal-cards-character-layout.v3.jpg`。5種の描き起こし比較は履歴。
 
