@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【実装・共有プレビュー確認完了】DESTINY BATTLEのキャラクター切替ワークステーション ／ Codex ／ 2026-12-12 ／ main
+- 共有プレビューの `/destiny-battle-workstation`。左右の選択で静止画とカードがすぐ切り替わり、「演出を再生」で5.55秒の音付き試写。味方はR1〜R4、SR1。敵は承認済みアニメ版NME1。初期はR3対NME1。R1は三つ子全員の目と口がVSの外に収まる画角。
+- `app/destiny-battle-workstation/` で選択・合成。v22系の冒頭・帯・VS・炎・衝撃波・題字・着地音を共通素材に分離。HPや対戦ロジックの変更なし。新キャラは対応する絵・カード・配置を `roster.ts` に登録。共通映像の再生成は `tools/render-destiny-title-workstation.cjs`。素材は `public/{images,videos}/battle-assets/destiny-title/`。
+- 共有mainのEdgeで味方5択の絵・カード切替、右側の画素、音付き通し再生、幅390pxのレイアウトを確認。MP4全333コマのデコード、v22とのAAC一致、対象lint、アプリ型チェック（制作outputsを除外）を確認。証跡は `outputs/fatal-mode/destiny-title-workstation/`。iPhone実機と本番配信は未確認。先行作業を含むpushは保留。
+
 ### 【Elias差し替え・SR2目元案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-12 ／ main
 - 承認版を public/images/battle-assets/destiny-title/nme1.v2.webp に書き出し、切替ワークステーションの roster.ts のNME1参照を更新。ワークステーション本体は別作業で未追跡のため、同ファイルはその作業のコミット対象。
 - outputs/fatal-mode/destiny-battle-matchup-v26-nme1-anime/ で対戦静止画と音付き動画を確認。全333コマをデコードし、冒頭56コマ、2枚の静止画の味方側、AACがv24と一致。ローカルアプリはポート3000で未起動のため表示未確認。
@@ -2905,6 +2910,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLEキャラクター切替（2026-12-12）** `http://127.0.0.1:3000/destiny-battle-workstation` で左R1〜R4・SR1と右NME1を選び、音付き試写。追加は `app/destiny-battle-workstation/roster.ts` と対応素材。Edgeで全選択と通し再生確認。
 
 **R1ハズレ・左パンの背景修正（2026-12-12）** 固定合成だった空をBlenderの遠景へ投影してカメラの動きに揃えた。元の画角からハズレ開示へ接続。通しGIFとBlenderは `outputs/battle-bg-3d/r1-card-pan-v2/`。確認待ち。
 

@@ -1,0 +1,40 @@
+import { enemyCardFrontImage, playerCardFrontImage } from "@/lib/cards/cardAssets";
+import { ENEMY_DISPLAY_NAMES, PLAYER_DISPLAY_NAMES } from "@/lib/battle-pixi/config/characterNames";
+
+export type PreviewFighter = {
+  id: string;
+  name: string;
+  portrait: string;
+  card: string;
+  /** Position and dimensions of the portrait in the 1920 × 1080 composition. */
+  box: readonly [x: number, y: number, width: number, height: number];
+};
+
+const portraitRoot = "/images/battle-assets/destiny-title";
+
+// Add a row when a title portrait is ready. Keep the eyes and mouth clear of the VS.
+const playerFraming = {
+  R1: [0, 0, 960, 1080],
+  R2: [-13, -31, 1987, 1118],
+  R3: [-428, -247, 4475, 2517],
+  R4: [-844, -19, 2048, 1152],
+  SR1: [-736, -20, 1984, 1116],
+} as const;
+
+export const players: PreviewFighter[] = Object.entries(playerFraming).map(([id, box]) => ({
+  id,
+  box,
+  name: PLAYER_DISPLAY_NAMES[id],
+  portrait: `${portraitRoot}/${id.toLowerCase()}.v1.webp`,
+  card: playerCardFrontImage(id),
+}));
+
+export const enemies: PreviewFighter[] = [
+  {
+    id: "NME1",
+    name: ENEMY_DISPLAY_NAMES[1],
+    box: [930, -66, 1152, 1152],
+    portrait: `${portraitRoot}/nme1.v2.webp`,
+    card: enemyCardFrontImage(1),
+  },
+];

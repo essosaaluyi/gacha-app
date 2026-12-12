@@ -1,0 +1,141 @@
+:global(body):has(.page) > :global(.global-bgm-player) {
+  display: none;
+}
+
+.page {
+  min-height: 100dvh;
+  background: #0b101a;
+  color: #eff3fb;
+  padding: clamp(24px, 5vw, 64px) clamp(16px, 4vw, 48px);
+}
+
+.workstation {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.heading {
+  margin-bottom: 24px;
+}
+
+.heading h1 {
+  margin: 0;
+  font-size: clamp(26px, 5vw, 42px);
+  font-weight: 800;
+  letter-spacing: .035em;
+  line-height: 1.1;
+}
+
+.heading p {
+  margin: 8px 0 0;
+  color: #aebbd1;
+  font-size: 14px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.field label {
+  color: #c8d2e4;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.field select,
+.play {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px;
+}
+
+.field select {
+  color-scheme: dark;
+  border: 1px solid #465572;
+  background: #161f30;
+  color: inherit;
+}
+
+.play {
+  border: 1px solid #8fbfff;
+  background: #a8ceff;
+  color: #12223c;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.play:not(:disabled):hover {
+  background: #cbe2ff;
+}
+
+.play:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.field select:focus-visible,
+.play:focus-visible {
+  outline: 2px solid #cbe2ff;
+  outline-offset: 3px;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #080b12;
+  border: 1px solid #394966;
+  border-radius: 10px;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.media {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stageStatus {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b101ad9;
+  padding: 12px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.playError {
+  color: #ffd2b6;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
