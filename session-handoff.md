@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【Elias差し替え・SR2目元案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-12 ／ main
+- 承認版を public/images/battle-assets/destiny-title/nme1.v2.webp に書き出し、切替ワークステーションの roster.ts のNME1参照を更新。ワークステーション本体は別作業で未追跡のため、同ファイルはその作業のコミット対象。
+- outputs/fatal-mode/destiny-battle-matchup-v26-nme1-anime/ で対戦静止画と音付き動画を確認。全333コマをデコードし、冒頭56コマ、2枚の静止画の味方側、AACがv24と一致。ローカルアプリはポート3000で未起動のため表示未確認。
+- SR2は outputs/character-art/sr2-b04-theatrical-predatory-eyes-v2/ に細い縦瞳孔・暗い虹彩・鋭いまぶたの修正版を保存。1672×941 PNG、編集範囲外は既存原画と画素一致。SR2は採用確認待ち。
+
 ### 【通し試写完了】R1ハズレ・左パン時に空と遠景をカメラに合わせる ／ Codex ／ 2026-12-12 ／ main
 - v1は地面と植生が3Dカメラに追従し、空がコンポジット上の固定画像だった。既存の雲の絵をBlenderのワールドに固定した遠景板へ投影し、カメラの左パンで雲も画面右へ移動。画角外は同じ絵から補い、元の角度では従来の空に正確に重ねた。フレア位置もパンに沿って調整。
 - `outputs/battle-bg-3d/r1-card-pan-v2/` に5.6秒の通しGIF、カメラと背景を編集できるBlender、v1との比較。雲の画面内の移動、パン終端のつながり、後半94コマの素材一致、GIF全112コマのデコードと画面を確認。本編組み込みは未実施。先行作業を含むpushは保留。
