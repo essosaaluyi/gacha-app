@@ -17,15 +17,17 @@ const playerFraming = {
   R1: [0, 0, 960, 1080],
   R2: [-13, -31, 1987, 1118],
   R3: [-428, -247, 4475, 2517],
-  R4: [-844, -19, 2048, 1152],
+  R4: [-770, 0, 1920, 1080],
   SR1: [-736, -20, 1984, 1116],
 } as const;
+
+const playerPortraitVersions: Record<string, number> = { R1: 2 };
 
 export const players: PreviewFighter[] = Object.entries(playerFraming).map(([id, box]) => ({
   id,
   box,
   name: PLAYER_DISPLAY_NAMES[id],
-  portrait: `${portraitRoot}/${id.toLowerCase()}.v1.webp`,
+  portrait: `${portraitRoot}/${id.toLowerCase()}.v${playerPortraitVersions[id] ?? 1}.webp`,
   card: playerCardFrontImage(id),
 }));
 

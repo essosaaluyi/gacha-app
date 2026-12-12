@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【実装・共有プレビュー確認完了】DESTINY BATTLEワークステーションのR1・R4画角 ／ Codex ／ 2026-12-12 ／ main
+- R1の三つ子の原画を直前のワークステーション表示比で17%拡大。三つの表情が左側、VSの外に収まる寄り。R4 Young Knightは6.25%引いて位置を調整、顔周りと肩の余白を広げた。
+- `roster.ts` にR1の `r1.v2.webp` とR4の配置を反映。R1のv1と原画は保管。再生成は `tools/render-destiny-title-workstation.cjs --portraits-only`。NME1の設定と共通演出は同じ。
+- 共有mainのEdgeでキャラ全選択、R1・R4の前後を目視、対するNME1側は中央分割線を除き画素一致。5.55秒の音付き再生と幅390px、対象lintを確認。比較は `outputs/fatal-mode/destiny-title-workstation/r1-r4-framing-v2/`。iPhone実機と本番は未確認。先行作業を含むpushは保留。
+
 ### 【反映・共有プレビュー確認完了】敵攻撃カウンター・中央上の発光セグメント ／ Codex（文字制作） ／ 2026-12-12 ／ main
 - オーナー採用のA案で縦メーターを差し替え、バトル画面内の中央上へ移動。左は既存ストアの残りターン、右は80msごとの装飾、末尾に `LEFT`。値の減少時の短い発光、25%以下、00のDANGERと既存オーラ、FATALと残り回数を表示。`EnemyAttackCounter.tsx` と同CSS、`BattleScreen.tsx`、`app/globals.css`、`docs/game-text-inventory.md` を更新した。
 - 正規mainの共有 `/battle` で1920×1080・幅390px、待機中の左右の桁、ゲストAUTOの5→4→3、ストアを2/8にした低残数、開発用シーンのDANGER 00とFATAL 02→01、動きを減らす設定を確認。画像と確認スクリプトは `outputs/enemy-attack-digit-counter/integration/`。
@@ -2919,6 +2924,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLEのR1・R4画角（2026-12-12）** ワークステーションでR1を17%寄せ、R4を6.25%引き。R1は新しい `r1.v2.webp`。NME1と共通演出は同じ。比較は `outputs/fatal-mode/destiny-title-workstation/r1-r4-framing-v2/`。
 
 **敵攻撃カウンターA案の組み込み（2026-12-12）** `/battle` 中央上に琥珀色の2桁＋装飾2桁＋`LEFT`。AUTO、低残数、DANGER、FATAL、390px幅を共有プレビューで確認。証跡は `outputs/enemy-attack-digit-counter/integration/`。攻撃判定・ストアには変更なし。Claudeの確認と本番配信は次段階。
 
