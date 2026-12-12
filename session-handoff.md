@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【SSR2反映・SSR3初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 承認済みSSR2を public/images/battle-assets/destiny-title/ssr2.v1.webp とワークステーションの roster.ts に登録。原画由来のWebPと一致。共有プレビューでBlood Man選択、顔と赤い刃、Eliasとの表示を目視確認。対象lint通過。
+- SSR3「Ghost of Emperor」はパネル素材A08の青い手と光をベースに再生成し、冠の上と手の外側に余白を追加。outputs/character-art/ssr3-ghost-of-emperor-A08-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存。PNGデコードと目視確認済み。
+- SSR3は原画の採用確認待ち。ゲーム本編・iPhone実機は未確認。
+
 ### 【復元・共有プレビュー確認完了】DESTINY BATTLEの5体を元の原画に復元 ／ Codex ／ 2026-12-13 ／ main
 - オーナー指示でSR4・SR3・SR2・R4・R2の原画参照と初期画角を、`6642c10` の差し替え前へ戻した。独立のSSR2登録を保全し、生成版5枚は履歴と素材フォルダに保管。
 - 今後の希望は、元絵を固定し、広げたキャンバスの外側だけをアウトペイントすること。元絵と追加領域を分け、元の画素を最後にそのまま重ねて保持する方針。今回の作業は復元と機能確認。
