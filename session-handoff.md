@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【比較パネル完了・方向性の選定待ち】伏せ札の開示カード面・5種×3方向 ／ Codex（文字制作） ／ 2026-12-12 ／ main
+- `outputs/text-production/reveal-card-directions-v1/` に刻印の紋章、宝石に宿る光、セル画の閃光の正面比較JPGを各1枚作成。各列は外れ、白銀、青、緑、赤。青の一点収束、緑の左右への広がり、赤の白熱した芯と不規則な放射を形でも区別した。
+- UR3 v3の720×1080、角丸、枠、名前欄・概要欄の位置を使用。比較用に欄を空けてカード下に種類名を置いた。枠と透過の画素一致、3枚の出力、72×108pxでカラー・白黒の見分けを確認。ゲーム内とiPhone実機は未確認。
+- 次はオーナーによる方向性の選定。main同期済み、未統合ブランチなし。引き継ぎのみローカルコミット。
+
 ### 【通し試写完了・レビュー待ち】DESTINY BATTLE v22：両者の顔とVSの間隔 ／ Codex ／ 2026-12-12 ／ main
 - NME1をv21から約7%引き、片目を約60px右へ。R3も約6%引き、口元を約55px左へ（1280×720換算）。両者の顔の高さを保ち、VSと稲妻の外側で目と口が読める間隔を次の対戦にも適用する。
 - `outputs/fatal-mode/destiny-battle-matchup-v22/` に5.55秒の音付きMP4、GIF、対戦・衝撃波の静止画、v21との比較コマと制作コード。
@@ -2766,6 +2771,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**伏せ札の開示カード面（2026-12-12）** `outputs/text-production/reveal-card-directions-v1/` に5種×3方向のUR3比較JPGと縮小確認。刻印、宝石、セル画からオーナーの方向性選定待ち。
 
 **DESTINY BATTLE v22・対戦共通構図（2026-12-12）** 両者を少し引き、NME1は右、R3は左へ。VSと稲妻に目・口が重ならない間隔を共通構図にする。通し試写・比較は `outputs/fatal-mode/destiny-battle-matchup-v22/`。
 
