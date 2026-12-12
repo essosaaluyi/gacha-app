@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【通し試写完了・レビュー待ち】DESTINY BATTLE v21：Enemy1の画角を少し引く ／ Codex ／ 2026-12-12 ／ main
+- Eliasの表示倍率をv20から約11%下げ、琥珀色の片目を同じ位置に置いて兜と肩を広く見せた。v20のVS両脇に顔を置く構図を適用。
+- `outputs/fatal-mode/destiny-battle-matchup-v21/` に5.55秒の音付きMP4、GIF、着地・待機の静止画、制作コード。
+- MP4全333コマとGIF全111コマをデコード。白抜けまでの56コマ、左半分全333コマ、打点とAACをv20と照合。ゲーム組み込みとiPhone実機は未確認。main同期済み・未統合ブランチなし。先行作業を含むpushは保留。
+
 ### 【Three.js合成試写完了】R1札 v3：セット時の発光と表向きの余韻 ／ Codex ／ 2026-12-12 ／ main
 - 添付映像をコマ送りで確認し、伏せ札が止まる18コマ目に白い面発光と青紫のにじみを追加。約0.7秒かけて裏柄を戻す。表向きは従来の48コマ目で白く発光し、光線を広げ、カード手前の白い粒子を約2秒残す。カメラ、下縁ヒンジ、三つ子の呼吸と軽い反応は承認済みの素材を使用。
 - `outputs/battle-bg-3d/r1-card-activation-v3/` に4.7秒のGIF、MP4、Three.jsの制作コードとテンポの確認画像。RTX 3060で透過78コマを収録し、GIFとMP4の各94コマを全デコード。前後の発光、印刷面、最後の消灯を確認。
@@ -2756,6 +2761,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE v21（2026-12-12）** Enemy1を片目の位置を維持して約11%引いた試写。音付きMP4・GIF・静止画は `outputs/fatal-mode/destiny-battle-matchup-v21/`。共通構図の基準はv20。
 
 **R1札の活性化v3（2026-12-12）** 添付映像を参考に、伏せ札セット時は白い面と青紫のにじみ、表向きは長い光線と白い前景の粒子に調整。4.7秒のGIFとMP4は `outputs/battle-bg-3d/r1-card-activation-v3/`。演出の基準は `PROJECT_BIBLE.md`。確認待ち。
 
