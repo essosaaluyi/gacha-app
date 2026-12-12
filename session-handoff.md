@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【R4試写反映・SR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-12 ／ main
+- v22の対戦タイトルの左を承認済みR4 C15のカメラ目線版とR4カードに差し替え、両目と口元をVS・題字の外に配置。成果は `outputs/fatal-mode/destiny-battle-matchup-v23-r4/` の音付きMP4、GIF、待機・衝撃波静止画と制作コード。
+- 全333コマとGIF全111コマをデコード。冒頭56コマ、待機・衝撃波2枚の右半分、AACはv22と一致。ゲーム本編への映像組み込みとiPhone実機は未実施。
+- SR1「Necro Runner」の初稿をGPT内画像生成で制作。現行カード、顔寄りのキャラクター素材、R4のタイトル原画を参照。`outputs/character-art/sr1-necro-runner-battle-title-gpt-v1/` に1672×941 PNGを保存。採用はオーナー確認待ち。
+
 ### 【比較パネル更新完了】伏せ札の開示カード面・文字欄の整理と青赤の再生成 ／ Codex（文字制作） ／ 2026-12-12 ／ main
 - オーナー指示で右上のDRAWと枠、名前・SIGNAL欄、BLUE／RED、DETAILSと説明文を削除。絵柄は旧名前欄まで伸ばし、概要欄は空欄。ハズレは既存原画、青・赤は既存のCHANCEを参照し、文字と紋章の先端が収まる構図に再生成した。
 - 成果は `outputs/text-production/reveal-card-art-only-v4/reveal-cards-art-only.v4.jpg` と同フォルダの720×1080透過PNG3枚。UR3の外枠・透過、空欄、右上と旧名前欄の絵柄表示、72×108pxでの読み分けを確認。ゲーム組み込みと実機は未確認。引き継ぎのみローカルコミット。
