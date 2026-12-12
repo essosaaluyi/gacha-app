@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【通し試写完了】R1ハズレ・左パン時に空と遠景をカメラに合わせる ／ Codex ／ 2026-12-12 ／ main
+- v1は地面と植生が3Dカメラに追従し、空がコンポジット上の固定画像だった。既存の雲の絵をBlenderのワールドに固定した遠景板へ投影し、カメラの左パンで雲も画面右へ移動。画角外は同じ絵から補い、元の角度では従来の空に正確に重ねた。フレア位置もパンに沿って調整。
+- `outputs/battle-bg-3d/r1-card-pan-v2/` に5.6秒の通しGIF、カメラと背景を編集できるBlender、v1との比較。雲の画面内の移動、パン終端のつながり、後半94コマの素材一致、GIF全112コマのデコードと画面を確認。本編組み込みは未実施。先行作業を含むpushは保留。
+
 ### 【絵柄調整完了・確認待ち】SR2 B04・エネミー1の劇場版アニメ調整 ／ シン（Codex） ／ 2026-12-12 ／ main
 - SR2はワークステーションB04の原コマを照合し、弧を描く首と伏せた顔を保つ顔アップ原画を作成。旧絵柄の試し配置は outputs/fatal-mode/destiny-battle-matchup-v25-sr2-b04/ に保存。
 - GPT内画像生成で劇場版アニメ寄りのSR2とEliasを各1枚制作。SR2はさらに顔へ寄せ、Eliasは元の兜・視線・構図を保持。outputs/character-art/sr2-nme1-theatrical-anime-v1/ に両PNGと生成指示を保存。
@@ -2896,6 +2900,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1ハズレ・左パンの背景修正（2026-12-12）** 固定合成だった空をBlenderの遠景へ投影してカメラの動きに揃えた。元の画角からハズレ開示へ接続。通しGIFとBlenderは `outputs/battle-bg-3d/r1-card-pan-v2/`。確認待ち。
 
 **敵攻撃までの数字カウンター試作（2026-12-12）** `outputs/enemy-attack-digit-counter/v1/` に2案×4状態と右2桁が動く試写。残りターンは左、末尾に `LEFT`。案の選定後にゲームへ組み込み、Claudeへロジック影響確認を依頼する。
 
