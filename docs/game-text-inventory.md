@@ -55,7 +55,7 @@
 
 | 場所・タイミング | 表示する文字 | 表示方法・確認元 |
 | --- | --- | --- |
-| 敵の危険域と攻撃予告 | 敵頭上の `DANGER`・`FATAL`＋残りG、警告テープの `DANGER`、`ENEMY'S ATTACK`＋敵名 | 常時メーターと警告カットインで別表示。 [敵カウンター](../components/battle/EnemyAttackCounter.tsx#L65) · [警告カットイン](../components/battle/EnemyFatalTease.tsx) |
+| 敵の危険域と攻撃予告 | 画面中央上の `08:77 LEFT` と `DANGER`／`FATAL`、警告テープの `DANGER`、`ENEMY'S ATTACK`＋敵名 | カウンターの左が実際の残りターン、コロン右が表示演出。警告カットインは別表示。 [敵カウンター](../components/battle/EnemyAttackCounter.tsx) · [警告カットイン](../components/battle/EnemyFatalTease.tsx) |
 | フェイタル攻撃の仮カット | `PLAYER`／`ENEMY`、`ATTACK`＋攻撃側の名前 | 攻撃フェーズの仮表示。 [攻撃カット](../components/battle/FatalAttackPlaceholder.tsx) |
 | 味方フェイタルモード突入 | 現行 `DESTINY WARS` ／ 確定 `DESTINY BATTLE` | 味方が競り合いに勝った後、フェイタルのDRAWで題字入りの連番を再生。正式表記は映像差し替え時に反映する。 [登場連番の再生](../components/battle/PlayerFatalModeOpeningInsertTest.tsx) · [現行の表示コマ](../public/videos/fatalmode-insert/0024.png) |
 | 味方フェイタルモード中 | `WIN FOR A BONUS!?` | 上下を走る帯。 [帯の初期設定](../components/battle/fatalfx/fatalFxSettings.ts#L167) |

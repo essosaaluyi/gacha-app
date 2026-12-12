@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【反映・共有プレビュー確認完了】敵攻撃カウンター・中央上の発光セグメント ／ Codex（文字制作） ／ 2026-12-12 ／ main
+- オーナー採用のA案で縦メーターを差し替え、バトル画面内の中央上へ移動。左は既存ストアの残りターン、右は80msごとの装飾、末尾に `LEFT`。値の減少時の短い発光、25%以下、00のDANGERと既存オーラ、FATALと残り回数を表示。`EnemyAttackCounter.tsx` と同CSS、`BattleScreen.tsx`、`app/globals.css`、`docs/game-text-inventory.md` を更新した。
+- 正規mainの共有 `/battle` で1920×1080・幅390px、待機中の左右の桁、ゲストAUTOの5→4→3、ストアを2/8にした低残数、開発用シーンのDANGER 00とFATAL 02→01、動きを減らす設定を確認。画像と確認スクリプトは `outputs/enemy-attack-digit-counter/integration/`。
+- アプリの型検査は通過。通常の全体型検査は `outputs/` 内の旧作業コピーを拾う。対象lintはエラーなし（BattleScreenの既存警告）。既存DRAW／FATALテストは36件中28件通過し、演出と別のテスト用定数・期待値で8件失敗。iPhone実機と本番配信は未確認。mainにローカルコミット。次はClaudeに既存の攻撃・保存との組み合わせを確認してもらう。
+
 ### 【原画修正完了・確認待ち】SR2 B04の口開け版 ／ シン（Codex） ／ 2026-12-12 ／ main
 - 初回劇場版アニメ版のSR2をベースに戻し、GPT内画像生成と部分合成で下顎を開いた差分を制作。outputs/character-art/sr2-b04-theatrical-open-mouth-v3/ に1672×941 PNGと生成指示を保存。
 - 両目と口周辺の編集範囲外は初回劇場版アニメ版と画素一致。開いた顎・歯・下端の余白を目視確認。タイトル反映は原画の採用確認後。
@@ -2914,6 +2919,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**敵攻撃カウンターA案の組み込み（2026-12-12）** `/battle` 中央上に琥珀色の2桁＋装飾2桁＋`LEFT`。AUTO、低残数、DANGER、FATAL、390px幅を共有プレビューで確認。証跡は `outputs/enemy-attack-digit-counter/integration/`。攻撃判定・ストアには変更なし。Claudeの確認と本番配信は次段階。
 
 **DESTINY BATTLEキャラクター切替（2026-12-12）** `http://127.0.0.1:3000/destiny-battle-workstation` で左R1〜R4・SR1と右NME1を選び、音付き試写。追加は `app/destiny-battle-workstation/roster.ts` と対応素材。Edgeで全選択と通し再生確認。
 

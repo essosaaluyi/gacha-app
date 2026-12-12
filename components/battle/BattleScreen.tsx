@@ -1024,33 +1024,7 @@ export default function BattleScreen() {
 
               {/* Screen furniture belongs to the battle scene, so it leaves
                   with it while the pick phase owns the screen. */}
-              {!collectionActive && !summonPending && (
-                <>
-              {/* Sits just above the enemy's head.
-                  Anchored to the character's VISIBLE centre, measured from the
-                  sprite's opaque bounds rather than its box: the frame is
-                  960x960 but the art only occupies x 0.301-0.786, so its real
-                  centre is 0.544 across, not 0.5. On the cabinet screen that
-                  lands at 85.9%, and the head starts at ~41% down.
-                  Centring via left + translateX(-50%) keeps this correct if
-                  the gauge is ever resized. Nudge `top` to raise/lower it. */}
-              <div
-                style={{
-                  position: "absolute",
-                  top: "27%",
-                  left: "85.9%",
-                  transform: "translateX(-50%)",
-                  zIndex: 80,
-                }}
-              >
-                <EnemyAttackCounter />
-              </div>
-
-
-
-
-                </>
-              )}
+              {!collectionActive && !summonPending && <EnemyAttackCounter />}
             </div>
           </section>
 

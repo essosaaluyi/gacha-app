@@ -1,135 +1,245 @@
-/* Enemy attack meter (owner 2026-11-29): a tall segmented gauge instead of the ring.
-   The scale runs green at the top to red at the bottom; the level drains one segment
-   per draw, so what is left is always the redder end. At zero an alert sits on top. */
+/* Upper center of the cabinet screen, with space for the warning tab. */
+.counter {
+  --rail: #a4422a;
+  --edge-top: #f29451;
+  --high: #fff0ad;
+  --low: #ff8d22;
+  --light: #ff642a;
+  --noise: #ef9b68;
+  --unit: #f3bd8a;
+  --chamfer: polygon(6% 0, 95% 0, 100% 23%, 100% 75%, 93% 100%, 5% 100%, 0 76%, 0 24%);
+  position: absolute;
+  top: 2.5%;
+  left: 50%;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: 20px 55px;
+  align-items: end;
+  width: min(238px, 90%);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 4px 5px #000a);
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+}
 
-.meter:global(.enemy-attack-gauge) {
-  width: 34px;
-  height: auto;
+.casing {
+  position: absolute;
+  z-index: -1;
+  inset: 14px 0 0;
+  clip-path: var(--chamfer);
+  background: linear-gradient(174deg, #391b15 0%, var(--edge-top) 14%, var(--rail) 33%, #3d120d 55%, var(--rail) 91%, #170e17);
+}
+
+.casing::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  clip-path: var(--chamfer);
+  background: repeating-linear-gradient(2deg, #ffffff06 0 1px, #0000 1px 4px),
+    linear-gradient(#4c2620, #1c1315 32%, #0b0b12 62%, #42221b);
+}
+
+.casing::after {
+  content: "";
+  position: absolute;
+  inset: 4px 8%;
+  border-block: 1px solid var(--rail);
+  opacity: 0.7;
+}
+
+.alert {
+  grid-row: 1;
+  justify-self: center;
+  z-index: 1;
+  min-height: 17px;
+  margin-bottom: 3px;
+  padding: 2px 11px 3px;
+  border: 1px solid var(--rail);
+  background: #ffb349;
+  color: #1a0a04;
+  clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+  font: 900 9px/11px "Arial Black", system-ui, sans-serif;
+  letter-spacing: 0.19em;
+}
+
+.window {
+  position: relative;
+  grid-row: 2;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  filter: none;
-  animation: none;
-  opacity: 1;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  height: 46px;
+  margin: 0 9px 8px;
+  padding: 1px 8px 0;
+  border: 1px solid #664035;
+  border-radius: 2px 6px 2px 6px;
+  background: radial-gradient(ellipse at 40% 50%, #2d1811, #090a0e 76%);
+  box-shadow: inset 0 1px 5px #000d, 0 1px #ffffff1e;
 }
 
-.tube {
-  position: relative;
-  width: 22px;
-  height: 138px;
-  padding: 3px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #1b2130, #0a0d15 45%, #1b2130);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    inset 0 2px 6px rgba(0, 0, 0, 0.8),
-    0 0 0 2px rgba(10, 12, 18, 0.85),
-    0 4px 10px rgba(0, 0, 0, 0.55);
+.window::before,
+.window::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ffdead, #4b2214 63%, #1b0b05);
 }
 
-.segments {
+.window::before { left: 3px; }
+.window::after { right: 3px; }
+
+.readout,
+.number {
+  display: inline-flex;
+  align-items: center;
+}
+
+.readout { gap: 6px; }
+.number { gap: 0.08em; }
+.turns { font-size: 40px; }
+
+.ornament {
+  --high: var(--noise);
+  --low: #a84d2f;
+  opacity: 0.82;
+  font-size: 22px;
+}
+
+.colon {
+  display: grid;
+  gap: 4px;
+  transform: skewX(-10deg);
+}
+
+.colon::before,
+.colon::after {
+  content: "";
+  width: 3px;
+  height: 3px;
+  background: var(--noise);
+}
+
+.unit {
+  padding-left: 8px;
+  border-left: 1px solid var(--rail);
+  color: var(--unit);
+  font: italic 900 13px/1.2 "Arial Black", system-ui, sans-serif;
+  letter-spacing: 0.09em;
+}
+
+.digit {
   position: relative;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: inline-block;
+  width: 0.67em;
+  height: 1em;
+  transform: skewX(-11deg);
+  filter: drop-shadow(0 0 0.08em color-mix(in srgb, var(--light) 43%, transparent));
 }
 
 .segment {
-  flex: 1;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.05);
-  transition: background-color 380ms ease, box-shadow 380ms ease, opacity 380ms ease;
-}
-
-.segment[data-on] {
-  background: var(--seg-color);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--seg-color) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-/* The segment that just emptied flares white and fades out. */
-.segment[data-drained] {
-  animation: drain 620ms ease-out both;
-}
-
-@keyframes drain {
-  0% { background: #fff; box-shadow: 0 0 14px #fff; }
-  100% { background: rgba(255, 255, 255, 0.05); box-shadow: none; }
-}
-
-/* Glass highlight down the left side of the tube. */
-.tube::after {
-  content: "";
   position: absolute;
-  left: 5px;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05));
-  pointer-events: none;
+  background: #613726;
+  opacity: 0.23;
 }
 
-.low .tube {
-  animation: lowPulse 900ms ease-in-out infinite;
+.segment[data-lit] {
+  opacity: 1;
+  background: linear-gradient(var(--high), var(--low));
 }
 
-@keyframes lowPulse {
-  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 2px rgba(10, 12, 18, 0.85), 0 0 6px rgba(239, 68, 68, 0.35); }
-  50% { box-shadow: inset 0 0 0 1px rgba(255, 120, 120, 0.5), 0 0 0 2px rgba(10, 12, 18, 0.85), 0 0 16px rgba(239, 68, 68, 0.85); }
+.segment:is([data-segment="a"], [data-segment="g"], [data-segment="d"]) {
+  left: 10%;
+  width: 80%;
+  height: 17%;
+  clip-path: polygon(0 50%, 14% 0, 86% 0, 100% 50%, 89% 100%, 11% 100%);
 }
 
-.count {
-  font: 800 13px/1 system-ui, sans-serif;
-  color: #f3f4f6;
-  text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.8);
-  font-variant-numeric: tabular-nums;
+.segment[data-segment="a"] { top: 1%; }
+.segment[data-segment="g"] { top: 43%; }
+.segment[data-segment="d"] { bottom: 1%; }
+
+.segment:is([data-segment="b"], [data-segment="c"], [data-segment="e"], [data-segment="f"]) {
+  width: 25%;
+  height: 43%;
+  clip-path: polygon(50% 0, 100% 12%, 100% 88%, 50% 100%, 0 88%, 0 12%);
 }
 
-/* Alert at zero (owner pick B, 2026-11-29): a yellow/black hazard band with DANGER.
-   Deliberately cold — no red flash or siren, which would read as a player-favourable "hot" tell. */
-.alert {
-  position: absolute;
-  left: 50%;
-  top: -30px;
-  width: 78px;
-  height: 22px;
-  transform: translateX(-50%) skewX(-8deg);
-  display: grid;
-  place-items: center;
-  border-radius: 2px;
-  background: repeating-linear-gradient(-45deg, #facc15 0 7px, #111 7px 14px);
-  background-size: 19.8px 19.8px;
-  box-shadow: 0 0 0 1.5px #111, 0 3px 8px rgba(0, 0, 0, 0.6);
-  animation: alertIn 260ms ease-out both, stripeFlow 900ms linear infinite;
+.segment:is([data-segment="b"], [data-segment="f"]) { top: 7%; }
+.segment:is([data-segment="c"], [data-segment="e"]) { bottom: 7%; }
+.segment:is([data-segment="f"], [data-segment="e"]) { left: 0; }
+.segment:is([data-segment="b"], [data-segment="c"]) { right: 0; }
+
+.counter[data-state="low"] {
+  --rail: #e75234;
+  --edge-top: #ffb37a;
+  --high: #ffe0a1;
+  --low: #ff612e;
+  --light: #ff4827;
+  --noise: #ff926d;
+  filter: drop-shadow(0 0 6px #fe392b50);
 }
 
-.alertText {
-  padding: 1px 5px;
-  background: #111;
-  color: #facc15;
-  font: 900 10px/1 system-ui, sans-serif;
-  letter-spacing: 0.12em;
+.counter[data-state="ready"] {
+  --rail: #e94d39;
+  --edge-top: #ffb476;
+  --high: #ffe8b1;
+  --low: #ff5141;
+  --light: #ff3725;
+  --noise: #e28e6e;
+  filter: drop-shadow(0 0 7px #ff332963);
 }
 
-@keyframes alertIn {
-  from { opacity: 0; transform: translateX(-50%) skewX(-8deg) scaleX(0.2); }
+.counter[data-state="fatal"] {
+  --rail: #b63569;
+  --edge-top: #ff8cbb;
+  --high: #ffe1ed;
+  --low: #ff5e8b;
+  --light: #f8498b;
+  --noise: #e08fa7;
+  --unit: #ffc2dc;
+  filter: drop-shadow(0 0 8px #a928614d);
 }
 
-@keyframes stripeFlow {
-  to { background-position: 19.8px 0; }
+.counter[data-state="fatal"] .alert {
+  color: #ffe2ee;
+  background: #59132c;
 }
 
-.fatal {
-  font: 800 11px/1.1 system-ui, sans-serif;
-  color: #ffe4c4;
-  text-align: center;
-  text-shadow: 0 1px 2px #000;
+.counter[data-state="low"] .window { border-color: var(--edge-top); }
+.counter[data-state="low"] .casing { animation: warmPulse 1150ms ease-in-out infinite alternate; }
+.counter[data-state="ready"] .casing { animation: warmPulse 780ms ease-in-out infinite alternate; }
+.counter[data-state="ready"] .turns { animation: readyPulse 780ms ease-in-out infinite alternate; }
+
+@keyframes warmPulse {
+  from { filter: brightness(0.8); }
+  to { filter: brightness(1.23); }
+}
+
+@keyframes readyPulse {
+  from { opacity: 0.67; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 600px) {
+  .counter {
+    transform: translateX(-50%) scale(1.4);
+    transform-origin: center top;
+  }
+
+  .turns { font-size: 43px; }
+  .ornament { font-size: 24px; }
+  .unit { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .segment[data-drained], .low .tube, .alert { animation: none; }
+  .counter:is([data-state="low"], [data-state="ready"]) .casing,
+  .counter[data-state="ready"] .turns { animation: none; }
 }
 
 /* Rage aura (owner 2026-11-29): thin red heat welling up from the enemy's feet while the meter is at

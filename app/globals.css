@@ -290,15 +290,6 @@ body:has(.game-topbar-shell) > .global-bgm-player {
   top: 20%;
 }
 
-/* Keep the threat gauge at the edge of the enemy pane, clear of its face.
-   Override the legacy inline placement without changing shared screen logic. */
-.battle-cabinet-screen .bcab-screen > div:has(> .enemy-attack-gauge) {
-  left: auto !important;
-  right: 2.5%;
-  top: 17% !important;
-  transform: none !important;
-}
-
 /* Keep the stage's large animated summon ovals out of the shared field. */
 .battle-cabinet-screen .battle-spawn-ground,
 .battle-cabinet-screen .battle-spawn-ground {
