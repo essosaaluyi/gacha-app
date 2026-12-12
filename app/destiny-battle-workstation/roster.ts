@@ -17,17 +17,24 @@ const portraitRoot = "/images/battle-assets/destiny-title";
 // Add a row when a title portrait is ready. Keep the eyes and mouth clear of the VS.
 const playerFraming = {
   R1: [-45, 136, 742, 742],
-  R2: [-13, -31, 1987, 1118],
+  R2: [-257, 105, 1504, 846],
   R3: [-428, -247, 4475, 2517],
-  R4: [-770, 0, 1920, 1080],
+  R4: [-450, 110, 1840, 1036],
   SR1: [-736, -20, 1984, 1116],
-  SR2: [-510, -218, 1940, 1353],
-  SR3: [-676, -46, 2048, 1152],
-  SR4: [-548, -63, 2048, 1152],
+  SR2: [-220, 144, 1390, 782],
+  SR3: [-792, 210, 2300, 1294],
+  SR4: [-209, 142, 1390, 782],
   SSR1: [-397, -143, 1792, 1008],
 } as const;
 
-const playerPortraitVersions: Record<string, number> = { R1: 3 };
+const playerPortraitVersions: Record<string, number> = {
+  R1: 3,
+  R2: 2,
+  R4: 2,
+  SR2: 2,
+  SR3: 2,
+  SR4: 2,
+};
 
 export const players: PreviewFighter[] = Object.entries(playerFraming).map(([id, box]) => ({
   id,

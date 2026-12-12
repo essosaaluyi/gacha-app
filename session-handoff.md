@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【反映・共有プレビュー確認完了】DESTINY BATTLEの調整用原画5体を引きで再生成 ／ Codex ／ 2026-12-13 ／ main
+- 内蔵画像生成でSR4・SR3・SR2・R4・R2を既存原画から引きで再制作。SR4の装甲と爪、SR3の耳と外套・足元、SR2の角と翼・前脚、R4の剣先と足元、R2のひれ・尾・爪を画面内に収めた。全点1672×941、周囲に背景の余白あり。
+- `public/images/battle-assets/destiny-title/` の該当5点を `*.v2.webp` として追加し、`app/destiny-battle-workstation/roster.ts` の参照と初期画角を調整。従来版は保全。原画・生成指示は `outputs/character-art/destiny-title-wide-2026-12-13/`。
+- 共有mainのEdgeで新規5体の選択、原画全体・「全体を収める」、5.55秒の音付き再生と幅390pxを確認。全点のPNGとWebPの四辺・全寸法・画素と対象lintを照合。証跡は `outputs/fatal-mode/destiny-title-workstation/wider-portraits/`。iPhone実機・本番は未確認。先行作業を含むpushは保留。
+
 ### 【SSR1反映・SSR2初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 肩修正前のSSR1を public/images/battle-assets/destiny-title/ssr1.v1.webp とワークステーションの roster.ts に登録。承認原画由来のWebPと一致。共有プレビューで選択、顔と雷の核、Eliasとの表示を目視確認。対象lint通過。
 - SSR2「Blood Man」は6パネルA案A02を元に、頭・額・顎周りに余白を足して、赤い刃が前髪を照らす構図を劇場版アニメ調で制作。outputs/character-art/ssr2-film6-A-A02-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存。PNGデコード・目視確認済み。
@@ -2963,6 +2968,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLEの調整用原画5体（2026-12-13）** SR4・SR3・SR2・R4・R2を引いた生成版に更新。ワークステーション内で5体の原画と全体表示を確認。原画・生成指示は `outputs/character-art/destiny-title-wide-2026-12-13/`。
 
 **DESTINY BATTLEの原画全体表示（2026-12-13）** R1を全体が残る `r1.v3.webp` に更新。全キャラのイラスト調整に原画・青い画面範囲・「全体を収める」を追加。共有Edgeで登録済み9キャラを確認。
 
