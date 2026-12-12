@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【SR1試写反映・SR2初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-12 ／ main
+- SR1「Necro Runner」の採用原画と現行カードを左側に配置。成果は outputs/fatal-mode/destiny-battle-matchup-v24-sr1/ の音付きMP4、GIF、静止画2枚と制作コード。
+- MP4全333コマ・GIF全111コマをデコード。冒頭56コマ、待機・衝撃波静止画のElias側、AACはv23と一致。ゲーム本編への組み込みとiPhone実機は未実施。
+- GPT内画像生成でSR2「Red Torn Dragon」の初稿を制作。現行カードと顔寄り素材を参照し、白い鱗・赤い棘・青緑の翼を維持。outputs/character-art/sr2-red-torn-dragon-battle-title-gpt-v1/ に1672×941 PNGと生成指示を保存。採用はオーナー確認待ち。
+
 ### 【作業中】DESTINY BATTLEのSR1反映とSR2初稿 ／ シン（Codex） ／ 2026-12-12 ／ main
 - 採用済みSR1原画をv23の対戦タイトル形式に反映し、SR2「Red Torn Dragon」のタイトル原画初稿をGPT内画像生成で制作。編集範囲は新規outputsとこの記録。
 
