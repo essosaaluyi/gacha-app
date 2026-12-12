@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【比較パネル更新完了】伏せ札の開示カード面・既存素材の3種 ／ Codex（文字制作） ／ 2026-12-12 ／ main
+- オーナー指定でハズレ・チャンス青・チャンス赤の3種に変更。既存の `empty-master.png` と、保管済みの青・赤の `winged-hyperreal-studio-v2.png` を引用。文字と色を保った絵柄をUR3 v3の枠に配置した。
+- 追加指定により、右上バッジ・名前・右側情報・概要欄へキャラクターカードと同じ位置・書体で比較用の仮文言を配置。成果は `outputs/text-production/reveal-card-existing-art-v2/reveal-cards-character-layout.v3.jpg`。
+- 720×1080、UR3の角丸・アルファ、文字4領域、72×108での絵柄と青・赤を確認。ゲームへの組み込みと実機は未確認。main同期済み、未統合ブランチなし。引き継ぎのみローカルコミット。
+
 ### 【実写調モデル・可動試写完了】A筐体の実写化キット・内部と可動テーブル v2 ／ Codex ／ 2026-12-12 ／ main
 - 現行Cabinet Aの形状と操作部を基準に、実機・産業機器の写真を参照して塗装鋼板、スモークガラス、研磨鋼、貫通グリル、放熱溝、点検ハッチを制作。内部には産業用マザーボード、I/O・駆動基板、電源、読み取り部・搬送部、固定クリップ付き配線を実装した。
 - 成果は `outputs/cabinet-a-live-action-kit/05_real_machine_v2/` の編集用Blender、外観・背面・部品接写8枚、9秒の可動MP4と撮影・参照メモ。外形と操作は現行テスト用素材を参照。室内の窓光で影と反射を撮影した。
@@ -2777,6 +2782,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**伏せ札・既存原画の3種（2026-12-12）** オーナー指定でハズレと既存CHANCEの青・赤を使用。UR3の右上バッジ・名前・右側情報・概要と同じ配置・書体で仮文言を入れた比較は `outputs/text-production/reveal-card-existing-art-v2/reveal-cards-character-layout.v3.jpg`。5種の描き起こし比較は履歴。
 
 **伏せ札の開示カード面（2026-12-12）** `outputs/text-production/reveal-card-directions-v1/` に5種×3方向のUR3比較JPGと縮小確認。刻印、宝石、セル画からオーナーの方向性選定待ち。
 
