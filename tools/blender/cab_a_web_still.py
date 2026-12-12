@@ -97,6 +97,8 @@ def glass_look(sc, cam, args):
     if core:
         core.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*cab.TABLE_UNDER_RGB, 1)
 
+    if args.get("env") == "casino":
+        return                              # the casino's own lights give the glass its gloss (no sheen strips)
     dg = bpy.context.evaluated_depsgraph_get()
     eye = cam.matrix_world.translation
     frame = [cam.matrix_world @ v for v in cam.data.view_frame(scene=sc)]      # TR, BR, BL, TL
@@ -171,6 +173,8 @@ def main():
     game = rig.cameras(sc)[0]
     rig.eevee_glass()
     cab_a_look2.apply(sc, args)
+    if args.get("env") == "casino":
+        rig.casino(sc)                      # owner 2026-11-30: indoors, in a casino
     rig.use_cycles(sc, int(args.get("samples", 128)))
     sc.cycles.seed = 7
     sc.camera = game

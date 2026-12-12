@@ -19,7 +19,7 @@ import "./slotOverride"; // publishes the Cabinet A bays; BattlePixiStage picks 
  */
 const IMG = "/images/cabinet-a";
 /** The cabinet still (and its lamp-off pocket crop). */
-const VER = "v27";
+const VER = "v31";
 /** The DRAW handle, its environment and the rig, unchanged since v7. */
 const RIG_VER = "v7";
 /** The table sockets that turn over at the next DRAW (cab_a_web_sockets.py). */
@@ -33,7 +33,7 @@ html.cabA-test .battle-cabinet-stage {
 /* a Chance on the target (CardDeal3D): every light in the cabinet fails for an instant, twice — the still
    swaps to its lights-off render (cab_a_web_impact.py lightsoff=1) and the live lights on the page go dark */
 html.cabA-test.cabA-lightsoff .battle-cabinet-stage {
-  background-image: url(${IMG}/cabinet-a-lightsoff.v8.webp) !important;
+  background-image: url(${IMG}/cabinet-a-lightsoff.v10.webp) !important;
 }
 html.cabA-test.cabA-lightsoff .battle-cabinet-stage [class*="frameLight"],
 html.cabA-test.cabA-lightsoff .battle-cabinet-stage [class*="dock"]::after { opacity: 0.15 !important; }
@@ -71,6 +71,12 @@ html.cabA-test [class*="CabinetPlayerDock-module"][class*="__empty"],
 html.cabA-test [class*="CabinetPlayerDock-module"][class*="__throat"],
 html.cabA-test [class*="CabinetPlayerDock-module"][class*="__lip"] { visibility: hidden !important; }
 html.cabA-test [class*="CabinetPlayerDock-module"][class*="__card"] { translate: 11px 24px; }
+/* the dock's glass sheen (owner 2026-12-02) on the rendered window: 2:3, 236x354 at centre (179, 360), i.e.
+   15,75 inside the game's target box (which starts at 46,108); the panels-see-through rule above would strip it */
+html.cabA-test [class*="CabinetPlayerDock-module"][class*="__glass"] {
+  inset: auto !important; left: 15px !important; top: 75px !important; width: 236px !important; height: 354px !important;
+  border-radius: 8px !important; background: var(--sheen) !important; box-shadow: var(--sheen-edge) !important;
+}
 /* DRAW's charge (three white lights running down from the top centre, owner 2026-11-28: bring it back) on the
    rendered left module's outline, measured on the picture: x 50-299, y 86-655. The game draws it round its own
    column (x 26-310, y 84-710; the SVG box starts 12 px outside that, at 14,72), so it is moved and scaled onto

@@ -1,18 +1,28 @@
 "use client";
 
-// Atmosphere TEST layer (?atmos=day|dusk|night|storm|auto).
+// Time of day / weather over the battle field.
+//
+// In play it follows the draws: morning, day, dusk, night, each lasting
+// DRAWS_PER_STAGE draws ("turns": the games-played count), then round again
+// (owner 2026-12-12). Storm is kept for weather, which is to come only on
+// particular cards. `?atmos=morning|day|dusk|night|storm|auto` pins a stage
+// and shows the test buttons, as before.
 //
 // Keeps the current face-off camera and adds time of day / weather on top.
 // The trick that stops it looking pasted on: it grades the battlefield as
 // one composite (background render AND the characters underneath it) with a
 // backdrop filter + a multiply tint, the way a LUT grade works in engines.
 // Light sources (sun glow, lightning) are added afterwards with screen blend
-// so they still read as light. Nothing renders without the query param.
+// so they still read as light.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  getGameCount,
+  subscribeGameCount,
+} from "@/lib/battle-pixi/state/battleGameStore";
 import styles from "./BattleAtmosphere.module.css";
 
-type Mode = "day" | "dusk" | "night" | "storm";
+type Mode = "morning" | "day" | "dusk" | "night" | "storm";
 
 type Preset = {
   grade: string;
@@ -32,6 +42,20 @@ type Preset = {
 };
 
 const PRESETS: Record<Mode, Preset> = {
+  // Low sun from the right: a soft peach haze, a little less contrast.
+  morning: {
+    grade: "brightness(1.05) saturate(0.88) contrast(0.92)",
+    tint: "linear-gradient(to bottom, #ffc9a8 0%, #ffe2c4 40%, #cdd3f0 100%)",
+    tintOpacity: 0.3,
+    glow: "radial-gradient(50% 45% at 88% 28%, #ffe0b8, rgba(255,200,150,0.35) 45%, transparent 75%)",
+    glowOpacity: 0.5,
+    vignette: 0.12,
+    clouds: 0.45,
+    rain: 0,
+    charLight: [],
+    label: "朝",
+    labelGlow: "#ffc58a",
+  },
   day: {
     grade: "brightness(1) saturate(1) contrast(1)",
     tint: "linear-gradient(#fff, #fff)",
@@ -95,7 +119,16 @@ const PRESETS: Record<Mode, Preset> = {
   },
 };
 
-const AUTO_ORDER: Mode[] = ["day", "dusk", "night", "storm"];
+const AUTO_ORDER: Mode[] = ["morning", "day", "dusk", "night", "storm"];
+
+/** The stages play moves through as it draws, and how many draws each lasts. */
+const DRAW_CYCLE: readonly Mode[] = ["morning", "day", "dusk", "night"];
+export const DRAWS_PER_STAGE = 5;
+
+export function stageForDraws(draws: number): Mode {
+  const step = Math.floor(Math.max(0, draws) / DRAWS_PER_STAGE);
+  return DRAW_CYCLE[step % DRAW_CYCLE.length];
+}
 const AUTO_STEP_MS = 16000;
 
 type Drop = { x: number; y: number; v: number; len: number };
@@ -136,7 +169,8 @@ function makeBolt(w: number, h: number, x0: number): string[] {
 
 export default function BattleAtmosphere() {
   const [param, setParam] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("day");
+  const draws = useSyncExternalStore(subscribeGameCount, getGameCount, () => 0);
+  const [mode, setMode] = useState<Mode>(() => stageForDraws(getGameCount()));
   const [auto, setAuto] = useState(false);
   const [labelKey, setLabelKey] = useState(0);
   const [bolt, setBolt] = useState<{ paths: string[]; key: number } | null>(null);
@@ -147,7 +181,7 @@ export default function BattleAtmosphere() {
   const boltRef = useRef<SVGSVGElement>(null);
   const windRef = useRef({ now: 0, target: 0 });
   const rainRef = useRef(0);
-  const modeRef = useRef<Mode>("day");
+  const modeRef = useRef<Mode>(mode);
   const [charLightOn, setCharLightOn] = useState(true);
   const charLightOnRef = useRef(true);
   useEffect(() => {
@@ -166,6 +200,14 @@ export default function BattleAtmosphere() {
     setMode(next);
     setLabelKey((k) => k + 1);
   }, []);
+
+  // In play (no test param) the stage follows the draw count, announcing
+  // each change with its label.
+  useEffect(() => {
+    if (param) return;
+    const next = stageForDraws(draws);
+    if (next !== modeRef.current) changeMode(next);
+  }, [param, draws, changeMode]);
 
   useEffect(() => {
     modeRef.current = mode;
@@ -257,7 +299,6 @@ export default function BattleAtmosphere() {
 
   // Particles: rain streaks + wind-blown dust and leaves.
   useEffect(() => {
-    if (!param) return;
     const canvas = canvasRef.current;
     const self = rootRef.current;
     const root = self?.parentElement; // root is display:contents; size from the screen
@@ -353,9 +394,17 @@ export default function BattleAtmosphere() {
       // and lean); follow it so the grade covers exactly what it shows.
       const bg = root.querySelector<HTMLElement>(".battle-background-layer");
       if (bg) {
+        // BattleCameraCuts zooms with the separate `translate` and `scale`
+        // properties, which apply before `transform` about the same origin;
+        // fold them in so the grade follows the cut too.
         const cs = getComputedStyle(bg);
-        if (self.style.getPropertyValue("--atmos-cam") !== cs.transform) {
-          self.style.setProperty("--atmos-cam", cs.transform);
+        const parts: string[] = [];
+        if (cs.translate && cs.translate !== "none") parts.push(`translate(${cs.translate.split(" ").join(", ")})`);
+        if (cs.scale && cs.scale !== "none") parts.push(`scale(${cs.scale.split(" ").join(", ")})`);
+        if (cs.transform && cs.transform !== "none") parts.push(cs.transform);
+        const cam = parts.length ? parts.join(" ") : "none";
+        if (self.style.getPropertyValue("--atmos-cam") !== cam) {
+          self.style.setProperty("--atmos-cam", cam);
           self.style.setProperty("--atmos-cam-origin", cs.transformOrigin);
         }
       }
@@ -421,9 +470,8 @@ export default function BattleAtmosphere() {
       for (const copies of lights.values()) copies.forEach((c) => c.remove());
       lights.clear();
     };
-  }, [param]);
+  }, []);
 
-  if (!param) return null;
   const p = PRESETS[mode];
   const btn = (label: string, on: boolean, fn: () => void) => (
     <button type="button" data-on={on} onClick={fn}>
@@ -470,7 +518,8 @@ export default function BattleAtmosphere() {
           {p.label}
         </div>
       )}
-      <div className={styles.panel}>
+      {param && <div className={styles.panel}>
+        {btn("朝", !auto && mode === "morning", () => { setAuto(false); changeMode("morning"); })}
         {btn("昼", !auto && mode === "day", () => { setAuto(false); changeMode("day"); })}
         {btn("夕方", !auto && mode === "dusk", () => { setAuto(false); changeMode("dusk"); })}
         {btn("夜", !auto && mode === "night", () => { setAuto(false); changeMode("night"); })}
@@ -479,7 +528,7 @@ export default function BattleAtmosphere() {
         {btn("⚡雷", false, strike)}
         {btn("🍃風", false, () => gust())}
         {btn("キャラ光", charLightOn, () => setCharLightOn((v) => !v))}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -21,6 +21,9 @@ export type CabinetRig = {
 };
 
 export const RIG_DIR = "/images/cabinet-a";
+/** The environment the live parts reflect: the casino round the cabinet (cab_a_web_draw3d.py env=casino, owner
+ * 2026-11-30); the handle and rig themselves are still RIG_VER. */
+export const ENV_VER = "v9";
 
 /** Row-major 4x4 from the JSON. */
 export const m4 = (r: number[][]) => new THREE.Matrix4().set(...(r.flat() as Parameters<THREE.Matrix4["set"]>));

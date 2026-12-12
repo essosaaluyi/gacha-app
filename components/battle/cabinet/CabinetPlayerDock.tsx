@@ -103,6 +103,8 @@ export default function CabinetPlayerDock({ dropTargetRef, activeCard, accepting
         {activeCard ? <button type="button" className={styles.card} onClick={onInspect} aria-label={`${activeCard.name}のカード概要を開く`}>
           <CardFrame src={activeCard.image} alt={activeCard.name} rarity={activeCard.rarity} plain />
         </button> : <div className={styles.empty}><span aria-hidden="true">＋</span><strong>{acceptingDrop ? "手札をここへ" : "PLAYER CARD"}</strong>{acceptingDrop && <small>ドラッグして召喚</small>}</div>}
+        {/* The dock's glass, in front of the card: broad diagonal sheens like the table's (owner 2026-12-02). */}
+        <span className={styles.glass} aria-hidden="true" />
       </div>
     </section>
     <section className={styles.outlet} style={{ left: outlet.x, top: outlet.y, width: outlet.width, height: outlet.height }} aria-label={outletPhase === "prepared" ? `排出口に裏向きカード${preparedCount}枚をセット済み` : "カード排出口"} data-phase={outletPhase} data-prepared-count={outletPhase === "prepared" ? preparedCount : 0}>

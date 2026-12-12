@@ -101,6 +101,181 @@ def studio(scene, res_pct, exposure=0.0, look="AgX - Medium High Contrast"):
         ob["studio"] = True
 
 
+CASINO_SCREENS = [(.2, .45, 1.0), (1.0, .22, .7), (1.0, .72, .22), (.2, .9, 1.0), (1.0, .25, .15), (.6, .3, 1.0)]
+
+
+# the sheens on the table glass, in screen px of the 1920x1080 game camera: each a band from (x0, y0) to (x1, y1)
+# (top-left to bottom-right, as the reference), its width, and its peak brightness. The bright edge is on the band's
+# left; it fades out to the right.
+TABLE_SHEENS = [((520, 700), (820, 1110), 170, 4.2), ((1060, 700), (1360, 1110), 210, 3.6)]
+SHEEN_STEPS = 48
+
+
+def table_sheens(scene, mesh, z):
+    """Lay each TABLE_SHEENS band in the ceiling at height z where the table glass mirrors it: cast the game
+    camera's ray to the glass, reflect it, meet the ceiling. Built as strips across the band's width, each a little
+    dimmer than the last, so the edge is crisp and the rest fades out."""
+    cam = bpy.data.objects.get("Cam_Game")
+    glass = next((o for o in scene.objects if o.name.startswith(("Seamless table glass", "Table glass"))), None)
+    if not cam or not glass:
+        return
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    eye = cam.matrix_world.translation
+    fr = [cam.matrix_world @ v for v in cam.data.view_frame(scene=scene)]
+    tl, tr, bl = fr[3], fr[0], fr[2]
+    # the glass plane: where the camera's ray through the table's middle meets it
+    mid = tl + (tr - tl) * (960 / 1920) + (bl - tl) * (900 / 1080)
+    d0 = (mid - eye).normalized()
+    o = eye.copy()
+    for _ in range(40):                                  # past anything in front (overlays, frames) to the glass
+        hit, p0, n, _i, ob, _m = scene.ray_cast(dg, o, d0)
+        if not hit or ob.name.startswith(("Seamless table glass", "Table glass")):
+            break
+        o = p0 + d0 * 1e-4
+    if not hit:
+        return
+    n = n.normalized()
+    if n.dot(d0) > 0:
+        n = -n
+
+    def ceiling(px, py):
+        q = tl + (tr - tl) * (px / 1920) + (bl - tl) * (py / 1080)
+        d = (q - eye).normalized()
+        t = (p0 - eye).dot(n) / d.dot(n)
+        g = eye + d * t
+        r = d - 2 * d.dot(n) * n
+        return g + r * ((z - g.z) / r.z)
+
+    for bi, ((x0, y0), (x1, y1), w, peak) in enumerate(TABLE_SHEENS):
+        ax, ay = x1 - x0, y1 - y0
+        ln = math.hypot(ax, ay)
+        px_, py_ = ay / ln, -ax / ln                      # across the band, toward its right
+        for k in range(SHEEN_STEPS):
+            f0, f1 = k / SHEEN_STEPS, (k + 1) / SHEEN_STEPS
+            fm = (f0 + f1) / 2
+            # a crisp rise over the first few percent, then a long soft fall
+            level = min(1.0, fm / .04) * math.exp(-3.2 * fm) * (1 - fm) ** .6
+            quad = [ceiling(x + px_ * w * f, y + py_ * w * f) for (x, y), f in (((x0, y0), f0), ((x1, y1), f0), ((x1, y1), f1), ((x0, y0), f1))]
+            mesh("Casino | table sheen %d.%02d" % (bi, k), [quad], (1.0, .98, .95), peak * level)
+
+
+def casino(scene, seen=False):
+    """Owner 2026-11-30: the cabinet stands indoors, in a casino, and everything glossy on it should mirror that
+    room, not a photo studio (the studio's rectangular strips read as oblongs floating on the glass). Replaces the
+    studio's reflection strips with a casino floor round the cabinet: a dark ceiling with a grid of warm
+    downlights and a few big warm glows, rows of other slot machines with lit screens and toppers on every side,
+    neon cove lines along the walls, a dark red carpet. The soft key/fill lights stay (they shade the forms and
+    are kept out of reflections). seen: the room shows to the camera too (for an environment map); otherwise it
+    only lights and is mirrored."""
+    for o in [o for o in scene.objects if o.get("studio")]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    bg = scene.world.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (.008, .0065, .0055, 1)
+    o, ax, up, out = cab.fascia_frame()
+    zs = [(ob.matrix_world @ Vector(c)).z for ob in scene.objects if ob.type == "MESH" for c in ob.bound_box]
+    floor = min(zs)
+    ceil = floor + 4.8                                   # a casino's high ceiling: its lights mirror small
+    fwd = Vector((out.x, out.y, 0)).normalized()          # toward the player, level
+    side = Vector((ax.x, ax.y, 0)).normalized()
+    base = Vector((o.x, o.y, 0))                         # heights below are absolute (floor .. ceil)
+    upz = Vector((0, 0, 1))
+
+    def rect(c, u, v, w, h):
+        return [c - u * w / 2 - v * h / 2, c + u * w / 2 - v * h / 2, c + u * w / 2 + v * h / 2, c - u * w / 2 + v * h / 2]
+
+    def disc(c, u, v, r, n=14):
+        return [c + u * (r * math.cos(2 * math.pi * k / n)) + v * (r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+    def mesh(name, quads, colour, strength=0.0, diffuse=False):
+        verts, faces = [], []
+        for q in quads:
+            faces.append(tuple(range(len(verts), len(verts) + len(q))))
+            verts += [tuple(p) for p in q]
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(verts, [], faces)
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        nt = m.node_tree
+        if diffuse:
+            b = nt.nodes["Principled BSDF"]
+            b.inputs["Base Color"].default_value = (*colour, 1)
+            b.inputs["Roughness"].default_value = .9
+        else:
+            nt.nodes.clear()
+            e = nt.nodes.new("ShaderNodeEmission")
+            e.inputs["Color"].default_value = (*colour, 1)
+            e.inputs["Strength"].default_value = strength
+            nt.links.new(e.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+        me.materials.append(m)
+        ob = bpy.data.objects.new(name, me)
+        scene.collection.objects.link(ob)
+        ob.visible_camera = seen
+        ob.visible_shadow = False
+        ob["casino"] = True
+        return ob
+
+    # ceiling and carpet (not lit themselves; they give the room its dark warm body in reflections)
+    mesh("Casino | ceiling", [rect(base + upz * (ceil + .01), side, fwd, 26, 26)], (.018, .015, .012), diffuse=True)
+    mesh("Casino | carpet", [rect(base + upz * (floor + .001), side, fwd, 26, 26)], (.07, .012, .018), diffuse=True)
+    # downlights: a grid of small warm squares in the ceiling, and a few big warm glows (chandeliers)
+    dots = [disc(base + upz * ceil + side * (i * 1.6) + fwd * (j * 1.6), side, fwd, .07)
+            for i in range(-7, 8) for j in range(-7, 8)]
+    mesh("Casino | downlights", dots, (1.0, .74, .45), 45)
+    glows = [rect(base + upz * (ceil - .5) + side * x + fwd * y, side, fwd, .7, .7) for x, y in ((-3, 3.5), (3.2, 4), (0, -3.5), (-4.5, -2), (4.5, -1.5))]
+    mesh("Casino | chandeliers", glows, (1.0, .78, .5), 9)
+    # rows of slot machines: screens and toppers, facing in, on every side
+    screens, toppers = {}, {}
+    k = 0
+    rows = []
+    for d in (4.6, 7.2):
+        rows.append((fwd * d, side, -fwd))            # behind the player
+        rows.append((-fwd * (d - .8), side, fwd))     # behind the cabinet
+        rows.append((side * (d + .6), fwd, -side))    # left and right
+        rows.append((-side * (d + .6), fwd, side))
+    for off, along, _face in rows:
+        for t in range(-9, 10):
+            c = base + off + along * (t * .95)
+            col = CASINO_SCREENS[k % len(CASINO_SCREENS)]
+            k += 1
+            screens.setdefault(col, []).append(rect(c + upz * (floor + 1.35), along, upz, .56, .72))
+            toppers.setdefault(CASINO_SCREENS[(k * 3) % len(CASINO_SCREENS)], []).append(rect(c + upz * (floor + 2.05), along, upz, .6, .16))
+    for n_, (col, qs) in enumerate(screens.items()):
+        mesh("Casino | machine screens %d" % n_, qs, col, 5)
+    for n_, (col, qs) in enumerate(toppers.items()):
+        mesh("Casino | machine toppers %d" % n_, qs, col, 10)
+    # over the cabinet: the table glass faces almost straight up, so it mirrors the ceiling right above it. A casino
+    # ceiling there: closely set recessed lights, a chandelier of small bulbs, and the gold trim of the coffers
+    tg = next((ob for ob in scene.objects if ob.name.startswith(("Seamless table glass", "Table glass"))), None)
+    if tg:
+        pts = [tg.matrix_world @ Vector(c) for c in tg.bound_box]
+        tc = Vector((sum(p.x for p in pts) / 8, sum(p.y for p in pts) / 8, 0))
+        above = Vector((tc.x, tc.y, ceil - .005))
+        # owner 2026-12-02 (reference: a glass pane with broad diagonal sheens): no point lights over the table, but
+        # long lit cove slots in the ceiling right above it, laid so that the glass mirrors them as broad diagonal
+        # bands, each with a crisp bright edge fading softly across its width (the old sheen lights were flat
+        # rectangles with hard edges, "oblongs placed on the glass")
+        table_sheens(scene, mesh, ceil - .01)
+        # the warm glow the coves and chandeliers throw on the ceiling: soft pools of light, each a stack of rings
+        # dimming outward, so they mirror as a gentle gradient with no edge
+        pools = ((-.5, .3, 1.6), (1.7, -1.2, 1.1), (-2.1, -1.5, 1.2))
+        steps = 7
+        for k in range(steps):
+            r0, r1 = k / steps, (k + 1) / steps
+            ann = []
+            for x, y, rr in pools:
+                c = above - upz * .002 + side * x + fwd * y
+                for q in range(32):
+                    a0, a1 = 2 * math.pi * q / 32, 2 * math.pi * (q + 1) / 32
+                    ann.append([c + (side * math.cos(a) + fwd * math.sin(a)) * (rr * rad)
+                                for a, rad in ((a0, r0), (a1, r0), (a1, r1), (a0, r1))])
+            mesh("Casino | ceiling glow %d" % k, ann, (1.0, .78, .55), .22 * (1 - ((k + .5) / steps) ** 1.5) ** 2)
+    # neon cove lines along the walls: gold high, magenta low
+    walls = [(side * 10, fwd), (-side * 10, fwd), (fwd * 10, side), (-fwd * 10, side)]
+    mesh("Casino | neon gold", [rect(base + w + upz * (floor + 3.1), a, upz, 20, .05) for w, a in walls], (1.0, .62, .18), 30)
+    mesh("Casino | neon magenta", [rect(base + w + upz * (floor + .35), a, upz, 20, .04) for w, a in walls], (1.0, .15, .55), 14)
+
+
 def use_cycles(scene, samples):
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences

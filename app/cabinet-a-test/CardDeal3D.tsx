@@ -7,7 +7,7 @@ import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
 import { CABINET_PRESENT_REVEAL_MS, sampleCabinetManualReveal } from "@/lib/battle-pixi/presentation/cabinetManualReveal";
 import { battleSymbolFaceRim } from "@/lib/battle-pixi/presentation/battleSymbolImages";
-import { backingScale, cameraForCrop, m4, RIG_DIR, type CabinetRig } from "./cabinetRig";
+import { backingScale, cameraForCrop, ENV_VER, m4, RIG_DIR, type CabinetRig } from "./cabinetRig";
 
 /**
  * Cabinet A test play: the hand's three cards as real cards in the cabinet's 3D space, for the whole hand
@@ -75,7 +75,7 @@ type SinkKind = keyof typeof SINK;
  * n untouched, L lit, D dark; the card in the socket is lit/darkened to match.
  */
 const IMPACT = {
-  ver: "v8", frames: 30, fps: 24,
+  ver: "v10", frames: 30, fps: 24,
   crop: [420, 720, 1510, 1080] as [number, number, number, number],
   blink: "nLLDDLDLLDDLLDDLD" + "L".repeat(13),
 };
@@ -83,8 +83,6 @@ const BLINK_LEVEL: Record<string, number> = { n: 1, L: 1.45, D: 0.16 };
 /** Owner 2026-11-30: the cracks do not stay; once the glass has cracked they fade out over a second, and the
  * sequence ends with them (the table is whole again). */
 const IMPACT_FADE = { startMs: 250, ms: 1000 };
-/** The live socket's stand-in for the rendered smoked glass (matched by eye to the still). */
-const SOCKET_GLASS = { color: 0x034e2f, metalness: 0.3, roughness: 0.3 };
 /** A lying card above the rig's socket centre (m). */
 const CARD_ON_GLASS = -0.0055;
 /** The still's crop of the three sockets with the carriers removed (cab_a_web_still.py WELLS_CROP). */
@@ -317,7 +315,7 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
       return im;
     }));
     const lightsOff = new Image();
-    lightsOff.src = `${RIG_DIR}/cabinet-a-lightsoff.v8.webp`;   // preload for the blink (CabinetATest CSS)
+    lightsOff.src = `${RIG_DIR}/cabinet-a-lightsoff.v10.webp`;   // preload for the blink (CabinetATest CSS)
     const textures = new Map<string, THREE.Texture>();
     const G = {
       O: new THREE.Vector3(), xr: new THREE.Vector3(), yr: new THREE.Vector3(), zr: new THREE.Vector3(),
@@ -725,7 +723,7 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
     (async () => {
       const [rigJson, env, back, socketsGltf, socketsRig] = await Promise.all([
         fetch(`${RIG_DIR}/cabinet-a-draw-rig.${ver}.json`).then((r) => r.json() as Promise<CabinetRig>),
-        new HDRLoader().loadAsync(`${RIG_DIR}/cabinet-a-draw-env.${ver}.hdr`),
+        new HDRLoader().loadAsync(`${RIG_DIR}/cabinet-a-draw-env.${ENV_VER}.hdr`),
         new THREE.TextureLoader().loadAsync(PLAYER_CARD_BACK_IMAGE),
         new GLTFLoader().loadAsync(`${RIG_DIR}/cabinet-a-sockets.${socketVer}.glb`),
         fetch(`${RIG_DIR}/cabinet-a-sockets.${socketVer}.json`).then((r) => r.json() as Promise<SocketsRig>),
@@ -805,6 +803,30 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
           axis: new THREE.Vector3(), start: -1 });
       });
       const occluder = new THREE.MeshBasicMaterial({ colorWrite: false });
+      // The live socket's glass shows the still itself (owner 2026-12-02: the table's diagonal sheens cross the
+      // sockets, so no flat colour could match): each pixel looks the still up where that point of the glass sits
+      // at rest, through the game camera, so at rest it is the still exactly and it carries its sheen as it moves.
+      // (Real transmission needs the scene behind the glass, and on this layer there is none.)
+      const stillTex = new THREE.TextureLoader().load(`${RIG_DIR}/cabinet-a-test.${stillVer}.webp`, () => kick());
+      stillTex.colorSpace = THREE.SRGBColorSpace;
+      camera.updateMatrixWorld();
+      camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+      const stillGlass = (restWorld: THREE.Matrix4) => new THREE.ShaderMaterial({
+        uniforms: {
+          map: { value: stillTex },
+          restVP: { value: camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse).multiply(restWorld) },
+          crop: { value: new THREE.Vector4(...CROP) },
+        },
+        vertexShader: `uniform mat4 restVP; varying vec4 vRest;
+          void main() { vRest = restVP * vec4(position, 1.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `uniform sampler2D map; uniform vec4 crop; varying vec4 vRest;
+          void main() {
+            vec2 ndc = vRest.xy / vRest.w;
+            vec2 px = vec2(crop.x + (ndc.x * 0.5 + 0.5) * (crop.z - crop.x), crop.y + (0.5 - ndc.y * 0.5) * (crop.w - crop.y));
+            gl_FragColor = texture2D(map, vec2(px.x / 1920.0, 1.0 - px.y / 1080.0));
+            #include <colorspace_fragment>
+          }`,
+      });
       const parts: THREE.Mesh[] = [];
       socketsGltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) parts.push(o as THREE.Mesh); });
       for (const m of parts) {
@@ -813,14 +835,9 @@ export default function CardDeal3D({ ver, stillVer, socketVer, stage }: { ver: s
         const name = m.name || m.parent?.name || "";
         const tag = socketsRig.sockets.findIndex((sr) => name.startsWith("sock" + sr.tag));
         if (tag >= 0) {
-          // the socket's glass (owner 2026-11-30: the socket is the table's glass too). Transmission needs the
-          // scene behind it, and on this layer there is none (the still is under it), so it went black: a dark,
-          // glossy stand-in that mirrors the room like the rendered glass
+          // the socket's glass (owner 2026-11-30: the socket is the table's glass too): the still, as above
           const mat = m.material as THREE.MeshPhysicalMaterial;
-          if (mat.transmission > 0) {
-            m.material = new THREE.MeshStandardMaterial({ color: SOCKET_GLASS.color, metalness: SOCKET_GLASS.metalness,
-              roughness: SOCKET_GLASS.roughness });
-          }
+          if (mat.transmission > 0) m.material = stillGlass(world);
           turners[tag].group.add(m);
         } else if (name.startsWith("occ")) {
           m.material = occluder;

@@ -46,6 +46,19 @@
 }
 .target { position: absolute; left: 8px; top: 12px; width: 244px; height: 456px; border: 1px solid #9a855749; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .label { position: absolute; top: 12px; font: 700 12px/1.2 sans-serif; letter-spacing: .2em; color: #b9a477; }
+/* The glass over the summoned card (owner 2026-12-02, same reference as the table: a glass pane with broad
+   diagonal sheens). Two bands running top-left to bottom-right, each with a crisp bright edge on its left that fades
+   softly to the right, a faint third, and the thin bright edge of the pane. Added light, over the card. */
+.glass {
+  --sheen:
+    linear-gradient(60deg, transparent 0 21%, rgba(255, 255, 255, .30) 21.4%, rgba(255, 255, 255, .14) 27%, rgba(255, 255, 255, .05) 34%, transparent 41%),
+    linear-gradient(60deg, transparent 0 56%, rgba(255, 255, 255, .26) 56.4%, rgba(255, 255, 255, .11) 63%, rgba(255, 255, 255, .04) 71%, transparent 79%),
+    linear-gradient(60deg, transparent 0 44%, rgba(255, 255, 255, .07) 44.3%, transparent 49%);
+  --sheen-edge: inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 1px rgba(255, 255, 255, .12);
+  position: absolute; inset: 0; z-index: 3; border-radius: 12px; pointer-events: none; mix-blend-mode: screen;
+  background: var(--sheen);
+  box-shadow: var(--sheen-edge);
+}
 .card { width: 220px; max-height: 408px; padding: 0; border: 0; background: transparent; pointer-events: auto; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .card > span { width: 100%; }
 .card:focus-visible { outline: 3px solid #a4e5f4; outline-offset: 5px; border-radius: 6px; }

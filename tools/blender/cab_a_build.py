@@ -51,11 +51,12 @@ PLATE_X, PLATE_Y, PLATE_T = 0.208, 0.308, 0.014
 CARD_W, CARD_H = 0.396, 0.596
 FRAME_X, FRAME_Y = 0.286, 0.391
 # owner 2026-11-29: the screwed chrome frame round each socket is gone (glass instead); owner 2026-11-30: the
-# socket is glass too, and (second look) with no edge at all: one seamless sheet. The rim is the opening itself
-RIM_X, RIM_Y = OPEN_X, OPEN_Y
+# socket is glass too; third look: a 1 mm dark line and a thin silver frame round it, out to here
+RIM_X, RIM_Y = OPEN_X + .0045, OPEN_Y + .0045
 # the table's glass, dark green (owner 2026-11-30: a table, not grey), and what lies under it
-TABLE_GLASS_RGB = (.045, .20, .11)
-TABLE_UNDER_RGB = (.018, .045, .03)
+# (second look: much greyer and darker, a grey-green)
+TABLE_GLASS_RGB = (.075, .095, .083)
+TABLE_UNDER_RGB = (.012, .016, .014)
 # the wells sit wider than the opening, so the near-seamless socket can still turn inside them
 WELL_SPREAD = .008
 # the socket's glass slab: half its thickness, so its metal core sits as deep under the surface as the table's
@@ -324,8 +325,13 @@ def build_socket5(build, impact, mat, index, x, label):
     lift and a flip carrier with the outcome card on top and the card back below."""
     tag = "LCR"[index]
     fixed = build.empty("Socket_%s_Fixed" % tag, impact, (x, BAY_Y, 0))
-    # owner 2026-11-29: no chrome frame or screws; owner 2026-11-30: no groove either, the socket is part of the one
-    # sheet of glass
+    # owner 2026-11-29: no chrome frame or screws; owner 2026-11-30 (third look): round the opening a 1 mm dark
+    # line and a thin silver frame, both laid on the glass
+    shell.ring(build, "Socket %s fine line" % tag, shell.rrect(-OPEN_X - .001, OPEN_X + .001, -OPEN_Y - .001, OPEN_Y + .001, .004),
+               shell.rrect(-OPEN_X, OPEN_X, -OPEN_Y, OPEN_Y, .003, 2), .0286, .0296, mat["frame_dark"], fixed)
+    shell.ring(build, "Socket %s silver frame" % tag, shell.rrect(-RIM_X, RIM_X, -RIM_Y, RIM_Y, .006),
+               shell.rrect(-OPEN_X - .001, OPEN_X + .001, -OPEN_Y - .001, OPEN_Y + .001, .004), .028, .0315,
+               mat["frame_chrome"], fixed, .0008)
     # well
     floor_t = .015
     build.box("Socket %s deep floor" % tag, (0, 0, WELL_BOTTOM - floor_t / 2), (2 * OPEN_X + .03, 2 * OPEN_Y + .036, floor_t),

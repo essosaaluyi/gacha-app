@@ -434,8 +434,10 @@ function configureCabinetTableBays() {
   const w = typeof window !== "undefined"
     ? window as Window & { __CABINET_SLOT_QUADS__?: readonly Quad[]; __CABINET_SLOT_QUADS_IN_USE__?: readonly Quad[] }
     : undefined;
-  const override = process.env.NODE_ENV !== "production" && w?.location.pathname.startsWith("/cabinet-a-test")
-    ? w.__CABINET_SLOT_QUADS__ : undefined;
+  // Owner 2026-12-12: Cabinet A (v31) is the main cabinet, so /battle uses its sockets too (also in production).
+  const path = w?.location.pathname ?? "";
+  const override = path.startsWith("/battle") || path.startsWith("/cabinet-a-test")
+    ? w?.__CABINET_SLOT_QUADS__ : undefined;
   CABINET_TABLE_SLOT_QUADS = override?.length === 3 ? override : DEFAULT_CABINET_TABLE_SLOT_QUADS;
   TABLE_VANISHING_POINT = computeVanishingPoint(CABINET_TABLE_SLOT_QUADS);
   CABINET_TABLE_SURFACE_QUAD = computeSurfaceQuad();

@@ -52,6 +52,8 @@ def setup(args):
     game = rig.cameras(sc)[0]
     rig.eevee_glass()
     cab_a_look2.apply(sc, args)
+    if args.get("env") == "casino":
+        rig.casino(sc)
     rig.use_cycles(sc, int(args.get("samples", 64)))
     sc.cycles.seed = 7
     sc.camera = game
@@ -82,7 +84,7 @@ def setup(args):
                     n.inputs[7].default_value = cab.px.color(shell_hex)
         else:
             b.inputs["Base Color"].default_value = cab.px.color(shell_hex)
-    still.glass_look(sc, game, {"glass": args.get("glass", "1")})
+    still.glass_look(sc, game, {"glass": args.get("glass", "1"), "env": args.get("env", "")})
     # one uncut sheet, as the live still (the impacted socket is drawn live by the page over it)
     still.seamless(True)
     for m in bpy.data.materials:

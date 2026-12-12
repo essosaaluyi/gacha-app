@@ -118,6 +118,8 @@ def main():
     game = rig.cameras(sc)[0]
     rig.eevee_glass()
     cab_a_look2.apply(sc, args)
+    if args.get("env") == "casino":
+        rig.casino(sc, seen=True)            # the room shows in the environment map (owner 2026-11-30)
     cab_a_draw.set_led(True)
     rig.use_cycles(sc, int(args.get("samples", 96)))
     col = bpy.data.collections.get("Preview_Overlay")
@@ -128,6 +130,10 @@ def main():
     seat = bpy.data.objects["DRAW seat"]
     reader = bpy.data.objects["Reader"]
     crown = bpy.data.objects["DRAW D02 Turned silver crown"].matrix_world.translation.copy()
+    if args.get("envonly") == "1":
+        # only the environment map (the handle and the rig unchanged)
+        export_env(sc, out / ("cabinet-a-draw-env.%s.hdr" % ver), crown)
+        return
     n = export_glb(out / ("cabinet-a-draw-knob.%s.glb" % ver))
     proj = game.calc_matrix_camera(dg, x=1920, y=1080, scale_x=1, scale_y=1)
     il = cab_a_draw.load_spec()["illumination"]

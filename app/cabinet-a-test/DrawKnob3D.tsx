@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
-import { backingScale, cameraForCrop, m4, RIG_DIR, type CabinetRig } from "./cabinetRig";
+import { backingScale, cameraForCrop, ENV_VER, m4, RIG_DIR, type CabinetRig } from "./cabinetRig";
 
 /**
  * Cabinet A test play: the DRAW handle as a live three.js part (owner 2026-11-28: only the protruding handle
@@ -103,7 +103,7 @@ export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stil
       const [rigJson, gltf, env] = await Promise.all([
         fetch(`${RIG_DIR}/cabinet-a-draw-rig.${ver}.json`).then((r) => r.json() as Promise<CabinetRig>),
         new GLTFLoader().loadAsync(`${RIG_DIR}/cabinet-a-draw-knob.${ver}.glb`),
-        new HDRLoader().loadAsync(`${RIG_DIR}/cabinet-a-draw-env.${ver}.hdr`),
+        new HDRLoader().loadAsync(`${RIG_DIR}/cabinet-a-draw-env.${ENV_VER}.hdr`),
       ]);
       if (disposed) return;
       rig = rigJson;

@@ -10,6 +10,7 @@ import FatalAttackPlaceholder from "@/components/battle/FatalAttackPlaceholder";
 import FatalModeBand from "@/components/battle/fatalfx/FatalModeBand";
 import FatalAttackCut from "@/components/battle/fatalfx/FatalAttackCut";
 import BattlePanorama from "@/components/battle/BattlePanorama";
+import BattleCameraCuts from "@/components/battle/BattleCameraCuts";
 import SlotFxLayer from "@/components/battle/slotfx/SlotFxLayer";
 import { getFatalPresentation, subscribeFatalPresentation, isFatalPresentationResolving } from "@/lib/battle-pixi/state/fatalPresentationStore";
 import { parseFatalPreview } from "@/lib/battle-pixi/core/enemyFatalRoll";
@@ -974,6 +975,7 @@ export default function BattleScreen() {
                   <FatalModeBand />
                   <FatalAttackCut />
                   <BattlePanorama />
+                  <BattleCameraCuts />
                   <SlotFxLayer />
                   <AttackFakeoutInsert />
                   <FakeoutChanceReveal />
