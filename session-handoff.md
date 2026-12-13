@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【360度設定画更新・確認待ち】UR3アバンダンドドール・添付の髪と目元、耳の円形機構 ／ シン（Codex） ／ 2026-12-13 ／ main
+- v4の細い首とスモーク透明カバーを基に、オーナー添付の短い前髪、後頭部の結び目、目元を反映。大型の円形機構を左耳の位置に下げ、左横顔・斜め・正面で頬の装甲と機構のつながりを確認。
+- outputs/character-art/ur3-abandoned-doll-turnaround-v5/ に1774×887 PNGとGPT画像生成の指示を保存。8方向の順序、左右差、PNGデコードを確認。採用・タイトルへの組み込みは未実施。
+
 ### 【完了・共有プレビュー確認済み】指定10体のカットインを前の構図に戻して劇場版アニメ調に修正 ／ Codex ／ 2026-12-13 ／ main
 - UR1、R2、R3、R4、SR2、SR4、SSR1、SSR4、UR2、UR3に限定。UR1は承認済みAfter Effects初版の透過原画、他9体は以前の割り込みで使っていた透過原画を編集対象に、フェイタルタイトルの劇場版アニメ調で絵柄だけを更新。元の画角・動きに合わせて新原画を位置合わせ・縮尺調整した。
 - premiumCutInPortraits.ts、legacyPoseCutInFraming.json、1536×1024透過WebP10点（portraits.v3）。新旧同一コマの比較、制作原本、生成指示は outputs/character-art/legacy-pose-cut-ins-v3/。従来の共通演出から新素材を参照。
