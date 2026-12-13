@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【DESTINY BATTLEに攻撃直前の構え反映・共有プレビュー確認済み】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
+- オーナー指示で、顔と両目は正面のまま胴をひねり、片肩と機械の手を前に出す構えへ変更。絵コンテ由来の頬装甲・琥珀色の目・円形機構を引き継いだ。1254×1254のPNGと生成指示は outputs/fatal-mode/destiny-battle-ur3-attack-ready-v1/。UR3の左枠を ur3.v2.webp へ更新。
+- 正規mainのタイトルワークステーションでNME1と並べ、両目・口・構えた指先がタイトル文字から見える配置を確認。WebPデコード・配信HTTP 200、対象lint、outputsを除いたアプリ型検査を確認。本番配信・iPhone実機は未確認。
+
 ### 【R4背面v4確定・R4開示とSR1背面試写完了】味方キャラの演出展開 ／ Codex ／ 2026-12-13 ／ main
 - オーナー確認でVigilanteの札開示と、`outputs/rigby2d/r4-young-knight-rear-idle-v4/` のR4背面待機v4を確定。R4開示は `outputs/battle-bg-3d/r4-card-reveal-v1/`。現行カード・確定背面・Vigilanteの画角を参照して全身透過原画を作画。敵へ向く横顔と両手の剣を維持し、札が表に止まる66コマ直後に肩と肘を内へ寄せ、両手の握りを締めた。5.6秒GIF・MP4、リグ編集用Blender、握り比較、生成指示。
 - 次のSR1 Necro Runnerは `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。既存連番の4姿勢とカード原画を比較し、杖と手、腰布が分かれる0030を暫定採用。27ボーンの連続メッシュ・両足IKで、杖を構えたまま呼吸と腰布を動かす4秒GIF、Rigby2D原本、JSONとアトラス。
