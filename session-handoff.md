@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【制作版v2試写完了・確認待ち】SR1 Necro Runner・背面待機リグ v2 ／ ソラ（Codex） ／ 2026-12-13 ／ main
+- 承認済みの現行連番0030とv1を基準に、背面の向き・フード・鎧・杖と紫結晶・腰布・接地を維持。腰と胸の移動量を初稿の約2倍にし、膝と腰で重心を受けてから胸が上がり、腰布が遅れて戻る4秒待機に調整。
+- 27ボーンに呼吸と握りの2ボーンを追加。杖と指は同じ動きに固定し、前腕は握りにIKで接続。肩鎧とフード、腰布と脚の境のウェイトを調整。両脚の接地を維持。
+- `outputs/rigby2d/sr1-necro-runner-rear-idle-v2/` に全身／筐体サイズGIF、比較・接点拡大PNG、Rigby2D原本、透過960×960・24fps、JSON 4.2とアトラス。v1とv2の内蔵原画・開始画像、v2の開始と終点が一致。120Hzで両足・握りのIK誤差0.001px未満、2,638三角形の反転0、足裏輪郭の変化0。各GIF96コマを確認。
+- 次はオーナー試写確認。ゲーム本編とiPhone実機は未確認。同版の `.skel` 出力は今回のメッシュに未対応。
+
 ### 【完了・共有プレビュー確認済み】カットインワークステーションの位置・サイズ調整とコミット ／ Codex ／ 2026-12-13 ／ main
 - 味方15体・敵13体ごとに横位置、縦位置、サイズをスライダーと数値で試写。コミットで同じブラウザーの割り込み・フェイタル子役・敵フェイタル予兆に反映。初期配置への復帰もコミットで確定する。
 - app/cut-in-workstation の CutInPlacementPanel・RosterCutInPreview・CSS、GameInterruptCutIn、EnemyFatalTease と同CSS、lib/battle-pixi/presentation/cutInPortraitPlacement.ts を更新。
@@ -3299,7 +3305,7 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **ORBITターン切替（2026-12-13）** /battle でドロップ即召喚、手元は未使用の味方だけ。7種同方向の回転・3枚回収後の再始動、照明格納とガラスの光路、19°のDRAWを反映。
 
-**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。次のキャラ指定待ち。
+**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2を `outputs/rigby2d/sr1-necro-runner-rear-idle-v2/` に作成し、オーナー試写確認待ち。
 
 **味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。
 
