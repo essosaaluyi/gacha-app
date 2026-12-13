@@ -1,26 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
-import GameInterruptCutIn, { preloadMamiInterruptCutIn } from "@/components/battle/GameInterruptCutIn";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import GameInterruptCutIn, { preloadCutIn } from "@/components/battle/GameInterruptCutIn";
 import EnemyFatalTease from "@/components/battle/EnemyFatalTease";
-import FatalCutIn from "@/components/battle/fatalfx/FatalCutIn";
-import { DEFAULT_FATAL_FX, TIER_LABEL } from "@/components/battle/fatalfx/fatalFxSettings";
 import { auditionSfx } from "@/lib/audio/sfxStore";
 import { getEnemyCharacterName, getPlayerCharacterName } from "@/lib/battle-pixi/config/characterNames";
 import { battleEnemies } from "@/lib/battle-pixi/config/enemyConfig";
-import { getInterruptCutInDuration, isMamiInterruptCutIn } from "@/lib/battle-pixi/presentation/cutInRules";
-import { FATAL_CUT_IN_TIERS, type FatalCutInTier } from "@/lib/battle-pixi/presentation/fatalCutInPlan";
+import { CUT_IN_DURATION_MS, CUT_IN_FRAME_COUNT } from "@/lib/battle-pixi/presentation/cutInRules";
+import { FATAL_CUT_IN_TIERS } from "@/lib/battle-pixi/presentation/fatalCutInPlan";
+import {
+  CUT_IN_COLOR_LABEL, parseInterruptColor, readInterruptColorValue, saveInterruptColor,
+  subscribeInterruptColors, type CutInColor,
+} from "@/lib/battle-pixi/presentation/cutInColor";
 import { currentPlayerCardImage } from "@/lib/cards/cardAssets";
 import { cards } from "@/lib/game-config/generated";
 import styles from "./workstation.module.css";
 
-const modes = [
-  { id: "interrupt", label: "割り込み" },
-  { id: "fatal", label: "フェイタル中の子役" },
-  { id: "enemy", label: "敵フェイタル予兆" },
-] as const;
-type Mode = (typeof modes)[number]["id"];
+const getServerColor = () => "";
 type EnemyStep = 1 | 2 | 3 | "warning";
 type Run = { id: number; enemyStep: EnemyStep };
 
@@ -36,10 +33,12 @@ const enemies = Object.values(battleEnemies).map((enemy) => ({
 }));
 
 export default function RosterCutInPreview() {
-  const [mode, setMode] = useState<Mode>("interrupt");
+  const [enemyMode, setEnemyMode] = useState(false);
   const [playerCode, setPlayerCode] = useState(players[0].code);
   const [enemyCode, setEnemyCode] = useState(enemies[0].code);
-  const [tier, setTier] = useState<FatalCutInTier>("white");
+  const [draft, setDraft] = useState<CutInColor | null>(null);
+  const [still, setStill] = useState<number | null>(35);
+  const [saveMessage, setSaveMessage] = useState("");
   const [sound, setSound] = useState(true);
   const [soundError, setSoundError] = useState(false);
   const [assetStatus, setAssetStatus] = useState<{ key: string; ready: boolean } | null>(null);
@@ -47,14 +46,15 @@ export default function RosterCutInPreview() {
   const nextId = useRef(0);
   const audio = useRef<AbortController | null>(null);
 
-  const enemyMode = mode === "enemy";
   const roster = enemyMode ? enemies : players;
   const selection = enemyMode ? enemyCode : playerCode;
   const fighter = roster.find(({ code }) => code === selection) ?? roster[0];
   const { image } = fighter;
-  const hasFinalInterrupt = mode === "interrupt" && isMamiInterruptCutIn(image);
-  const interruptDuration = getInterruptCutInDuration(image);
-  const assetKey = hasFinalInterrupt ? image + "#mami-v1" : image;
+  const savedValue = useSyncExternalStore(subscribeInterruptColors, () => readInterruptColorValue(image), getServerColor);
+  const savedColor = parseInterruptColor(savedValue);
+  const { tier, hue } = draft ?? savedColor;
+  const isOriginal = !enemyMode && fighter.shortCode === "UR1" && tier === "blue" && hue === 0;
+  const assetKey = enemyMode ? image : image + (isOriginal ? "#original" : "#layered");
   const imageReady = assetStatus?.key === assetKey && assetStatus.ready;
   const imageError = assetStatus?.key === assetKey && !assetStatus.ready;
   const runId = run?.id;
@@ -63,25 +63,29 @@ export default function RosterCutInPreview() {
 
   useEffect(() => {
     let cancelled = false;
-    const cardImage = new window.Image();
-    cardImage.src = image;
-    const resources = [cardImage.decode()];
-    if (hasFinalInterrupt) resources.push(preloadMamiInterruptCutIn().then(() => undefined));
-    void Promise.all(resources).then(
+    let prepared: Promise<unknown>;
+    if (enemyMode) {
+      const cardImage = new window.Image();
+      cardImage.src = image;
+      prepared = cardImage.decode();
+    } else {
+      prepared = preloadCutIn(image, { tier: isOriginal ? "blue" : "white", hue: 0 });
+    }
+    void prepared.then(
       () => { if (!cancelled) setAssetStatus({ key: assetKey, ready: true }); },
       () => { if (!cancelled) setAssetStatus({ key: assetKey, ready: false }); },
     );
     return () => { cancelled = true; };
-  }, [assetKey, hasFinalInterrupt, image]);
+  }, [assetKey, enemyMode, image, isOriginal]);
 
   const finish = useCallback(() => {
     setRun((current) => current?.id === runId ? null : current);
   }, [runId]);
 
   useEffect(() => {
-    if (runId === undefined || mode === "fatal") return;
-    if (mode === "interrupt") {
-      const timer = window.setTimeout(finish, interruptDuration);
+    if (runId === undefined) return;
+    if (!enemyMode) {
+      const timer = window.setTimeout(finish, CUT_IN_DURATION_MS);
       return () => window.clearTimeout(timer);
     }
 
@@ -94,25 +98,32 @@ export default function RosterCutInPreview() {
     );
     timers.push(window.setTimeout(finish, 1680 + 650));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [finish, interruptDuration, mode, runId]);
+  }, [enemyMode, finish, runId]);
 
   function selectFighter(code: string) {
     if (code === selection) return;
     stop();
+    setDraft(null);
+    setSaveMessage("");
     if (enemyMode) setEnemyCode(code);
-    else setPlayerCode(code);
+    else {
+      setPlayerCode(code);
+      setStill(still ?? 35);
+    }
   }
 
   function stop() {
     audio.current?.abort();
     setSoundError(false);
     setRun(null);
+    setStill(null);
   }
 
   function start() {
     if (!imageReady) return;
     audio.current?.abort();
     setSoundError(false);
+    setStill(null);
     setRun({ id: ++nextId.current, enemyStep: 1 });
     if (sound && !enemyMode) {
       const controller = new AbortController();
@@ -123,37 +134,36 @@ export default function RosterCutInPreview() {
     }
   }
 
+  function editColor(color: CutInColor) {
+    audio.current?.abort();
+    setRun(null);
+    setSoundError(false);
+    setSaveMessage("");
+    setDraft(color);
+    setStill(still ?? 35);
+  }
+
+  function updateSavedColor(color: CutInColor | null) {
+    if (!saveInterruptColor(image, color)) {
+      setSaveMessage("色を保存できませんでした");
+      return;
+    }
+    setDraft(null);
+    setSaveMessage(color ? "このブラウザーのボーナス割り込みに適用しました" : "既定色に戻しました");
+  }
+
   return (
     <section className={styles.preview} aria-label="キャラクター別の現行演出">
-      <div className={styles.modes} role="group" aria-label="演出を選択">
-        {modes.map(({ id, label }) => (
-          <button key={id} type="button" aria-pressed={mode === id} onClick={() => {
-            if (mode === id) return;
-            setMode(id);
-            stop();
-          }}>
-            {label}
-          </button>
-        ))}
-      </div>
-
       <div className={styles.layout}>
         <section className={styles.viewer} aria-label="再生画面">
-          <div className={styles.stage} data-playing={Boolean(run)}>
-            {run && mode === "interrupt" && (
+          <div className={styles.stage}>
+            {!enemyMode && imageReady && (run || still !== null) && (
               <GameInterruptCutIn
-                key={run.id}
+                key={run?.id ?? "still"}
                 asset={image}
                 label={fighter.label}
-                durationMs={interruptDuration}
-              />
-            )}
-            {run && mode === "fatal" && (
-              <FatalCutIn
-                settings={{ ...DEFAULT_FATAL_FX.cutIn, imageSrc: image }}
-                tier={tier}
-                playKey={run.id}
-                onDone={finish}
+                color={{ tier, hue }}
+                frame={still ?? undefined}
               />
             )}
             {run && enemyMode && (
@@ -172,7 +182,7 @@ export default function RosterCutInPreview() {
             <button type="button" className={styles.play} onClick={start} disabled={!imageReady}>
               {run ? "最初から再生" : "再生"}
             </button>
-            <button type="button" onClick={stop} disabled={!run}>停止</button>
+            <button type="button" onClick={stop} disabled={!run && still === null}>停止</button>
             {!enemyMode && (
               <label className={styles.check}>
                 <input type="checkbox" checked={sound} onChange={(event) => {
@@ -191,15 +201,68 @@ export default function RosterCutInPreview() {
               {imageReady && (soundError ? "効果音を再生できませんでした" : run ? "再生中" : "")}
             </span>
           </div>
+          {!enemyMode && (
+            <label className={styles.scrub}>
+              <span>確認フレーム <output>{still === null ? "—" : still + 1}</output></span>
+              <input
+                type="range" aria-label="確認フレーム"
+                min={0} max={CUT_IN_FRAME_COUNT - 1} value={still ?? 0} disabled={!imageReady}
+                onChange={(event) => {
+                  stop();
+                  setStill(Number(event.target.value));
+                }}
+              />
+            </label>
+          )}
+          {!enemyMode && (
+            <fieldset className={styles.colors}>
+              <legend>帯と発光の色</legend>
+              <label className={styles.field}>
+                プリセット
+                <select value={tier} onChange={(event) => {
+                  const selected = FATAL_CUT_IN_TIERS.find((value) => value === event.target.value);
+                  if (selected) editColor({ tier: selected, hue: 0 });
+                }}>
+                  {FATAL_CUT_IN_TIERS.map((value) => <option key={value} value={value}>{CUT_IN_COLOR_LABEL[value]}</option>)}
+                </select>
+              </label>
+              <label className={styles.hue}>
+                <span>色相 <output>{hue}°</output></span>
+                <input
+                  type="range" aria-label="色相" min={-180} max={180} value={hue} disabled={tier === "white"}
+                  onChange={(event) => editColor({ tier, hue: Number(event.target.value) })}
+                />
+              </label>
+              <div className={styles.colorActions}>
+                <button type="button" onClick={() => updateSavedColor({ tier, hue })}>割り込み色を保存</button>
+                <button type="button" disabled={!savedValue && !draft} onClick={() => updateSavedColor(null)}>既定色に戻す</button>
+              </div>
+              <p>フェイタル中はゲームで決まる期待度の色を使います。</p>
+              <span role="status" className={styles.status}>{saveMessage}</span>
+            </fieldset>
+          )}
         </section>
 
         <aside className={styles.selector} aria-label="キャラクター選択">
+          <label className={styles.kind}>
+            演出
+            <select value={enemyMode ? "enemy" : "player"} onChange={(event) => {
+              stop();
+              setDraft(null);
+              setSaveMessage("");
+              const showEnemy = event.target.value === "enemy";
+              setEnemyMode(showEnemy);
+              if (!showEnemy) setStill(35);
+            }}>
+              <option value="player">カットイン（割り込み・フェイタル子役）</option>
+              <option value="enemy">敵フェイタル予兆</option>
+            </select>
+          </label>
           <div className={styles.fighter}>
             <Image src={image} alt="" width={72} height={108} unoptimized />
             <div>
               <span>{fighter.code}</span>
               <h2>{fighter.displayName || fighter.code}</h2>
-              {hasFinalInterrupt && <span>正式版 v1</span>}
             </div>
           </div>
 
@@ -217,20 +280,6 @@ export default function RosterCutInPreview() {
             ))}
           </div>
 
-          {mode === "fatal" && (
-            <label className={styles.field}>
-              カットインの色
-              <select value={tier} onChange={(event) => {
-                const nextTier = FATAL_CUT_IN_TIERS.find((value) => value === event.target.value);
-                if (nextTier) {
-                  setTier(nextTier);
-                  stop();
-                }
-              }}>
-                {FATAL_CUT_IN_TIERS.map((value) => <option key={value} value={value}>{TIER_LABEL[value]}</option>)}
-              </select>
-            </label>
-          )}
         </aside>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { currentPlayerCardImage, playerCardFrontImage } from "@/lib/cards/cardAssets";
+import { playerCardFrontImage } from "@/lib/cards/cardAssets";
 import mamiClip from "./mamiInterruptClip.json";
 import type {
   BattleCardSymbol,
@@ -18,27 +18,9 @@ import { getCurrentPlayerBattleCard } from "@/lib/battle-pixi/state/playerBattle
 // gone with them. The scene SVGs remain under
 // public/images/battle-ui/scenes/theatre-fatal-v1/ if the beat is ever rebuilt.
 
-// Interruption cut-in (split-shutter reveal). A null entry renders the striped
-// placeholder band instead of art, without changing any sequencing code.
-// `default` is only the last resort: the cut-in normally shows the card the
-// player is actually fighting with, so it matches the summoned character.
-export const BATTLE_INTERRUPT_CUT_IN_ASSETS: Record<string, string | null> = {
-  default: playerCardFrontImage("R1"),
-};
-
-// Must match --bicut-dur on .battle-interrupt-cut-in in globals.css: this is
-// how long the overlay stays mounted, the CSS is how long it animates.
-export const BATTLE_INTERRUPT_CUT_IN_DURATION_MS = 2000;
-
-export function isMamiInterruptCutIn(asset?: string | null) {
-  return Boolean(asset && currentPlayerCardImage(asset) === playerCardFrontImage("UR1"));
-}
-
-export function getInterruptCutInDuration(asset?: string | null) {
-  return isMamiInterruptCutIn(asset)
-    ? mamiClip.frameCount * 1000 / mamiClip.fps
-    : BATTLE_INTERRUPT_CUT_IN_DURATION_MS;
-}
+export const DEFAULT_CUT_IN_ASSET = playerCardFrontImage("R1");
+export const CUT_IN_FRAME_COUNT = mamiClip.frameCount;
+export const CUT_IN_DURATION_MS = CUT_IN_FRAME_COUNT * 1000 / mamiClip.fps;
 
 export function showInterruptCutIn(options?: {
   title?: string;
@@ -49,15 +31,15 @@ export function showInterruptCutIn(options?: {
 }) {
   const asset = options?.asset ??
     getCurrentPlayerBattleCard()?.image ??
-    BATTLE_INTERRUPT_CUT_IN_ASSETS.default;
+    DEFAULT_CUT_IN_ASSET;
   playSfx("cutIn");
   showBattleCutIn({
     title: options?.title ?? "CUT IN",
     subtitle: options?.subtitle,
     tone: options?.tone ?? "rainbow",
-    durationMs: options?.durationMs ?? getInterruptCutInDuration(asset),
+    durationMs: options?.durationMs ?? CUT_IN_DURATION_MS,
     variant: "interrupt",
-    asset: asset ?? undefined,
+    asset,
   });
 }
 

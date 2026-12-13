@@ -25,22 +25,17 @@
   font-weight: 750;
 }
 
-.views,
-.modes,
-.transport {
+.transport,
+.colorActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.modes {
-  margin-bottom: 12px;
-}
-
-.views button,
 .preview button,
-.field select {
+.field select,
+.kind select {
   min-height: 42px;
   border: 1px solid #354758;
   border-radius: 7px;
@@ -51,14 +46,13 @@
   font-weight: 650;
 }
 
-.views button:hover,
 .preview button:not(:disabled):hover {
   border-color: #a3c8e1;
 }
 
 .page button:focus-visible,
-.field select:focus-visible,
-.check input:focus-visible {
+.page select:focus-visible,
+.page input:focus-visible {
   outline: 2px solid #ffd894;
   outline-offset: 3px;
 }
@@ -75,7 +69,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(255px, 310px);
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 330px);
   align-items: start;
   gap: 16px;
 }
@@ -128,6 +122,18 @@
   background: #111b27;
 }
 
+.kind {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+  font-size: .875rem;
+}
+
+.kind select {
+  width: 100%;
+  min-width: 0;
+}
+
 .fighter {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
@@ -167,13 +173,62 @@
   font-size: .8rem;
 }
 
+.colors {
+  margin: 18px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid #354758;
+  min-width: 0;
+}
+
+.colors legend {
+  padding-right: 10px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.colors p {
+  margin: 10px 0 0;
+  color: #c0ccd7;
+  font-size: .78rem;
+}
+
 .field {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
   font-size: .875rem;
+}
+
+.hue,
+.scrub {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  font-size: .82rem;
+}
+
+.hue span,
+.scrub span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.hue input,
+.scrub input {
+  width: 100%;
+  min-height: 28px;
+  accent-color: #f2c778;
+}
+
+.colorActions {
+  margin-top: 8px;
+}
+
+.colorActions button {
+  flex: 1 1 auto;
+  font-size: .8rem;
 }
 
 @media (max-width: 800px) {

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import GameInterruptCutIn, { preloadMamiInterruptCutIn } from "@/components/battle/GameInterruptCutIn";
-import { isMamiInterruptCutIn } from "@/lib/battle-pixi/presentation/cutInRules";
+import GameInterruptCutIn, { preloadCutIn } from "@/components/battle/GameInterruptCutIn";
+import { parseInterruptColor, readInterruptColorValue } from "@/lib/battle-pixi/presentation/cutInColor";
+import { DEFAULT_CUT_IN_ASSET } from "@/lib/battle-pixi/presentation/cutInRules";
 import {
   getBattleCutIn,
   subscribeBattleCutIn,
@@ -56,8 +57,12 @@ export default function BattleCutInOverlay() {
 
   useEffect(() => {
     const prepare = () => {
-      if (isMamiInterruptCutIn(getCurrentPlayerBattleCard()?.image)) {
-        void preloadMamiInterruptCutIn().catch(() => {});
+      const asset = getCurrentPlayerBattleCard()?.image ?? DEFAULT_CUT_IN_ASSET;
+      const color = parseInterruptColor(readInterruptColorValue(asset));
+      void preloadCutIn(asset, color).catch(() => {});
+      // The Fatal tiers can need the recolorable passes even for the original blue UR1.
+      if (getCurrentPlayerBattleCard()?.name === "UR1" && color.tier === "blue" && color.hue === 0) {
+        void preloadCutIn(asset, { tier: "white", hue: 0 }).catch(() => {});
       }
     };
     prepare();
@@ -81,6 +86,7 @@ export default function BattleCutInOverlay() {
           label={cutIn.title}
           accent={style.border}
           durationMs={cutIn.durationMs}
+          color={parseInterruptColor(readInterruptColorValue(cutIn.asset))}
         />
       </div>
     );
