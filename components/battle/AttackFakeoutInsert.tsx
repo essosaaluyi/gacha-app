@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import Image from "next/image";
 import {
   getAttackFakeoutInsertState,
   subscribeAttackFakeoutInsert,
@@ -10,29 +9,6 @@ import {
 import styles from "./AttackFakeoutInsert.module.css";
 import { dialoguePlacement } from "./attackDialoguePlacement";
 
-// Horizontal offset, vertical offset, and zoom inside the circular portrait.
-// The source art is shared, so the framing is kept here with the window.
-const portraitFraming: Record<string, readonly [number, number, number]> = {
-  R1: [0, -5, 0.94], R2: [0, -6, 1.08], R3: [0, -2, 1.23], R4: [-4, 8, 1.24],
-  SR1: [0, 13, 1.25], SR2: [0, 6, 1.19], SR3: [0, 7, 1.25], SR4: [-14, -3, 1.19],
-  SSR1: [0, 6, 1.14], SSR2: [-7, -5, 1.15], SSR3: [0, 8, 1.18], SSR4: [0, 4, 1.18],
-  UR1: [-8, 4, 1.22], UR2: [0, 3, 1.16], UR3: [5, -3, 1.16],
-  enemy1: [5, 9, 1.15], enemy2: [0, 6, 1.19], enemy3: [0, 11, 1.18],
-  enemy4: [8, 8, 1.14], enemy5: [18, 7, 1.18], enemy6: [4, 12, 1.21],
-  enemy7: [0, 15, 1.18], enemy8: [0, 10, 1.18], enemy9: [-4, 2, 1.16],
-  enemy10: [-10, 9, 1.22], enemy11: [6, 10, 1.19], enemy12: [9, 12, 1.17], enemy13: [0, 8, 1.17],
-};
-
-function Portrait({ src }: { src: string }) {
-  const id = src.split("/").at(-1)?.replace(/\.png$/, "") ?? "";
-  const [x, y, scale] = portraitFraming[id] ?? [0, 0, 1];
-  return (
-    <div className={styles.portrait} aria-hidden>
-      <Image src={src} alt="" fill sizes="48px" unoptimized style={{ transform: `translate(${x}%, ${y}%) scale(${scale})` }} />
-    </div>
-  );
-}
-
 function DialogueBubble({ insert, row, stacked, phase }: {
   insert: AttackFakeoutInsertItem;
   row: "upper" | "lower";
@@ -40,7 +16,7 @@ function DialogueBubble({ insert, row, stacked, phase }: {
   phase: "idle" | "scrolling" | "exiting";
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { side, subject, line, tone } = insert;
+  const { side, line, tone } = insert;
 
   useLayoutEffect(() => {
     const bubble = ref.current;
@@ -76,13 +52,7 @@ function DialogueBubble({ insert, row, stacked, phase }: {
       data-attack-fakeout-side={side} data-tone={tone}
       data-leaving={phase === "exiting" || (phase === "scrolling" && row === "upper") || undefined}>
       <span className={styles.leader} aria-hidden />
-      <div className={styles.bubble}>
-        {subject.iconImage && <Portrait src={subject.iconImage} />}
-        <div className={styles.copy}>
-          {subject.name && <div className={styles.name}>{subject.displayName || subject.name}</div>}
-          {line && <div className={styles.phrase}>{line}</div>}
-        </div>
-      </div>
+      <div className={styles.bubble}>{line}</div>
     </div>
   );
 }
@@ -91,11 +61,11 @@ export default function AttackFakeoutInsert() {
   const { inserts, phase } = useSyncExternalStore(
     subscribeAttackFakeoutInsert, getAttackFakeoutInsertState, getAttackFakeoutInsertState,
   );
-  const stacked = inserts.length === 2 && inserts[0].side === inserts[1].side;
+  const stacked = inserts.length === 2 && inserts.every(({ line }) => line) && inserts[0].side === inserts[1].side;
 
   return (
     <>
-      {inserts.map((insert, index) => (
+      {inserts.map((insert, index) => insert.line && (
         <DialogueBubble key={insert.id} insert={insert} row={index === 0 ? "upper" : "lower"} stacked={stacked} phase={phase} />
       ))}
     </>

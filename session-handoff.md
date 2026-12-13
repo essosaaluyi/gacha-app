@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【反映・共有プレビュー確認完了】バトルセリフ・白黒枠と色文字 ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- `AttackFakeoutInsert.tsx` と `AttackFakeoutInsert.module.css` を更新。味方・敵で白黒の金属枠と話者を指す光を共用。白・青・緑・赤の期待度色は本文のみに適用。アイコン、名前を外し、セリフが空のときは枠を出さない。
+- 正規mainの共有プレビューでR1と敵1をPC・幅390pxで試写。4種の本文色、枠と導線の配色の一致、顔まわりの配置、同じ話者の連続表示、退場を確認。アプリの型確認と対象lint通過。通常のカード抽選の通し、iPhone実機、本番は未確認。試写は `outputs/text-production/battle-dialogue-monochrome-v3/`。
+
 ### 【修正版制作完了・確認待ち】UR3アバンダンドドール・ヘルメット ／ シン（Codex） ／ 2026-12-13 ／ main
 - オーナー選定の光学迷彩6案の左上を元に、円形機構を頭頂までつながるヘルメットの側面に組み込み、前髪とサイドの黒髪が内側から見える構造へ改稿。琥珀色の目、正面の表情、頬と首の流路を目視確認。
 - outputs/character-art/ur3-abandoned-doll-helmet-v1/ に単体の1254×1254 PNG、左上抜粋とGPT画像生成の指示を保存。PNGデコードと原本一致を確認。タイトル画面への組み込みは未実施。
@@ -3126,6 +3130,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**バトルセリフの白黒枠（2026-12-13）** キャラの近くに、アイコン・名前を省いた白黒のセリフ枠を表示。期待度の白・青・緑・赤はセリフ本文のみ。PCと幅390pxの確認画像は `outputs/text-production/battle-dialogue-monochrome-v3/`。
 
 **バトルのセリフ枠・斜めカットイン（2026-12-13）** 味方・敵のセリフを、幅を約2割縮めた角のある発光パネルに更新。キャラと上部カウンターを避ける配置。PC・幅390pxの確認画像と参考資料は `outputs/text-production/battle-dialogue-cut-in-v2/`。
 
