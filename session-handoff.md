@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【R4背面v4確定・R4開示とSR1背面試写完了】味方キャラの演出展開 ／ Codex ／ 2026-12-13 ／ main
+- オーナー確認でVigilanteの札開示と、`outputs/rigby2d/r4-young-knight-rear-idle-v4/` のR4背面待機v4を確定。R4開示は `outputs/battle-bg-3d/r4-card-reveal-v1/`。現行カード・確定背面・Vigilanteの画角を参照して全身透過原画を作画。敵へ向く横顔と両手の剣を維持し、札が表に止まる66コマ直後に肩と肘を内へ寄せ、両手の握りを締めた。5.6秒GIF・MP4、リグ編集用Blender、握り比較、生成指示。
+- 次のSR1 Necro Runnerは `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。既存連番の4姿勢とカード原画を比較し、杖と手、腰布が分かれる0030を暫定採用。27ボーンの連続メッシュ・両足IKで、杖を構えたまま呼吸と腰布を動かす4秒GIF、Rigby2D原本、JSONとアトラス。
+- R4は112コマのカメラ・床・空・札と確定Empty面、両足の床位置、握りの打点、GIFとMP4のデコードを確認。SR1はRigby2D構造・JSON、透過97コマでループ端一致、GIF96コマをデコード。ゲーム本編とiPhone実機は未確認。先行作業を含むpushは保留。
+
 ### 【完了・共有プレビュー確認済み】カットインの見切れ調整とUR3の前の採用絵への復帰 ／ Codex ／ 2026-12-13 ／ main
 - 味方15体の位置・倍率を、斜め帯が開ききった40コマと表示画角に合わせ直した。SSR1の翼・角、R4の剣、SR4の爪が帯を横切らないサイズに調整。既存の原画に直線の途切れがある箇所のみ、描画時の透過グラデーションで光に馴染ませた。
 - UR3は依頼開始時に参照されていた反撃v2の一つ前に採用した ur3-counter.v1.webp を再指定。並行制作の絵コンテ版は素材と制作コミットを保全。変更は GameInterruptCutIn.tsx と premiumCutInPortraits.ts、legacyPoseCutInFraming.json、premiumCutInPortraitFraming.json。比較画像・位置合わせの検証は outputs/character-art/cut-in-framing-v4/。
@@ -3259,6 +3264,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R4背面v4確定・開示カットとSR1背面初稿（2026-12-13）** Vigilante開示とR4背面v4をオーナー確認。R4は敵向きで両手を一度握り直すハズレ開示を `outputs/battle-bg-3d/r4-card-reveal-v1/` に制作。SR1は現行0030から背面待機を試作し、`outputs/rigby2d/sr1-necro-runner-rear-idle-v1/` に保存。試写確認待ち。
 
 **カットインの見切れ・UR3旧版（2026-12-13）** 味方15体は全開時の帯に立ち絵の輪郭が収まるよう位置・倍率を調整。UR3の採用素材は反撃初版 ur3-counter.v1.webp。共有プレビューとSSR1実戦で確認し、比較画像は outputs/character-art/cut-in-framing-v4/。
 
