@@ -1,202 +1,125 @@
 "use client";
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import {
   getAttackFakeoutInsertState,
   subscribeAttackFakeoutInsert,
+  type AttackFakeoutInsertItem,
 } from "@/lib/battle-pixi/state/attackFakeoutInsertStore";
+import styles from "./AttackFakeoutInsert.module.css";
 
-const toneClass = {
-  white: "attack-fakeout-insert-white",
-  blue: "attack-fakeout-insert-blue",
-  green: "attack-fakeout-insert-green",
-  red: "attack-fakeout-insert-red",
+// Horizontal offset, vertical offset, and zoom inside the circular portrait.
+// The source art is shared, so the framing is kept here with the window.
+const portraitFraming: Record<string, readonly [number, number, number]> = {
+  R1: [0, -5, 0.94], R2: [0, -6, 1.08], R3: [0, -2, 1.23], R4: [-4, 8, 1.24],
+  SR1: [0, 13, 1.25], SR2: [0, 6, 1.19], SR3: [0, 7, 1.25], SR4: [-14, -3, 1.19],
+  SSR1: [0, 6, 1.14], SSR2: [-7, -5, 1.15], SSR3: [0, 8, 1.18], SSR4: [0, 4, 1.18],
+  UR1: [-8, 4, 1.22], UR2: [0, 3, 1.16], UR3: [5, -3, 1.16],
+  enemy1: [5, 9, 1.15], enemy2: [0, 6, 1.19], enemy3: [0, 11, 1.18],
+  enemy4: [8, 8, 1.14], enemy5: [18, 7, 1.18], enemy6: [4, 12, 1.21],
+  enemy7: [0, 15, 1.18], enemy8: [0, 10, 1.18], enemy9: [-4, 2, 1.16],
+  enemy10: [-10, 9, 1.22], enemy11: [6, 10, 1.19], enemy12: [9, 12, 1.17], enemy13: [0, 8, 1.17],
 };
 
-const frameSrc = {
-  player:
-    "/images/battle-overlays/attack-fakeout/frames/attack-fakeout-frame-player-v1.png",
-  enemy:
-    "/images/battle-overlays/attack-fakeout/frames/attack-fakeout-frame-enemy-v1.png",
-};
+function Portrait({ src }: { src: string }) {
+  const id = src.split("/").at(-1)?.replace(/\.png$/, "") ?? "";
+  const [x, y, scale] = portraitFraming[id] ?? [0, 0, 1];
+  return (
+    <div className={styles.portrait} aria-hidden>
+      <Image src={src} alt="" fill sizes="64px" unoptimized style={{ transform: `translate(${x}%, ${y}%) scale(${scale})` }} />
+    </div>
+  );
+}
 
-type FittedTextProps = {
-  className: string;
-  maxFontSize: number;
-  maxLines: 1 | 2;
-  minFontSize: number;
-  text: string;
-};
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(value, max));
+}
 
-function FittedText({
-  className,
-  maxFontSize,
-  maxLines,
-  minFontSize,
-  text,
-}: FittedTextProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
+function DialogueBubble({ insert, row, stacked, phase }: {
+  insert: AttackFakeoutInsertItem;
+  row: "upper" | "lower";
+  stacked: boolean;
+  phase: "idle" | "scrolling" | "exiting";
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { side, subject, line, tone } = insert;
 
   useLayoutEffect(() => {
-    const container = containerRef.current;
-    const textNode = textRef.current;
+    const bubble = ref.current;
+    const screen = bubble?.parentElement;
+    if (!bubble || !screen) return;
 
-    if (!container || !textNode || !text) return;
+    const getSlot = () => screen.querySelector<HTMLElement>(
+      `.battle-spawn-actor-${side} .battle-spawn-character-slot:not(.battle-spawn-fx-probe)`,
+    );
+    const place = () => {
+      const slot = getSlot();
+      const field = screen.getBoundingClientRect();
+      if (!field.width || !field.height) return;
+      const bounds = slot?.getBoundingClientRect();
+      const scaleX = screen.clientWidth / field.width;
+      const scaleY = screen.clientHeight / field.height;
+      const player = side === "player";
+      const hasActor = bounds && bounds.width > 0 && bounds.height > 0;
+      const center = hasActor
+        ? (bounds.left + bounds.width * .5 - field.left) * scaleX
+        : screen.clientWidth * (player ? .22 : .72);
+      const head = hasActor
+        ? (bounds.top + bounds.height * (player ? .12 : .13) - field.top) * scaleY
+        : screen.clientHeight * (player ? .48 : .34);
 
-    let animationFrame = 0;
-
-    const fitText = () => {
-      let low = minFontSize;
-      let high = maxFontSize;
-      let best = minFontSize;
-
-      while (high - low > 0.25) {
-        const candidate = (low + high) / 2;
-        textNode.style.fontSize = `${candidate}px`;
-        const lineHeight = Number.parseFloat(
-          getComputedStyle(textNode).lineHeight
-        );
-        const maximumTextHeight = Math.min(
-          container.clientHeight,
-          Math.ceil(lineHeight * maxLines) + 2
-        );
-
-        const fits =
-          textNode.scrollWidth <= container.clientWidth + 0.5 &&
-          textNode.scrollHeight <= maximumTextHeight;
-
-        if (fits) {
-          best = candidate;
-          low = candidate;
-        } else {
-          high = candidate;
-        }
-      }
-
-      textNode.style.fontSize = `${best}px`;
+      const margin = 24;
+      const width = bubble.offsetWidth;
+      const height = bubble.offsetHeight;
+      const positionX = clamp(center - width * (player ? .5 : .23), margin, screen.clientWidth - width - margin);
+      const positionY = clamp(head - height - 18, screen.clientHeight * .16, screen.clientHeight - height - 24);
+      const top = stacked && row === "upper" ? Math.max(20, positionY - height - 14) : positionY;
+      bubble.style.setProperty("--dialogue-x", `${positionX}px`);
+      bubble.style.setProperty("--dialogue-y", `${top}px`);
+      bubble.style.setProperty("--dialogue-tail", `${clamp(center - positionX, 24, width - 24)}px`);
     };
 
-    const scheduleFit = () => {
-      cancelAnimationFrame(animationFrame);
-      animationFrame = requestAnimationFrame(fitText);
-    };
-
-    const observer = new ResizeObserver(scheduleFit);
-    observer.observe(container);
-    scheduleFit();
-    void document.fonts?.ready.then(scheduleFit);
-
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(screen);
+    observer.observe(bubble);
+    const slot = getSlot();
+    if (slot) observer.observe(slot);
+    window.addEventListener("resize", place);
     return () => {
-      cancelAnimationFrame(animationFrame);
       observer.disconnect();
+      window.removeEventListener("resize", place);
     };
-  }, [maxFontSize, maxLines, minFontSize, text]);
+  }, [row, side, stacked]);
 
   return (
-    <div ref={containerRef} className={className}>
-      <span ref={textRef}>{text}</span>
+    <div ref={ref} className={styles.anchor} data-attack-fakeout-id={insert.id}
+      data-attack-fakeout-phase={phase} data-attack-fakeout-row={row}
+      data-attack-fakeout-side={side} data-tone={tone}
+      data-leaving={phase === "exiting" || (phase === "scrolling" && row === "upper") || undefined}>
+      <div className={styles.bubble}>
+        {subject.iconImage && <Portrait src={subject.iconImage} />}
+        <div className={styles.copy}>
+          {subject.name && <div className={styles.name}>{subject.name}</div>}
+          {line && <div className={styles.phrase}>{line}</div>}
+        </div>
+      </div>
     </div>
   );
 }
 
 export default function AttackFakeoutInsert() {
-  const [state, setState] = useState(getAttackFakeoutInsertState());
-
-  useEffect(() => {
-    return subscribeAttackFakeoutInsert(() => {
-      setState(getAttackFakeoutInsertState());
-    });
-  }, []);
-
-  if (state.inserts.length === 0) return null;
+  const { inserts, phase } = useSyncExternalStore(
+    subscribeAttackFakeoutInsert, getAttackFakeoutInsertState, getAttackFakeoutInsertState,
+  );
+  const stacked = inserts.length === 2 && inserts[0].side === inserts[1].side;
 
   return (
     <>
-      {state.inserts.map((insert, index) => {
-        const row = index === 0 ? "upper" : "lower";
-        const transitionClass =
-          state.phase === "scrolling"
-            ? index === 0
-              ? "attack-fakeout-insert-scroll-out"
-              : "attack-fakeout-insert-scroll-to-upper"
-            : state.phase === "exiting"
-              ? "attack-fakeout-insert-group-exit"
-              : "";
-
-        return (
-          <div
-            key={insert.id}
-            className={`attack-fakeout-insert attack-fakeout-insert-${insert.side} attack-fakeout-row-${row} ${
-              toneClass[insert.tone]
-            } ${transitionClass}`}
-            data-attack-fakeout-id={insert.id}
-            data-attack-fakeout-phase={state.phase}
-            data-attack-fakeout-row={row}
-            data-attack-fakeout-side={insert.side}
-          >
-          <Image
-            className="afk-frame afk-frame-base"
-            src={frameSrc[insert.side]}
-            alt=""
-            fill
-            loading="eager"
-            sizes="(max-width: 720px) 70.4vw, min(57.6vw, 736px)"
-            unoptimized
-          />
-
-          <div className="afk-portrait" aria-hidden="true">
-            {insert.subject.iconImage ? (
-              <Image
-                src={insert.subject.iconImage}
-                alt=""
-                fill
-                loading="eager"
-                sizes="(max-width: 720px) 16vw, 166px"
-                unoptimized
-              />
-            ) : null}
-          </div>
-          <div className="afk-portrait-ring" aria-hidden="true" />
-
-          <Image
-            className="afk-frame afk-frame-foreground"
-            src={frameSrc[insert.side]}
-            alt=""
-            fill
-            loading="eager"
-            sizes="(max-width: 720px) 70.4vw, min(57.6vw, 736px)"
-            unoptimized
-          />
-
-          {insert.subject.name ? (
-            <FittedText
-              className="afk-name"
-              maxFontSize={14.4}
-              maxLines={1}
-              minFontSize={8.8}
-              text={insert.subject.name}
-            />
-          ) : null}
-
-          {insert.line ? (
-            <FittedText
-              className="afk-phrase"
-              maxFontSize={18.4}
-              maxLines={2}
-              minFontSize={11.2}
-              text={insert.line}
-            />
-          ) : null}
-          </div>
-        );
-      })}
+      {inserts.map((insert, index) => (
+        <DialogueBubble key={insert.id} insert={insert} row={index === 0 ? "upper" : "lower"} stacked={stacked} phase={phase} />
+      ))}
     </>
   );
 }
