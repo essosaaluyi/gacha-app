@@ -3,14 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
+  AUTO_OPENING_DEFEAT_BEAT_MS,
+  autoBonusOpeningAgeMs,
   enterBonusFreeze,
   enterBonusOpeningMax,
   finishActiveBonusRevealVideo,
   finishBonusOpeningPresentation,
   getBonusOpeningVideo,
   getBonusPresentationState,
+  startQueuedBonusOpening,
   subscribeBonusPresentation,
 } from "@/lib/battle-pixi/state/bonusPresentationStore";
+import { getBarChanceState, subscribeBarChance } from "@/lib/battle-pixi/state/barChanceStore";
+import { clearSlotJudge, getSlotJudge, subscribeSlotJudge } from "./slotfx/slotJudgeStore";
 import { playSfx } from "@/lib/audio/sfxStore";
 import { patchConfig } from "@/lib/game-config/patchConfig";
 import BattleDigitStrip from "./BattleDigitStrip";
@@ -26,12 +31,14 @@ type SafeCompletionVideoProps = {
   src: string;
   completionKey: string;
   onComplete: () => void;
+  onPlaying?: () => void;
 };
 
 function SafeCompletionVideo({
   src,
   completionKey,
   onComplete,
+  onPlaying,
 }: SafeCompletionVideoProps) {
   const completedRef = useRef(false);
   const cancelledRef = useRef(false);
@@ -69,6 +76,7 @@ function SafeCompletionVideo({
       preload="auto"
       onEnded={complete}
       onError={complete}
+      onPlaying={onPlaying}
       onLoadedMetadata={(event) => {
         if (cancelledRef.current || completedRef.current) return;
         const durationMs = event.currentTarget.duration * 1000;
@@ -95,11 +103,22 @@ export default function BonusOverlay() {
 
   useEffect(() => subscribeBonusPresentation(() => setState(getBonusPresentationState())), []);
 
+  // AUTO cannot press DRAW over a held opening, so with AUTO on the opening
+  // hands back to the battle when its clip ends, as it always did.
+  const autoRef = useRef(false);
+  const openingEndedRef = useRef(false);
+
   const finishOpening = useCallback(() => {
+    openingEndedRef.current = false;
     finishSuperBonusBlackout();
     restoreSuperMaxBlackoutOnDraw();
     finishBonusOpeningPresentation();
   }, []);
+  /** The opening is revealed far enough for a DRAW to start the first game. */
+  const openingRevealed = () => {
+    const current = getBonusPresentationState();
+    return current.bonusOpeningType !== "superMax" || current.bonusOpeningStage === "max";
+  };
   const completeOpeningStage = useCallback(() => {
     const current = getBonusPresentationState();
     if (!current.bonusOpeningVisible) return;
@@ -108,8 +127,70 @@ export default function BonusOverlay() {
       enterBonusFreeze();
     } else if (current.bonusOpeningType === "superMax" && current.bonusOpeningStage === "freeze") {
       enterBonusOpeningMax();
-    } else finishOpening();
+    } else if (autoRef.current) {
+      finishOpening();
+    } else {
+      // The last clip has played out. It stays on screen, on its final frame,
+      // until DRAW starts the first game: the bonus never drops back to the
+      // battle table between its opening and its first draw.
+      openingEndedRef.current = true;
+      finishSuperBonusBlackout();
+    }
   }, [finishOpening]);
+
+  useEffect(() => {
+    const onAuto = (event: Event) => {
+      autoRef.current = event instanceof CustomEvent && Boolean(event.detail);
+      if (autoRef.current && openingEndedRef.current) finishOpening();
+    };
+    window.addEventListener("battle:set-auto", onAuto);
+    return () => window.removeEventListener("battle:set-auto", onAuto);
+  }, [finishOpening]);
+
+  // An opening won off the Fatal result starts the moment that result has
+  // finished showing: nothing of the judge or a BAR CHANCE is still up, and the
+  // defeat beat has had its time. The judge's freeze movie hands over directly
+  // (SlotJudge), so this is the path for when there was no judge to show.
+  useEffect(() => {
+    let timer = 0;
+    let warmed = "";
+    const check = () => {
+      window.clearTimeout(timer);
+      if (!getBonusPresentationState().autoOpeningQueued) return;
+      // Load the opening while the result is still showing, so the handover
+      // does not wait on the network.
+      const src = getBonusOpeningVideo();
+      if (warmed !== src) {
+        warmed = src;
+        const warm = document.createElement("video");
+        warm.preload = "auto";
+        warm.muted = true;
+        warm.src = src;
+      }
+      if (getSlotJudge().phase !== "idle") return;
+      const barPhase = getBarChanceState().phase;
+      if (barPhase === "active" || barPhase === "distortion" || barPhase === "freeze") return;
+      const wait = AUTO_OPENING_DEFEAT_BEAT_MS - autoBonusOpeningAgeMs();
+      if (wait > 0) timer = window.setTimeout(check, wait);
+      else startQueuedBonusOpening();
+    };
+    const detach = [
+      subscribeBonusPresentation(check),
+      subscribeSlotJudge(check),
+      subscribeBarChance(check),
+    ];
+    check();
+    return () => {
+      window.clearTimeout(timer);
+      detach.forEach((off) => off());
+    };
+  }, []);
+
+  // The judge's freeze stays up under the opening until the opening is
+  // actually moving, so nothing of the battle shows through the handover.
+  const releaseJudge = useCallback(() => {
+    if (getSlotJudge().phase === "success") clearSlotJudge();
+  }, []);
   const finishReveal = useCallback(() => finishActiveBonusRevealVideo(), []);
 
   // Same identity the reveal <video> remounts on, so the cue fires once per
@@ -228,13 +309,21 @@ export default function BonusOverlay() {
       if (state.activeRevealVideo) {
         finishReveal();
       } else if (state.bonusOpeningVisible) {
-        completeOpeningStage();
+        // A super max still to reveal steps on to its freeze / max clip.
+        if (!openingRevealed()) {
+          completeOpeningStage();
+          return;
+        }
+        // Otherwise this press is the bonus's first draw: the opening ends
+        // here and the same press deals the first game.
+        finishOpening();
+        window.dispatchEvent(new Event("battle:request-draw"));
       }
     };
 
     window.addEventListener("battle:skip-bonus-video", skipBonusVideo);
     return () => window.removeEventListener("battle:skip-bonus-video", skipBonusVideo);
-  }, [completeOpeningStage, finishReveal, state.activeRevealVideo, state.bonusOpeningVisible]);
+  }, [completeOpeningStage, finishOpening, finishReveal, state.activeRevealVideo, state.bonusOpeningVisible]);
 
   if (!state.bonusOverlayVisible && !isPreview) return null;
 
@@ -260,6 +349,7 @@ export default function BonusOverlay() {
           // cut in over the running opening rather than queue behind it.
           completionKey={`bonus-opening-${state.bonusOpeningStage}`}
           onComplete={completeOpeningStage}
+          onPlaying={releaseJudge}
         />
       )}
 

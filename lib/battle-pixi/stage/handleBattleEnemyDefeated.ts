@@ -2,18 +2,30 @@ import { addBattleLog } from "@/lib/battle-pixi/state/battleLogStore";
 import { clearAttackFakeout } from "@/lib/battle-pixi/state/attackFakeoutStore";
 import { startBonusOpening } from "@/lib/battle-pixi/state/bonusModeStore";
 import { triggerEnemyDefeatPresentation } from "@/lib/battle-pixi/state/enemyDefeatPresentationStore";
-import { setBattlePresentationPhase } from "@/lib/battle-pixi/state/battlePresentationFlowStore";
 import { logEvent } from "@/lib/events/gameEventStore";
 import type { BonusType } from "@/lib/battle-pixi/core/bonusTypeLottery";
+import { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
 import { getCurrentPlayerBattleCard } from "@/lib/battle-pixi/state/playerBattleCardStore";
 import {
   addBonusStock,
   scheduleUr1BoostAfterCollection,
+  terminateActiveBarBoost,
 } from "@/lib/battle-pixi/state/barProgressionStore";
+import { settleBonusGrade } from "@/lib/battle-pixi/stage/handleBonusDraw";
+import {
+  AUTO_OPENING_DEFEAT_BEAT_MS,
+  isAutoBonusOpeningQueued,
+  queueAutoBonusOpening,
+  setBonusGameText,
+  startQueuedBonusOpening,
+} from "@/lib/battle-pixi/state/bonusPresentationStore";
+import { notifyBonusOpeningStarted } from "@/lib/battle-pixi/state/cabinetSignalStore";
 
-// How long the enemy-defeat presentation owns the screen before the player
-// gets the controls back.
-const DEFEAT_PRESENTATION_MS = 3000;
+// Last resort only: BonusOverlay starts the queued opening as soon as the Fatal
+// result has finished showing. Should nothing on screen ever report that, the
+// opening still starts rather than leave the machine waiting on a bonus no
+// press can reach.
+const AUTO_OPENING_FALLBACK_MS = 20_000;
 
 type HandleBattleEnemyDefeatedArgs = {
   setPendingNextRound: (value: boolean) => void;
@@ -22,15 +34,15 @@ type HandleBattleEnemyDefeatedArgs = {
 };
 
 /**
- * Enemy defeated on the third flip. The bonus is ARMED here, not played: the
- * opening video belongs to the next game and fires as that game's cards come
- * out of the deck, so the player starts the bonus turn themselves.
+ * Enemy defeated on the third flip. The bonus starts off the Fatal result: its
+ * grade is settled here and its opening video QUEUED, to play the moment the
+ * result has finished showing (the end of the judge's freeze movie). The screen
+ * goes freeze -> bonus opening without dropping back to the battle, and the
+ * draw pressed over the opening is the bonus's first game.
  *
- * This used to run behind a 3s timer that then played the opening on top of
- * the defeat beat, on a turn the player had not begun. Arming is immediate
- * instead -- the mode has to be set before the next draw press so that press
- * routes to the bonus handler, and a fast player could previously beat the
- * timer and get an ordinary battle draw.
+ * Previously the opening waited for the next deal: the player saw the battle
+ * scene again, pressed DRAW for an "opening hand" that was not a bonus game,
+ * and a second press over the video only skipped it.
  */
 export function handleBattleEnemyDefeated({
   setPendingNextRound,
@@ -47,30 +59,31 @@ export function handleBattleEnemyDefeated({
   // any round that ends without a kill.
   logEvent({ kind: "enemyDefeated", detail: {} });
 
-  // The grade (regular / super / super max) is NOT decided here. It needs the
-  // opening hand, because drawing a Chance card in it is the bonus chance —
-  // so the roll happens at the opening draw, in handleBonusDraw. All this does
-  // is put the machine into the classic bonus opening; a super-max roll
-  // converts it to the nested loop at that point.
   startBonusOpening(forcedBonusType);
+  logEvent({ kind: "bonusStart", detail: { mode: "classic" } });
+  addBattleLog("Bonus Opening Started!", "chance");
+
+  // The grade needs an opening hand (a Chance in it is the bonus chance). No
+  // hand is dealt for the opening any more, so the same hand is rolled unseen:
+  // the grade odds are unchanged. A super-max grade converts the classic
+  // opening into the nested loop inside settleBonusGrade.
+  terminateActiveBarBoost();
+  const openingHand = drawBattleResult({ barChance: "none" });
+  const bonusType = settleBonusGrade(openingHand.cards.includes("Chance"));
+  notifyBonusOpeningStarted();
+  setBonusGameText("BONUS OPENING");
+  queueAutoBonusOpening(bonusType);
 
   if (presentation === "barChance") addBonusStock();
   if (getCurrentPlayerBattleCard()?.name === "UR1") {
     scheduleUr1BoostAfterCollection();
   }
 
-  logEvent({ kind: "bonusStart", detail: { mode: "classic" } });
-  addBattleLog("Bonus Opening Started!", "chance");
-
-  // The draw stays locked for the defeat beat, then unlocks so the player can
-  // start the bonus turn themselves. Previously the bonus opening video set
-  // this phase when it auto-played here; now that the video waits for the next
-  // deal, the unlock has to happen on its own.
-  if (presentation === "default") {
-    window.setTimeout(() => {
-      setBattlePresentationPhase("next_round_ready", "enemy-defeat-complete");
-    }, DEFEAT_PRESENTATION_MS);
-  }
+  // The draw stays locked until the opening takes the screen (its video phase
+  // accepts the press). BonusOverlay starts it; this is only the safety net.
+  window.setTimeout(() => {
+    if (isAutoBonusOpeningQueued()) startQueuedBonusOpening();
+  }, AUTO_OPENING_FALLBACK_MS + AUTO_OPENING_DEFEAT_BEAT_MS);
 
   setPendingNextRound(false);
 }

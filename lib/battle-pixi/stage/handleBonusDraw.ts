@@ -21,6 +21,7 @@ import {
 import {
   bonusGamesForType,
   rollBonusType,
+  type BonusType,
 } from "@/lib/battle-pixi/core/bonusTypeLottery";
 import { startNestedBonus } from "@/lib/battle-pixi/state/nestedBonusStore";
 import { armBonusOpening } from "@/lib/battle-pixi/state/bonusPresentationStore";
@@ -79,6 +80,43 @@ function getBonusReward(result: string, hasBar: boolean) {
   }
 
   return bonusRewards[result as keyof typeof bonusRewards] ?? bonusRewards.Attack;
+}
+
+/**
+ * Rolls the bonus grade and turns the armed opening into the bonus it decides:
+ * a classic run of its game count, or the nested loop for super max. Called
+ * with the bonus in its "opening" phase (startBonusOpening).
+ *
+ * `openingHandHasChance` is the bonus chance: a Chance card in the opening
+ * hand takes the regular bonus off the table. A bonus won by defeating the
+ * enemy has no opening hand on the table any more -- its video starts straight
+ * off the Fatal result -- so that caller rolls the same hand unseen and passes
+ * its answer here, which keeps the grade odds exactly as they were.
+ */
+export function settleBonusGrade(openingHandHasChance: boolean): BonusType {
+  const bonusType = consumeForcedBonusOpeningType() ?? rollBonusType(openingHandHasChance);
+
+  if (openingHandHasChance) {
+    addBattleLog("Bonus Opening: CHANCE! Guaranteed super.", "success");
+  }
+
+  if (bonusType === "superMax") {
+    // Super max is the nested loop. The classic bonus that was armed at the
+    // defeat is stood down and the nested one takes over.
+    finishBonusMode();
+    startNestedBonus();
+    setBonusGameText(
+      `MAIN ${patchConfig.nestedBonus.mainLoopGames}/${patchConfig.nestedBonus.mainLoopGames}`
+    );
+    logEvent({ kind: "bonusStart", detail: { mode: "nested" } });
+    addBattleLog("SUPER BONUS MAX! Nested loop.", "chance");
+  } else {
+    const games = bonusGamesForType(bonusType);
+    startBonusGames(games);
+    addBattleLog(`Bonus Games Started! ${games}G`, "chance");
+  }
+
+  return bonusType;
 }
 
 export function handleBonusDraw({
@@ -153,36 +191,10 @@ export function handleBonusDraw({
     setBonusGameText("BONUS OPENING");
     addBattleLog("Bonus Opening", "chance");
 
-    // The bonus grade is rolled HERE, not at the defeat, because the opening
-    // hand is part of the input: a Chance card in it is the bonus chance and
-    // takes the regular bonus off the table. The roll is settled before the
-    // opening video plays (that happens on the release click), so the video
-    // and the bonus always agree.
-    const bonusType = consumeForcedBonusOpeningType() ?? rollBonusType(hasChance);
-
-    if (hasChance) {
-      addBattleLog("Bonus Opening: CHANCE! Guaranteed super.", "success");
-    }
-
-    if (bonusType === "superMax") {
-      // Super max is the nested loop. The classic bonus that was armed at the
-      // defeat is stood down and the nested one takes over.
-      finishBonusMode();
-      startNestedBonus();
-      setBonusGameText(
-        `MAIN ${patchConfig.nestedBonus.mainLoopGames}/${patchConfig.nestedBonus.mainLoopGames}`
-      );
-      logEvent({ kind: "bonusStart", detail: { mode: "nested" } });
-      addBattleLog("SUPER BONUS MAX! Nested loop.", "chance");
-    } else {
-      const games = bonusGamesForType(bonusType);
-      startBonusGames(games);
-      addBattleLog(`Bonus Games Started! ${games}G`, "chance");
-    }
-
-    // Arms the matching opening video for the deal. A super-max grade still
-    // opens on a regular/super clip -- the freeze cuts into it and promotes it.
-    armBonusOpening(bonusType);
+    // The opening video is armed for the deal (the release click) and plays
+    // with these cards. A super-max grade still opens on a regular/super clip
+    // -- the freeze cuts into it and promotes it.
+    armBonusOpening(settleBonusGrade(hasChance));
 
     setCardsAreOut(true);
     drawButton.eventMode = "static";

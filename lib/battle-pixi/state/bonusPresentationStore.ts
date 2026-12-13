@@ -158,6 +158,45 @@ export function isBonusOpeningArmed() {
   return bonusOpeningArmed;
 }
 
+// ── Opening straight off the Fatal result ─────────────────────────────────
+//
+// A bonus won by defeating the enemy does not wait for a deal: its opening is
+// QUEUED at the defeat and starts the moment the Fatal result has finished
+// showing -- at the end of the judge's freeze movie, or after the defeat beat
+// when there is no judge. The screen never drops back to the battle in between,
+// and no draw is spent on an opening hand. BonusOverlay owns the "has the
+// result finished showing" check, since that is screen state.
+let autoOpeningQueued = false;
+let autoOpeningQueuedAt = 0;
+
+export const AUTO_OPENING_DEFEAT_BEAT_MS = 3000;
+
+export function queueAutoBonusOpening(type: BonusType) {
+  armBonusOpening(type);
+  // Not armed for a deal: nothing should fire it at a card release.
+  bonusOpeningArmed = false;
+  autoOpeningQueued = true;
+  autoOpeningQueuedAt = Date.now();
+  notify();
+}
+
+export function isAutoBonusOpeningQueued() {
+  return autoOpeningQueued;
+}
+
+/** Milliseconds since the opening was queued (0 when nothing is queued). */
+export function autoBonusOpeningAgeMs() {
+  return autoOpeningQueued ? Date.now() - autoOpeningQueuedAt : 0;
+}
+
+/** Plays the queued opening. Returns false when nothing was queued. */
+export function startQueuedBonusOpening() {
+  if (!autoOpeningQueued) return false;
+  autoOpeningQueued = false;
+  showBonusOpening();
+  return true;
+}
+
 /**
  * Hands the screen to the bonus, exactly once, at the deal. The opening wins
  * when both are armed -- it shows the background itself.
@@ -267,6 +306,7 @@ export function hideBonusOverlay() {
   pendingResultPoints = 0;
 
   bonusGameText = "";
+  autoOpeningQueued = false;
 
   notify();
 }
@@ -284,6 +324,7 @@ export function getBonusPresentationState() {
     bonusGameText,
     bonusOpeningType,
     bonusOpeningStage,
+    autoOpeningQueued,
   };
 }
 
@@ -302,8 +343,8 @@ export function showBonusStaticBackground() {
   notify();
 }
 
-export function getBonusPresentationSnapshot(){return structuredClone({bonusOverlayVisible,bonusOpeningVisible,pendingRevealVideo,activeRevealVideo,revealKey,bonusResultVisible,bonusResultPoints,pendingResultAfterVideo,pendingResultPoints,bonusGameText,bonusOpeningArmed,bonusBackgroundArmed,bonusOpeningType,bonusOpeningCover,bonusOpeningStage});}
-export function restoreBonusPresentationSnapshot(value?: ReturnType<typeof getBonusPresentationSnapshot>){if(!value)return;
+export function getBonusPresentationSnapshot(){return structuredClone({bonusOverlayVisible,bonusOpeningVisible,pendingRevealVideo,activeRevealVideo,revealKey,bonusResultVisible,bonusResultPoints,pendingResultAfterVideo,pendingResultPoints,bonusGameText,bonusOpeningArmed,bonusBackgroundArmed,bonusOpeningType,bonusOpeningCover,bonusOpeningStage,autoOpeningQueued});}
+export function restoreBonusPresentationSnapshot(value?: Omit<ReturnType<typeof getBonusPresentationSnapshot>,"autoOpeningQueued">&{autoOpeningQueued?:boolean}){if(!value)return;
 bonusOverlayVisible=structuredClone(value.bonusOverlayVisible);
 bonusOpeningVisible=structuredClone(value.bonusOpeningVisible);
 pendingRevealVideo=structuredClone(value.pendingRevealVideo);
@@ -319,5 +360,8 @@ bonusBackgroundArmed=structuredClone(value.bonusBackgroundArmed);
 bonusOpeningType=structuredClone(value.bonusOpeningType);
 bonusOpeningCover=structuredClone(value.bonusOpeningCover);
 bonusOpeningStage=structuredClone(value.bonusOpeningStage);
+// Older saves predate the queue. A restored queue waits a fresh defeat beat.
+autoOpeningQueued=value.autoOpeningQueued===true;
+autoOpeningQueuedAt=Date.now();
 notify();
 }

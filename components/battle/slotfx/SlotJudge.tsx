@@ -9,6 +9,7 @@ import { BATTLE_DRAW_PRESS_EVENT, type BattleDrawPressDetail } from "@/lib/battl
 import { getFatalWindowOutcome, getPlayerFatalSnapshot, isFatalModeActive, subscribeFatalMode } from "@/lib/battle-pixi/state/fatalModeStore";
 import { isFatalModeWindowOpen, subscribeFatalModeWindow } from "@/lib/battle-pixi/state/fatalModeWindowStore";
 import { getFatalPresentation, subscribeFatalPresentation } from "@/lib/battle-pixi/state/fatalPresentationStore";
+import { startQueuedBonusOpening } from "@/lib/battle-pixi/state/bonusPresentationStore";
 import SlotBackdrop, { warmSlotBackdrops } from "./SlotBackdrop";
 import SlotGlyphs, { slotGlyphSheets, slotGlyphsWidth } from "./SlotGlyphs";
 import dispenser from "./judgeDispenser.json";
@@ -357,6 +358,20 @@ function Success({ onDone }: { onDone: () => void }) {
   );
 }
 
+/**
+ * The freeze has played out. A won Fatal goes straight into its bonus opening:
+ * the opening takes the screen over the freeze's last frame, and BonusOverlay
+ * clears the judge once the opening is moving (with a guard here, so the judge
+ * can never be left behind).
+ */
+function finishSuccess(key: number) {
+  if (startQueuedBonusOpening()) {
+    window.setTimeout(() => clearSlotJudge(key), 2500);
+    return;
+  }
+  clearSlotJudge(key);
+}
+
 export default function SlotJudge({ live = true }: { live?: boolean }) {
   const { phase, key } = useSyncExternalStore(subscribeSlotJudge, getSlotJudge, getSlotJudge);
   useJudgeSignals(live);
@@ -376,7 +391,7 @@ export default function SlotJudge({ live = true }: { live?: boolean }) {
     <div className={css.judge} data-phase={phase}>
       {phase !== "success" && <Stage key={`stage-${key}`} phase={phase} />}
       {phase === "fail" && <Fail />}
-      {phase === "success" && <Success key={`success-${key}`} onDone={() => clearSlotJudge(key)} />}
+      {phase === "success" && <Success key={`success-${key}`} onDone={() => finishSuccess(key)} />}
     </div>
   );
 }

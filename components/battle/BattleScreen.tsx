@@ -732,7 +732,9 @@ export default function BattleScreen() {
         setBattleState("gameOver");
       }
       if (startFatalModePreview) {
-        startFatalMode();
+        // Dev QA: `&fatal-win=1` makes this preview's Fatal a guaranteed win,
+        // to check the hand-over into the bonus without replaying for it.
+        startFatalMode({ guaranteedDefeat: searchParams.get("fatal-win") === "1" });
         armPlayerFatalModeOpening();
       }
       // The Fatal Mode preview must not overwrite the player's saved run.
