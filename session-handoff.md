@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【選定用8コマ絵コンテ改稿完了】UR3アバンダンドドール・アクロバットキック v2 ／ シン（Codex） ／ 2026-12-13 ／ main
+- 真正面固定を外し、斜めの顔と俯瞰・あおりを混ぜ、踏み切りで軸足を追う目、空中で目を見開く瞬間、キックの力み、着地の表情を描き分けた。8コマとも顔が読める斜め角度で、真横・背面は避けた。7コマ目の腕の重なりを修正。
+- outputs/fatal-mode/destiny-battle-ur3-acrobatic-kick-storyboard-v2/proposals/ に1774×887の比較用PNGと画像生成指示を保存。8コマの顔と順序、6のカメラ方向への蹴り、PNGデコードを確認。タイトルへの反映はオーナー選定後。
+
 ### 【完了】宝箱ボーナスの開く／開かないルールとピッカーの宝物庫デザイン ／ Claude ／ 2026-12-13 ／ main
 - オーナー決定：宝箱が開かなければ0ポイント、中身（Attack 20／Defense 30／Reply 50／Chance 100）は今のまま、ピッカーは宝物庫案。開く確率は未回答のため `patchConfig.bonusChest.openRate = 0.6` を暫定値として置いた（要オーナー確認）。
 - 実装：通常ボーナスの各ゲームで、手札が中身を決め、開く抽選で獲得か0Pか。BARのリセット／フェイク、SUPER MAX（入れ子ループ）は従来どおり。斬撃の色（白→青→緑→赤→虹）が開く期待度（重みは `bonusChest.toneWeights`）。ポイントは宝箱が開いた時点で加算（BONUSの表示で結果が先に分からないように）。演出は仮のDOM/CSS（`components/battle/BonusChestAttack.tsx`）で、OPEN!／LOCKEDの後に既存の宝箱動画へ。ピッカーは `components/battle/CollectionVault.module.css` を共通スタイルの上に重ね、カードを宝箱の見た目に（ルール・文言・共通CSSは変更なし）。
