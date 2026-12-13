@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【初稿試写完了・確認待ち】SR2 Red Torn Dragon・背面待機リグ v1 ／ ソラ（Codex） ／ 2026-12-13 ／ main
+- 現行95コマと採用カードを照合し、右を向く顔、左右の翼、両後ろ足が読める現行連番0036を原画に選んだ。白い鱗・赤い棘・青緑の翼を維持し、翼の境で見える隠れを補完。
+- 32ボーン・3メッシュと両後ろ足のIK。胸の呼吸、奥から手前へずれる翼のしなり、首と前脚の小さな追従、尾の遅れを4秒に調整。
+- `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に全身と筐体サイズのGIF、比較・接地と翼の拡大、Rigby2D原本、1280×720・24fpsの透過PNG、JSON 4.2とアトラス。両GIFを各96コマデコード。開始・終点の画素一致、足裏輪郭の変化0、120Hzで3,326三角形の反転0と両IK誤差0.001px未満を確認。
+- 次はオーナー試写確認。筐体は既定配置の合成。本編組み込みとiPhone実機は未確認。今回のメッシュは同版の `.skel` 出力未対応。
+
 ### 【選定用8コマ絵コンテ完成】UR3アバンダンドドール・冷たい目線のアクロバット v3 ／ シン（Codex） ／ 2026-12-13 ／ main
 - オーナー選定のv2右下の静かな着地を演技の手がかりに、片手をついて跳ぶ別バージョンを作画。閉じた口元と細い琥珀色の光学眼を軸に、視線の先・まぶた・顔角度で冷静さを描き分けた。全8コマで顔が読め、6コマ目の靴底がカメラを向く。
 - outputs/fatal-mode/destiny-battle-ur3-acrobatic-kick-storyboard-v3/proposals/ に1774×887のPNGと画像生成指示を保存。片手の接地から空中回転、キック、低い着地までの順序とPNGデコードを確認。タイトルへの反映はオーナー選定後。
@@ -3325,7 +3331,7 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **ORBITターン切替（2026-12-13）** /battle でドロップ即召喚、手元は未使用の味方だけ。7種同方向の回転・3枚回収後の再始動、照明格納とガラスの光路、19°のDRAWを反映。
 
-**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2を `outputs/rigby2d/sr1-necro-runner-rear-idle-v2/` に作成し、オーナー試写確認待ち。
+**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2初稿は現行0036を使用し、`outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に原本と全身／筐体サイズの4秒GIFを保存。試写確認待ち。
 
 **味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。
 
