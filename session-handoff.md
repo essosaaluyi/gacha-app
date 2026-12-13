@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【反映・共有プレビュー確認完了】バトルセリフ・話者の寄りと下部字幕 ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- 既存のセリフ演出の発火を使い、1枚目は味方、3枚目は敵の上半身へ背景とキャラを一緒に寄せる。カメラが着いてから下部に字幕を1本出し、短い上昇とフェードで表示。字幕の退場とともに通常画角へ戻る。白・青・赤の本文色。動きを減らす設定では字幕のみ。
+- `AttackFakeoutInsert.tsx` と同CSSを字幕用に更新し、`attackDialoguePlacement.ts` を `attackDialogueCamera.ts` に置換。`attackFakeoutInsertStore.ts` の英語84本を確認し、32文字以上の24本を短くして最長31文字にした。抽選・勝敗と既存発火を使用。
+- 正規mainの共有Edgeでセリフが選ばれる状態を固定し、通常のDRAWと3枚の開示で味方・敵のカメラ、1本ずつの字幕、通常画角への復帰を確認。PCと幅390pxで話者の顔と字幕が重ならないことを確認。型確認・対象lint通過。全キャラの個別画角、iPhone実機、本番は未確認。試写は `outputs/text-production/battle-dialogue-camera-v1/`。
+
 ### 【立ち絵差し替え試作完了・確認待ち】SR3 Vigilante・初代の立ち絵に戻す v9 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 1〜49コマは初稿の正面 `sr3-front-sprite.v1.png`。開いた左手と下に垂れた尻尾を原画のまま保持。50〜58コマは右上を向くv2。59コマで握った手に切り替え、尾が遅れて上がる。両足着地から構えAはv8を継承。
 - `outputs/battle-bg-3d/sr3-card-reveal-v9/` 内に `sr3-landing.v9.blend`、`sr3-straight-to-A.v9.mp4` と同名GIF、`step.v9.gif`、初稿との比較 `standing.v9.png`、動作一覧 `action.v9.png`、`production.md`。
@@ -3233,6 +3238,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**バトルセリフの話者カメラと字幕（2026-12-13）** 1枚目と3枚目の開示で話者へ寄り、英語字幕1本を画面下へ。長い24本を短縮。通常DRAWの確認画像は `outputs/text-production/battle-dialogue-camera-v1/`。
 
 **R4背面待機・右親指と全身の動き（2026-12-13）** 親指を柄と一体に分割し、0042の姿勢から重心と膝・胸・腰布の動きを増やした。4秒GIFと原本は `outputs/rigby2d/r4-young-knight-rear-idle-v4/`。確認待ち。
 

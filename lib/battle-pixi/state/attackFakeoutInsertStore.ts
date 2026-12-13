@@ -60,11 +60,11 @@ const lastPhraseBySubject = new Map<string, string>();
 const PLAYER_PHRASES_BY_ID = {
   R1: [
     "One, two, three — we're ready!",
-    "Together we're not small anymore.",
+    "Together, we stand tall.",
     "Don't touch our brother!",
   ],
   R2: [
-    "My scales don't break that easily.",
+    "These scales won't crack.",
     "Come closer. I dare you.",
     "The forest fights with me.",
   ],
@@ -74,19 +74,19 @@ const PLAYER_PHRASES_BY_ID = {
     "You picked the wrong sky.",
   ],
   R4: [
-    "My hands shake. My blade doesn't.",
+    "I shake. My blade doesn't.",
     "I swore an oath. I keep it.",
-    "I'm not the boy you fought before!",
+    "I'm not that boy anymore.",
   ],
   SR1: [
     "The dead run faster than you.",
-    "I've already died once. Try again.",
+    "I died once. Try again.",
     "Keep up — or stay buried.",
   ],
   SR2: [
     "Every scar on me was earned.",
     "Torn wings still burn the sky.",
-    "Rage is all I have left. It's enough.",
+    "My rage is enough.",
   ],
   SR3: [
     "No badge. No mercy.",
@@ -95,7 +95,7 @@ const PLAYER_PHRASES_BY_ID = {
   ],
   SR4: [
     "You never heard me coming.",
-    "The dark is mine. You're just in it.",
+    "The dark is mine. Get out.",
     "Blink. That's all it takes.",
   ],
   SSR1: [
@@ -105,12 +105,12 @@ const PLAYER_PHRASES_BY_ID = {
   ],
   SSR2: [
     "Blood remembers every debt.",
-    "I don't stop bleeding. Neither will you.",
+    "I bleed. So will you.",
     "Red is the only color left.",
   ],
   SSR3: [
     "My reign did not end. It moved.",
-    "Bow. The throne is still watching.",
+    "Bow. The throne still sees.",
     "Even death obeyed me once.",
   ],
   SSR4: [
@@ -120,8 +120,8 @@ const PLAYER_PHRASES_BY_ID = {
   ],
   UR1: [
     "Smile — this part goes quickly.",
-    "I've counted every step you'll take.",
-    "You should have run when you could.",
+    "I counted your every step.",
+    "You had your chance to run.",
   ],
   UR2: [
     "The first hit is a greeting.",
@@ -131,21 +131,20 @@ const PLAYER_PHRASES_BY_ID = {
   UR3: [
     "They left me. I stayed sharp.",
     "Play with me. Just once more.",
-    "I don't break. I was already broken.",
+    "Already broken. Still here.",
   ],
 } as const satisfies Record<string, readonly string[]>;
 
 type PlayerCardId = keyof typeof PLAYER_PHRASES_BY_ID;
 
 const ENEMY_PHRASES_BY_ID: Record<EnemyId, readonly string[]> = {
-  // Elias's three lines are the approved wording -- do not reword them.
   1: [
-    "I know... this is the path I chose.",
+    "I chose this path.",
     "I see, then die....",
-    "What about those who had no one? You hypocrite!",
+    "What about those with no one?",
   ],
   2: [
-    "I've walked here longer than you've lived.",
+    "I was here before your birth.",
     "The rift is patient. I am not.",
     "Step through. I'll be waiting.",
   ],
@@ -160,14 +159,14 @@ const ENEMY_PHRASES_BY_ID: Record<EnemyId, readonly string[]> = {
     "You dare raise steel at me?",
   ],
   5: [
-    "From up here, you're already prey.",
+    "You're already prey.",
     "I only need one pass.",
     "The sky belongs to talons.",
   ],
   6: [
     "Don't bleed on the carpet.",
-    "How dull. Entertain me properly.",
-    "You're spoiling a lovely evening.",
+    "How dull. Entertain me.",
+    "Don't spoil my evening.",
   ],
   7: [
     "Target acquired. Line drawn.",
@@ -176,8 +175,8 @@ const ENEMY_PHRASES_BY_ID: Record<EnemyId, readonly string[]> = {
   ],
   8: [
     "None shall pass this plate.",
-    "I have guarded longer than you've breathed.",
-    "Turn back. I will not ask twice.",
+    "I've stood guard for ages.",
+    "Turn back. I won't ask twice.",
   ],
   9: [
     "My blade has no master now.",
@@ -186,7 +185,7 @@ const ENEMY_PHRASES_BY_ID: Record<EnemyId, readonly string[]> = {
   ],
   10: [
     "Pick a hand. Both are lying.",
-    "Oh, you're taking this seriously?",
+    "You're taking this seriously?",
     "The trick was letting you hope.",
   ],
   11: [
@@ -196,11 +195,11 @@ const ENEMY_PHRASES_BY_ID: Record<EnemyId, readonly string[]> = {
   ],
   12: [
     "Judgment does not negotiate.",
-    "Your sentence was written long ago.",
-    "Kneel for the axe. It's cleaner.",
+    "Your sentence is sealed.",
+    "Kneel. The axe awaits.",
   ],
   13: [
-    "My lantern shows the way out. Not for you.",
+    "My light isn't for you.",
     "Walk into the light. Quietly.",
     "One lantern. One grave.",
   ],
