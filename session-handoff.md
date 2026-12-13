@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【選定用8コマ絵コンテ完成】UR3アバンダンドドール・アクロバットキック ／ シン（Codex） ／ 2026-12-13 ／ main
+- 正面絵と元絵コンテの色・顔・片側の円形機構を引き継いで、一連の動きとして構え、軸足、跳躍、空中のひねり、膝の引きつけ、カメラへ蹴り込み、回転、着地を作画。5・6の顔と6の靴底が別々に読めることを目視。
+- outputs/fatal-mode/destiny-battle-ur3-acrobatic-kick-storyboard-v1/proposals/ に4×2の1774×887 PNGと生成指示を保存。PNGデコードと8コマの順序を確認。オーナー選定待ちのためタイトルへの反映は未実施。
+
 ### 【完了】ORBITの回転・回収・召喚・照明・DRAW傾斜 ／ Codex（レン・カイ・ミオ） ／ 2026-12-13 ／ main
 - app/cabinet-a-test の CabinetATest・DrawKnob3D・orbit-draw.json・orbitMeter、public/images/cabinet-a の orbit-title.v4.webp。台座・ノブを19°上向きへ。LED42灯の外形を同じカメラから投影し位置を合わせた。
 - OrbitTable・OrbitTableReels、components/battle/BattlePixiStage、lib/battle-pixi/presentation/orbitTable、orbit-table-v1/empty.webp。EMPTYも他6種と同じ3D反転。次DRAWで3枚を反転→台を下げて回収（計880ms）→既存の待機時間を満たすとリール再始動。色線はカードと排出口を避けたガラスの隙間に投影。確率・判定は維持。
