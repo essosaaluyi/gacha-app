@@ -90,9 +90,10 @@ export function dialoguePlacement(screen: HTMLElement, panel: HTMLElement, side:
   const margin = 21;
   const laneMin = playerSide ? margin : width / 2 + 10;
   const laneMax = (playerSide ? width / 2 - 10 : width - margin) - w;
-  const preferredY = speaker.y - h - 22 - (stacked ? h + 12 : 0);
+  const speakerGap = 28;
+  const preferredY = speaker.y - h - speakerGap - (stacked ? h + 12 : 0);
   const xChoices = [anchorX - w * .5, laneMin, laneMax];
-  const yChoices = [preferredY, anchorY - h * .5, speaker.y + speaker.height + 12, margin];
+  const yChoices = [preferredY, anchorY - h * .5, speaker.y + speaker.height + speakerGap, margin];
 
   let best = { x: laneMin, y: margin, score: Infinity };
   for (const left of xChoices) {
@@ -105,8 +106,14 @@ export function dialoguePlacement(screen: HTMLElement, panel: HTMLElement, side:
     }
   }
 
-  const tipX = clamp(anchorX - best.x, 21, w - 21);
-  const tipY = anchorY > best.y + h / 2 ? h : 0;
-  const dx = anchorX - (best.x + tipX), dy = anchorY - (best.y + tipY);
-  return { x: best.x, y: best.y, tipX, tipY, length: clamp(Math.hypot(dx, dy), 8, 34), angle: Math.atan2(dy, dx) };
+  const tailInset = Math.min(38, w / 2);
+  const tailX = clamp(anchorX - best.x, tailInset, w - tailInset);
+  const pointsDown = anchorY >= best.y + h / 2;
+  const tailY = pointsDown ? h : 0;
+  const edgeY = best.y + tailY;
+  const visibleGap = pointsDown ? speaker.y - edgeY : edgeY - (speaker.y + speaker.height);
+  const verticalDistance = Math.abs(anchorY - edgeY);
+  const tailLength = clamp((visibleGap > 0 ? visibleGap : verticalDistance) - 3, 22, 33);
+  const tailSkew = clamp(Math.atan2(anchorX - (best.x + tailX), verticalDistance), -.7, .7);
+  return { x: best.x, y: best.y, tailX, tailY, tailLength, tailDirection: pointsDown ? 1 : -1, tailSkew };
 }

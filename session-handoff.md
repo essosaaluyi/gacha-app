@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【反映・共有プレビュー確認完了】バトルセリフ・話者を指す三角と濃い期待度色 ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- `AttackFakeoutInsert.tsx`、`AttackFakeoutInsert.module.css`、`attackDialoguePlacement.ts` を更新。吹き出しに銀縁と黒い内側の三角をつなぎ、キャラの方向に合わせて上辺・下辺と傾きを調整。青・緑・赤の本文をより鮮やかで濃い色に更新。
+- 正規mainの共有プレビューでR1と敵1をPC・幅390pxで試写。上下に向く三角、4種の文字色、白黒枠、セリフの重なりと退場を確認。型確認と対象lint通過。通常のカード抽選からの通し・iPhone実機・本番は未確認。試写は `outputs/text-production/battle-dialogue-tail-v4/`。
+
 ### 【360度設定画制作完了・確認待ち】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
 - ヘルメットv2と元カードの横顔に基づき、正面から45度刻みで首・肩を含む8方向の設定画をGPT画像生成で制作。左側だけの円形機構、分割装甲、黒髪、青紫の流路を照合し、元カードに写らない後部と反対側は既存の構造から補完した。
 - outputs/character-art/ur3-abandoned-doll-turnaround-v1/ に1774×887のPNGと生成指示を保存。8方向の順序、左右の機構差、背面の首の配線、PNGデコードを確認。設定画の採用およびタイトル画面への組み込みは未実施。
@@ -3144,6 +3148,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**バトルセリフの三角と濃い文字色（2026-12-13）** 白黒枠に話者へ向く三角を付け、青・緑・赤の文字色を強めた。PC・幅390pxの試写は `outputs/text-production/battle-dialogue-tail-v4/`。
 
 **ガラス天板版（2026-12-13）** `outputs/cabinet-concepts/v4/PLAY.html`。上は戦闘画面、下はガラス内の3Dリールと引き出せるカード。ORBITとVOLT切替可能。本編未接続。
 

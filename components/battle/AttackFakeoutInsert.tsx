@@ -28,8 +28,9 @@ function DialogueBubble({ insert, row, stacked, phase }: {
       if (!position) return;
       const values = {
         "dialogue-x": `${position.x}px`, "dialogue-y": `${position.y}px`,
-        "leader-x": `${position.tipX}px`, "leader-y": `${position.tipY}px`,
-        "leader-length": `${position.length}px`, "leader-angle": `${position.angle}rad`,
+        "tail-x": `${position.tailX}px`, "tail-y": `${position.tailY}px`,
+        "tail-length": `${position.tailLength}px`, "tail-direction": `${position.tailDirection}`,
+        "tail-skew": `${position.tailSkew}rad`,
       };
       for (const [name, value] of Object.entries(values)) bubble.style.setProperty(`--${name}`, value);
     };
@@ -51,8 +52,10 @@ function DialogueBubble({ insert, row, stacked, phase }: {
       data-attack-fakeout-phase={phase} data-attack-fakeout-row={row}
       data-attack-fakeout-side={side} data-tone={tone}
       data-leaving={phase === "exiting" || (phase === "scrolling" && row === "upper") || undefined}>
-      <span className={styles.leader} aria-hidden />
-      <div className={styles.bubble}>{line}</div>
+      <div className={styles.bubble}>
+        <span className={styles.tail} aria-hidden />
+        {line}
+      </div>
     </div>
   );
 }

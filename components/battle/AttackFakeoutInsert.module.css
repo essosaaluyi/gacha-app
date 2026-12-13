@@ -5,10 +5,11 @@
   --travel: -18px;
   --dialogue-x: 3%;
   --dialogue-y: 27%;
-  --leader-x: 50%;
-  --leader-y: 100%;
-  --leader-length: 18px;
-  --leader-angle: 90deg;
+  --tail-x: 50%;
+  --tail-y: 100%;
+  --tail-length: 25px;
+  --tail-direction: 1;
+  --tail-skew: 0deg;
   position: absolute;
   z-index: 95;
   left: var(--dialogue-x);
@@ -24,20 +25,36 @@
   --travel: 18px;
 }
 
-.anchor[data-tone="blue"] { --phrase-color: #70cfff; }
-.anchor[data-tone="green"] { --phrase-color: #76e6a6; }
-.anchor[data-tone="red"] { --phrase-color: #ff7766; }
+.anchor[data-tone="blue"] { --phrase-color: #168cff; }
+.anchor[data-tone="green"] { --phrase-color: #00cb54; }
+.anchor[data-tone="red"] { --phrase-color: #ff3d32; }
 
-.leader {
+.tail {
   position: absolute;
-  left: var(--leader-x);
-  top: var(--leader-y);
-  width: var(--leader-length);
-  height: 2px;
-  background: linear-gradient(90deg, var(--edge), transparent);
-  transform: rotate(var(--leader-angle));
-  transform-origin: left center;
-  animation: markIn 250ms ease-out both;
+  left: var(--tail-x);
+  top: var(--tail-y);
+  width: 32px;
+  height: var(--tail-length);
+  transform: translateX(-50%) scaleY(var(--tail-direction)) skewX(var(--tail-skew));
+  transform-origin: center top;
+}
+
+.tail::before,
+.tail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tail::before {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(90deg, #a9a9a9, var(--flare) 75%);
+}
+
+.tail::after {
+  inset-block-start: -2px;
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, 50% calc(100% - 3px));
+  background: #171717;
 }
 
 .bubble {
@@ -91,11 +108,6 @@
   to { background-position: 0 0, 0 0; }
 }
 
-@keyframes markIn {
-  from { opacity: 0; }
-  to { opacity: .9; }
-}
-
 @keyframes leave {
   to { opacity: 0; transform: translateX(calc(var(--travel) * .35)); }
 }
@@ -103,9 +115,10 @@
 @media (max-width: 600px) {
   .anchor { max-width: 39%; }
   .bubble { font-size: 24px; }
+  .tail { width: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble, .bubble::before, .leader, .anchor[data-leaving] { animation: none; }
+  .bubble, .bubble::before, .anchor[data-leaving] { animation: none; }
   .anchor[data-leaving] { visibility: hidden; }
 }
