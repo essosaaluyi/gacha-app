@@ -1,0 +1,189 @@
+.page {
+  min-height: 100vh;
+  padding: clamp(20px, 4vw, 48px) clamp(14px, 4vw, 48px) 72px;
+  background: #0b111a;
+  color: #edf3f8;
+}
+
+.header,
+.preview {
+  width: min(100%, 1370px);
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-bottom: 25px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 750;
+}
+
+.views,
+.modes,
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.modes {
+  margin-bottom: 12px;
+}
+
+.views button,
+.preview button,
+.field select {
+  min-height: 42px;
+  border: 1px solid #354758;
+  border-radius: 7px;
+  background: #17222f;
+  color: inherit;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.views button:hover,
+.preview button:not(:disabled):hover {
+  border-color: #a3c8e1;
+}
+
+.page button:focus-visible,
+.field select:focus-visible,
+.check input:focus-visible {
+  outline: 2px solid #ffd894;
+  outline-offset: 3px;
+}
+
+.page button[aria-pressed="true"] {
+  border-color: #7fb6d8;
+  background: #244158;
+  color: #f3faff;
+}
+
+.preview button:disabled {
+  opacity: 0.6;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(255px, 310px);
+  align-items: start;
+  gap: 16px;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1250 / 618;
+  overflow: hidden;
+  border: 1px solid #354758;
+  border-radius: 10px;
+  background: #182128 url("/images/battle-assets/stage-day-field-cabinet.v3.webp") center / cover no-repeat;
+}
+
+.transport {
+  margin-top: 10px;
+}
+
+.transport .play {
+  min-width: 110px;
+  border-color: #f2c778;
+  background: #f2c778;
+  color: #1c170d;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding-inline: 6px;
+  font-size: .875rem;
+}
+
+.check input {
+  accent-color: #f2c778;
+}
+
+.status {
+  font-size: .8rem;
+  color: #c0ccd7;
+}
+
+.selector {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #354758;
+  border-radius: 10px;
+  background: #111b27;
+}
+
+.fighter {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.fighter img {
+  width: 64px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #223042;
+}
+
+.fighter span {
+  color: #a9ccdf;
+  font-size: .82rem;
+}
+
+.fighter h2 {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  font-weight: 720;
+  overflow-wrap: anywhere;
+}
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.roster button {
+  padding-inline: 2px;
+  font-size: .8rem;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: .875rem;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding-top: 84px;
+  }
+}

@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【実装・共有プレビュー確認完了】キャラ別の現行カットイン確認ワークステーション ／ Codex ／ 2026-12-13 ／ main
+- `/cut-in-workstation` の「現行演出」で味方15体と敵13体を選択。ゲームの割り込み・フェイタルの子役5色・敵の予兆コンポーネントと現行カード絵を使用。敵の３停止は試写用に一定間隔で進める。従来の調整は「割り込み演出の調整」から開ける。
+- 変更は `app/cut-in-workstation/` の画面、ロスター再生、スタイルと引き継ぎ。SEの再生・中断は既存の試聴処理を使用。
+- 確認：正規ワークスペース・mainの共有プレビューでUR1の割り込み、子役の色選択と完走、敵13の予兆と警告、幅390pxのSSR4再生、既存調整画面、ブラウザーエラー0。対象lintとoutputsを除いたアプリの型確認を通過。
+- 未確認：iPhone実機と効果音の聴感。全作業ツリーの型確認ではoutputs内の旧試写・別worktreeで既存のエラーが出る。先行ローカルコミットを含むpushは保留。
+
 ### 【UR1反映・UR2表情2案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 承認済みマミ正面アップを public/images/battle-assets/destiny-title/ur1.v1.webp とワークステーションの roster.ts に登録。共有プレビューでUR1選択、正面の目元・食いしばった口・Eliasとの表示を目視確認。
 - UR2「Double Striker」の6パネルB案／C案A05を、元カードの閉じた目と落ち着いた口元へ調整。構図、剣、背景は元コマを維持。outputs/character-art/ur2-double-striker-film6-B-C-A05-expression-v1/ に元コマ・1672×941 PNG各1枚・生成指示。
@@ -3043,6 +3049,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**キャラ別の現行カットイン確認（2026-12-13）** `/cut-in-workstation` に味方15体と敵13体の選択、割り込み・フェイタル子役・敵予兆を追加。現行の描画とカード絵を使用。共有プレビューで再生と幅390pxを確認。
 
 **R4 Young Knight・背面待機リグ（2026-12-13）** 現行の剣を構えた背面を使い、4秒のRigby2D初稿を制作。確認画像とGIF、編集原本は `outputs/rigby2d/r4-young-knight-rear-idle-v1/`。確認待ち。
 

@@ -10,6 +10,8 @@ import {
 } from "react";
 import BattleInterruptCutIn from "@/components/battle/BattleInterruptCutIn";
 import { playSfx, unlockSfx } from "@/lib/audio/sfxStore";
+import RosterCutInPreview from "./RosterCutInPreview";
+import styles from "./workstation.module.css";
 
 const DEFAULT_ASSET = playerCardFrontImage("R1");
 
@@ -41,6 +43,27 @@ const STAGE_BG = {
 };
 
 export default function CutInWorkstationPage() {
+  const [view, setView] = useState<"current" | "tuning">("current");
+
+  return (
+    <main className={styles.page} lang="ja">
+      <header className={styles.header}>
+        <h1>カットイン ワークステーション</h1>
+        <div className={styles.views} role="group" aria-label="表示するワークステーション">
+          <button type="button" onClick={() => setView("current")} aria-pressed={view === "current"}>
+            現行演出
+          </button>
+          <button type="button" onClick={() => setView("tuning")} aria-pressed={view === "tuning"}>
+            割り込み演出の調整
+          </button>
+        </div>
+      </header>
+      {view === "current" ? <RosterCutInPreview /> : <InterruptCutInTuning />}
+    </main>
+  );
+}
+
+function InterruptCutInTuning() {
   const [playId, setPlayId] = useState(0);
   const [asset, setAsset] = useState<string | undefined>(DEFAULT_ASSET);
   const [assetPath, setAssetPath] = useState(DEFAULT_ASSET);
@@ -169,7 +192,8 @@ export default function CutInWorkstationPage() {
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.code === "Space") {
         e.preventDefault();
-        paused ? resume() : pause();
+        if (paused) resume();
+        else pause();
       } else if (e.code === "Enter") {
         e.preventDefault();
         play();
@@ -198,10 +222,10 @@ export default function CutInWorkstationPage() {
     "repeating-conic-gradient(#2a2d36 0% 25%, #1a1c23 0% 50%) 50% / 24px 24px";
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white p-6 flex flex-col items-center gap-4">
-      <h1 className="text-2xl font-black tracking-wide">
+    <section className="text-white p-4 flex flex-col items-center gap-4" lang="en">
+      <h2 className="text-2xl font-black tracking-wide">
         Interruption Cut-In Workstation
-      </h1>
+      </h2>
       <p className="-mt-3 text-xs text-zinc-500">
         Stage locked to the battle screen: {STAGE_W} × {STAGE_H}
       </p>
@@ -467,6 +491,6 @@ export default function CutInWorkstationPage() {
           </div>
         </div>
       </div>
-    </main>
+    </section>
   );
 }
