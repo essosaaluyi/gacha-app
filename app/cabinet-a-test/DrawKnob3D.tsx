@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { backingScale, cameraForCrop, ENV_VER, m4, RIG_DIR, type CabinetRig } from "./cabinetRig";
+import mount from "./orbit-draw.json";
 
 /**
  * Cabinet A test play: the DRAW handle as a live three.js part (owner 2026-11-28: only the protruding handle
@@ -16,8 +17,8 @@ import { backingScale, cameraForCrop, ENV_VER, m4, RIG_DIR, type CabinetRig } fr
  * - the game's DRAW button stays the (invisible) hit area; its data-led-state drives the lamp
  * Renders inside StageLayer (1920x1080 stage px).
  */
-export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stillVer: string; stage: HTMLElement }) {
-  const [ledOff, setLedOff] = useState(false);
+export default function DrawKnob3D({ ver, stage }: { ver: string; stage: HTMLElement }) {
+  const [ready, setReady] = useState(false);
   const [crop, setCrop] = useState<[number, number, number, number]>([1580, 200, 1900, 500]);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
 
@@ -25,7 +26,9 @@ export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stil
     if (!canvas) return;
     let disposed = false;
     let raf = 0;
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+    if (!context) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
@@ -48,7 +51,7 @@ export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stil
     const size = () => {
       if (!rig) return;
       const [x0, y0, x1, y1] = rig.crop;
-      const k = backingScale(stage);
+      const k = Math.max(1.5, backingScale(stage));
       renderer.setPixelRatio(1);
       renderer.setSize(Math.round((x1 - x0) * k), Math.round((y1 - y0) * k), false);
     };
@@ -84,7 +87,6 @@ export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stil
     function applyLed() {
       const b = btn();
       const off = b?.dataset.ledState === "off" && b?.dataset.pressed !== "true";
-      setLedOff(Boolean(off));
       if (led && rig) {
         led.emissive.set(off ? rig.ledOffColor : rig.ledOnColor);
         led.emissiveIntensity = off ? ledOnIntensity * (rig.ledOffStrength / rig.ledOnStrength) : ledOnIntensity;
@@ -118,13 +120,28 @@ export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stil
       local.matrix.copy(seat).invert();
       local.add(gltf.scene);
       pivot.add(local);
+      // The mesh uses Cabinet A's world coordinates. Re-seat its local pivot on ORBIT's dial.
+      seat = m4(mount.seat);
       gltf.scene.traverse((o) => {
         const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (mat?.name.includes("D01 glass lens")) {
+          const lens = mat as THREE.MeshPhysicalMaterial;
+          lens.transmission = 0;
+          lens.transparent = true;
+          lens.opacity = 0.14;
+          lens.depthWrite = false;
+          lens.side = THREE.FrontSide;
+        }
+        if (mat?.name.includes("D03 white resin")) {
+          mat.emissive.set(0xe5f7ff);
+          mat.emissiveIntensity = 0.54;
+        }
         if (mat && mat.name === rig!.ledName) { led = mat; ledOnIntensity = mat.emissiveIntensity || 1; }
       });
       size();
       draw();
       applyLed();
+      setReady(true);
     })().catch((e) => console.warn("DRAW knob 3D:", e));
 
     const mo = new MutationObserver(syncPress);
@@ -140,7 +157,7 @@ export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stil
     relink.observe(stage, { childList: true, subtree: true });
 
     const onDown = (e: PointerEvent) => {
-      if (!(e.target as Element | null)?.closest(".bcab-draw-btn")) return;
+      if (btn()?.disabled || !(e.target as Element | null)?.closest(".bcab-draw-btn")) return;
       drag = { x: e.clientX, y: e.clientY };
       goal.t = rig ? rig.stroke : 0;
       kick();
@@ -195,15 +212,12 @@ export default function DrawKnob3D({ ver, stillVer, stage }: { ver: string; stil
   const box = { position: "absolute" as const, left: x0, top: y0, width: x1 - x0, height: y1 - y0, pointerEvents: "none" as const };
   return (
     <>
-      {/* the pocket with the lamp off, feathered so no edge of the crop can show */}
-      <div
-        style={{
-          ...box, opacity: ledOff ? 1 : 0, transition: "opacity 120ms linear",
-          background: `url(${RIG_DIR}/cabinet-a-pocket-off.${stillVer}.webp) 0 0 / 100% 100% no-repeat`,
-          WebkitMaskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)",
-          maskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)",
-        }}
-      />
+      {!ready && <div style={{
+        ...box, left: mount.center[0] - 87, top: mount.center[1] - 87, width: 174, height: 174,
+        display: "grid", placeItems: "center", borderRadius: "50%", color: "white",
+        background: "radial-gradient(#11171b,#050608)", font: "bold 30px Arial",
+        boxShadow: "0 0 0 4px #bbc5cb, 0 0 0 6px #756243, 0 0 12px 10px #05121f",
+      }}>DRAW</div>}
       <canvas ref={setCanvas} style={box} />
     </>
   );

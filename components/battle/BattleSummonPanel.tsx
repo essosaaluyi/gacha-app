@@ -2,7 +2,6 @@
 
 import CroppedCardImage from "@/components/gacha/CroppedCardImage";
 
-/* eslint-disable @next/next/no-img-element -- Local cabinet card artwork already includes its frame. */
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent, RefObject } from "react";
 import type { Card } from "@/lib/gacha/pullLogic";
@@ -10,17 +9,20 @@ import type { BattleEnemy } from "@/lib/battle-pixi/config/enemyConfig";
 import { getPlayerCharacterName } from "@/lib/battle-pixi/config/characterNames";
 import CardOverviewDialog, { type CardOverviewData } from "./CardOverviewDialog";
 import styles from "./BattleSummonPanel.module.css";
+import orbitStyles from "./OrbitHand.module.css";
 import { DropHint, type LocalRect } from "./SummonPlacement";
 
 export type BattleSummonChoice = { index: number; card: Card };
 export type BattleSummonPanelProps = {
+  orbit?: boolean;
+  fieldIndex?: number | null;
   enemy: BattleEnemy | null;
   cards: BattleSummonChoice[];
   selectedIndex: number | null;
   onSelect: (index: number) => void;
   onSummon: () => void;
   disabled?: boolean;
-  /** Shown before summoning opens (the enemy is still arriving): the cards look ready but cannot be used yet. */
+  /** The next allies stay visible outside the summon window. */
   waiting?: boolean;
   fieldRef?: RefObject<HTMLElement | null>;
   dropTargetRef?: RefObject<HTMLElement | null>;
@@ -48,10 +50,10 @@ export default function BattleSummonPanel(props: BattleSummonPanelProps) {
   return <SummonHand key={context} {...props} />;
 }
 
-function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled = false, waiting = false, fieldRef, dropTargetRef, onDropActiveChange, getCardOverview }: BattleSummonPanelProps) {
+function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, onSummon, disabled = false, waiting = false, fieldRef, dropTargetRef, onDropActiveChange, getCardOverview }: BattleSummonPanelProps) {
+  const fanStyles = orbit ? orbitStyles : styles;
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const scroll = useRef<HTMLDivElement>(null);
   const cardButtons = useRef(new Map<number, HTMLButtonElement>());
   const returnFocusIndex = useRef<number | null>(null);
   const activeDrag = useRef<ActiveDrag | null>(null);
@@ -104,11 +106,12 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
     setTarget((prev) => card && dock ? { card, dock, slot: slot ?? prev?.slot ?? card } : null);
   }
   useEffect(() => {
+    if (unavailable) return;
     measureTarget();
     const timer = window.setInterval(measureTarget, 1000);
     window.addEventListener("resize", measureTarget);
     return () => { window.clearInterval(timer); window.removeEventListener("resize", measureTarget); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [unavailable]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => { if (summonTimer.current) window.clearTimeout(summonTimer.current); }, []);
 
@@ -207,8 +210,13 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
         askToSummon(drag.choice);
       }
     } else {
+      // A lifted ORBIT card extends above its original grab area.
       const bounds = drag.element.getBoundingClientRect();
-      if (event.clientX >= bounds.left && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom) inspectCard(drag.choice);
+      const inside = event.clientX >= bounds.left && event.clientX <= bounds.right &&
+        event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+      if (inside || (orbit && drag.element.contains(document.elementFromPoint(event.clientX, event.clientY)))) {
+        inspectCard(drag.choice);
+      }
     }
   }
 
@@ -238,18 +246,19 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
   } : null;
   return (
     <div ref={root} className={styles.overlay} onKeyDown={keyboard} data-waiting={waiting || undefined}>
-      <section className={styles.hand} aria-labelledby={`${id}-title`}>
-        <div className={styles.cards} ref={scroll} role="group" aria-label="召喚する手札" aria-describedby={`${id}-help`}>
+      <section className={fanStyles.hand} aria-labelledby={`${id}-title`}>
+        <div className={styles.cards} role="group" aria-label="手札" aria-describedby={unavailable ? undefined : `${id}-help`}>
           {cards.map((choice, position) => {
             const name = getPlayerCharacterName(choice.card);
-            // Fan layout: --i from the left (front card), --n total; geometry lives in the CSS.
+            const onField = choice.index === fieldIndex;
+            // Fan layout: --i from the left, --n total.
             const fan = { "--i": position, "--n": cards.length } as CSSProperties;
             return <button
-              key={choice.index} type="button" className={styles.card} style={fan}
+              key={choice.index} type="button" className={fanStyles.card} style={fan}
               ref={element => { if (element) cardButtons.current.set(choice.index, element); else cardButtons.current.delete(choice.index); }}
-              aria-label={`手札${position + 1}、${name.label}。クリックやEnterで概要、ドラッグまたはShift+Enterで召喚を確認`}
+              aria-label={onField ? `出撃中、${name.label}` : unavailable ? `手札${position + 1}、${name.label}` : `手札${position + 1}、${name.label}。クリックやEnterで概要、ドラッグまたはShift+Enterで召喚を確認`}
               aria-pressed={selectedIndex === choice.index}
-              disabled={unavailable || displayed !== null}
+              disabled={onField || unavailable || displayed !== null}
               data-dragging={ghost?.choice.index === choice.index || undefined}
               onPointerDown={event => startDrag(event, choice)}
               onPointerMove={dragMove}
@@ -269,20 +278,22 @@ function SummonHand({ enemy, cards, selectedIndex, onSelect, onSummon, disabled 
                 suppressPointerClick.current = false;
               }}
             >
-              <div className={styles.handArt}><CroppedCardImage src={choice.card.image} alt="" /></div>
+              <span className={fanStyles.handArt}><CroppedCardImage src={choice.card.image} alt="" /></span>
+              {onField && <span className={orbitStyles.field}>IN PLAY</span>}
               <span className={styles.cardName}>{name.displayName || name.code}</span>
             </button>;
           })}
         </div>
-        {/* The fan shows every card at once, so the old scroll arrows are gone. */}
-        <div className={styles.handLabel}>
+        <div className={orbit ? styles.srOnly : styles.handLabel}>
           <h2 id={`${id}-title`}>YOUR HAND <small>{cards.length}枚</small></h2>
         </div>
-        <p id={`${id}-help`} className={styles.help}>{cards.length ? "クリックで概要 / ドラッグで召喚" : "召喚できるカードがありません"}</p>
-        <p className={styles.srOnly}>EnterまたはSpaceで概要、Shift+Enterで召喚を確認。Escapeで閉じます。</p>
+        {!unavailable && <>
+          <p id={`${id}-help`} className={fanStyles.help}>{cards.length ? "クリックで概要 / ドラッグで召喚" : "召喚できるカードがありません"}</p>
+          <p className={styles.srOnly}>EnterまたはSpaceで概要、Shift+Enterで召喚を確認。Escapeで閉じます。</p>
+        </>}
       </section>
       {target && dropTargetRef && !unavailable && !displayed && cards.length > 0 &&
-        <DropHint target={target.card} dragging={Boolean(ghost)} over={Boolean(ghost?.inField)} />}
+        <DropHint target={orbit ? target.slot : target.card} dragging={Boolean(ghost)} over={Boolean(ghost?.inField)} />}
       {ghost && <div className={styles.ghost} style={{ left: ghost.x, top: ghost.y }} aria-hidden="true" data-valid={ghost.inField}>
         <div className={styles.ghostArt}><CroppedCardImage src={ghost.choice.card.image} alt="" /></div>
         <span>{ghost.inField ? "離して召喚を確認" : dropTargetRef ? "左上の召喚ドックへ" : "フィールドへ"}</span>

@@ -3,9 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 /**
- * A fixed 1920x1080 box laid exactly over BattleScreen's stage and scaled the same way. The stage belongs to
- * BattleScreen, so nothing is inserted into it (that breaks hydration); live parts of the test cabinet draw here.
- * Pointer events pass through.
+ * A fixed 1920x1080 overlay for the handle and meter. Keep this in BattleScreen's
+ * Suspense boundary so the table portal always targets a hydrated deck.
  */
 export default function StageLayer({ children }: { children: (stage: HTMLElement) => ReactNode }) {
   const [stage, setStage] = useState<HTMLElement | null>(null);

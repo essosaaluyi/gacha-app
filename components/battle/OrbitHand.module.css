@@ -1,0 +1,102 @@
+/* V6 coordinates in BattleScreen's scaled 1920 × 1080 stage. */
+.hand {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 434px;
+  height: 378px;
+  pointer-events: none;
+}
+
+.card {
+  --offset: calc(var(--i) - (var(--n) - 1) / 2);
+  --angle: calc(var(--offset) * 12deg);
+  --rise: calc(13px * var(--offset) * var(--offset));
+  --lift: rotate(calc(-1 * var(--angle))) translateY(calc(-62px - var(--rise))) scale(1.21);
+  position: absolute;
+  left: calc(143px + var(--offset) * 88px);
+  top: calc(120px + var(--rise));
+  width: 148px;
+  height: 222px;
+  transform-origin: 50% 96%;
+  transform: rotate(var(--angle));
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  background: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.card:disabled {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.field {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  background: #052032ed;
+  border: 1px solid #a4f5ff;
+  border-radius: 4px;
+  padding: 3px 7px;
+  color: #cbfaff;
+  font: 700 14px/1.1 system-ui, sans-serif;
+}
+
+/* Lift only the artwork. The original grab area stays put under the pointer. */
+.handArt {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #100e0e;
+  box-shadow: 0 3px 0 #a19880, 0 8px 12px #0009, 0 9px 17px #01081f80;
+  transform-origin: 50% 96%;
+  transition: transform .26s cubic-bezier(.21,.68,.16,1), opacity .17s;
+}
+
+.handArt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.8px solid #d7d2aa91;
+  background: linear-gradient(119deg, #fcfbff2b, transparent 31%, transparent 50%, #d2edff21 55%, transparent 72%);
+}
+
+.card:is(:focus-visible, [aria-pressed="true"]) { z-index: 2; }
+.card:is(:focus-visible, [aria-pressed="true"]) .handArt { transform: var(--lift); }
+.card:focus-visible { outline: none; }
+.card:focus-visible .handArt { outline: 3px solid #8ddfff; outline-offset: 4px; }
+.card[data-dragging] .handArt { opacity: .35; }
+
+@media (hover: hover) {
+  .card:enabled:hover { z-index: 3; }
+  .card:enabled:hover .handArt { transform: var(--lift); }
+}
+
+.help {
+  position: absolute;
+  top: -48px;
+  left: 165px;
+  translate: -50% 0;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #03101deb;
+  color: #e3f6ff;
+  font: 700 15px/1.25 system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.hand:has(.card:is(:hover, :focus-visible, [aria-pressed="true"])) .help { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .handArt { transition: none; }
+}

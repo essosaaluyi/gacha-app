@@ -111,7 +111,6 @@ import { playSfx, preloadSfx, unlockSfx } from "@/lib/audio/sfxStore";
 import { getWalletState, initializeWallet } from "@/lib/wallet/walletStore";
 import { getCurrentRound } from "@/lib/battle-pixi/state/roundStore";
 import {
-  getUpcomingPlayerBattleCards,
   getAvailablePlayerBattleCards,
   getPlayerBattleCardIndex,
   getSelectedPlayerBattleCardIndex,
@@ -204,7 +203,7 @@ function captureRunSummary(ending: BattleRunEnding) {
   });
 }
 
-export default function BattleScreen() {
+export default function BattleScreen({ orbit = false }: { orbit?: boolean }) {
   const dockRef = useRef<HTMLDivElement|null>(null);
   const [dockDropActive,setDockDropActive]=useState(false);
   const [setCount,setSetCount]=useState(0);
@@ -344,13 +343,8 @@ export default function BattleScreen() {
       ? fatalModeToneParam
       : "white";
 
-  const [handCards, setHandCards] = useState(() =>
-    getUpcomingPlayerBattleCards(3)
-  );
-
   useEffect(() => {
     const sync = () => {
-      setHandCards(getUpcomingPlayerBattleCards(3));
       setAvailableCards(getAvailablePlayerBattleCards());
       setActiveCardIndex(getPlayerBattleCardIndex());
       setSelectedCardIndex(getSelectedPlayerBattleCardIndex());
@@ -811,18 +805,24 @@ export default function BattleScreen() {
     setBgmMutedState(next);
   };
 
-  // The DRAW button drives the mockup's cycle: press 1 sets the pile at the
-  // disk exit, press 2 places the cards onto the table.
+  // Only the simulator still takes a second press while the outlet is loading.
   const bonusVideoActive = presentationFlow.phase === "bonus_video";
-  // Owner 2026-11-30: a press while the cards are still being set is taken and held (BattlePixiStage deals as
-  // soon as they are set), as a real cabinet remembers the lever; so "setting" does not lock DRAW.
-  const drawLocked = dealPhase!=="set" && dealPhase!=="setting" && !bonusVideoActive && (presentationFlow.phase !== "next_round_ready" ||
-    dealPhase === "setting" || dealPhase === "dealing" || dealPhase === "paused");
+  const preparing = dealPhase === "setting" || dealPhase === "set";
+  const drawLocked = !bonusVideoActive && (preparing ? orbit :
+    presentationFlow.phase !== "next_round_ready" || dealPhase === "dealing" || dealPhase === "paused");
   const collectionActive = !fatalPreview && collectionScene;
   const summonPending = openingChecked && battleMode === "battle" &&
     battleState === "playing" && activeCardIndex === null;
   // Owner 2026-11-30: the player leads; their card can be summoned while the enemy's summon is still playing.
-  const handSelectionVisible = summonPending;
+  const handSelectionVisible = summonPending && !collectionActive && !openingActive;
+  const hand = availableCards.slice(0, BATTLE_HAND_SIZE);
+  // With a short deck keep the current ally visible, even on the final life.
+  // This is a display entry only. Never put the ally back into the selectable deck.
+  const activeAlly = getCurrentPlayerBattleCard();
+  if (orbit && activeAlly && activeCardIndex !== null && hand.length < BATTLE_HAND_SIZE) {
+    hand.push({ card: activeAlly, index: activeCardIndex });
+    hand.sort((a, b) => a.index - b.index);
+  }
   // Owner 2026-12-12: DRAW works as soon as both summons have started (not when their animations end).
   const summonLocked = battleMode === "battle" &&
     (presentationFlow.summon.enemy === "waiting" || presentationFlow.summon.player === "absent");
@@ -837,10 +837,13 @@ export default function BattleScreen() {
     !ledsBlackedOut && barChanceState.phase === "idle" &&
     fatalPresentation.phase !== "warning" && fatalPresentation.phase !== "attack";
   const remainingCards = 3 - Math.max(settledCards, fatalPresentation.stops);
+  // The result is committed on DRAW. Keep it off the cabinet log until the cards turn.
+  const orbitDrawing = orbit && (preparing || dealPhase === "dealing" ||
+    (presentationFlow.phase === "draw_reveal" && remainingCards > 0));
   let drawGuidanceStep: "set" | "deal" | "reveal" | null = null;
   let drawGuidanceText = "";
   if (showDrawGuidance) {
-    if (dealPhase === "set" && !cabinetDrawLocked && !dealPromptDismissed) {
+    if (!orbit && dealPhase === "set" && !cabinetDrawLocked && !dealPromptDismissed) {
       drawGuidanceStep = "deal";
       drawGuidanceText = drawGuidanceLearned ? "Deal" : "DRAW again to deal";
     } else if (presentationFlow.phase === "draw_reveal" && (dealPhase === "ready" || resumedReveal) &&
@@ -852,7 +855,7 @@ export default function BattleScreen() {
     } else if (!drawGuidanceLearned && !cabinetDrawLocked && presentationFlow.phase === "next_round_ready" &&
       (dealPhase === "idle" || dealPhase === "ready")) {
       drawGuidanceStep = "set";
-      drawGuidanceText = "Press DRAW to set cards";
+      drawGuidanceText = orbit ? "Press DRAW" : "Press DRAW to set cards";
     }
   }
 
@@ -913,7 +916,7 @@ export default function BattleScreen() {
       return;
     }
 
-    if (dealPhase === "setting" || dealPhase === "set") setDealPromptDismissed(true);
+    if (!orbit && preparing) setDealPromptDismissed(true);
     window.dispatchEvent(
       new Event("battle:request-draw")
     );
@@ -1016,10 +1019,10 @@ export default function BattleScreen() {
           <CabinetPlayerDock dropTargetRef={dockRef} activeCard={getCurrentPlayerBattleCard()} acceptingDrop={handSelectionVisible}
             dropActive={dockDropActive} onInspect={()=>{const origin=dockRef.current;if(origin)inspectField("player",origin);}}
             loading={dealPhase==="setting"}
-            outletPhase={dealPhase==="set"||dealPhase==="setting"?"prepared":dealPhase==="dealing"?"dealing":"empty"}
-            onPull={dealPhase === "set" && !cabinetDrawLocked ? handleDrawPress : undefined}
+            outletPhase={!orbit && preparing ? "prepared" : dealPhase === "dealing" ? "dealing" : "empty"}
+            onPull={!orbit && dealPhase === "set" && !cabinetDrawLocked ? handleDrawPress : undefined}
             preparedCount={Math.max(0,Math.min(3,setCount)) as 0|1|2|3}/>
-          {ejectGeometry && dealPhase==="dealing" && <CabinetTwoStepCards ref={ejectRenderer} geometry={ejectGeometry}/>}
+          {!orbit && ejectGeometry && dealPhase==="dealing" && <CabinetTwoStepCards ref={ejectRenderer} geometry={ejectGeometry}/>}
 
           <section
             ref={battleFieldRef}
@@ -1099,14 +1102,22 @@ export default function BattleScreen() {
           </section>
 
           <div className={`bcab-led-panel${DRAW_BUTTON_3D ? " bcab-niche-3d" : ""}`}>
-            {DRAW_BUTTON_3D && (
+            {DRAW_BUTTON_3D && !orbit && (
               // gray = ready, sky = cards set (next press deals), off = locked / dealing.
               <CabinetNiche3D drawLamp={cabinetDrawLocked ? "off" : dealPhase === "set" ? "sky" : "gray"} drawPressTick={drawPressTick} autoOn={autoEnabled} />
             )}
             <div className="bcab-logo">
               DESTINY<span>WARS</span>
             </div>
-            <BattleLog variant="ticker" />
+            {orbitDrawing ? (
+              <div className="bcab-ticker orbit-progress" role="status" aria-live="polite">
+                <span>{preparing || dealPhase === "dealing" ? "DRAW" : "OPEN"}</span>
+                <strong>{3 - remainingCards} / 3</strong>
+                <div aria-hidden="true">
+                  {[0, 1, 2].map(i => <i key={i} data-lit={i < 3 - remainingCards} />)}
+                </div>
+              </div>
+            ) : <BattleLog variant="ticker" />}
             <StatsGraphPanel inline />
             <div className="bcab-air-controls">
             <button
@@ -1217,7 +1228,7 @@ export default function BattleScreen() {
               }}
             >
               <div className="bcab-card-table">
-                {CARD_TABLE_3D && <CabinetTable3D />}
+                {CARD_TABLE_3D && !orbit && <CabinetTable3D />}
                 <div className="bcab-table-glass">
                   <div className="bcab-pixi-mount">
                     {audioReady && openingChecked && !openingActive && (
@@ -1228,9 +1239,9 @@ export default function BattleScreen() {
               </div>
             </div>
 
-            {!summonPending && <div className="bcab-hand" aria-hidden="true">
-              {handCards.map((card, index) => (
-                <div className="bcab-hcard" key={`${index}-${card.name}`}>
+            {!orbit && !summonPending && <div className="bcab-hand" aria-hidden="true">
+              {hand.map(({ card, index }) => (
+                <div className="bcab-hcard" key={index}>
                   <CroppedCardImage src={card.image} alt="" />
                 </div>
               ))}
@@ -1252,14 +1263,13 @@ export default function BattleScreen() {
             )}
           </div>
 
-          {/* The hand is on screen from the start of the battle (owner 2026-11-22), not popped in once the
-              enemy has arrived; until then it is shown but cannot be used. */}
-          {audioReady && summonPending && !collectionActive && !openingActive && (
+          {/* ORBIT keeps the next unused allies in the same fan between summons. */}
+          {audioReady && (orbit ? openingChecked && hand.length > 0 : handSelectionVisible) && (
             <BattleSummonPanel
+              orbit={orbit}
+              fieldIndex={orbit ? activeCardIndex : null}
               enemy={enemy}
-              // Hand of 3 (owner, 2026-11-15): the next three unused cards in deck order; the rest of the
-              // deck stays in reserve and moves into the hand as cards are used.
-              cards={availableCards.slice(0, BATTLE_HAND_SIZE)}
+              cards={hand}
               selectedIndex={selectedCardIndex}
               onSelect={handleHandSelect}
               onSummon={handleSummon}

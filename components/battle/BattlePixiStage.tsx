@@ -4,6 +4,7 @@ import { CABINET_DRAW_CHARGE_MS } from "@/components/battle/cabinet/CabinetPlaye
 import { endDrawLamp, planDrawLamp } from "@/components/battle/slotfx/drawLampStore";
 import { getPendingBattleHand, savePendingBattleHand, clearPendingBattleHand } from "@/lib/battle-pixi/state/pendingBattleHandStore";
 import { activeDelay, createPresentationClock, type CabinetDealPhase } from "@/lib/battle-pixi/presentation/cabinetDealSequence";
+import { createOrbitTable, ORBIT_DEAL_MS, ORBIT_FLIP_MS, orbitFeedEnd } from "@/lib/battle-pixi/presentation/orbitTable";
 import { isDrawSequenceActive } from "@/lib/battle-pixi/state/drawSequenceGuard";
 import { foldAwayCard, rideSlotFlip, type FoldQuad } from "@/lib/battle-pixi/stage/foldAwayCard";
 import { getCabinetTable3D } from "@/lib/table-3d/tableBridge";
@@ -275,12 +276,9 @@ const DEFAULT_CABINET_TABLE_SLOT_QUADS: readonly Quad[] = [
   [508, 156, 689, 156, 707, 292, 492, 292],
   [796, 156, 977, 156, 1013, 292, 823, 292],
 ];
-// The bays in use. Normally the defaults above; configureCabinetTableBays() swaps them per mount
-// (development only: /cabinet-a-test fits them to the rendered Cabinet A sockets). Everything below
-// that is derived from the bays is recomputed with them.
+// Recompute the bays on each mount so ORBIT and the simulator can share this stage.
 let CABINET_TABLE_SLOT_QUADS: readonly Quad[] = DEFAULT_CABINET_TABLE_SLOT_QUADS;
-// Development only (/cabinet-a-test): the page draws the table cards itself in 3D, so the 2D cards stay
-// clickable but are not drawn, and their reveal frames / exit are announced as battle:cabinet3d-card.
+// The cabinet draws its own cards. Pixi still owns their input and effects.
 let CABINET_3D_CARDS = false;
 // --- Table surface plane ----------------------------------------------------
 //
@@ -426,17 +424,17 @@ const computeForeshorten = (bays: readonly Quad[]) => {
 let TABLE_SURFACE_FORESHORTEN = computeForeshorten(CABINET_TABLE_SLOT_QUADS);
 
 /**
- * Picks the bays for this mount: the defaults, or (development only, on /cabinet-a-test) the
- * Cabinet A sockets that page publishes as window.__CABINET_SLOT_QUADS__. Recomputes everything
+ * Picks the bays for this mount: the defaults, or the ORBIT sockets
+ * published as window.__CABINET_SLOT_QUADS__. Recomputes everything
  * derived from them. Called before the Pixi scene is built, so nothing carries over between pages.
  */
 function configureCabinetTableBays() {
   const w = typeof window !== "undefined"
     ? window as Window & { __CABINET_SLOT_QUADS__?: readonly Quad[]; __CABINET_SLOT_QUADS_IN_USE__?: readonly Quad[] }
     : undefined;
-  // Owner 2026-12-12: Cabinet A (v31) is the main cabinet, so /battle uses its sockets too (also in production).
+  // Exact routes only. Client navigation to /battle-sim retains window properties.
   const path = w?.location.pathname ?? "";
-  const override = path.startsWith("/battle") || path.startsWith("/cabinet-a-test")
+  const override = /^\/(battle|cabinet-a-test)\/?$/.test(path)
     ? w?.__CABINET_SLOT_QUADS__ : undefined;
   CABINET_TABLE_SLOT_QUADS = override?.length === 3 ? override : DEFAULT_CABINET_TABLE_SLOT_QUADS;
   TABLE_VANISHING_POINT = computeVanishingPoint(CABINET_TABLE_SLOT_QUADS);
@@ -974,11 +972,28 @@ export default function BattlePixiStage({
       const presentationBlocked = () => document.visibilityState === "hidden" || isCardOverviewOpen() ||
         getBattleMode() === "collection" || getBattlePresentationFlow().phase === "bonus_video";
       const presentationClock = createPresentationClock(() => performance.now(), presentationBlocked);
+      // A tap on a delivered card while its neighbours are still feeding waits
+      // for all three slots to open. Keep insertion order for BAR CHANCE.
+      const orbit = cabinetMode && CABINET_3D_CARDS ? createOrbitTable(index => {
+        if (cancelled || presentationBlocked() || !cardsAreOut || revealed[index]) return;
+        const proxy = cardHitProxies[index];
+        if (proxy?.eventMode === "static") proxy.emit("pointertap", undefined as never);
+        else if (proxy && orbit && orbit.state.elapsed >= orbitFeedEnd(index)) {
+          orbit.state.queued.add(index);
+          orbit.refresh();
+        }
+      }) : null;
+      if (orbit) disposeDeal = orbit.dispose;
       document.addEventListener("visibilitychange", presentationClock.synchronize);
       removeVisibilityClock = () => document.removeEventListener("visibilitychange", presentationClock.synchronize);
       const pumpFlightClock = () => {
         if (cancelled) return;
-        window.dispatchEvent(new CustomEvent("battle:cabinet-flight-clock", { detail: { time: presentationClock.now() } }));
+        const time = presentationClock.now();
+        if (orbit && dealPhase === "dealing") {
+          orbit.state.elapsed = Math.min(ORBIT_DEAL_MS, time - ejectClock);
+          orbit.refresh();
+        }
+        window.dispatchEvent(new CustomEvent("battle:cabinet-flight-clock", { detail: { time } }));
         if (dealBusy && ejectStartedAt > 0) flightFrame = window.requestAnimationFrame(pumpFlightClock);
         else flightFrame = null;
       };
@@ -1144,6 +1159,8 @@ export default function BattlePixiStage({
 
       // The one centralized cleanup every new hand runs through.
       const beginNewHand = (reason: string) => {
+        orbit?.reset();
+        if (orbit) autoProgressBusy = false;
         handGeneration += 1;
         settledSlots.fill(false);
         clearManagedTimeouts();
@@ -1247,7 +1264,7 @@ export default function BattlePixiStage({
             const ys = [quad[1], quad[3], quad[5], quad[7]];
             const pad = 14;
             const x = Math.min(...xs) - pad;
-            const y = Math.min(...ys) - pad - CABINET_CARD_HOVER_LIFT;
+            const y = Math.min(...ys) - pad - (orbit ? 0 : CABINET_CARD_HOVER_LIFT);
             const width = Math.max(...xs) + pad - x;
             const height = Math.max(...ys) + pad - y;
 
@@ -1300,7 +1317,7 @@ export default function BattlePixiStage({
             const r = pixiApp.canvas.getBoundingClientRect(), k = r.width / STAGE.WIDTH;
             return cardHitProxies.map((p, i) => {
               const h = p.hitArea as Rectangle;
-              return { i, pickable: p.eventMode === "static", revealed: revealed[i], cx: Math.round(r.left + (h.x + h.width / 2) * k), cy: Math.round(r.top + (h.y + h.height / 2) * k) };
+              return { i, pickable: p.eventMode === "static", revealed: revealed[i], cx: Math.round(r.left + (h.x + h.width / 2) * k), cy: Math.round(r.top + (h.y + h.height / 2) * r.height / STAGE.HEIGHT) };
             });
           };
         }
@@ -3609,8 +3626,8 @@ export default function BattlePixiStage({
        */
       const runComboTraceFlash = (intensity = 1, stillAt?: number) => {
         const config = patchConfig.reelMechanics.flash;
-        // /cabinet-a-test: the burst runs along the cabinet's own LED traces instead (TableLights)
-        if (CABINET_3D_CARDS) {
+        // ORBIT renders beneath Pixi, so the game's burst stays above the glass.
+        if (CABINET_3D_CARDS && !orbit) {
           window.dispatchEvent(new CustomEvent("battle:cabinet3d-card", { detail: { type: "flash", intensity, holdMs: config.holdMs } }));
           return;
         }
@@ -4263,6 +4280,26 @@ export default function BattlePixiStage({
           openDurationMs: cabinetMode ? CABINET_CARD_FLIP_OPEN_MS : undefined,
           onFaceSwap: cabinetMode && !(card instanceof PerspectiveMesh) ? startCabinetLanding : undefined,
           present: cabinetMode && card instanceof PerspectiveMesh ? (swapFace, complete) => {
+            if (orbit) {
+              // Read the symbol here, after any reveal-order substitution.
+              const turn = { symbol: currentBattleResult.cards[cardIndex], time: 0 };
+              orbit.state.cards[cardIndex] = turn;
+              orbit.state.queued.delete(cardIndex);
+              const started = presentationClock.now();
+              let frame = 0, swapped = false;
+              const cancel = () => cancelAnimationFrame(frame);
+              const tick = () => {
+                if (!alive()) return;
+                turn.time = Math.min(ORBIT_FLIP_MS, presentationClock.now() - started);
+                orbit.refresh();
+                if (turn.time >= ORBIT_FLIP_MS / 2 && !swapped) { swapped = true; swapFace(); }
+                if (turn.time < ORBIT_FLIP_MS || presentationBlocked()) frame = requestAnimationFrame(tick);
+                else { revealMotions.delete(cancel); complete(); }
+              };
+              revealMotions.add(cancel);
+              tick();
+              return;
+            }
             const { verticalProjection, clipTop } = revealFrame();
             stage.addChild(card);
             let finished = false, cancel = () => {};
@@ -4356,9 +4393,8 @@ export default function BattlePixiStage({
           }
         });
       };
-      // /cabinet-a-test: the 3D waiting cards stand larger than these proxies, so the page also reports a
-      // click on one of them. Same rule as the proxy: only while that card can be picked.
-      if (CABINET_3D_CARDS) {
+      // Only the legacy floating cards need the extra Pixi canvas bridge.
+      if (CABINET_3D_CARDS && !orbit) {
         (window as Window & { __cabinet3dPlace?: (index: number) => void }).__cabinet3dPlace = (index) => {
           if (cardHitProxies[index]?.eventMode === "static") placeCardFromHover(index);
         };
@@ -4445,16 +4481,26 @@ export default function BattlePixiStage({
           // reveal starts from are the same numbers and cannot disagree.
           const frame=revealFrame();
           drawCards.forEach((card,index)=>{
-            const q=cabinetPresentQuad(landedCardQuads[index],frame.verticalProjection,frame.clipTop) as Quad;
+            const q=orbit ? landedCardQuads[index] : cabinetPresentQuad(landedCardQuads[index],frame.verticalProjection,frame.clipTop) as Quad;
             hoverTargets[index]={...getQuadCenter(q),rotation:0};
             const xs=[q[0],q[2],q[4],q[6]],ys=[q[1],q[3],q[5],q[7]];
             cardHitProxies[index].hitArea=new Rectangle(Math.min(...xs)-14,Math.min(...ys)-14,Math.max(...xs)-Math.min(...xs)+28,Math.max(...ys)-Math.min(...ys)+28);
             card.parent?.removeChild(card);stage.addChild(card);card.x=hoverTargets[index].x;card.y=hoverTargets[index].y;card.rotation=0;card.scale.set(L.CARD_SCALE);card.alpha=1;card.visible=true;
             if(card instanceof PerspectiveMesh)setMeshQuad(card,toLocalQuad(q,card.x,card.y,L.CARD_SCALE));
+            if (orbit) return;
             hoverShadows[index].alpha = 0.55;
             startCabinetFloat(index);
             handTimeout(()=>{card.eventMode="static";setCardPickable(index,true);},getChanceWaitRemaining());
           });cardGroup.visible=false;attachPlacementHandlers();setCardPhase("hovering","physical3d-landed");
+          if (orbit) {
+            const enable = () => {
+              const wait = getChanceWaitRemaining();
+              if (wait > 0) { handTimeout(enable, wait); return; }
+              drawCards.forEach((_, index) => setCardPickable(index, !revealed[index]));
+              for (const index of orbit.state.queued) orbit.pick(index);
+            };
+            handTimeout(enable, getChanceWaitRemaining());
+          }
           if(currentBattleResult.result==="Reply")runReplyFrameSparks();return;
         }
         const alive = aliveGuard();
@@ -4640,7 +4686,18 @@ const globalY = cardGroup.y + card.y;
       // expires, which is what "full wait" play feels like on a real machine.
       const requestDraw = () => {
         if(cabinetMode && cardsAreOut && dealPhase==="set") {
-          if(presentationBlocked()||dealBusy||!canUseBattleControls())return;
+          if (dealBusy) return;
+          if (presentationBlocked() || !canUseBattleControls()) {
+            // A committed ORBIT hand has no second press. Resume after the
+            // blocking presentation or overview without drawing again.
+            if (orbit && ejectHoldTimer === null) {
+              ejectHoldTimer = setTimeout(() => {
+                ejectHoldTimer = null;
+                if (!cancelled && cardsAreOut && dealPhase === "set") requestDraw();
+              }, 100);
+            }
+            return;
+          }
           // The 4.1s game wait (owner, 2026-11-28): one game's cards leave the
           // outlet at least CABINET_GAME_WAIT_MS after the last game's did. A
           // press inside the wait is held, not dropped, and the cards come out
@@ -4652,6 +4709,12 @@ const globalY = cardGroup.y + card.y;
           }
           lastEjectAt=performance.now();
           dealBusy=true;dealPhase="dealing";ejectClock=presentationClock.now();ejectStartedAt=performance.now();playSfx("drawCard");
+          const duration = orbit ? ORBIT_DEAL_MS : CABINET_EJECT3D_DURATION_MS;
+          if (orbit) {
+            orbit.state.elapsed = 0;
+            orbit.refresh();
+            for (const index of [0, 1, 2]) handTimeout(() => playSfx("discard"), orbitFeedEnd(index) - 360);
+          }
           const root=wrapperRef.current?.closest(".bcab-air-cabinet")?.getBoundingClientRect();
           if(root){const surface=pixiApp.canvas.getBoundingClientRect();
             // The deal aims at where the cards will wait — out in front of the
@@ -4659,15 +4722,23 @@ const globalY = cardGroup.y + card.y;
             // sends it down.
             const frame=revealFrame();
             landingCorners=slotTargets.map((_,index)=>projectPixiQuadToCabinet(
-              cabinetPresentQuad(getLandedCardQuad(index),frame.verticalProjection,frame.clipTop) as Quad,
+              orbit ? getLandedCardQuad(index) : cabinetPresentQuad(getLandedCardQuad(index),frame.verticalProjection,frame.clipTop) as Quad,
               surface,root,{width:STAGE.WIDTH,height:STAGE.HEIGHT})!);
             measuredGeometry={mouth:{x:168,y:710,width:168,height:120},bays:landingCorners};}
           emitCabinetPile("launching");consumeArmedBonusPresentation();persistPendingHand();
           flightFrame=window.requestAnimationFrame(pumpFlightClock);
-          handTimeout(()=>{window.dispatchEvent(new CustomEvent("battle:cabinet-flight-clock",{detail:{time:ejectClock+CABINET_EJECT3D_DURATION_MS}}));
+          handTimeout(()=>{
+            if (orbit) { orbit.state.elapsed = ORBIT_DEAL_MS; orbit.refresh(); }
+            window.dispatchEvent(new CustomEvent("battle:cabinet-flight-clock",{detail:{time:ejectClock+duration}}));
             releaseCardsToTable();
-            if(autoPlayEnabled){[0,1,2].forEach(index=>handTimeout(()=>{if(autoPlayEnabled)placeCardFromHover(index);},20+index*680+getChanceWaitRemaining()));}
-            ejectEndedAt=performance.now();dealBusy=false;dealPhase="ready";persistPendingHand();emitCabinetPile("consumed");},CABINET_EJECT3D_DURATION_MS);
+            if (autoPlayEnabled) {
+              if (orbit) autoProgressBusy = true;
+              [0, 1, 2].forEach(index => handTimeout(() => {
+                if (autoPlayEnabled) placeCardFromHover(index);
+                if (orbit && index === 2) autoProgressBusy = false;
+              }, 20 + index * 680 + getChanceWaitRemaining()));
+            }
+            ejectEndedAt=performance.now();dealBusy=false;dealPhase="ready";persistPendingHand();emitCabinetPile("consumed");},duration);
           return;
         }
         // Owner 2026-11-30: pressed again while the cards are still being set, the press is remembered and the
@@ -4695,6 +4766,13 @@ const globalY = cardGroup.y + card.y;
           queuedDealPress=false;
           if(!runDrawRequest()){dealBusy=false;dealPhase="idle";endDrawLamp();emitCabinetPile("consumed");return;}
           const awaitCommitted=()=>{if(cancelled)return;if(!cardsAreOut){setTimeout(awaitCommitted,25);return;}
+            if (orbit) {
+              setCount = 3;
+              dealPhase = "set";
+              dealBusy = false;
+              requestDraw();
+              return;
+            }
             const wait=Math.max(0,chargedAt-performance.now());
             // owner 2026-11-29: DRAW to a hand ready to pull about 1.5s (was about 2.5s)
             setCount=0;[1,2,3].forEach((count,index)=>handTimeout(()=>{setCount=count;if(index===0)playSfx("discard");emitCabinetPile("set");},wait+index*110));
@@ -4722,6 +4800,14 @@ const globalY = cardGroup.y + card.y;
 
       const autoProgressOnce = () => {
         if(cabinetMode&&cardsAreOut&&dealPhase==="set"){requestDraw();return;}
+        if (orbit && cardsAreOut && dealPhase === "ready") {
+          // AUTO can also be switched on halfway through a manual or restored hand.
+          if (!autoProgressBusy && !presentationBlocked()) {
+            const index = cardHitProxies.findIndex(proxy => proxy.eventMode === "static");
+            if (index >= 0) orbit.pick(index);
+          }
+          return;
+        }
         if (!canUseBattleControls() || autoProgressBusy || cardsAreOut || !canRequestBattleDraw()) return;
         if (getBonusModeState().waitingForResultConfirm) return;
         if (getNestedBonusState().waitingForResultConfirm) return;
@@ -4967,8 +5053,22 @@ const globalY = cardGroup.y + card.y;
         if(pendingHand?.phase==="set") {
           drawCards.forEach((card,index)=>{card.visible=false;setCardPickable(index,false);});cardsReleased=false;
           dealPhase="set";setCount=3;dealBusy=false;pendingEnemyDefeatPresentation=pendingHand.enemyDefeat;
-          emitCabinetPile("set");
-        } else if (revealedCount === 3) completeFatalSequence(legacyResultMissing ? finishLegacyRecovery : finishRevealedHand);
+          if (orbit) requestDraw();
+          else emitCabinetPile("set");
+        } else {
+          if (orbit) {
+            dealPhase = "ready";
+            orbit.state.elapsed = ORBIT_DEAL_MS;
+            settledSlots.forEach((settled, index) => {
+              if (settled && !legacyResultMissing) {
+                orbit.state.cards[index] = { symbol: currentBattleResult.cards[index], time: ORBIT_FLIP_MS };
+              }
+            });
+            orbit.refresh();
+            emitCabinetPile("consumed");
+          }
+          if (revealedCount === 3) completeFatalSequence(legacyResultMissing ? finishLegacyRecovery : finishRevealedHand);
+        }
         syncDrawAvailability();
       } else if (getBattleMode() === "battle" && getBattleState() === "playing") {
         showCurrentRoundInsert();

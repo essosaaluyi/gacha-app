@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】V6 ORBITの本編反映・初期タイトル下パネル・味方常時表示 ／ Codex（レン・ミオ・カイ） ／ 2026-12-13 ／ main
+- /battle と /cabinet-a-test にORBITを採用。app/battle/page.tsx、app/cabinet-a-test の筐体・DRAW・StageLayer・OrbitTable一式・slotOverride、public/images/cabinet-a の orbit-title.v3.webp と orbit-table-v1/。初期の lower-cabinet-led-on-v2-source.png を左右の透明カバー内に配置し再描画。反射と左の絵の位置を調整。制作・画面確認は outputs/orbit-main/。
+- components/battle の BattleScreen、BattleSummonPanel、OrbitHand.module.css で左下の扇を常時表示。未召喚を最大3枚、足りない場合は出撃中の味方も IN PLAY 表記で残す。収納なし。R1固定の既存テスト設定を維持。3枚を開き終えるまで右のログに開示数を表示。
+- 本編反映の依頼により BattlePixiStage と lib/battle-pixi/presentation/orbitTable.ts で抽選済み結果に接続。DRAW1回でガラス内リール・直接排出・傾斜、約2.2秒後に3枚揃い、各1クリックで反転。確率・消費・戦闘判定は変更なし。Empty は既存絵柄を投影する。シミュレータは従来操作。
+- 共有mainのEdgeで /battle の召喚・DRAW・3枚連続クリックと実結果、/battle?start=summon&ally=R4 の補充とAUTO、縮小表示を確認。対象の型検査・lintエラーなし。全体の型検査はoutputs/の既存エラーあり。iPhone実機・再開・全ボーナス・本番ビルド未確認。次の担当は必要に応じ特殊演出を確認。先行コミット多数のためpush保留。
+
 ### 【カットイン6案制作完了・確認待ち】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
 - オーナー確認済みのv5設定画を形状の基準、現行R3・SSR4のカットインを絵柄の基準として、劇場版アニメ調の正面ロックオン、急接近、受け流し、肩越し、出力の乱れ、反撃を制作。前髪・短いポニーテール・透明カバー・左耳のギア位置を目視確認。
 - outputs/character-art/ur3-abandoned-doll-cut-in-six-panel-v1/proposals/ に1536×1024 PNGとGPT画像生成の指示を保存。6案の視線・構図の差とPNGデコードを確認。案の採用とカットインへの組み込みは未実施。
@@ -3204,6 +3210,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**ORBIT本編（2026-12-13）** /battle はV6の直接排出・ガラス内リール・1クリック開示。初期イラストの下パネルと左下の常設手札を採用。R1固定は従来どおり。検証画像は outputs/orbit-main/。
 
 **筐体の直接排出版（2026-12-13）** `outputs/cabinet-concepts/v6/PLAY.html`。拡張したガラスへ直接排出、各カードをクリックで反転。左下は味方3枚。左右の原画と左の排出口を復元。本編未接続。
 
