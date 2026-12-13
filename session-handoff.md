@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了・共有プレビュー確認済み】カットインの見切れ調整とUR3の前の採用絵への復帰 ／ Codex ／ 2026-12-13 ／ main
+- 味方15体の位置・倍率を、斜め帯が開ききった40コマと表示画角に合わせ直した。SSR1の翼・角、R4の剣、SR4の爪が帯を横切らないサイズに調整。既存の原画に直線の途切れがある箇所のみ、描画時の透過グラデーションで光に馴染ませた。
+- UR3は依頼開始時に参照されていた反撃v2の一つ前に採用した ur3-counter.v1.webp を再指定。並行制作の絵コンテ版は素材と制作コミットを保全。変更は GameInterruptCutIn.tsx と premiumCutInPortraits.ts、legacyPoseCutInFraming.json、premiumCutInPortraitFraming.json。比較画像・位置合わせの検証は outputs/character-art/cut-in-framing-v4/。
+- 正規mainの共有プレビューで味方15体を表示、SSR1の実戦フェイタル子役、UR3の反撃v1の通し再生、新規読み込みのブラウザーエラー0を確認。幅広めの2.12比率で味方15体×40コマの輪郭の収まりを検査。アプリ型検査・対象lint通過。iPhone実機と本番公開は未確認。
+
 ### 【DESTINY BATTLEに正面絵追加・共有プレビュー確認済み】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
 - オーナーの用途訂正に沿って絵コンテ4・5の琥珀色の両目、円形ユニット、紫からシアンの頬装甲を正面視で新規作画。1254×1254のPNGと生成指示は outputs/fatal-mode/destiny-battle-ur3-frontal-v1/。タイトルのUR3左枠に ur3.v1.webp を追加。
 - 正規mainのDESTINY BATTLEワークステーションでNME1と並べ、目・口・円形ユニットが中央VSと見出しの間に収まることを目視。WebPデコード・配信HTTP 200、対象lint・アプリ型検査を確認。別作業が共通カットインを旧採用反撃v1へ戻した設定を確認。タイトルの本番ビルド・iPhone実機は未確認。
@@ -3254,6 +3259,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**カットインの見切れ・UR3旧版（2026-12-13）** 味方15体は全開時の帯に立ち絵の輪郭が収まるよう位置・倍率を調整。UR3の採用素材は反撃初版 ur3-counter.v1.webp。共有プレビューとSSR1実戦で確認し、比較画像は outputs/character-art/cut-in-framing-v4/。
 
 **バトルセリフの話者カメラと字幕（2026-12-13）** 1枚目と3枚目の開示で話者へ寄り、英語字幕1本を画面下へ。長い24本を短縮。通常DRAWの確認画像は `outputs/text-production/battle-dialogue-camera-v1/`。
 

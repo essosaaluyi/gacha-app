@@ -9,7 +9,7 @@ import {
   type CutInColor,
 } from "@/lib/battle-pixi/presentation/cutInColor";
 import { CUT_IN_DURATION_MS, CUT_IN_FRAME_COUNT, DEFAULT_CUT_IN_ASSET } from "@/lib/battle-pixi/presentation/cutInRules";
-import { getPlayerCutInPortrait } from "@/lib/battle-pixi/presentation/premiumCutInPortraits";
+import { getPlayerCutInPortrait, type PortraitCropEdges } from "@/lib/battle-pixi/presentation/premiumCutInPortraits";
 import { currentPlayerCardImage } from "@/lib/cards/cardAssets";
 
 const PORTRAIT_WIDTH = 1920;
@@ -86,7 +86,42 @@ function drawSheet(context: CanvasRenderingContext2D, sheets: HTMLImageElement[]
   );
 }
 
-function drawPortrait(context: CanvasRenderingContext2D, portrait: HTMLImageElement, framing: number[] | undefined, frame: number) {
+function featherPortraitCrop(
+  context: CanvasRenderingContext2D,
+  x: number, y: number, width: number, height: number,
+  edges: PortraitCropEdges,
+) {
+  const { left, top, right, bottom } = edges;
+  context.globalCompositeOperation = "destination-in";
+
+  if (left !== undefined || right !== undefined) {
+    const fade = context.createLinearGradient(x, y, x + width, y);
+    if (left !== undefined) fade.addColorStop(Math.max(0, left - 0.004), "transparent");
+    fade.addColorStop(left === undefined ? 0 : left + 0.085, "#000");
+    fade.addColorStop(right === undefined ? 1 : right - 0.085, "#000");
+    if (right !== undefined) fade.addColorStop(Math.min(1, right + 0.004), "transparent");
+    context.fillStyle = fade;
+    context.fillRect(x, y, width, height);
+  }
+
+  if (top !== undefined || bottom !== undefined) {
+    const fade = context.createLinearGradient(x, y, x, y + height);
+    if (top !== undefined) fade.addColorStop(Math.max(0, top - 0.004), "transparent");
+    fade.addColorStop(top === undefined ? 0 : top + 0.06, "#000");
+    fade.addColorStop(bottom === undefined ? 1 : bottom - 0.1, "#000");
+    if (bottom !== undefined) fade.addColorStop(Math.min(1, bottom + 0.004), "transparent");
+    context.fillStyle = fade;
+    context.fillRect(x, y, width, height);
+  }
+}
+
+function drawPortrait(
+  context: CanvasRenderingContext2D,
+  portrait: HTMLImageElement,
+  framing: number[] | undefined,
+  cropEdges: PortraitCropEdges | undefined,
+  frame: number,
+) {
   if (frame < clip.firstPortraitFrame || frame > clip.lastPortraitFrame) return;
   const [x, y, scale, shakeX, shakeY, left, topLeft, right, topRight, , bottomRight, , bottomLeft] = clip.poses[frame];
   context.save();
@@ -102,9 +137,12 @@ function drawPortrait(context: CanvasRenderingContext2D, portrait: HTMLImageElem
   context.rotate(clip.rotation * Math.PI / 180);
   const [anchorX, anchorY, width] = framing ?? [0.5, 0.31, 720];
   const height = width * portrait.naturalHeight / portrait.naturalWidth;
+  const artX = -width * anchorX;
+  const artY = -height * anchorY;
   context.scale(scale, scale);
   context.imageSmoothingQuality = "high";
-  context.drawImage(portrait, -width * anchorX, -height * anchorY, width, height);
+  context.drawImage(portrait, artX, artY, width, height);
+  if (cropEdges) featherPortraitCrop(context, artX, artY, width, height, cropEdges);
   context.restore();
 }
 
@@ -125,7 +163,7 @@ export default function GameInterruptCutIn({
   asset = DEFAULT_CUT_IN_ASSET, label, accent, durationMs = CUT_IN_DURATION_MS, color = DEFAULT_CUT_IN_COLOR, frame,
 }: Props) {
   const { tier, hue } = color;
-  const framing = getPlayerCutInPortrait(asset)?.framing;
+  const { framing, cropEdges } = getPlayerCutInPortrait(asset) ?? {};
   const primaryRef = useRef<HTMLCanvasElement>(null);
   const portraitRef = useRef<HTMLCanvasElement>(null);
   const lightRef = useRef<HTMLCanvasElement>(null);
@@ -159,7 +197,7 @@ export default function GameInterruptCutIn({
           }
           if (index >= CUT_IN_FRAME_COUNT) return;
           drawSheet(primary, assets.plate, clip, index);
-          drawPortrait(portrait, assets.portrait, framing, index);
+          drawPortrait(portrait, assets.portrait, framing, cropEdges, index);
           drawSheet(light, assets.light, clip, index);
           drawSheet(coins, assets.coins, clip, index);
           const filter = cutInLightFilter({ tier, hue }, index);
@@ -184,7 +222,7 @@ export default function GameInterruptCutIn({
       cancelled = true;
       cancelAnimationFrame(request);
     };
-  }, [asset, durationMs, frame, framing, hue, tier]);
+  }, [asset, cropEdges, durationMs, frame, framing, hue, tier]);
 
   if (unavailable) return <BattleInterruptCutIn asset={asset} label={label} accent={accent} durationMs={durationMs} />;
 
