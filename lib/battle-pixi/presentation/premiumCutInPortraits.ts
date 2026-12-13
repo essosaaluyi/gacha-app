@@ -5,7 +5,7 @@ import previousPoseFraming from "./legacyPoseCutInFraming.json";
 const ROOT = "/images/battle-assets/cut-ins/portraits.v2";
 const PREVIOUS_POSE_ROOT = "/images/battle-assets/cut-ins/portraits.v3";
 const ABANDONED_DOLL_COUNTER = {
-  src: PREVIOUS_POSE_ROOT + "/ur3-counter.v1.webp",
+  src: PREVIOUS_POSE_ROOT + "/ur3-counter.v2.webp",
   framing: [0.47774, 0.38388, 980],
 };
 type PlayerCode = keyof typeof framing;
