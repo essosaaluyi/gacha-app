@@ -1,5 +1,12 @@
 # Session Handoff
 
+### 【完了】宝箱ボーナスの開く／開かないルールとピッカーの宝物庫デザイン ／ Claude ／ 2026-12-13 ／ main
+- オーナー決定：宝箱が開かなければ0ポイント、中身（Attack 20／Defense 30／Reply 50／Chance 100）は今のまま、ピッカーは宝物庫案。開く確率は未回答のため `patchConfig.bonusChest.openRate = 0.6` を暫定値として置いた（要オーナー確認）。
+- 実装：通常ボーナスの各ゲームで、手札が中身を決め、開く抽選で獲得か0Pか。BARのリセット／フェイク、SUPER MAX（入れ子ループ）は従来どおり。斬撃の色（白→青→緑→赤→虹）が開く期待度（重みは `bonusChest.toneWeights`）。ポイントは宝箱が開いた時点で加算（BONUSの表示で結果が先に分からないように）。演出は仮のDOM/CSS（`components/battle/BonusChestAttack.tsx`）で、OPEN!／LOCKEDの後に既存の宝箱動画へ。ピッカーは `components/battle/CollectionVault.module.css` を共通スタイルの上に重ね、カードを宝箱の見た目に（ルール・文言・共通CSSは変更なし）。
+- 変更：`lib/battle-pixi/stage/handleBonusDraw.ts`、`lib/battle-pixi/state/bonusPresentationStore.ts`、`components/battle/BonusOverlay.tsx`、`BattlePixiStage.tsx`（報酬動画の直前に宝箱の演出を呼ぶ1行）、`lib/game-config/patchConfig.ts`（bonusChest のみ。オーナーの未コミットの開発用設定2行は含めていない）、`components/battle/CollectionPhaseOverlay.tsx`。
+- 確認：共有プレビュー `/battle?start=bonus` のAUTOで、開く→報酬動画、開かない→動画なし、最終ゲームが開かない場合は結果表示へ直行、合計80Pが結果と一致、BONUS表示は開いた後に増える。`/battle?start=collection` で宝箱の表示と2回のピック。型検査・lint通過。プレビュー枠は描画が間引かれるため、アニメーションは途中で止めた静止画で確認（動きの体感は未確認）。未確認：保存からの再開（演出中に再読み込みするとその宝箱の加算が消える可能性）、iPhone。作業中に一瞬 `CollectionVault.module.css` の作成前に読み込みエラーが出た（解消済み）。
+- 次の担当への依頼（Codex）：宝箱ボーナスの本番素材。①味方の攻撃カット（キャラごと、短め1〜1.5秒、宝箱へ斬りかかる）②宝箱の結果動画（木・銀・金・虹 × 開く／はじかれる）。差し替え先は `BonusChestAttack.tsx` の仮演出。宝物庫ピッカーの宝箱・背景の画像化も Codex 向き。Claude への残り：開く確率の決定後に `openRate` を確定。
+
 ### 【制作版v2試写完了・確認待ち】SR1 Necro Runner・背面待機リグ v2 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 承認済みの現行連番0030とv1を基準に、背面の向き・フード・鎧・杖と紫結晶・腰布・接地を維持。腰と胸の移動量を初稿の約2倍にし、膝と腰で重心を受けてから胸が上がり、腰布が遅れて戻る4秒待機に調整。
 - 27ボーンに呼吸と握りの2ボーンを追加。杖と指は同じ動きに固定し、前腕は握りにIKで接続。肩鎧とフード、腰布と脚の境のウェイトを調整。両脚の接地を維持。
