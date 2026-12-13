@@ -1,6 +1,7 @@
 import { setBattlePresentationPhase } from "@/lib/battle-pixi/state/battlePresentationFlowStore";
 import type { BonusType } from "@/lib/battle-pixi/core/bonusTypeLottery";
 import { playSfx } from "@/lib/audio/sfxStore";
+import { addBonusPoints } from "@/lib/battle-pixi/state/bonusModeStore";
 
 let bonusOverlayVisible = false;
 let bonusOpeningVisible = false;
@@ -248,6 +249,52 @@ export function hideBonusOpening() {
   notify();
 }
 
+// ── Treasure-chest beat ────────────────────────────────────────────────────
+//
+// A chest game shows the ally attacking the chest before anything else: the
+// chest opens (then the reward video plays) or stays shut (0 points). Settled
+// at the draw, played once the cards are face up, like the reward video.
+export type ChestTone = "white" | "blue" | "green" | "red" | "rainbow";
+export type ChestBeat = { opened: boolean; tone: ChestTone; points: number };
+
+let pendingChestBeat: ChestBeat | null = null;
+let activeChestBeat: (ChestBeat & { key: number }) | null = null;
+let chestKey = 0;
+
+export function setPendingChestBeat(beat: ChestBeat | null) {
+  pendingChestBeat = beat;
+  notify();
+}
+
+/** Points an opened chest has yet to credit (0 when none is waiting). */
+export function pendingChestPoints() {
+  return pendingChestBeat?.opened ? pendingChestBeat.points : 0;
+}
+
+/** Plays the pending chest beat. Returns false when this game had none. */
+export function playPendingChestBeat() {
+  if (!pendingChestBeat) return false;
+  chestKey += 1;
+  activeChestBeat = { ...pendingChestBeat, key: chestKey };
+  pendingChestBeat = null;
+  setBattlePresentationPhase("bonus_video", "bonus-chest-attack");
+  bonusOverlayVisible = true;
+  bonusOpeningVisible = false;
+  notify();
+  return true;
+}
+
+/** The chest has opened or held: on to the reward video, the result, or the next game. */
+export function finishActiveChestBeat() {
+  if (!activeChestBeat) return;
+  if (activeChestBeat.opened) addBonusPoints(activeChestBeat.points);
+  activeChestBeat = null;
+  if (playPendingBonusRevealVideo()) return;
+  if (showQueuedBonusResult()) return;
+  setBattlePresentationPhase("next_round_ready", "bonus-chest-complete");
+  notify();
+}
+
 export function setPendingBonusRevealVideo(videoPath: string) {
   pendingRevealVideo = videoPath;
   notify();
@@ -307,6 +354,8 @@ export function hideBonusOverlay() {
 
   bonusGameText = "";
   autoOpeningQueued = false;
+  pendingChestBeat = null;
+  activeChestBeat = null;
 
   notify();
 }
@@ -325,6 +374,7 @@ export function getBonusPresentationState() {
     bonusOpeningType,
     bonusOpeningStage,
     autoOpeningQueued,
+    activeChestBeat,
   };
 }
 
@@ -343,8 +393,8 @@ export function showBonusStaticBackground() {
   notify();
 }
 
-export function getBonusPresentationSnapshot(){return structuredClone({bonusOverlayVisible,bonusOpeningVisible,pendingRevealVideo,activeRevealVideo,revealKey,bonusResultVisible,bonusResultPoints,pendingResultAfterVideo,pendingResultPoints,bonusGameText,bonusOpeningArmed,bonusBackgroundArmed,bonusOpeningType,bonusOpeningCover,bonusOpeningStage,autoOpeningQueued});}
-export function restoreBonusPresentationSnapshot(value?: Omit<ReturnType<typeof getBonusPresentationSnapshot>,"autoOpeningQueued">&{autoOpeningQueued?:boolean}){if(!value)return;
+export function getBonusPresentationSnapshot(){return structuredClone({bonusOverlayVisible,bonusOpeningVisible,pendingRevealVideo,activeRevealVideo,revealKey,bonusResultVisible,bonusResultPoints,pendingResultAfterVideo,pendingResultPoints,bonusGameText,bonusOpeningArmed,bonusBackgroundArmed,bonusOpeningType,bonusOpeningCover,bonusOpeningStage,autoOpeningQueued,pendingChestBeat});}
+export function restoreBonusPresentationSnapshot(value?: Omit<ReturnType<typeof getBonusPresentationSnapshot>,"autoOpeningQueued"|"pendingChestBeat">&{autoOpeningQueued?:boolean;pendingChestBeat?:ChestBeat|null}){if(!value)return;
 bonusOverlayVisible=structuredClone(value.bonusOverlayVisible);
 bonusOpeningVisible=structuredClone(value.bonusOpeningVisible);
 pendingRevealVideo=structuredClone(value.pendingRevealVideo);
@@ -363,5 +413,7 @@ bonusOpeningStage=structuredClone(value.bonusOpeningStage);
 // Older saves predate the queue. A restored queue waits a fresh defeat beat.
 autoOpeningQueued=value.autoOpeningQueued===true;
 autoOpeningQueuedAt=Date.now();
+pendingChestBeat=value.pendingChestBeat?structuredClone(value.pendingChestBeat):null;
+activeChestBeat=null;
 notify();
 }

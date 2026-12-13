@@ -183,6 +183,7 @@ import {
   consumeArmedBonusPresentation,
   getBonusPresentationState,
   playPendingBonusRevealVideo,
+  playPendingChestBeat,
   showQueuedBonusResult,
 } from "@/lib/battle-pixi/state/bonusPresentationStore";
 import { getBonusModeState } from "@/lib/battle-pixi/state/bonusModeStore";
@@ -3919,7 +3920,7 @@ export default function BattlePixiStage({
           // press, so the bonus no longer runs a game ahead of its display.
           resolveNestedBonusGame();
 
-          const videoStarted = playPendingBonusRevealVideo();
+          const videoStarted = playPendingChestBeat() || playPendingBonusRevealVideo();
           if (!videoStarted) {
             const resultShown = showQueuedBonusResult();
             if (!resultShown) {

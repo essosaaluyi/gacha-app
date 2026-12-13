@@ -8,6 +8,7 @@ import {
   enterBonusFreeze,
   enterBonusOpeningMax,
   finishActiveBonusRevealVideo,
+  finishActiveChestBeat,
   finishBonusOpeningPresentation,
   getBonusOpeningVideo,
   getBonusPresentationState,
@@ -19,6 +20,7 @@ import { clearSlotJudge, getSlotJudge, subscribeSlotJudge } from "./slotfx/slotJ
 import { playSfx } from "@/lib/audio/sfxStore";
 import { patchConfig } from "@/lib/game-config/patchConfig";
 import BattleDigitStrip from "./BattleDigitStrip";
+import BonusChestAttack from "./BonusChestAttack";
 import {
   beginSuperBonusBlackout,
   beginSuperMaxBlackout,
@@ -306,7 +308,9 @@ export default function BonusOverlay() {
 
   useEffect(() => {
     const skipBonusVideo = () => {
-      if (state.activeRevealVideo) {
+      if (state.activeChestBeat) {
+        finishActiveChestBeat();
+      } else if (state.activeRevealVideo) {
         finishReveal();
       } else if (state.bonusOpeningVisible) {
         // A super max still to reveal steps on to its freeze / max clip.
@@ -323,7 +327,7 @@ export default function BonusOverlay() {
 
     window.addEventListener("battle:skip-bonus-video", skipBonusVideo);
     return () => window.removeEventListener("battle:skip-bonus-video", skipBonusVideo);
-  }, [completeOpeningStage, finishOpening, finishReveal, state.activeRevealVideo, state.bonusOpeningVisible]);
+  }, [completeOpeningStage, finishOpening, finishReveal, state.activeChestBeat, state.activeRevealVideo, state.bonusOpeningVisible]);
 
   if (!state.bonusOverlayVisible && !isPreview) return null;
 
@@ -355,6 +359,10 @@ export default function BonusOverlay() {
 
       {state.bonusGameText && (
         <div className="bonus-game-banner">{state.bonusGameText}</div>
+      )}
+
+      {state.activeChestBeat && (
+        <BonusChestAttack key={state.activeChestBeat.key} beat={state.activeChestBeat} />
       )}
 
       {state.activeRevealVideo && (

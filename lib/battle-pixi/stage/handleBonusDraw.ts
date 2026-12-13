@@ -30,6 +30,9 @@ import { logEvent } from "@/lib/events/gameEventStore";
 import {
   armBonusBackground,
   setPendingBonusRevealVideo,
+  pendingChestPoints,
+  setPendingChestBeat,
+  type ChestTone,
 } from "@/lib/battle-pixi/state/bonusPresentationStore";
 
 import {
@@ -70,6 +73,19 @@ type HandleBonusDrawArgs = {
   setCurrentBattleResult: (result: ReturnType<typeof drawBattleResult>) => void;
   onBonusFinished: (collectionStarted: boolean) => void;
 };
+
+/** Expectancy colour for a chest attack, rolled from the settled outcome. */
+function rollChestTone(opened: boolean): ChestTone {
+  const weights = patchConfig.bonusChest.toneWeights[opened ? "open" : "shut"];
+  const entries = Object.entries(weights) as [ChestTone, number][];
+  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+  let roll = Math.random() * total;
+  for (const [tone, weight] of entries) {
+    roll -= weight;
+    if (roll < 0) return tone;
+  }
+  return "white";
+}
 
 function getBonusReward(result: string, hasBar: boolean) {
   if (hasBar) {
@@ -205,6 +221,7 @@ export function handleBonusDraw({
 
   if (bonusState.phase === "bonus") {
   armBonusBackground();
+  setPendingChestBeat(null);
 
   const totalBonusGames = bonusState.bonusGamesMax;
 const remainingAfterThisDraw = bonusState.bonusGamesRemaining - 1;
@@ -277,10 +294,20 @@ if (remainingAfterThisDraw > 0) {
       barChance: false,
     });
 
+    // Treasure chest: the hand decides what is inside, the ally's attack
+    // decides whether it opens. Shut pays nothing and plays no reward video.
     const reward = getBonusReward(safeResult, false);
-    setPendingBonusRevealVideo(reward.video);
-    addBonusPoints(reward.points);
-    addBattleLog(`Bonus +${reward.points} points`, "success");
+    const opened = Math.random() < patchConfig.bonusChest.openRate;
+    setPendingChestBeat({ opened, tone: rollChestTone(opened), points: reward.points });
+    if (opened) {
+      // Credited by the chest beat as the chest opens (finishActiveChestBeat),
+      // so the BONUS counter cannot give the result away before the attack.
+      setPendingBonusRevealVideo(reward.video);
+      addBattleLog(`Chest opened! +${reward.points} points`, "success");
+    } else {
+      addBattleLog(`Chest held shut (${reward.points} inside).`, "fail");
+    }
+    logEvent({ kind: "bonusGame", detail: { chest: true, opened, points: opened ? reward.points : 0, inside: reward.points } });
 
     consumeBonusGame();
   }
@@ -295,7 +322,8 @@ if (remainingAfterThisDraw > 0) {
     return;
   }
 
-  queueBonusResultAfterReveal(getBonusTotalPoints());
+  // A chest still to open this game is not in the total yet.
+  queueBonusResultAfterReveal(getBonusTotalPoints() + pendingChestPoints());
   showBonusResultConfirm();
 
   addBattleLog("Bonus Result Queued.", "success");

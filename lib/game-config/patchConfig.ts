@@ -235,6 +235,23 @@ export const patchConfig = {
     fakePoints: 20,
   },
 
+  // Treasure-chest bonus (owner 2026-12-13): each ordinary classic-bonus game
+  // is the ally attacking a chest. The hand still decides what is inside
+  // (bonusRewards: Attack 20 / Defense 30 / Reply 50 / Chance 100, unchanged);
+  // the chest then opens and pays that, or stays shut and pays 0 (owner chose
+  // "0 points" and "contents unchanged", so a bonus pays less on average).
+  // BAR reset / fake games and the super-max nested loop are not chests.
+  bonusChest: {
+    // PROVISIONAL: the owner has not picked the open rate yet.
+    openRate: 0.6,
+    // Expectancy: the colour of the attack slash. Rolled after the outcome, so
+    // a hotter colour means the chest is more likely to open. Relative weights.
+    toneWeights: {
+      open: { white: 2, blue: 3, green: 3, red: 2, rainbow: 0.5 },
+      shut: { white: 6, blue: 3, green: 1, red: 0.3, rainbow: 0 },
+    },
+  },
+
   // Feature 6: post-bonus collection (pick-me) phase.
   // Picks are finite, so running low is the tension. Cards that pay AND grant a
   // pick are the relief; the deliberate cost of that generosity is a higher
