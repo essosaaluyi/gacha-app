@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【選定用8コマ絵コンテ完成】UR3アバンダンドドール・冷たい目線のアクロバット v3 ／ シン（Codex） ／ 2026-12-13 ／ main
+- オーナー選定のv2右下の静かな着地を演技の手がかりに、片手をついて跳ぶ別バージョンを作画。閉じた口元と細い琥珀色の光学眼を軸に、視線の先・まぶた・顔角度で冷静さを描き分けた。全8コマで顔が読め、6コマ目の靴底がカメラを向く。
+- outputs/fatal-mode/destiny-battle-ur3-acrobatic-kick-storyboard-v3/proposals/ に1774×887のPNGと画像生成指示を保存。片手の接地から空中回転、キック、低い着地までの順序とPNGデコードを確認。タイトルへの反映はオーナー選定後。
+
 ### 【低い構えで試写完了・確認待ち】R4 Young Knight・カード開示 v3 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 顎を引いて画面右へ視線を向け、両膝を曲げた原画に変更。ベルトの位置は19コマで前版より約47px下。剣を右へ傾け、握り直す間も中心線を同じボーンで動かす。
 - `outputs/battle-bg-3d/r4-card-reveal-v3/` に `r4-card-reveal.v3.blend`、同名の通しGIF・MP4、修正済みの透過立ち絵 `r4-ready.v3.png`、`compare.v3.png`、`line-check.v3.png`。
