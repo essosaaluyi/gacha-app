@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【立ち絵差し替え試作完了・確認待ち】SR3 Vigilante・初代の立ち絵に戻す v9 ／ ソラ（Codex） ／ 2026-12-13 ／ main
+- 1〜49コマは初稿の正面 `sr3-front-sprite.v1.png`。開いた左手と下に垂れた尻尾を原画のまま保持。50〜58コマは右上を向くv2。59コマで握った手に切り替え、尾が遅れて上がる。両足着地から構えAはv8を継承。
+- `outputs/battle-bg-3d/sr3-card-reveal-v9/` 内に `sr3-landing.v9.blend`、`sr3-straight-to-A.v9.mp4` と同名GIF、`step.v9.gif`、初稿との比較 `standing.v9.png`、動作一覧 `action.v9.png`、`production.md`。
+- 初稿・右上のPNGとパック画像の一致、全112コマのR1共通部とハズレ原画、接地中の固定を検査。GIF・MP4のデコードと主要コマを確認。指は作画切り替え。本編・iPhoneは未確認。次はオーナー試写。先行コミットを含むpushは保留。
+
 ### 【元カード寄せのカットイン反映・共有プレビュー確認済み】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
 - 現行反撃カットインを元カードの細い琥珀眼、スモーク透明カバー、頬・肩の装甲、短くまとまった毛束へ寄せた。反撃ポーズとフレーミングを引き継ぎ、既存の青紫の光の表現を頬装甲と肩の内部に収めた。
 - outputs/character-art/ur3-abandoned-doll-cut-in-final-v2/ に1536×1024透過PNGと生成指示を保存。共通カットインのUR3を ur3-counter.v2.webp に更新。正規mainのワークステーションで36・50コマ目、PNGとWebPのアルファ一致、配信HTTP 200、対象lint・アプリ型検査を確認。実戦トリガー・iPhone実機・本番配信は未確認。
