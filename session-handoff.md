@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【カットイン反映・共有プレビュー確認済み】UR3アバンダンドドール・反撃ポーズ ／ シン（Codex） ／ 2026-12-13 ／ main
+- オーナー選定の右下案を透過で描き直し、頭上と視線の先に余白を設けた。1536×1024のPNGは outputs/character-art/ur3-abandoned-doll-cut-in-final-v1/、同一アルファの版付きWebPは public/images/battle-assets/cut-ins/portraits.v3/ur3-counter.v1.webp。共通カットインのUR3参照とフレーミングを更新。
+- 正規mainの共有ワークステーションでUR3の16・36・50コマ目を目視し、頭と目線の先の余白を確認。配信HTTP 200、対象lint、outputsを除いたアプリの型検査、他14味方・13敵の参照一致を確認。全フォルダ型検査は既存outputs内の別作業コピーでエラー、実戦トリガー・iPhone実機・本番配信は未確認。
+
 ### 【完了】V6 ORBITの本編反映・初期タイトル下パネル・味方常時表示 ／ Codex（レン・ミオ・カイ） ／ 2026-12-13 ／ main
 - /battle と /cabinet-a-test にORBITを採用。app/battle/page.tsx、app/cabinet-a-test の筐体・DRAW・StageLayer・OrbitTable一式・slotOverride、public/images/cabinet-a の orbit-title.v3.webp と orbit-table-v1/。初期の lower-cabinet-led-on-v2-source.png を左右の透明カバー内に配置し再描画。反射と左の絵の位置を調整。制作・画面確認は outputs/orbit-main/。
 - components/battle の BattleScreen、BattleSummonPanel、OrbitHand.module.css で左下の扇を常時表示。未召喚を最大3枚、足りない場合は出撃中の味方も IN PLAY 表記で残す。収納なし。R1固定の既存テスト設定を維持。3枚を開き終えるまで右のログに開示数を表示。
