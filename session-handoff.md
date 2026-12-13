@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【カットイン6案制作完了・確認待ち】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
+- オーナー確認済みのv5設定画を形状の基準、現行R3・SSR4のカットインを絵柄の基準として、劇場版アニメ調の正面ロックオン、急接近、受け流し、肩越し、出力の乱れ、反撃を制作。前髪・短いポニーテール・透明カバー・左耳のギア位置を目視確認。
+- outputs/character-art/ur3-abandoned-doll-cut-in-six-panel-v1/proposals/ に1536×1024 PNGとGPT画像生成の指示を保存。6案の視線・構図の差とPNGデコードを確認。案の採用とカットインへの組み込みは未実施。
+
 ### 【完了】ORBIT・VOLTの直接排出・ワンクリック開示と下パネルの復元 ／ Codex ／ 2026-12-13 ／ main
 - 独立版 `outputs/cabinet-concepts/v6/` の PLAY.html、Direct-Draw.mp4・jpg、ORBIT_Web.blend、VOLT_Web.blend、制作ファイル。手袋・手札に集めて置く手順を外し、3列から直接排出。カード自体を1クリックで反転。先行入力・連続操作・数字キー・AUTOも可。
 - 左下の扇形に味方R2・R3・R4を表示。PLAYER CARD直下にCARD OUTLETを復元、押すと味方カードを収納・再表示。左右の下パネルに既存の青い騎士・竜のv11原画を透明カバー付きで配置。REVEAL列を外して台とガラスの奥行きを1.2倍。DRAW、目盛り、操作中心を1920×1080の(1743,345)で統一。
