@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【UR2反映・UR3正面パネル完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- UR2は承認された6パネルB案A05（直前に提示した2枚目）を public/images/battle-assets/destiny-title/ur2.v1.webp とワークステーションの roster.ts に登録。承認原画からのWebP一致、共有プレビューの目元・双剣・Eliasとの表示を目視。対象lint通過。
+- UR3は元カードと6パネルA〜Cを参照し、映写室を背景に真正面の顔と琥珀色の両目が見える追加候補1コマを制作。outputs/character-art/ur3-abandoned-doll-frontal-panel-v1/ に1672×941 PNGと生成指示。目視・PNGデコード済み。
+- UR3は候補画の確認待ち。ゲーム本編・iPhone実機は未確認。
+
 ### 【肩調整の試写完了・確認待ち】R4 Young Knight・背面待機リグ v2 ／ Codex ／ 2026-12-13 ／ main
 - 前回の比較画像右下の0042はゲームの既存連番。比較画像を作り直し、既存0042・実リグv1・実リグv2を同じ拡大率で明示した。
 - 胸と手前肩を下げ、首と前腕で補正し、頭の向きと剣の構えを維持。腕の上下動を弱めた。成果は `outputs/rigby2d/r4-young-knight-rear-idle-v2/` の比較PNG、全身4秒GIF、編集原本、JSON 4.2とアトラス。
