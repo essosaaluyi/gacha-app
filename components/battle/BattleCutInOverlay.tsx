@@ -58,12 +58,7 @@ export default function BattleCutInOverlay() {
   useEffect(() => {
     const prepare = () => {
       const asset = getCurrentPlayerBattleCard()?.image ?? DEFAULT_CUT_IN_ASSET;
-      const color = parseInterruptColor(readInterruptColorValue(asset));
-      void preloadCutIn(asset, color).catch(() => {});
-      // The Fatal tiers can need the recolorable passes even for the original blue UR1.
-      if (getCurrentPlayerBattleCard()?.name === "UR1" && color.tier === "blue" && color.hue === 0) {
-        void preloadCutIn(asset, { tier: "white", hue: 0 }).catch(() => {});
-      }
+      void preloadCutIn(asset).catch(() => {});
     };
     prepare();
     return subscribePlayerBattleCard(prepare);

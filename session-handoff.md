@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了・共有プレビュー確認済み】カットイン人物全体をフェイタル・バトルタイトルの劇場版アニメ調へ更新 ／ Codex ／ 2026-12-13 ／ main
+- 最新のDESTINY BATTLEタイトル絵と元カードを参照し、味方15体・敵13体を劇場版アニメ調で新規作画。R1の3体が帯に入るよう縮尺を詰め、E9は元カードの輪状の発光がある装甲腕を描き直した。原画はいずれも1536×1024の透過PNG。V2の透過WebPに変換し、味方の人物は1920×1080の専用レイヤーへ。UR1の青も新原画を使う。
+- 変更は cut-in-workstation の素材読込、GameInterruptCutIn、BattleCutInOverlay、EnemyFatalTease とCSS、premiumCutInPortraitFraming / premiumCutInPortraits、版付き人物素材28枚。ボーナス割り込み・フェイタル子役・敵予兆に反映。原画、一覧、生成指示は outputs/character-art/premium-cut-in-v2/。
+- 確認：共有プレビューで味方15体のフルHD人物レイヤーと敵13体の新WebP実表示、R1の実戦ボーナス割り込み、UR1の実戦フェイタル子役で更新コンポーネントが発火、ワークステーションで発光色切替、ブラウザーエラー0。28素材の画素寸法・デコード・原画とのアルファ一致、アプリ型検査と対象lint（既存img警告1件）を確認。iPhone実機と本番公開は未確認。
+
 ### 【360度設定画修正完了・確認待ち】UR3アバンダンドドール・ポニーテールと透明カバー ／ シン（Codex） ／ 2026-12-13 ／ main
 - 元カードとオーナー指示を基に、ヘルメットの後ろから出る短い黒髪のひとつ結びと、額上から頭頂前方を覆う黒髪が透ける透明カバーを360度設定画に反映。左右の横顔と背面から結び目、正面と横顔からカバーの縁を目視確認。
 - outputs/character-art/ur3-abandoned-doll-turnaround-v2/ にGPT画像生成の1774×887 PNGと生成指示を保存。8方向の順序、左側のみの機構、PNGデコードを確認。採用・タイトルへの組み込みは未実施。
@@ -3161,6 +3166,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**プレミア版カットイン人物28体（2026-12-13）** 最新タイトル絵と元カードを基準に味方15体・敵13体を更新。ボーナス、フェイタル子役、敵予兆を /cut-in-workstation と共有バトルに反映。原画・一覧は outputs/character-art/premium-cut-in-v2/。iPhone実機は未確認。
 
 **バトルセリフの3色（2026-12-13）** 期待度色を白・青・赤に統一。緑の割り当ては白へ変更。
 

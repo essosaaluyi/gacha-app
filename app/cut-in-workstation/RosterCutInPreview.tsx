@@ -8,6 +8,7 @@ import { auditionSfx } from "@/lib/audio/sfxStore";
 import { getEnemyCharacterName, getPlayerCharacterName } from "@/lib/battle-pixi/config/characterNames";
 import { battleEnemies } from "@/lib/battle-pixi/config/enemyConfig";
 import { CUT_IN_DURATION_MS, CUT_IN_FRAME_COUNT } from "@/lib/battle-pixi/presentation/cutInRules";
+import { getEnemyCutInPortrait } from "@/lib/battle-pixi/presentation/premiumCutInPortraits";
 import { FATAL_CUT_IN_TIERS } from "@/lib/battle-pixi/presentation/fatalCutInPlan";
 import {
   CUT_IN_COLOR_LABEL, parseInterruptColor, readInterruptColorValue, saveInterruptColor,
@@ -53,10 +54,8 @@ export default function RosterCutInPreview() {
   const savedValue = useSyncExternalStore(subscribeInterruptColors, () => readInterruptColorValue(image), getServerColor);
   const savedColor = parseInterruptColor(savedValue);
   const { tier, hue } = draft ?? savedColor;
-  const isOriginal = !enemyMode && fighter.shortCode === "UR1" && tier === "blue" && hue === 0;
-  const assetKey = enemyMode ? image : image + (isOriginal ? "#original" : "#layered");
-  const imageReady = assetStatus?.key === assetKey && assetStatus.ready;
-  const imageError = assetStatus?.key === assetKey && !assetStatus.ready;
+  const imageReady = assetStatus?.key === image && assetStatus.ready;
+  const imageError = assetStatus?.key === image && !assetStatus.ready;
   const runId = run?.id;
 
   useEffect(() => () => audio.current?.abort(), []);
@@ -66,17 +65,17 @@ export default function RosterCutInPreview() {
     let prepared: Promise<unknown>;
     if (enemyMode) {
       const cardImage = new window.Image();
-      cardImage.src = image;
+      cardImage.src = getEnemyCutInPortrait(image);
       prepared = cardImage.decode();
     } else {
-      prepared = preloadCutIn(image, { tier: isOriginal ? "blue" : "white", hue: 0 });
+      prepared = preloadCutIn(image);
     }
     void prepared.then(
-      () => { if (!cancelled) setAssetStatus({ key: assetKey, ready: true }); },
-      () => { if (!cancelled) setAssetStatus({ key: assetKey, ready: false }); },
+      () => { if (!cancelled) setAssetStatus({ key: image, ready: true }); },
+      () => { if (!cancelled) setAssetStatus({ key: image, ready: false }); },
     );
     return () => { cancelled = true; };
-  }, [assetKey, enemyMode, image, isOriginal]);
+  }, [enemyMode, image]);
 
   const finish = useCallback(() => {
     setRun((current) => current?.id === runId ? null : current);
