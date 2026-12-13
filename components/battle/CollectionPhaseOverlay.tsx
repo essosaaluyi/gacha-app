@@ -9,6 +9,8 @@ import {
 } from "react";
 
 import styles from "@/app/bonus-number-preview/page.module.css";
+// Treasure-vault look (owner 2026-12-13), layered over the shared styles.
+import vault from "./CollectionVault.module.css";
 import type { CollectionCard } from "@/lib/battle-pixi/core/collectionDeck";
 import {
   advanceCollectionAfterMaxPayout,
@@ -329,11 +331,12 @@ export default function CollectionPhaseOverlay({
 
   return (
     <section
-      className={`${styles.machine} ${styles.productionMachine}`}
+      className={`${styles.machine} ${styles.productionMachine} ${vault.root}`}
       aria-label="Pick a Bonus"
     >
       <div className={styles.machineNoise} aria-hidden="true" />
       <div className={styles.machineLights} aria-hidden="true" />
+      <div className={vault.torches} aria-hidden="true" />
 
       <header className={styles.header}>
         <div className={styles.totalDock} ref={totalRef}>
@@ -375,7 +378,7 @@ export default function CollectionPhaseOverlay({
         </div>
       </header>
 
-      <div className={styles.field} ref={fieldRef}>
+      <div className={`${styles.field} ${vault.field}`} ref={fieldRef}>
         <div className={styles.fieldHeader}>
           <span>MAX PAYOUT <b>{snap.cap.toLocaleString()}P</b></span>
           <span className={styles.fieldOdds}>
@@ -384,7 +387,7 @@ export default function CollectionPhaseOverlay({
           </span>
         </div>
 
-        <div className={styles.grid}>
+        <div className={`${styles.grid} ${vault.grid}`}>
           {snap.deck.map((card, index) => {
             const revealed = snap.revealed[index];
             const playable = snap.active && snap.flipsAvailable > 0 && !revealed;
@@ -396,18 +399,25 @@ export default function CollectionPhaseOverlay({
                 type="button"
                 data-collection-card={index}
                 disabled={!playable}
-                className={`${styles.card} ${revealed ? styles.revealed : ""} ${
+                className={`${styles.card} ${vault.chest} ${revealed ? `${styles.revealed} ${vault.isOpen}` : ""} ${
                   activeBurst?.index === index ? styles.activeCard : ""
                 }`}
                 onClick={() => handleFlip(index)}
                 aria-label={revealed ? cardLabel(card) : "Hidden bonus card"}
               >
-                <span className={styles.cardInner}>
-                  <span className={styles.cardBack}>
-                    <span className={styles.cardIndex}>{String(index + 1).padStart(2, "0")}</span>
-                    <span className={styles.cardHint}>PICK</span>
+                <span className={`${styles.cardInner} ${vault.inner}`}>
+                  <span className={`${styles.cardBack} ${vault.closed}`}>
+                    <span className={vault.lid} aria-hidden="true" />
+                    <span className={vault.lock} aria-hidden="true" />
+                    <span className={`${styles.cardIndex} ${vault.plate}`}>{String(index + 1).padStart(2, "0")}</span>
+                    <span className={`${styles.cardHint} ${vault.hint}`}>PICK</span>
                   </span>
-                  <span className={`${styles.cardFront} ${typeClass(card)}`}>
+                  <span
+                    className={`${styles.cardFront} ${typeClass(card)} ${vault.opened}`}
+                    data-type={card.type}
+                  >
+                    <span className={vault.openLid} aria-hidden="true" />
+                    <span className={vault.glow} aria-hidden="true" />
                     <span className={styles.cardLogo} aria-hidden="true">
                       DESTINY<span>WARS</span>
                     </span>

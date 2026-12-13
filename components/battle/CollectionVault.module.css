@@ -1,0 +1,177 @@
+/* Pick a Bonus as a treasure vault (owner 2026-12-13, concept 2).
+ * Layered over the shared picker styles (app/bonus-number-preview/page.module.css):
+ * the rules, picks and card texts are unchanged; each hidden card is a closed
+ * chest and a pick opens it. Overrides use extra class weight, with !important
+ * only where the shared sheet's hover / flip transforms would otherwise win. */
+
+/* ---- The room ---- */
+.root {
+  border-color: #c99a4a !important;
+  background:
+    radial-gradient(ellipse at 50% 108%, rgba(255, 160, 70, 0.22), transparent 46%),
+    repeating-linear-gradient(0deg, transparent 0 46px, rgba(0, 0, 0, 0.35) 46px 48px),
+    repeating-linear-gradient(90deg, transparent 0 92px, rgba(0, 0, 0, 0.22) 92px 94px),
+    linear-gradient(180deg, #2a1d14 0%, #1c130c 55%, #0d0805 100%) !important;
+}
+
+.root::before { border-color: rgba(240, 199, 112, 0.35) !important; }
+
+/* The shared header docks and eyebrow are teal; in the vault they are bronze.
+   They carry no vault class, so they are matched by their module name. */
+.root [class*="totalDock"],
+.root [class*="picksDock"] {
+  border-color: rgba(240, 199, 112, 0.85);
+  background: linear-gradient(180deg, rgba(58, 36, 16, 0.92), rgba(20, 11, 4, 0.95));
+  color: #ffd98a;
+}
+.root [class*="eyebrow"] { color: #f0c770; }
+
+.torches {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 4% 34%, rgba(255, 150, 50, 0.42), transparent 20%),
+    radial-gradient(circle at 96% 34%, rgba(255, 150, 50, 0.42), transparent 20%);
+  animation: torch-flicker 2.6s ease-in-out infinite alternate;
+}
+
+.root .field::before {
+  border-color: rgba(240, 199, 112, 0.14);
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 186, 90, 0.1), transparent 62%);
+}
+
+.root .grid { gap: clamp(10px, 1.6vw, 20px) clamp(8px, 1.3vw, 16px); }
+
+/* ---- A chest (one per hidden card) ---- */
+.root .chest { container-type: size; perspective: none; }
+
+.root .chest .inner {
+  transform: none !important;
+  transition: transform 220ms ease-out;
+}
+
+.root .chest:not(:disabled):hover .inner { transform: translateY(-4px) !important; }
+
+.root .closed,
+.root .opened {
+  inset: 6% auto 0 50%;
+  width: min(100%, 158cqh);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0.6cqh 0.6cqh 1.4cqh 1.4cqh;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  transform: translateX(-50%);
+  transition: opacity 260ms ease-out, transform 320ms ease-out, filter 320ms ease-out;
+}
+
+.root .closed::before,
+.root .opened::before { display: none; }
+
+/* Closed: the body under a domed lid, with a gold lock. */
+.root .closed {
+  background: linear-gradient(#9c6232, #5e3617 70%, #3d220d);
+  box-shadow:
+    inset 0 0 0 0.5cqh #e3b25a,
+    inset 0 -2cqh 3cqh rgba(0, 0, 0, 0.45),
+    0 2cqh 3cqh rgba(0, 0, 0, 0.6);
+}
+
+.lid {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: -6%;
+  height: 46%;
+  border-radius: 22cqh 22cqh 1cqh 1cqh / 14cqh 14cqh 1cqh 1cqh;
+  background:
+    linear-gradient(90deg, transparent 18%, rgba(227, 178, 90, 0.85) 18% 22%, transparent 22% 78%, rgba(227, 178, 90, 0.85) 78% 82%, transparent 82%),
+    linear-gradient(#c8884a, #7a4a22);
+  box-shadow: inset 0 0 0 0.5cqh #f0c770, 0 0.8cqh 1cqh rgba(0, 0, 0, 0.45);
+}
+
+.lock {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 13%;
+  height: 34%;
+  transform: translateX(-50%);
+  border-radius: 1.6cqh;
+  background: radial-gradient(circle at 50% 40%, #2a1705 0 14%, transparent 16%), linear-gradient(#ffe7a0, #c99a4a);
+  box-shadow: 0 0 0 0.4cqh #5c3618, 0 0 2cqh rgba(255, 210, 110, 0.35);
+}
+
+.root .plate {
+  top: auto;
+  bottom: 8%;
+  left: 7%;
+  color: rgba(255, 226, 150, 0.6);
+}
+
+.root .hint {
+  position: absolute;
+  bottom: 7%;
+  right: 7%;
+  color: #ffe9a8;
+  font-size: clamp(9px, 1vw, 13px);
+  letter-spacing: 0.22em;
+  text-shadow: 0 0 1cqh rgba(255, 180, 60, 0.6);
+}
+
+.root .chest:not(:disabled):hover .closed {
+  filter: brightness(1.15) drop-shadow(0 0 2.4cqh rgba(255, 200, 90, 0.6));
+}
+
+/* Opened: the lid thrown back, light pouring out, the reward on top. */
+.root .opened {
+  opacity: 0;
+  color: #fff6d1;
+  background: linear-gradient(#3b2410, #1a0f06 60%, #2c190a) !important;
+  box-shadow: inset 0 0 0 0.5cqh #e3b25a, 0 2cqh 3cqh rgba(0, 0, 0, 0.6);
+}
+
+.openLid {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: -34%;
+  height: 34%;
+  border-radius: 22cqh 22cqh 0 0 / 14cqh 14cqh 0 0;
+  background: linear-gradient(#5c3618, #2a1705);
+  box-shadow: inset 0 0 0 0.5cqh #b8873f;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 30%, var(--loot, rgba(255, 214, 110, 0.85)), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+.root .isOpen .closed { opacity: 0; transform: translateX(-50%) translateY(-6%) scale(1.04); }
+.root .isOpen .opened { opacity: 1; }
+
+.root .opened[data-type="empty"] { --loot: rgba(120, 120, 120, 0.25); filter: saturate(0.3) brightness(0.75); }
+.root .opened[data-type="chance"],
+.root .opened[data-type="doubleAll"] { --loot: rgba(110, 210, 255, 0.85); }
+.root .opened[data-type="pick"] { --loot: rgba(110, 240, 150, 0.8); }
+.root .opened[data-type="collect"] { --loot: rgba(255, 110, 110, 0.8); }
+
+@keyframes torch-flicker {
+  0% { opacity: 0.75; }
+  35% { opacity: 1; }
+  60% { opacity: 0.82; }
+  100% { opacity: 0.95; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .torches { animation: none; }
+}
+
+/* The card watermark fights the reward text inside an open chest. */
+.root .opened [class*="cardLogo"] { display: none; }
