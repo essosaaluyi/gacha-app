@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【3案提案完了・選定待ち】ATTACK／CHANCE前後のセリフ枠 ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- 第1開示の味方・第3開示の敵が出る `AttackFakeoutInsert` を対象。三洋『P咲-Saki-全国編』のセリフウィンドウ、山佐『モンキーターン』の吹き出し、DMMぱちタウン掲載『戦場のヴァルキュリア』の会話と全画面パターンを調査。
+- `outputs/text-production/battle-dialogue-directions-v1/` に通信帯・話者のそばの小窓・斜めカットインを同画角の6コマで比較したJPG、出典付きメモ、再合成スクリプト。現行R1・Eliasの原文と顔画像を用い、中央の敵カウンターとの位置関係を静止画で確認。
+- 推薦は通常にA。白い本文と細い期待色を共通にして、強い見せ場ではCも候補。次はオーナー選定後に入退場・既存報酬との優先順位と長文を確認する。ゲーム実装・動作・実機は未確認。引き継ぎのみローカルコミット。
+
 ### 【原画の絵柄更新完了・確認待ち】UR1マミ 正面アップ ／ シン（Codex） ／ 2026-12-13 ／ main
 - 指定のmami-attack-closeup-premium-anime-hdr.pngを元に、GPT内画像生成で直近のマミA03の劇場版アニメ調へ更新。食いしばり、目線、拳、白背景を維持し、髪と布の陰影を調整。outputs/character-art/ur1-mami-attack-closeup-theatrical-style-v1/ にPNGと生成指示。
 - 元絵と同じ1242×1266 PNGに整え、構図・表情・衣装を目視、デコードを確認。元画像は保全。ワークステーション反映は未実施。
@@ -3017,6 +3022,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**ATTACK／CHANCEのセリフ枠3案（2026-12-13）** `outputs/text-production/battle-dialogue-directions-v1/` に会話帯・小窓・カットインの比較と参照元。対象は1枚目の味方と3枚目の敵の前兆セリフ。選定待ち。
 
 **A筐体の初回DRAW・めくり案内（2026-12-13）** 通常手のセット・排出・めくりを操作先のそばに表示し、ガイドの手順と一致させた。ゲスト手動、幅390px、型検査を確認。次は、札が伏せられている間に右ログが出目・攻撃結果を先出しする問題を直してから通常手の演出を比べる。
 
