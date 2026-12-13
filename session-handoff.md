@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】サテンシルバー選定と次世代カード筐体の別案 ／ Codex ／ 2026-12-13 ／ main
+- オーナーはゲーム用A筐体の比較からサテンシルバーを選定。次の依頼で別設計の ORBIT（発光リング・引き出し式グリップ・タッチ面）と VOLT（赤いフィン・ボールレバー・独立3ボタン）を試作。両案とも右にログ・DATA・AUTO・DRAW、左にリーダー・手札、中央に3つの排出口と反転台。
+- `outputs/cabinet-concepts/v1/` の ORBIT.blend、VOLT.blend、Compare_Studio.png、Compare_Front.png、ORBIT-VOLT.mp4、制作スクリプトと試作の見方。実写調v2の基板・電源・給紙機構を新シャーシに再配置。
+- Blenderで保存後の両モデルを開き、画像内包、DRAW、10～25.5°の傾斜、3枚の排出・反転、VOLTのボタンを確認。外観・操作面・内部を目視確認。比較動画はH.264、1920×1440、24fps・6秒。
+- 選定用3D試作。未確認は実物の搬送・干渉、ゲーム接続とブラウザー上の動作。次の担当は採用方針を確認してから本編反映を調整する。先行コミットを含むpushは保留。
+
 ### 【3案提案完了・選定待ち】ATTACK／CHANCE前後のセリフ枠 ／ Codex（文字制作） ／ 2026-12-13 ／ main
 - 第1開示の味方・第3開示の敵が出る `AttackFakeoutInsert` を対象。三洋『P咲-Saki-全国編』のセリフウィンドウ、山佐『モンキーターン』の吹き出し、DMMぱちタウン掲載『戦場のヴァルキュリア』の会話と全画面パターンを調査。
 - `outputs/text-production/battle-dialogue-directions-v1/` に通信帯・話者のそばの小窓・斜めカットインを同画角の6コマで比較したJPG、出典付きメモ、再合成スクリプト。現行R1・Eliasの原文と顔画像を用い、中央の敵カウンターとの位置関係を静止画で確認。
@@ -3022,6 +3028,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**筐体の検討（2026-12-13）** 既存Aの選定はサテンシルバー。別案 ORBIT と VOLT の動作比較は `outputs/cabinet-concepts/v1/ORBIT-VOLT.mp4`。採用・ゲーム反映は未決定。
 
 **ATTACK／CHANCEのセリフ枠3案（2026-12-13）** `outputs/text-production/battle-dialogue-directions-v1/` に会話帯・小窓・カットインの比較と参照元。対象は1枚目の味方と3枚目の敵の前兆セリフ。選定待ち。
 
