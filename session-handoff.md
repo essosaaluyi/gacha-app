@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【UR1反映・UR2表情2案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 承認済みマミ正面アップを public/images/battle-assets/destiny-title/ur1.v1.webp とワークステーションの roster.ts に登録。共有プレビューでUR1選択、正面の目元・食いしばった口・Eliasとの表示を目視確認。
+- UR2「Double Striker」の6パネルB案／C案A05を、元カードの閉じた目と落ち着いた口元へ調整。構図、剣、背景は元コマを維持。outputs/character-art/ur2-double-striker-film6-B-C-A05-expression-v1/ に元コマ・1672×941 PNG各1枚・生成指示。
+- UR2は画像デコードと目視確認済み、採用確認待ち。ゲーム本編・iPhone実機は未確認。
+
 ### 【初稿完了・確認待ち】R4 Young Knight・背面待機リグ v1 ／ Codex ／ 2026-12-13 ／ main
 - SR3の次にR4の背面待機を試作。現行カード、現行の背面待機85コマ、剣をおろした既存の別素材を照合。カードと現行バトルで共通の、右奥へ剣を構えた姿を選び、idle.v2/0000.webpから分割。
 - `outputs/rigby2d/r4-young-knight-rear-idle-v1/` に既定配置での素材比較、4秒の全身GIF、画像内蔵のRigby2D編集原本とJSON 4.2・PNGアトラスを保存。21ボーン、8メッシュ、両足IK。呼吸と、遅れて揺れる腰布を調整し、剣と握りを1つの剛体として動かす。
