@@ -6,6 +6,11 @@
 - 本編反映の依頼により BattlePixiStage と lib/battle-pixi/presentation/orbitTable.ts で抽選済み結果に接続。DRAW1回でガラス内リール・直接排出・傾斜、約2.2秒後に3枚揃い、各1クリックで反転。確率・消費・戦闘判定は変更なし。Empty は既存絵柄を投影する。シミュレータは従来操作。
 - 共有mainのEdgeで /battle の召喚・DRAW・3枚連続クリックと実結果、/battle?start=summon&ally=R4 の補充とAUTO、縮小表示を確認。対象の型検査・lintエラーなし。全体の型検査はoutputs/の既存エラーあり。iPhone実機・再開・全ボーナス・本番ビルド未確認。次の担当は必要に応じ特殊演出を確認。先行コミット多数のためpush保留。
 
+### 【実演参照の試作完了・確認待ち】SR3 Vigilante・直立から同時着地 v8 ／ ソラ（Codex） ／ 2026-12-13 ／ main
+- SkimbleのDrop Squats実演とYogi Athleticsのスナップダウン解説を参照。交互の二歩を両足の素早い開きに変更。62コマ着地、65コマで体重を受けてAへ戻す。45〜79コマの腰の横振れはキャラ座標98→29。すねの重なりと足元の影も調整。
+- `outputs/battle-bg-3d/sr3-card-reveal-v8/` の編集原本は `sr3-landing.v8.blend`。`sr3-straight-to-A.v8.mp4` と同名GIF、`step.v8.gif`、`comparison.v8.gif`（左v7・右v8）、比較半速 `slow.v8.gif`、`production.md` に参照元と制作記録。
+- 保存シーン112コマでR1共通ステージ・札・発光用床光、ハズレ原画、接地時の固定、骨と絵の寸法を検査。GIFとMP4をデコードし、主要コマを目視。前版・本編・背面待機の変更なし。本編とiPhone実機は未確認。次はオーナー試写。先行コミットを含むpush保留。
+
 ### 【カットイン6案制作完了・確認待ち】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
 - オーナー確認済みのv5設定画を形状の基準、現行R3・SSR4のカットインを絵柄の基準として、劇場版アニメ調の正面ロックオン、急接近、受け流し、肩越し、出力の乱れ、反撃を制作。前髪・短いポニーテール・透明カバー・左耳のギア位置を目視確認。
 - outputs/character-art/ur3-abandoned-doll-cut-in-six-panel-v1/proposals/ に1536×1024 PNGとGPT画像生成の指示を保存。6案の視線・構図の差とPNGデコードを確認。案の採用とカットインへの組み込みは未実施。
