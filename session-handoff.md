@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【原画2案完了・確認待ち】UR1マミ 4パネルA03・A04 顔アップ ／ シン（Codex） ／ 2026-12-13 ／ main
+- 開いていたUR1の4パネルを参照。A03「門をまたいで空へ」とA04「掌から谷全体に広がる光」を、元カード寄りの頬・目・笑顔とカメラ目線でGPT内画像生成。outputs/character-art/ur1-mami-film4-A03-A04-face-closeups-v1/ に元コマ・生成指示・1672×941 PNG各1枚。
+- 両案の顔アップ、目線、門の青い光／谷の夕景、PNGデコードを確認。採用確認待ち。ワークステーション反映は未実施。
+
 ### 【SSR3反映・UR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 採用済みSSR3の2枚目を public/images/battle-assets/destiny-title/ssr3.v1.webp とワークステーションの roster.ts に登録。原画からのWebPと一致、共有プレビューで冠・青い手・Eliasとの表示を目視確認。対象lint通過。
 - UR1「マミ」は6パネルC案A04「空と髪に紫と橙の光が分かれて映る」を基に再生成。緑の両目をカメラへ向け、紫と橙の分かれた光と髪の流れを残した。outputs/character-art/ur1-mami-film6-C-A04-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存し、PNGデコードと目視確認。
