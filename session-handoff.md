@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【反映・共有プレビュー確認完了】バトルのセリフ枠・斜めの発光とキャラ避け ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- 2026年導入の『モンスターハンターライズ：サンブレイク』と『ラグナドール』の会話・カットイン演出を参照。話者の近くに出す配置を活かし、枠幅を470pxから376pxに縮小。斜めの金属枠、登場時に縁を走る光、話者の方向を示す細い光を追加。
+- `AttackFakeoutInsert.tsx`、`AttackFakeoutInsert.module.css`、`attackDialoguePlacement.ts` を更新。キャラ画像の見えている範囲と上部カウンターを避けて配置。既存の肖像のトリミングを使用。
+- 正規mainの共有プレビューでR1・敵1とR4・敵9をPC・幅390pxで表示し、配置、肖像、セリフ履歴と退場を確認。アプリの型確認と対象lint通過。通常のカード抽選からの通し、iPhone実機、本番は未確認。参考資料と試写は `outputs/text-production/battle-dialogue-cut-in-v2/`。
+
 ### 【完了】ORBIT・VOLTの手引きドローと抽選演出 ／ Codex ／ 2026-12-13 ／ main
 - v2を残し、両筐体向けの独立試作を `outputs/cabinet-concepts/v3/` に制作。PLAY.html、Draw.mp4、制作スクリプト。DRAWを下げると3本のカードリールが順に停止し、光が排出口に移動。カードは途中で止まり、好きな順で手前へ引くと画面とテーブルが反転する。引き戻し・タップ・自動操作・合成音あり。
 - 各列で6絵柄を独立に並べ替えて停止位置から選ぶ仮抽選。重複あり。決定後に引き直しても結果を保持。v2の手前支点・WebGLレバーを再利用し、Blenderで途中の送り、昇降、絵柄別反転を再レンダー。アプリ・既存抽選の変更なし。
@@ -3117,6 +3122,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**バトルのセリフ枠・斜めカットイン（2026-12-13）** 味方・敵のセリフを、幅を約2割縮めた角のある発光パネルに更新。キャラと上部カウンターを避ける配置。PC・幅390pxの確認画像と参考資料は `outputs/text-production/battle-dialogue-cut-in-v2/`。
 
 **ドローの操作試作（2026-12-13）** `outputs/cabinet-concepts/v3/PLAY.html`。レバーで抽選し半分出たカードを手で引く。6絵柄の仮抽選のみで本編未接続。
 

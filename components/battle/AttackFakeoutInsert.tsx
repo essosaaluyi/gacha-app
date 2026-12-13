@@ -8,6 +8,7 @@ import {
   type AttackFakeoutInsertItem,
 } from "@/lib/battle-pixi/state/attackFakeoutInsertStore";
 import styles from "./AttackFakeoutInsert.module.css";
+import { dialoguePlacement } from "./attackDialoguePlacement";
 
 // Horizontal offset, vertical offset, and zoom inside the circular portrait.
 // The source art is shared, so the framing is kept here with the window.
@@ -27,13 +28,9 @@ function Portrait({ src }: { src: string }) {
   const [x, y, scale] = portraitFraming[id] ?? [0, 0, 1];
   return (
     <div className={styles.portrait} aria-hidden>
-      <Image src={src} alt="" fill sizes="64px" unoptimized style={{ transform: `translate(${x}%, ${y}%) scale(${scale})` }} />
+      <Image src={src} alt="" fill sizes="48px" unoptimized style={{ transform: `translate(${x}%, ${y}%) scale(${scale})` }} />
     </div>
   );
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(value, max));
 }
 
 function DialogueBubble({ insert, row, stacked, phase }: {
@@ -50,42 +47,22 @@ function DialogueBubble({ insert, row, stacked, phase }: {
     const screen = bubble?.parentElement;
     if (!bubble || !screen) return;
 
-    const getSlot = () => screen.querySelector<HTMLElement>(
-      `.battle-spawn-actor-${side} .battle-spawn-character-slot:not(.battle-spawn-fx-probe)`,
-    );
     const place = () => {
-      const slot = getSlot();
-      const field = screen.getBoundingClientRect();
-      if (!field.width || !field.height) return;
-      const bounds = slot?.getBoundingClientRect();
-      const scaleX = screen.clientWidth / field.width;
-      const scaleY = screen.clientHeight / field.height;
-      const player = side === "player";
-      const hasActor = bounds && bounds.width > 0 && bounds.height > 0;
-      const center = hasActor
-        ? (bounds.left + bounds.width * .5 - field.left) * scaleX
-        : screen.clientWidth * (player ? .22 : .72);
-      const head = hasActor
-        ? (bounds.top + bounds.height * (player ? .12 : .13) - field.top) * scaleY
-        : screen.clientHeight * (player ? .48 : .34);
-
-      const margin = 24;
-      const width = bubble.offsetWidth;
-      const height = bubble.offsetHeight;
-      const positionX = clamp(center - width * (player ? .5 : .23), margin, screen.clientWidth - width - margin);
-      const positionY = clamp(head - height - 18, screen.clientHeight * .16, screen.clientHeight - height - 24);
-      const top = stacked && row === "upper" ? Math.max(20, positionY - height - 14) : positionY;
-      bubble.style.setProperty("--dialogue-x", `${positionX}px`);
-      bubble.style.setProperty("--dialogue-y", `${top}px`);
-      bubble.style.setProperty("--dialogue-tail", `${clamp(center - positionX, 24, width - 24)}px`);
+      const position = dialoguePlacement(screen, bubble, side, stacked && row === "upper");
+      if (!position) return;
+      const values = {
+        "dialogue-x": `${position.x}px`, "dialogue-y": `${position.y}px`,
+        "leader-x": `${position.tipX}px`, "leader-y": `${position.tipY}px`,
+        "leader-length": `${position.length}px`, "leader-angle": `${position.angle}rad`,
+      };
+      for (const [name, value] of Object.entries(values)) bubble.style.setProperty(`--${name}`, value);
     };
 
     place();
     const observer = new ResizeObserver(place);
     observer.observe(screen);
     observer.observe(bubble);
-    const slot = getSlot();
-    if (slot) observer.observe(slot);
+    screen.querySelectorAll(".battle-spawn-character-slot:not(.battle-spawn-fx-probe)").forEach((slot) => observer.observe(slot));
     window.addEventListener("resize", place);
     return () => {
       observer.disconnect();
@@ -98,10 +75,11 @@ function DialogueBubble({ insert, row, stacked, phase }: {
       data-attack-fakeout-phase={phase} data-attack-fakeout-row={row}
       data-attack-fakeout-side={side} data-tone={tone}
       data-leaving={phase === "exiting" || (phase === "scrolling" && row === "upper") || undefined}>
+      <span className={styles.leader} aria-hidden />
       <div className={styles.bubble}>
         {subject.iconImage && <Portrait src={subject.iconImage} />}
         <div className={styles.copy}>
-          {subject.name && <div className={styles.name}>{subject.name}</div>}
+          {subject.name && <div className={styles.name}>{subject.displayName || subject.name}</div>}
           {line && <div className={styles.phrase}>{line}</div>}
         </div>
       </div>
