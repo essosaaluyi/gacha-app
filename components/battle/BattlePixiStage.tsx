@@ -4,7 +4,7 @@ import { CABINET_DRAW_CHARGE_MS } from "@/components/battle/cabinet/CabinetPlaye
 import { endDrawLamp, planDrawLamp } from "@/components/battle/slotfx/drawLampStore";
 import { getPendingBattleHand, savePendingBattleHand, clearPendingBattleHand } from "@/lib/battle-pixi/state/pendingBattleHandStore";
 import { activeDelay, createPresentationClock, type CabinetDealPhase } from "@/lib/battle-pixi/presentation/cabinetDealSequence";
-import { createOrbitTable, ORBIT_DEAL_MS, ORBIT_FLIP_MS, orbitFeedEnd } from "@/lib/battle-pixi/presentation/orbitTable";
+import { createOrbitTable, ORBIT_DEAL_MS, ORBIT_FLIP_MS, ORBIT_RETURN_MS, orbitFeedEnd, orbitFootprints } from "@/lib/battle-pixi/presentation/orbitTable";
 import { isDrawSequenceActive } from "@/lib/battle-pixi/state/drawSequenceGuard";
 import { foldAwayCard, rideSlotFlip, type FoldQuad } from "@/lib/battle-pixi/stage/foldAwayCard";
 import { getCabinetTable3D } from "@/lib/table-3d/tableBridge";
@@ -1077,8 +1077,6 @@ export default function BattlePixiStage({
           );
         }
         cardPhase = next;
-        // The cabinet's spotlights outlive the hand: they stay until the next turn's DRAW
-        // (drawLampStore), so the hand's "idle" no longer puts them out.
         if (CARD_STATE_DEBUG && typeof window !== "undefined") {
           (window as typeof window & {
             __battleCardDebug?: {
@@ -1159,7 +1157,7 @@ export default function BattlePixiStage({
 
       // The one centralized cleanup every new hand runs through.
       const beginNewHand = (reason: string) => {
-        orbit?.reset();
+        orbit?.reset(cardsReleased && dealPhase === "setting");
         if (orbit) autoProgressBusy = false;
         handGeneration += 1;
         settledSlots.fill(false);
@@ -1493,7 +1491,7 @@ export default function BattlePixiStage({
       // takes the card under the table. The real meshes are reset
       // synchronously, so the exit is played by throwaway copies left behind.
       const playCardExit = () => {
-        if (!cabinetMode) return;
+        if (!cabinetMode || orbit) return;
         if (CABINET_3D_CARDS) {
           window.dispatchEvent(new CustomEvent("battle:cabinet3d-card", { detail: { type: "exit" } }));
           return;
@@ -3626,7 +3624,6 @@ export default function BattlePixiStage({
        */
       const runComboTraceFlash = (intensity = 1, stillAt?: number) => {
         const config = patchConfig.reelMechanics.flash;
-        // ORBIT renders beneath Pixi, so the game's burst stays above the glass.
         if (CABINET_3D_CARDS && !orbit) {
           window.dispatchEvent(new CustomEvent("battle:cabinet3d-card", { detail: { type: "flash", intensity, holdMs: config.holdMs } }));
           return;
@@ -3635,14 +3632,38 @@ export default function BattlePixiStage({
 
         // One seed per trace, spread around each card's whole perimeter so the
         // burst escapes on every side.
-        const seeds = CABINET_TABLE_SECTIONS.flatMap((section) =>
+        const seeds = (orbit ? orbitFootprints : CABINET_TABLE_SECTIONS).flatMap((section) =>
           seedPointsAroundCard(section, config.trace.perCard)
         );
 
-        const traces = [
+        const paths = [
           ...generateReelTraces(seeds),
           ...generateReelRails(config.trace.rails),
-        ].map(prepareTrace);
+        ];
+
+        // The ORBIT carriers live below the Pixi stage. Send the original
+        // table-space tracks to their glass layer, which owns the occlusion.
+        if (orbit) {
+          const flash = { traces: paths, intensity, progress: stillAt ?? 0 };
+          orbit.state.flash = flash;
+          const started = presentationClock.now();
+          const tick = () => {
+            if (!alive() || orbit.state.flash !== flash) {
+              pixiApp.ticker.remove(tick);
+              return;
+            }
+            const elapsed = presentationClock.now() - started;
+            flash.progress = stillAt ?? elapsed / config.holdMs;
+            if (elapsed >= (stillAt === undefined ? config.holdMs : 5000)) {
+              orbit.state.flash = null;
+              pixiApp.ticker.remove(tick);
+            }
+            orbit.refresh();
+          };
+          pixiApp.ticker.add(tick);
+          return;
+        }
+        const traces = paths.map(prepareTrace);
 
         const layer = new Graphics();
         layer.blendMode = "add";
@@ -4679,6 +4700,31 @@ const globalY = cardGroup.y + card.y;
         return cardsAreOut || isDrawSequenceActive();
       };
 
+      // The previous faces are presentation-only. The committed hand stays
+      // in "set" until the last back clears its gate, including on AUTO.
+      const collectThenDeal = () => {
+        const returning = orbit?.state.returning;
+        if (!orbit || !returning) { requestDraw(); return; }
+        const started = presentationClock.now();
+        const alive = aliveGuard();
+        let frame = 0;
+        const cancel = () => cancelAnimationFrame(frame);
+        const tick = () => {
+          if (!alive() || returning !== orbit.state.returning) return;
+          returning.elapsed = Math.min(ORBIT_RETURN_MS, presentationClock.now() - started);
+          orbit.refresh();
+          if (returning.elapsed < ORBIT_RETURN_MS || presentationBlocked()) {
+            frame = requestAnimationFrame(tick);
+            return;
+          }
+          revealMotions.delete(cancel);
+          orbit.state.returning = null;
+          requestDraw();
+        };
+        revealMotions.add(cancel);
+        tick();
+      };
+
       // Pachislot wait rule. A real cabinet enforces a minimum interval between
       // one game starting and the next, measured lever-on to lever-on, so a
       // player spamming the controls still cannot exceed the cap. The press is
@@ -4686,7 +4732,7 @@ const globalY = cardGroup.y + card.y;
       // expires, which is what "full wait" play feels like on a real machine.
       const requestDraw = () => {
         if(cabinetMode && cardsAreOut && dealPhase==="set") {
-          if (dealBusy) return;
+          if (dealBusy || orbit?.state.returning) return;
           if (presentationBlocked() || !canUseBattleControls()) {
             // A committed ORBIT hand has no second press. Resume after the
             // blocking presentation or overview without drawing again.
@@ -4770,7 +4816,7 @@ const globalY = cardGroup.y + card.y;
               setCount = 3;
               dealPhase = "set";
               dealBusy = false;
-              requestDraw();
+              collectThenDeal();
               return;
             }
             const wait=Math.max(0,chargedAt-performance.now());

@@ -15,12 +15,11 @@ import { DropHint, type LocalRect } from "./SummonPlacement";
 export type BattleSummonChoice = { index: number; card: Card };
 export type BattleSummonPanelProps = {
   orbit?: boolean;
-  fieldIndex?: number | null;
   enemy: BattleEnemy | null;
   cards: BattleSummonChoice[];
   selectedIndex: number | null;
   onSelect: (index: number) => void;
-  onSummon: () => void;
+  onSummon: (droppedIndex?: number) => void;
   disabled?: boolean;
   /** The next allies stay visible outside the summon window. */
   waiting?: boolean;
@@ -50,7 +49,7 @@ export default function BattleSummonPanel(props: BattleSummonPanelProps) {
   return <SummonHand key={context} {...props} />;
 }
 
-function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, onSummon, disabled = false, waiting = false, fieldRef, dropTargetRef, onDropActiveChange, getCardOverview }: BattleSummonPanelProps) {
+function SummonHand({ orbit, enemy, cards, selectedIndex, onSelect, onSummon, disabled = false, waiting = false, fieldRef, dropTargetRef, onDropActiveChange, getCardOverview }: BattleSummonPanelProps) {
   const fanStyles = orbit ? orbitStyles : styles;
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -65,9 +64,7 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
   const [viewed, setViewed] = useState<BattleSummonChoice | null>(null);
   const [locked, setLocked] = useState(false);
   const [observedSelection, setObservedSelection] = useState(selectedIndex);
-  const [target, setTarget] = useState<{ card: LocalRect; dock: LocalRect; slot: LocalRect } | null>(null);
-  const lastDrop = useRef<{ x: number; y: number } | null>(null);
-  const summonTimer = useRef<number | null>(null);
+  const [target, setTarget] = useState<LocalRect | null>(null);
   const unavailable = disabled || !enemy || locked;
   useEffect(() => { dropChange.current = onDropActiveChange; }, [onDropActiveChange]);
 
@@ -89,21 +86,18 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
     }
   }, [pending, viewed]);
 
-  // Where the dock is, in this overlay's own coordinates (for the hint and the placing motion).
-  function localRect(element: Element | null | undefined): LocalRect | null {
-    const host = root.current;
-    if (!host || !element) return null;
-    const b = host.getBoundingClientRect(), r = element.getBoundingClientRect();
-    if (b.width <= 0 || r.width <= 0) return null;
-    const k = host.offsetWidth / b.width;
-    return { x: (r.left - b.left) * k, y: (r.top - b.top) * k, w: r.width * k, h: r.height * k };
+  // Measure the same transformed socket for both the visible hint and the pointer hit test.
+  function dropBounds() {
+    const dock = dropTargetRef?.current;
+    const element = orbit ? dock?.querySelector("[data-card-slot]") : dock ?? fieldRef?.current;
+    return element?.getBoundingClientRect();
   }
   function measureTarget() {
-    const element = dropTargetRef?.current;
-    const card = localRect(element);
-    const dock = localRect(element?.parentElement) ?? card;
-    const slot = localRect(element?.querySelector("[data-card-slot]"));
-    setTarget((prev) => card && dock ? { card, dock, slot: slot ?? prev?.slot ?? card } : null);
+    const host = root.current;
+    const b = host?.getBoundingClientRect(), r = dropBounds();
+    if (!host || !b?.width || !b.height || !r?.width || !r.height) return setTarget(null);
+    const sx = host.offsetWidth / b.width, sy = host.offsetHeight / b.height;
+    setTarget({ x: (r.left - b.left) * sx, y: (r.top - b.top) * sy, w: r.width * sx, h: r.height * sy });
   }
   useEffect(() => {
     if (unavailable) return;
@@ -112,8 +106,6 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
     window.addEventListener("resize", measureTarget);
     return () => { window.clearInterval(timer); window.removeEventListener("resize", measureTarget); };
   }, [unavailable]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => { if (summonTimer.current) window.clearTimeout(summonTimer.current); }, []);
 
   useEffect(() => () => {
     dropChange.current?.(false);
@@ -125,7 +117,7 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
   }, []);
 
   function inField(clientX: number, clientY: number) {
-    const bounds = (dropTargetRef ?? fieldRef)?.current?.getBoundingClientRect();
+    const bounds = dropBounds();
     return Boolean(bounds && bounds.width > 0 && bounds.height > 0 &&
       clientX >= bounds.left && clientX <= bounds.right &&
       clientY >= bounds.top && clientY <= bounds.bottom);
@@ -138,12 +130,13 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
     if (bounds.width <= 0 || bounds.height <= 0) return;
     // Pointer coordinates are viewport pixels; the overlay is in the scaled
     // cabinet's local CSS space (normally 1920 x 1080).
+    const over = inField(clientX, clientY);
     setGhost({ choice,
       x: (clientX - bounds.left) * element.offsetWidth / bounds.width,
       y: (clientY - bounds.top) * element.offsetHeight / bounds.height,
-      inField: inField(clientX, clientY),
+      inField: over,
     });
-    onDropActiveChange?.(inField(clientX, clientY));
+    onDropActiveChange?.(over);
   }
 
   function releaseDrag() {
@@ -160,10 +153,6 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
   function askToSummon(choice: BattleSummonChoice) {
     if (unavailable || submitted.current || pending || viewed || !cards.some(item => item.index === choice.index)) return;
     onSelect(choice.index);
-    if (!lastDrop.current) {
-      const hand = localRect(cardButtons.current.get(choice.index));
-      if (hand) lastDrop.current = { x: hand.x + hand.w / 2, y: hand.y + hand.h / 2 };
-    }
     setPending(choice);
   }
 
@@ -200,15 +189,9 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
     if (!drag) return;
     const moved = drag.moved || Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) >= 8;
     if (moved) {
-      if (valid) {
-        const host = root.current;
-        if (host) {
-          const b = host.getBoundingClientRect();
-          const k = host.offsetWidth / b.width;
-          lastDrop.current = { x: (event.clientX - b.left) * k, y: (event.clientY - b.top) * k };
-        }
-        askToSummon(drag.choice);
-      }
+      if (!valid || submitted.current || pending || viewed) return;
+      if (orbit) onSummon(drag.choice.index);
+      else askToSummon(drag.choice);
     } else {
       // A lifted ORBIT card extends above its original grab area.
       const bounds = drag.element.getBoundingClientRect();
@@ -222,7 +205,6 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
 
   function cancelConfirmation() {
     returnFocusIndex.current = (pending ?? viewed)?.index ?? null;
-    lastDrop.current = null;
     setPending(null);
     setViewed(null);
   }
@@ -250,15 +232,16 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
         <div className={styles.cards} role="group" aria-label="手札" aria-describedby={unavailable ? undefined : `${id}-help`}>
           {cards.map((choice, position) => {
             const name = getPlayerCharacterName(choice.card);
-            const onField = choice.index === fieldIndex;
             // Fan layout: --i from the left, --n total.
             const fan = { "--i": position, "--n": cards.length } as CSSProperties;
             return <button
               key={choice.index} type="button" className={fanStyles.card} style={fan}
               ref={element => { if (element) cardButtons.current.set(choice.index, element); else cardButtons.current.delete(choice.index); }}
-              aria-label={onField ? `出撃中、${name.label}` : unavailable ? `手札${position + 1}、${name.label}` : `手札${position + 1}、${name.label}。クリックやEnterで概要、ドラッグまたはShift+Enterで召喚を確認`}
+              aria-label={`手札${position + 1}、${name.label}${unavailable ? "" : orbit
+                ? "。クリックやEnterで概要、召喚枠にドラッグで即召喚、Shift+Enterで召喚を確認"
+                : "。クリックやEnterで概要、ドラッグまたはShift+Enterで召喚を確認"}`}
               aria-pressed={selectedIndex === choice.index}
-              disabled={onField || unavailable || displayed !== null}
+              disabled={unavailable || displayed !== null}
               data-dragging={ghost?.choice.index === choice.index || undefined}
               onPointerDown={event => startDrag(event, choice)}
               onPointerMove={dragMove}
@@ -279,7 +262,6 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
               }}
             >
               <span className={fanStyles.handArt}><CroppedCardImage src={choice.card.image} alt="" /></span>
-              {onField && <span className={orbitStyles.field}>IN PLAY</span>}
               <span className={styles.cardName}>{name.displayName || name.code}</span>
             </button>;
           })}
@@ -293,10 +275,10 @@ function SummonHand({ orbit, fieldIndex, enemy, cards, selectedIndex, onSelect, 
         </>}
       </section>
       {target && dropTargetRef && !unavailable && !displayed && cards.length > 0 &&
-        <DropHint target={orbit ? target.slot : target.card} dragging={Boolean(ghost)} over={Boolean(ghost?.inField)} />}
+        <DropHint target={target} dragging={Boolean(ghost)} over={Boolean(ghost?.inField)} />}
       {ghost && <div className={styles.ghost} style={{ left: ghost.x, top: ghost.y }} aria-hidden="true" data-valid={ghost.inField}>
         <div className={styles.ghostArt}><CroppedCardImage src={ghost.choice.card.image} alt="" /></div>
-        <span>{ghost.inField ? "離して召喚を確認" : dropTargetRef ? "左上の召喚ドックへ" : "フィールドへ"}</span>
+        <span>{ghost.inField ? (orbit ? "離して召喚" : "離して召喚を確認") : dropTargetRef ? "左上の召喚ドックへ" : "フィールドへ"}</span>
       </div>}
       <CardOverviewDialog data={overview} onClose={cancelConfirmation} disabled={!canConfirm}
         onConfirm={pending ? () => {

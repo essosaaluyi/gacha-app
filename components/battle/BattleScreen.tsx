@@ -816,13 +816,6 @@ export default function BattleScreen({ orbit = false }: { orbit?: boolean }) {
   // Owner 2026-11-30: the player leads; their card can be summoned while the enemy's summon is still playing.
   const handSelectionVisible = summonPending && !collectionActive && !openingActive;
   const hand = availableCards.slice(0, BATTLE_HAND_SIZE);
-  // With a short deck keep the current ally visible, even on the final life.
-  // This is a display entry only. Never put the ally back into the selectable deck.
-  const activeAlly = getCurrentPlayerBattleCard();
-  if (orbit && activeAlly && activeCardIndex !== null && hand.length < BATTLE_HAND_SIZE) {
-    hand.push({ card: activeAlly, index: activeCardIndex });
-    hand.sort((a, b) => a.index - b.index);
-  }
   // Owner 2026-12-12: DRAW works as soon as both summons have started (not when their animations end).
   const summonLocked = battleMode === "battle" &&
     (presentationFlow.summon.enemy === "waiting" || presentationFlow.summon.player === "absent");
@@ -883,8 +876,10 @@ export default function BattleScreen({ orbit = false }: { orbit?: boolean }) {
     if (canConfirmHand()) selectPlayerBattleCard(index);
   };
 
-  const handleSummon = () => {
+  const handleSummon = (droppedIndex?: number) => {
     if (!canConfirmHand()) return;
+    // A direct drop must never fall back to a previous keyboard selection.
+    if (droppedIndex !== undefined && !selectPlayerBattleCard(droppedIndex)) return;
     const selected = getSelectedPlayerBattleCardIndex();
     if (!getAvailablePlayerBattleCards().some(({ index }) => index === selected)) return;
     if (!summonSelectedPlayerBattleCard()) return;
@@ -1267,7 +1262,6 @@ export default function BattleScreen({ orbit = false }: { orbit?: boolean }) {
           {audioReady && (orbit ? openingChecked && hand.length > 0 : handSelectionVisible) && (
             <BattleSummonPanel
               orbit={orbit}
-              fieldIndex={orbit ? activeCardIndex : null}
               enemy={enemy}
               cards={hand}
               selectedIndex={selectedCardIndex}

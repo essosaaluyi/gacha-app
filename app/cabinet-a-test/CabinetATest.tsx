@@ -14,7 +14,7 @@ import mount from "./orbit-draw.json";
 const CSS = `
 html.cabA-test .battle-cabinet-shell { background: #0b0e12; }
 html.cabA-test .battle-cabinet-stage {
-  background: #0b0e12 url(/images/cabinet-a/orbit-title.v3.webp) 0 0 / 1920px 1080px no-repeat !important;
+  background: #0b0e12 url(/images/cabinet-a/orbit-title.v4.webp) 0 0 / 1920px 1080px no-repeat !important;
 }
 html.cabA-test .battle-cabinet-stage::before,
 html.cabA-test .battle-cabinet-stage::after { display: none; }

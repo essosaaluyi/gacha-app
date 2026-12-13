@@ -3,8 +3,8 @@
 // dark, and stay until the hand is cleared. They light when the hand tells — an Attack landing on
 // the target red, a Chance card violet, on whichever card it is — or else when the third card is
 // face up, in the hand's own colour. A brighter colour is never replaced by a dimmer one within the
-// hand. A rare plan has them emerge already lit. They stay out for the rest of the turn: the next
-// turn's DRAW replaces them, and a round change, bonus or defeat puts them away.
+// hand. A rare plan has them emerge already lit. Retract as soon as the turn ends, including
+// a skipped reveal or recovery that goes straight back to the next DRAW.
 // Presentation only: it decides nothing.
 
 import { SPOTLIGHT_RANK, type SpotlightColour, type SpotlightPlan } from "@/lib/battle-pixi/presentation/spotlightPlan";
@@ -65,7 +65,7 @@ export function drawLampColourFor(symbol: string, onTarget: boolean): DrawLampCo
 }
 
 /** Phases that are no longer the turn the lamps belong to. */
-const TURN_OVER = new Set(["round_intro", "bonus_video", "bonus_result", "collection", "defeat", "game_over"]);
+const TURN_OVER = new Set(["next_round_ready", "round_intro", "bonus_video", "bonus_result", "collection", "defeat", "game_over"]);
 if (typeof window !== "undefined") {
   subscribeBattlePresentationFlow(() => {
     if (TURN_OVER.has(getBattlePresentationFlow().phase)) endDrawLamp();

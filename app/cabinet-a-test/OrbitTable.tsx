@@ -3,15 +3,15 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
-  observeOrbitTable, ORBIT_DEAL_MS, ORBIT_FLIP_MS, orbitFeedEnd, pickOrbitLane, type OrbitFrame,
+  idleOrbitFrame, observeOrbitTable, ORBIT_DEAL_MS, ORBIT_FLIP_MS, ORBIT_LOWER_MS,
+  ORBIT_RETRACT_MS, orbitCenters, orbitFeedEnd, orbitReel, pickOrbitLane, type OrbitFrame,
 } from "@/lib/battle-pixi/presentation/orbitTable";
-import { backup, createReels, glaze, illuminate, sat, type OrbitPose, type Reels } from "./OrbitTableReels";
-import { orbitBays } from "./slotOverride";
+import { backup, createReels, glaze, illuminate, projectOrbitPoint, sat, type OrbitPose, type Reels } from "./OrbitTableReels";
 import mount from "./orbit-draw.json";
 import poses from "./OrbitTablePoses.json";
 
 const dir = "/images/cabinet-a/orbit-table-v1/";
-const faces = ["attack", "defense", "coin", "reply", "bar", "chance"];
+const faces = ["attack", "defense", "coin", "reply", "bar", "chance", "empty"];
 const cuts = [112, 414, 729, 1040];
 const smooth = (x: number) => sat(x) ** 2 * (3 - 2 * sat(x));
 
@@ -20,22 +20,34 @@ const smooth = (x: number) => sat(x) ** 2 * (3 - 2 * sat(x));
 function sample(state: OrbitFrame, hover: number, reduced: boolean): OrbitPose {
   const ms = state.elapsed;
   const lift = orbitFeedEnd(2);
-  const pose = ms < 0 ? 0 : ms >= ORBIT_DEAL_MS ? poses.length - 1 :
-    reduced ? 0 : ms < lift ? Math.min(13, Math.floor(ms * 13 / 340)) :
-      14 + Math.floor((ms - lift) * 18 / (ORBIT_DEAL_MS - lift));
+  const last = poses.length - 1;
+  const parked = state.reelStarts !== null;
+  const exit = state.returning;
+  // Reverse the same carrier, lift and feed strips, in that order. Keep
+  // the deck lowered through any remaining game wait and the next spin.
+  const lower = (exit?.elapsed ?? 0) - ORBIT_FLIP_MS;
+  const retract = (lower - ORBIT_LOWER_MS) / ORBIT_RETRACT_MS;
+  const pose = exit ? (reduced ? (lower < 0 ? last : 0) : last - Math.round((last - 13) * sat(lower / ORBIT_LOWER_MS))) :
+    ms >= ORBIT_DEAL_MS ? last : reduced ? 0 : ms >= lift ? 14 + Math.floor((ms - lift) * 18 / (ORBIT_DEAL_MS - lift)) :
+      parked ? 13 : Math.round(13 * sat(ms / 340));
   const lanes = state.cards.map((card, i) => {
-    const speed = 0.0065 + i * 0.00048;
-    const stop = orbitFeedEnd(i) - 425;
-    const brake = stop - 365;
-    const start = i + speed * brake;
-    const goal = Math.ceil(start + 1);
+    const initial = state.reelStarts?.[i] ?? i;
+    if (exit) {
+      const frame = lower >= 0 ? 0 : reduced ? 78 : 78 - Math.floor(12 * exit.elapsed / ORBIT_FLIP_MS);
+      return {
+        phase: initial, goal: initial, locked: true, queued: false,
+        feed: reduced ? (lower < 0 ? 12 : 0) : Math.round(12 * (1 - smooth(retract))),
+        frame, face: faces.indexOf(exit.faces[i].toLowerCase()), flash: 0, stream: 0, glow: 0,
+      };
+    }
+    const { speed, stop, brake, start, goal } = orbitReel(i, initial);
     const elapsed = ms - stop;
-    const phase = ms < 0 || reduced ? i : ms < brake ? i + speed * ms :
+    const phase = ms < 0 || reduced ? initial : ms < brake ? initial + speed * ms :
       goal - (goal - start) * (1 - sat((ms - brake) / 365)) ** 2;
     const frame = !card ? 0 : reduced ? 78 : 66 + Math.floor(12 * card.time / ORBIT_FLIP_MS);
     return {
-      phase, goal: reduced || ms < brake ? null : goal,
-      locked: elapsed >= 0, queued: state.queued.has(i),
+      phase, goal: parked && ms < 270 ? initial : reduced || ms < brake ? null : goal,
+      locked: elapsed >= 0 || (parked && ms < 0), queued: state.queued.has(i),
       feed: reduced ? (ms >= orbitFeedEnd(i) ? 12 : 0) : Math.round(12 * smooth((elapsed - 105) / 320)),
       frame, face: card ? faces.indexOf(card.symbol.toLowerCase()) : -1,
       flash: reduced ? 0 : card ? (frame === 78 ? 0 : sat(1 - Math.abs(card.time - 290) / 150)) :
@@ -44,10 +56,67 @@ function sample(state: OrbitFrame, hover: number, reduced: boolean): OrbitPose {
       glow: card ? 0 : smooth(elapsed / 180),
     };
   });
-  return { pose, lanes, hover, spinning: ms >= 0 && ms < lift, tension: sat(ms / 400) };
+  return { pose, lanes, hover, returning: !!exit, flash: state.flash,
+    spinning: ms >= 0 && ms < lift, tension: sat(ms / 400) };
 }
 
 type Images = Map<string, HTMLImageElement>;
+
+// Slow or failed atlas decode. Project narrow strips of the real artwork
+// around the same Y spindle as the baked carrier, including its changing
+// edge height. The face UVs turn with the spindle at the half-way point.
+function projectCard(ctx: CanvasRenderingContext2D, images: Images, pose: number, index: number,
+  frame: number, face: number, feed: number) {
+  const showing = frame >= 72;
+  const key = showing ? (faces[face] ?? "empty") : "back";
+  const image = images.get(key + "-reel");
+  const center = orbitCenters[index];
+  const project = (x: number, y: number, z = 0) => projectOrbitPoint(poses[pose].matrix, center + x, y, z);
+  const angle = Math.PI * (smooth((frame - 66) / 12) - Number(showing));
+  const sine = Math.sin(angle), cosine = Math.cos(angle);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(...project(-.624, .91));
+  ctx.lineTo(...project(.624, .91));
+  ctx.lineTo(...project(.624, -.91));
+  ctx.lineTo(...project(-.624, -.91));
+  ctx.closePath();
+  ctx.fillStyle = "#070a10";
+  ctx.fill();
+  if (image && cosine > .01) {
+    const bottom = Math.min(.816, 1.854 * (1 - feed / 12) - .816);
+    const edge = (u: number) => {
+      const local = (u - .5) * 1.088;
+      const x = local * cosine + .052 * sine, z = .052 * cosine - local * sine - .0152;
+      return { top: project(x, .816, z), bottom: project(x, bottom, z) };
+    };
+    let left = edge(0);
+    const strips = 96;
+    for (let col = 1; col <= strips && bottom < .816; col++) {
+      const right = edge(col / strips);
+      const [x, y] = left.top;
+      ctx.save();
+      ctx.transform(right.top[0] - x, right.top[1] - y, left.bottom[0] - x, left.bottom[1] - y, x, y);
+      const h = image.height * (.816 - bottom) / 1.632;
+      ctx.drawImage(image, (col - 1) * image.width / strips, image.height - h, image.width / strips, h, 0, 0, 1.5, 1);
+      ctx.restore();
+      left = right;
+    }
+  } else if (!image) {
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText(showing ? key.toUpperCase() : "?", ...project(0, 0));
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(...project(0, .86));
+    ctx.lineTo(...project(0, -.86));
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = index === 1 ? "#d8b579" : "#96a7ba";
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
 // The full tilt shares one frame across the deck. Feed and flip use disjoint
 // strips from the baked artwork, so turns can overlap in any order.
@@ -74,31 +143,7 @@ function drawTable(ctx: CanvasRenderingContext2D, images: Images, state: OrbitPo
     if (!frame && pose === 13 && feed && slice("feed", feed - 1, 3)) return;
     if (!feed) return;
 
-    // Empty (BAR miss) has no baked sequence. Project its real artwork into
-    // the carrier. The same path keeps a slow-loading sheet playable.
-    const showing = frame >= 72;
-    const key = showing ? (faces[face] ?? "empty") : "back";
-    const image = images.get(key + "-reel");
-    const q = orbitBays[index];
-    const width = Math.max(0.035, Math.abs(Math.cos((frame - 66) * Math.PI / 12)));
-    const top = q[1] - 708, height = q[5] - q[1];
-    ctx.save();
-    ctx.fillStyle = "#10151b";
-    ctx.fillRect(Math.min(q[0], q[6]) - 384, top, Math.max(q[2], q[4]) - Math.min(q[0], q[6]), height);
-    if (image) {
-      for (let y = 0; y < height; y += 2) {
-        const t = y / height, left = q[0] + t * (q[6] - q[0]) - 384;
-        const w = q[2] + t * (q[4] - q[2]) - 384 - left;
-        ctx.drawImage(image, 0, t * image.height, image.width, image.height * 2 / height,
-          left + w * (1 - width) / 2, top + y, w * width, 2);
-      }
-    } else {
-      ctx.fillStyle = "white";
-      ctx.textAlign = "center";
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillText(showing ? key.toUpperCase() : "?", (q[0] + q[4]) / 2 - 384, top + height / 2);
-    }
-    ctx.restore();
+    projectCard(ctx, images, pose, index, frame, face, feed);
   });
 }
 
@@ -114,7 +159,7 @@ export default function OrbitTable({ stage }: { stage: HTMLElement }) {
     const leds = light.current?.getContext("2d"), dial = meter.current?.getContext("2d");
     if (!table || !glazing || !leds || !dial) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let state: OrbitFrame = { elapsed: -1, queued: new Set(), cards: [null, null, null] };
+    let state = idleOrbitFrame();
     let disposed = false, raf = 0, hover = -1, dirty = true;
     let reels: Reels | undefined;
     const images: Images = new Map();
@@ -143,7 +188,7 @@ export default function OrbitTable({ stage }: { stage: HTMLElement }) {
       } catch { return null; }
     };
     void load("rest");
-    const symbols = [...faces, "back"].map(key => load(key + "-reel"));
+    const symbols = [...faces.slice(0, 6), "back"].map(key => load(key + "-reel"));
     void load("empty-reel");
     void Promise.all(symbols).then(loaded => {
       if (disposed || !loaded.every((im): im is HTMLImageElement => im !== null)) return;

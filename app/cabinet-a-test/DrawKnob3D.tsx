@@ -120,7 +120,8 @@ export default function DrawKnob3D({ ver, stage }: { ver: string; stage: HTMLEle
       local.matrix.copy(seat).invert();
       local.add(gltf.scene);
       pivot.add(local);
-      // The mesh uses Cabinet A's world coordinates. Re-seat its local pivot on ORBIT's dial.
+      // ORBIT's raised collar, LED plane and moving shaft share one inclined axis.
+      // Keep the spring offsets local so the cap still travels into the socket.
       seat = m4(mount.seat);
       gltf.scene.traverse((o) => {
         const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
@@ -213,10 +214,11 @@ export default function DrawKnob3D({ ver, stage }: { ver: string; stage: HTMLEle
   return (
     <>
       {!ready && <div style={{
-        ...box, left: mount.center[0] - 87, top: mount.center[1] - 87, width: 174, height: 174,
+        ...box, left: mount.cap[0] - 81, top: mount.cap[1] - 81, width: 162, height: 162,
+        transform: `perspective(760px) rotateX(-${mount.tilt}deg)`,
         display: "grid", placeItems: "center", borderRadius: "50%", color: "white",
         background: "radial-gradient(#11171b,#050608)", font: "bold 30px Arial",
-        boxShadow: "0 0 0 4px #bbc5cb, 0 0 0 6px #756243, 0 0 12px 10px #05121f",
+        boxShadow: "0 0 0 4px #bbc5cb, 0 0 0 6px #756243, 0 13px 0 5px #13171b, 0 16px 12px 10px #040a11",
       }}>DRAW</div>}
       <canvas ref={setCanvas} style={box} />
     </>

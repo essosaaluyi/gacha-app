@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】ORBITの回転・回収・召喚・照明・DRAW傾斜 ／ Codex（レン・カイ・ミオ） ／ 2026-12-13 ／ main
+- app/cabinet-a-test の CabinetATest・DrawKnob3D・orbit-draw.json・orbitMeter、public/images/cabinet-a の orbit-title.v4.webp。台座・ノブを19°上向きへ。LED42灯の外形を同じカメラから投影し位置を合わせた。
+- OrbitTable・OrbitTableReels、components/battle/BattlePixiStage、lib/battle-pixi/presentation/orbitTable、orbit-table-v1/empty.webp。EMPTYも他6種と同じ3D反転。次DRAWで3枚を反転→台を下げて回収（計880ms）→既存の待機時間を満たすとリール再始動。色線はカードと排出口を避けたガラスの隙間に投影。確率・判定は維持。
+- components/battle の BattleScreen、BattleSummonPanel、OrbitHand.module.css、slotfx/drawLampStore。ソケットへのドロップ即召喚、出撃中の複製とIN PLAYを撤去。クリック概要は維持。ターン終了時に四隅の照明を格納。
+- Edge共有mainで /battle と召喚プレビュー、枠外・枠内・クリック、連続ターンの回収、3枚揃い、ライト格納とAUTOを確認。対象型・lintエラーなし。検証は outputs/orbit-turn/。再読込・iPhone実機・全ボーナスは未確認。次の担当は必要に応じ特殊演出を確認。先行作業が多くpush保留。
+
 ### 【承認記録完了】全味方キャラクター・背面待機リグの承認台帳 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - オーナー決定で、ソラの「背面待機リグ制作」チャットは今後すべての味方キャラクターの背面待機リグを担当。次はオーナーからのキャラクター指定待ち。
 - 承認済みは R4 Young Knight v4（現行連番0042）と SR1 Necro Runner 初稿 v1（現行連番0030）。編集原本と各4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR1のカード／連番比較は同所の `reference-comparison.png`。
@@ -3274,6 +3280,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**ORBITターン切替（2026-12-13）** /battle でドロップ即召喚、手元は未使用の味方だけ。7種同方向の回転・3枚回収後の再始動、照明格納とガラスの光路、19°のDRAWを反映。
 
 **味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。次のキャラ指定待ち。
 

@@ -3,7 +3,10 @@
 import * as T from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { orbitCenters as centers, orbitGlass, type OrbitFrame } from "@/lib/battle-pixi/presentation/orbitTable";
+import { patchConfig } from "@/lib/game-config/patchConfig";
 import poses from "./OrbitTablePoses.json";
+import { paintDrawMeter } from "./orbitMeter";
 type Ctx = CanvasRenderingContext2D;
 type Point = [
   number,
@@ -11,6 +14,8 @@ type Point = [
 ];
 export type OrbitPose = {
   pose: number;
+  returning: boolean;
+  flash: OrbitFrame["flash"];
   hover: number;
   spinning: boolean;
   tension: number;
@@ -32,12 +37,16 @@ export type Reels = {
   dispose: () => void;
 };
 export const sat = (x: number) => Math.max(0, Math.min(1, x));
-const tau = Math.PI * 2, R = 1.26, centers = [-1.91, 0, 1.91];
-const color = ['#ff5240', '#5399ff', '#ffcf42', '#51eeff', '#ffaa4b', '#c28aff'];
+const tau = Math.PI * 2, R = 1.26;
+const color = ['#ff5240', '#5399ff', '#ffcf42', '#51eeff', '#ffaa4b', '#c28aff', '#bcc4d4'];
 const gold = '#ffd784';
 let m: number[];
 
 function xy(x: number, y: number, z = 0): Point {
+  return projectOrbitPoint(m, x, y, z);
+}
+
+export function projectOrbitPoint(m: number[], x: number, y: number, z = 0): Point {
   const d = -m[14] - y * m[6] - z * m[10], k = 3600 / d;
   return [576 + (x + m[12]) * k, -168 - (y * m[5] + z * m[9] + m[13]) * k];
 }
@@ -200,8 +209,9 @@ export function createReels(images: HTMLImageElement[], invalidate: () => void):
   fill.target = deck;
   add(new T.HemisphereLight(0xfaffff, 0x94bdff, .28), scene);
   function render(state: OrbitPose) {
-    const parked = state.pose === 0 || state.pose === poses.length - 1;
-    if (parked && cached && cached.dataset.pose === String(state.pose))
+    const parked = !state.spinning && (state.pose === 0 || state.pose === poses.length - 1);
+    const key = parked ? [state.pose, ...state.lanes.map(l => l.phase)].join() : "";
+    if (parked && cached && cached.dataset.pose === key)
       return cached;
     deck.matrix.fromArray(m);
     deck.matrixWorldNeedsUpdate = true;
@@ -225,7 +235,7 @@ export function createReels(images: HTMLImageElement[], invalidate: () => void):
       cached.width = canvas.width;
       cached.height = canvas.height;
       cached.getContext('2d')!.drawImage(canvas, 0, 0);
-      cached.dataset.pose = String(state.pose);
+      cached.dataset.pose = key;
     }
     else
       cached = null;
@@ -269,7 +279,7 @@ export function glaze(g: Ctx, S: OrbitPose, reels: Reels) {
   m = poses[S.pose].matrix;
   const tint = '#78ecff';
   const top = xy(0, .95)[1], bottom = xy(0, -.95)[1];
-  const outline = shape(-2.674, -.949, 2.674, .949, 0, .075);
+  const outline = shape(-orbitGlass.x, -orbitGlass.y, orbitGlass.x, orbitGlass.y, 0, .075);
   g.setTransform(1.5, 0, 0, 1.5, 0, 0);
   g.clearRect(0, 0, 1152, 372);
   g.save();
@@ -401,10 +411,84 @@ export function glaze(g: Ctx, S: OrbitPose, reels: Reels) {
   g.restore();
 }
 
+// One track in each narrow outer gap and six between carriers. Each track
+// keeps its own clearance even through the two bends by the reel drive.
+const glassTracks = [-orbitGlass.x, ...centers.map(x => x + .68)].flatMap((left, i) => {
+  const right = i === centers.length ? orbitGlass.x : centers[i] - .68;
+  const count = i === 0 || i === centers.length ? 1 : 6;
+  const pitch = (right - left) / count;
+  return Array.from({ length: count }, (_, j) => ({
+    x: left + pitch * (j + .5),
+    bend: count === 1 ? 0 : (i === 1 ? 1 : -1) * pitch * .34,
+    fromTop: (i + j) % 2 === 0,
+  }));
+});
+
+// The deal supplies the colours and timing. Route successive pulses down
+// the same tracks in separate waves, instead of cutting lines at the cards.
+function traceGlass(g: Ctx, flash: NonNullable<OrbitPose["flash"]>) {
+  const { x, y } = orbitGlass;
+  const cfg = patchConfig.reelMechanics.flash.trace;
+  g.save();
+  g.clip(shape(-x, -y, x, y, 0, .075));
+  const gaps = new Path2D();
+  let left = -x;
+  for (const center of centers) {
+    gaps.addPath(shape(left, -y, center - .68, y));
+    left = center + .68;
+  }
+  gaps.addPath(shape(left, -y, x, y));
+  g.clip(gaps);
+  g.globalCompositeOperation = "lighter";
+  const waves = Math.ceil(flash.traces.length / glassTracks.length);
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  for (const [i, trace] of flash.traces.entries()) {
+    const track = glassTracks[i % glassTracks.length];
+    const wave = Math.floor(i / glassTracks.length);
+    const head = (flash.progress * waves - wave - trace.delay * .6) / (.5 + trace.duration * .34);
+    if (head <= 0 || head >= 1 + cfg.tailFraction) continue;
+    const turn = .45 + trace.points[0].v * .18;
+    const dx = track.bend;
+    const points = [
+      xy(track.x, y), xy(track.x, turn), xy(track.x + dx, turn - .05),
+      xy(track.x + dx, -turn + .05), xy(track.x, -turn), xy(track.x, -y),
+    ];
+    if (!track.fromTop) points.reverse();
+    const path = new Path2D();
+    path.moveTo(...points[0]);
+    let length = 0;
+    for (let i = 1; i < points.length; i++) {
+      path.lineTo(...points[i]);
+      length += Math.hypot(points[i][0] - points[i-1][0], points[i][1] - points[i-1][1]);
+    }
+    if (!length) continue;
+    const tail = Math.max(0, head - cfg.tailFraction);
+    g.setLineDash([(Math.min(1, head) - tail) * length, length]);
+    g.lineDashOffset = -tail * length;
+    const alpha = sat(flash.intensity * (1 - Math.max(0, head - 1) / cfg.tailFraction));
+    const width = trace.widthPx * 3.4;
+    g.strokeStyle = "#" + trace.color.toString(16).padStart(6, "0");
+    g.globalAlpha = alpha * cfg.glowAlpha;
+    g.lineWidth = width * cfg.glowWidth;
+    g.stroke(path);
+    g.globalAlpha = alpha * .78;
+    g.lineWidth = width * 2.4;
+    g.stroke(path);
+    g.globalAlpha = alpha;
+    g.lineWidth = width;
+    g.strokeStyle = "#fff";
+    g.stroke(path);
+  }
+  g.restore();
+}
+
 export function illuminate(light: Ctx, meter: Ctx, S: OrbitPose, t: number) {
   m = poses[S.pose].matrix;
   const height = poses[S.pose].rear;
   light.clearRect(0, 0, 1152, 372);
+  if (S.flash && !S.returning && !S.lanes.some(l => l.frame > 0 && l.frame < 78))
+    traceGlass(light, S.flash);
   light.save();
   light.translate(-384, -708);
   S.lanes.forEach((l, i) => {
@@ -417,7 +501,7 @@ export function illuminate(light: Ctx, meter: Ctx, S: OrbitPose, t: number) {
       halo(light, cx, y, 52, gold, .8, .52);
       halo(light, cx, y, 11, '#fffad8', 1, 2.7);
     }
-    if (l.feed === 12 && !l.frame) {
+    if (!S.returning && l.feed === 12 && !l.frame) {
       const beam = xy(centers[i], -.86);
       const intensity = l.queued || S.hover === i ? 1 : .55 + .25 * Math.sin(t * 4 + i * .43);
       halo(light, beam[0] + 384, beam[1] + 708, 106, l.queued ? gold : '#86efff', intensity, .059);
@@ -437,20 +521,5 @@ export function illuminate(light: Ctx, meter: Ctx, S: OrbitPose, t: number) {
   });
   light.restore();
   meter.clearRect(0, 0, 256, 256);
-  if (S.spinning) {
-    const marks = 42, rad = 106.6, span = tau / marks;
-    meter.save();
-    meter.lineWidth = 8.1;
-    for (let j = 0; j < marks; j++) {
-      const a = -(31 - j) * span;
-      const lit = j < Math.round(marks * S.tension);
-      meter.strokeStyle = lit ? '#ffde7b' : '#213b49';
-      meter.shadowColor = lit ? '#ffae47' : '#000000';
-      meter.shadowBlur = lit ? 7 : 0;
-      meter.beginPath();
-      meter.arc(128, 128, rad, a - span * .65, a);
-      meter.stroke();
-    }
-    meter.restore();
-  }
+  if (S.spinning) paintDrawMeter(meter, S.tension);
 }
