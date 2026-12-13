@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】ORBIT・VOLTで手札を持ち上げガラスに置く操作 ／ Codex ／ 2026-12-13 ／ main
+- 既存v4を残して両筐体の独立版 `outputs/cabinet-concepts/v5/` に PLAY.html、In-Hand.mp4、In-Hand.jpg、制作ファイルを作成。v4の手前支点・ガラス下リールから3枚が左手に集まり、右手で好きな1枚を空き枠に置く。両手は3D手袋で表示切替可。戦闘と抽選ロジック本体は変更なし。
+- 手札順と置き場所を分離。Ⅰ～Ⅲのカードごとに抽選した絵柄を保持し、枠外や使用済みの枠から戻しても再抽選しない。ドラッグ・2タップ・数字キー・AUTO。接地に合わせて影、傾き、指の開き、着地音、反転を同期。
+- Edgeで中央→右→左の順に取得、右→左→中央に配置、枠外・使用済みからの復帰、タッチ模擬・両筐体・AUTOを確認。不要な操作領域を無効化し、手札表示前の黒い覆いを修正。待機時と操作中の上部液晶は比較画像で差分なし。動画はH.264＋AAC、24fps・364コマで手元の黒画面なし。
+- 6絵柄の仮抽選と戦闘静止画。未確認はiPhone実機と本編連携。次の担当は採用決定後に置き場所とバトル処理の対応を調整。先行作業を含むpushは保留。
+
 ### 【完了・共有プレビュー確認済み】カットイン人物全体をフェイタル・バトルタイトルの劇場版アニメ調へ更新 ／ Codex ／ 2026-12-13 ／ main
 - 最新のDESTINY BATTLEタイトル絵と元カードを参照し、味方15体・敵13体を劇場版アニメ調で新規作画。R1の3体が帯に入るよう縮尺を詰め、E9は元カードの輪状の発光がある装甲腕を描き直した。原画はいずれも1536×1024の透過PNG。V2の透過WebPに変換し、味方の人物は1920×1080の専用レイヤーへ。UR1の青も新原画を使う。
 - 変更は cut-in-workstation の素材読込、GameInterruptCutIn、BattleCutInOverlay、EnemyFatalTease とCSS、premiumCutInPortraitFraming / premiumCutInPortraits、版付き人物素材28枚。ボーナス割り込み・フェイタル子役・敵予兆に反映。原画、一覧、生成指示は outputs/character-art/premium-cut-in-v2/。
@@ -3166,6 +3172,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**手札を置く試作（2026-12-13）** `outputs/cabinet-concepts/v5/PLAY.html`。ガラス下の抽選後、左手の3枚から右手で任意の枠へ置く。手の表示切替可。比較元はv4。本編未接続。
 
 **プレミア版カットイン人物28体（2026-12-13）** 最新タイトル絵と元カードを基準に味方15体・敵13体を更新。ボーナス、フェイタル子役、敵予兆を /cut-in-workstation と共有バトルに反映。原画・一覧は outputs/character-art/premium-cut-in-v2/。iPhone実機は未確認。
 
