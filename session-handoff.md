@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【承認記録完了】全味方キャラクター・背面待機リグの承認台帳 ／ ソラ（Codex） ／ 2026-12-13 ／ main
+- オーナー決定で、ソラの「背面待機リグ制作」チャットは今後すべての味方キャラクターの背面待機リグを担当。次はオーナーからのキャラクター指定待ち。
+- 承認済みは R4 Young Knight v4（現行連番0042）と SR1 Necro Runner 初稿 v1（現行連番0030）。編集原本と各4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR1のカード／連番比較は同所の `reference-comparison.png`。
+- 両GIFの各96コマをデコードし代表コマを目視。両原本の構造・内蔵画像・JSON往復をRigby2D 0.6.2で確認。SR3 Vigilanteの背面 v1 は既存成果を保全。ゲーム本編への適用・確認は未実施。
+- R4カード開示の作り直しは「カード開示カット制作」チャットが担当。
+
 ### 【DESTINY BATTLEに攻撃直前の構え反映・共有プレビュー確認済み】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
 - オーナー指示で、顔と両目は正面のまま胴をひねり、片肩と機械の手を前に出す構えへ変更。絵コンテ由来の頬装甲・琥珀色の目・円形機構を引き継いだ。1254×1254のPNGと生成指示は outputs/fatal-mode/destiny-battle-ur3-attack-ready-v1/。UR3の左枠を ur3.v2.webp へ更新。
 - 正規mainのタイトルワークステーションでNME1と並べ、両目・口・構えた指先がタイトル文字から見える配置を確認。WebPデコード・配信HTTP 200、対象lint、outputsを除いたアプリ型検査を確認。本番配信・iPhone実機は未確認。
@@ -3269,13 +3275,15 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
 
-**R4背面v4確定・開示カットとSR1背面初稿（2026-12-13）** Vigilante開示とR4背面v4をオーナー確認。R4は敵向きで両手を一度握り直すハズレ開示を `outputs/battle-bg-3d/r4-card-reveal-v1/` に制作。SR1は現行0030から背面待機を試作し、`outputs/rigby2d/sr1-necro-runner-rear-idle-v1/` に保存。試写確認待ち。
+**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。次のキャラ指定待ち。
+
+**味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。
 
 **カットインの見切れ・UR3旧版（2026-12-13）** 味方15体は全開時の帯に立ち絵の輪郭が収まるよう位置・倍率を調整。UR3の採用素材は反撃初版 ur3-counter.v1.webp。共有プレビューとSSR1実戦で確認し、比較画像は outputs/character-art/cut-in-framing-v4/。
 
 **バトルセリフの話者カメラと字幕（2026-12-13）** 1枚目と3枚目の開示で話者へ寄り、英語字幕1本を画面下へ。長い24本を短縮。通常DRAWの確認画像は `outputs/text-production/battle-dialogue-camera-v1/`。
 
-**R4背面待機・右親指と全身の動き（2026-12-13）** 親指を柄と一体に分割し、0042の姿勢から重心と膝・胸・腰布の動きを増やした。4秒GIFと原本は `outputs/rigby2d/r4-young-knight-rear-idle-v4/`。確認待ち。
+**R4背面待機・右親指と全身の動き（2026-12-13）** 親指を柄と一体に分割し、0042の姿勢から重心と膝・胸・腰布の動きを増やした。4秒GIFと原本は `outputs/rigby2d/r4-young-knight-rear-idle-v4/`。v4をオーナー承認。
 
 **ORBIT本編（2026-12-13）** /battle はV6の直接排出・ガラス内リール・1クリック開示。初期イラストの下パネルと左下の常設手札を採用。R1固定は従来どおり。検証画像は outputs/orbit-main/。
 
