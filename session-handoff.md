@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了・共有プレビュー確認済み】指定10体のカットインを前の構図に戻して劇場版アニメ調に修正 ／ Codex ／ 2026-12-13 ／ main
+- UR1、R2、R3、R4、SR2、SR4、SSR1、SSR4、UR2、UR3に限定。UR1は承認済みAfter Effects初版の透過原画、他9体は以前の割り込みで使っていた透過原画を編集対象に、フェイタルタイトルの劇場版アニメ調で絵柄だけを更新。元の画角・動きに合わせて新原画を位置合わせ・縮尺調整した。
+- premiumCutInPortraits.ts、legacyPoseCutInFraming.json、1536×1024透過WebP10点（portraits.v3）。新旧同一コマの比較、制作原本、生成指示は outputs/character-art/legacy-pose-cut-ins-v3/。従来の共通演出から新素材を参照。
+- 共有プレビューで10体のフルHD人物表示、マミの通し再生と実戦フェイタル子役の発動を確認。新素材10枚はPNG原本とのアルファ一致、旧構図との輪郭の重なり90〜98％。指定外の味方5体と敵13体の参照、アプリの型検査、対象lintも確認。iPhone実機・本番公開は未実施。
+
 ### 【360度設定画更新・確認待ち】UR3アバンダンドドール・添付の顔と髪 ／ シン（Codex） ／ 2026-12-13 ／ main
 - v3のスモーク透明カバー、左右非対称の頭部装甲、後頭部に沿う短い毛束を引き継ぎ、オーナー添付の顔立ち・細い首・斜めの前髪と横髪を8方向に反映。ガラスの曲面と縁を調整し、黒髪の見え方を目視確認。
 - outputs/character-art/ur3-abandoned-doll-turnaround-v4/ に1774×887 PNGとGPT画像生成の指示を保存。8方向の順序、左側のみの大型機構、PNGデコードを確認。採用・タイトルへの組み込みは未実施。
@@ -3180,6 +3185,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**指定10体のカットインを旧構図に戻す（2026-12-13）** UR1・R2・R3・R4・SR2・SR4・SSR1・SSR4・UR2・UR3は旧ポーズ・旧画角の原画を劇場版アニメ調に更新。/cut-in-workstation とマミの実戦フェイタル子役で確認。新旧同一コマ比較と原画は outputs/character-art/legacy-pose-cut-ins-v3/。
 
 **手札を置く試作（2026-12-13）** `outputs/cabinet-concepts/v5/PLAY.html`。ガラス下の抽選後、左手の3枚から右手で任意の枠へ置く。手の表示切替可。比較元はv4。本編未接続。
 
