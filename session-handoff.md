@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【初稿完了・確認待ち】R4 Young Knight・背面待機リグ v1 ／ Codex ／ 2026-12-13 ／ main
+- SR3の次にR4の背面待機を試作。現行カード、現行の背面待機85コマ、剣をおろした既存の別素材を照合。カードと現行バトルで共通の、右奥へ剣を構えた姿を選び、idle.v2/0000.webpから分割。
+- `outputs/rigby2d/r4-young-knight-rear-idle-v1/` に既定配置での素材比較、4秒の全身GIF、画像内蔵のRigby2D編集原本とJSON 4.2・PNGアトラスを保存。21ボーン、8メッシュ、両足IK。呼吸と、遅れて揺れる腰布を調整し、剣と握りを1つの剛体として動かす。
+- Rigby2D 0.6.2の構造・画像・JSON往復を確認。透過PNGの開始・終了コマが画素一致し、両足の足裏の輪郭は97コマで一致。GIF全96コマをデコード。バイナリ .skel はこのメッシュに未対応。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
+
 ### 【拡大・開示リグの試写完了】SR3 Vigilante v3 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 右上向きv2を両足の間を支点に1.12倍。`Shot Scale` で調整でき、影も連動する。31ボーン・2,370頂点にウェイトを付け、左右の足をIKで固定。頭・胸・腕、2本の襟布と尾に開示用の動きを付けた。
 - `outputs/battle-bg-3d/sr3-card-reveal-v3/` に編集用Blender、5.6秒の通しGIF、v2との比較とボーンの表示、編集手順を保存。
@@ -3033,6 +3038,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R4 Young Knight・背面待機リグ（2026-12-13）** 現行の剣を構えた背面を使い、4秒のRigby2D初稿を制作。確認画像とGIF、編集原本は `outputs/rigby2d/r4-young-knight-rear-idle-v1/`。確認待ち。
 
 **筐体の検討（2026-12-13）** 既存Aの選定はサテンシルバー。別案 ORBIT と VOLT の動作比較は `outputs/cabinet-concepts/v1/ORBIT-VOLT.mp4`。採用・ゲーム反映は未決定。
 
