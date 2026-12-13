@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【原画の絵柄更新完了・確認待ち】UR1マミ 正面アップ ／ シン（Codex） ／ 2026-12-13 ／ main
+- 指定のmami-attack-closeup-premium-anime-hdr.pngを元に、GPT内画像生成で直近のマミA03の劇場版アニメ調へ更新。食いしばり、目線、拳、白背景を維持し、髪と布の陰影を調整。outputs/character-art/ur1-mami-attack-closeup-theatrical-style-v1/ にPNGと生成指示。
+- 元絵と同じ1242×1266 PNGに整え、構図・表情・衣装を目視、デコードを確認。元画像は保全。ワークステーション反映は未実施。
+
 ### 【右上向きの通し試写完了】SR3 Vigilante・カード開示 v2 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - R1用の参照スクリーンショットを実際の開示コマに42%で重ねた。Vigilanteは手前の肩、胸・帯・つま先を少し画面右へ向け、顎と視線を右上へ。開示中は視線を右上に保ち、わずかに持ち上げる。手印・装束・尾はv1のデザインを継承。
 - `outputs/battle-bg-3d/sr3-card-reveal-v2/` に透過原画、R1・SR3 v1との比較、参照重ね、5.6秒GIF、編集用Blenderを保存。
