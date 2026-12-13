@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【0042での試写完了・確認待ち】R4 Young Knight・背面待機リグ v3 ／ Codex ／ 2026-12-13 ／ main
+- オーナーが首と肩の見え方を理由に、現行待機連番の0042をリグ原画として指定。0042から首・頭、鎧、剣と握り、腰布、脚を分割し、ボーン位置と足IKをその全身姿勢に合わせた。
+- `outputs/rigby2d/r4-young-knight-rear-idle-v3/` に原画・開始・呼吸中の比較PNG、4秒の全身GIF、画像内蔵Rigby2DとJSON 4.2・アトラス。首と肩の間隔を保ちながら、呼吸と腰布の遅れを付けた。
+- 初コマは0042とシルエット一致、両方の完全不透明画素のRGB差0。透過97コマで両足の輪郭固定とループの端の画素一致、GIF全96コマをデコードし首・肩・剣を目視。構造とJSONは検証済み、.skelは従来同様未対応。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
+
 ### 【完了】ORBIT・VOLTのWeb画角、手前軸のテーブルとばね式DRAW ／ Codex ／ 2026-12-13 ／ main
 - 両案を現行Web画角（1920×1080、中央1250×618）で再設計。手前に支点、奥が3°から13.5°へ昇降。排出の予告灯、3列の独立反転と現行DrawKnob3D v7の押し込み・首振りを組み合わせた。
 - 独立試作 `outputs/cabinet-concepts/v2/` の PLAY.html、Web-Demo.mp4（24fps・約13秒）、Web-Compare.jpg、ORBIT_Web.blend、VOLT_Web.blend と制作スクリプト。アプリ変更なし。
@@ -3088,6 +3093,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R4背面待機・原画0042（2026-12-13）** 指定コマ0042の首と肩の見え方を保って再リギング。4秒GIF、比較、編集原本は `outputs/rigby2d/r4-young-knight-rear-idle-v3/`。確認待ち。
 
 **筐体のWeb試作（2026-12-13）** 手前軸と現行DRAWを組み込んだORBIT・VOLTは `outputs/cabinet-concepts/v2/PLAY.html` で切替可能。ゲーム本編は変更なし。
 
