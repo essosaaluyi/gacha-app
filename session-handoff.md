@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【右親指と全身待機の試写完了】R4 Young Knight・背面待機リグ v4 ／ Codex ／ 2026-12-13 ／ main
+- 前版は右親指が前腕と柄の別パーツをまたぎ、呼吸中に途中で割れて見えた。親指・指と柄を同じ剛体にまとめ、手首までは前腕に揃えた。腰が沈んで膝が曲がり、胸と剣が追従し、腰布の先が少し遅れて動く4秒ループ。
+- `outputs/rigby2d/r4-young-knight-rear-idle-v4/` に全身GIF、握りの比較PNG、Rigby2D編集原本、JSON 4.2とアトラス。脚の上部は腰とウェイトを分け、重心を動かしても裾とのつながりを保つ。
+- 初コマの0042との輪郭・不透明画素、両足の足裏、ループ端の画素一致を確認。前版より上半身・腰と膝・布の輪郭変化が増加。GIF全96コマをデコードし、握りの輪郭を拡大目視。構造とJSONを検証。.skelは従来同様未対応。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
+
 ### 【カットイン反映・共有プレビュー確認済み】UR3アバンダンドドール・反撃ポーズ ／ シン（Codex） ／ 2026-12-13 ／ main
 - オーナー選定の右下案を透過で描き直し、頭上と視線の先に余白を設けた。1536×1024のPNGは outputs/character-art/ur3-abandoned-doll-cut-in-final-v1/、同一アルファの版付きWebPは public/images/battle-assets/cut-ins/portraits.v3/ur3-counter.v1.webp。共通カットインのUR3参照とフレーミングを更新。
 - 正規mainの共有ワークステーションでUR3の16・36・50コマ目を目視し、頭と目線の先の余白を確認。配信HTTP 200、対象lint、outputsを除いたアプリの型検査、他14味方・13敵の参照一致を確認。全フォルダ型検査は既存outputs内の別作業コピーでエラー、実戦トリガー・iPhone実機・本番配信は未確認。
@@ -3219,6 +3224,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R4背面待機・右親指と全身の動き（2026-12-13）** 親指を柄と一体に分割し、0042の姿勢から重心と膝・胸・腰布の動きを増やした。4秒GIFと原本は `outputs/rigby2d/r4-young-knight-rear-idle-v4/`。確認待ち。
 
 **ORBIT本編（2026-12-13）** /battle はV6の直接排出・ガラス内リール・1クリック開示。初期イラストの下パネルと左下の常設手札を採用。R1固定は従来どおり。検証画像は outputs/orbit-main/。
 
