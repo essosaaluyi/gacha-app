@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】ORBIT・VOLTの直接排出・ワンクリック開示と下パネルの復元 ／ Codex ／ 2026-12-13 ／ main
+- 独立版 `outputs/cabinet-concepts/v6/` の PLAY.html、Direct-Draw.mp4・jpg、ORBIT_Web.blend、VOLT_Web.blend、制作ファイル。手袋・手札に集めて置く手順を外し、3列から直接排出。カード自体を1クリックで反転。先行入力・連続操作・数字キー・AUTOも可。
+- 左下の扇形に味方R2・R3・R4を表示。PLAYER CARD直下にCARD OUTLETを復元、押すと味方カードを収納・再表示。左右の下パネルに既存の青い騎士・竜のv11原画を透明カバー付きで配置。REVEAL列を外して台とガラスの奥行きを1.2倍。DRAW、目盛り、操作中心を1920×1080の(1743,345)で統一。
+- Edgeで通常クリックから3枚セットまで約2.2秒。先行入力・連続開示・タッチ模擬・AUTO・収納・上部液晶の不変を確認。両blendを再読込し中心位置・支点・反転・画像内包を確認。動画はH.264＋AAC、24fps・11.75秒。
+- 既存版を保全。本編は未変更、バトルは静止例、抽選は仮。iPhone実機・本編連動は未確認。次の担当は採用決定後、味方HANDと抽選結果を接続する。先行作業を含むpushは保留。
+
 ### 【360度設定画更新・確認待ち】UR3アバンダンドドール・添付の髪と目元、耳の円形機構 ／ シン（Codex） ／ 2026-12-13 ／ main
 - v4の細い首とスモーク透明カバーを基に、オーナー添付の短い前髪、後頭部の結び目、目元を反映。大型の円形機構を左耳の位置に下げ、左横顔・斜め・正面で頬の装甲と機構のつながりを確認。
 - outputs/character-art/ur3-abandoned-doll-turnaround-v5/ に1774×887 PNGとGPT画像生成の指示を保存。8方向の順序、左右差、PNGデコードを確認。採用・タイトルへの組み込みは未実施。
@@ -3194,6 +3200,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**筐体の直接排出版（2026-12-13）** `outputs/cabinet-concepts/v6/PLAY.html`。拡張したガラスへ直接排出、各カードをクリックで反転。左下は味方3枚。左右の原画と左の排出口を復元。本編未接続。
 
 **指定10体のカットインを旧構図に戻す（2026-12-13）** UR1・R2・R3・R4・SR2・SR4・SSR1・SSR4・UR2・UR3は旧ポーズ・旧画角の原画を劇場版アニメ調に更新。/cut-in-workstation とマミの実戦フェイタル子役で確認。新旧同一コマ比較と原画は outputs/character-art/legacy-pose-cut-ins-v3/。
 
