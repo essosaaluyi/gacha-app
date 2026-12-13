@@ -325,6 +325,9 @@ export default function BattleScreen() {
     process.env.NODE_ENV !== "production" &&
     searchParams.get("start") === "fatal";
   const previewSuperMax = startBonusRound && searchParams.get("bonus-preview") === "superMax";
+  // Dev QA: `&fatal-win=1` makes the Fatal preview a guaranteed win, to check
+  // the hand-over into the bonus without replaying for it.
+  const previewFatalWin = startFatalModePreview && searchParams.get("fatal-win") === "1";
   const attackLandPreview =
     process.env.NODE_ENV !== "production" ? searchParams.get("preview") : null;
   const attackLandPreviewWinner =
@@ -732,9 +735,7 @@ export default function BattleScreen() {
         setBattleState("gameOver");
       }
       if (startFatalModePreview) {
-        // Dev QA: `&fatal-win=1` makes this preview's Fatal a guaranteed win,
-        // to check the hand-over into the bonus without replaying for it.
-        startFatalMode({ guaranteedDefeat: searchParams.get("fatal-win") === "1" });
+        startFatalMode({ guaranteedDefeat: previewFatalWin });
         armPlayerFatalModeOpening();
       }
       // The Fatal Mode preview must not overwrite the player's saved run.
@@ -790,7 +791,7 @@ export default function BattleScreen() {
       // has left the battle.
       stopAutoSave();
     };
-  }, [audioReady, startBonusRound, startCollectionPreview, previewSuperMax, fatalPreview, startFatalModePreview, startSummonPreview, finishBattleOpening]);
+  }, [audioReady, startBonusRound, startCollectionPreview, previewSuperMax, fatalPreview, startFatalModePreview, previewFatalWin, startSummonPreview, finishBattleOpening]);
 
   const toggleBgm = async () => {
     if (bgmPlaying) {
