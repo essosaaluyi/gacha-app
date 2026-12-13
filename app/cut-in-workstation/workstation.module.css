@@ -26,7 +26,8 @@
 }
 
 .transport,
-.colorActions {
+.colorActions,
+.placementActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -173,7 +174,8 @@
   font-size: .8rem;
 }
 
-.colors {
+.colors,
+.placement {
   margin: 18px 0 0;
   padding: 10px 0 0;
   border: 0;
@@ -181,7 +183,8 @@
   min-width: 0;
 }
 
-.colors legend {
+.colors legend,
+.placement legend {
   padding-right: 10px;
   font-size: .9rem;
   font-weight: 700;
@@ -191,6 +194,61 @@
   margin: 10px 0 0;
   color: #c0ccd7;
   font-size: .78rem;
+}
+
+.placementGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.placementField {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: .82rem;
+}
+
+.placementValue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.placementValue label {
+  flex: 1;
+}
+
+.placementValue input {
+  width: 4.1rem;
+  min-height: 36px;
+  padding: 3px 5px;
+  border: 1px solid #354758;
+  border-radius: 6px;
+  background: #0f1a26;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.placementValue span {
+  color: #c0ccd7;
+}
+
+.placementActions {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.placementActions .commit {
+  min-width: 112px;
+  border-color: #f2c778;
+  background: #f2c778;
+  color: #1c170d;
+}
+
+.placement p {
+  margin: 8px 0 0;
 }
 
 .field {
@@ -216,7 +274,8 @@
 }
 
 .hue input,
-.scrub input {
+.scrub input,
+.placementField input[type="range"] {
   width: 100%;
   min-height: 28px;
   accent-color: #f2c778;
@@ -240,5 +299,9 @@
 @media (max-width: 600px) {
   .page {
     padding-top: 84px;
+  }
+
+  .placementGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

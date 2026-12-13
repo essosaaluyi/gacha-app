@@ -26,7 +26,7 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 22%;
-  transform: scale(1.6);
+  transform: translate(var(--portrait-x), var(--portrait-y)) scale(calc(1.6 * var(--portrait-zoom)));
   transform-origin: 50% 25%;
   filter: saturate(.65) contrast(1.15);
 }
@@ -37,7 +37,8 @@
 .portrait[data-premium="true"] img {
   object-fit: contain;
   object-position: 50% 44%;
-  transform: none;
+  transform: translate(var(--portrait-x), var(--portrait-y)) scale(var(--portrait-zoom));
+  transform-origin: 50% 50%;
   filter: saturate(.88) contrast(1.08);
 }
 .heartbeat { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #9f42bf40, transparent 64%); opacity: .2; animation: beat var(--beat) ease-in-out infinite; }

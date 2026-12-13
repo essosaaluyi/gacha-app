@@ -8,6 +8,9 @@ import {
   DEFAULT_CUT_IN_COLOR,
   type CutInColor,
 } from "@/lib/battle-pixi/presentation/cutInColor";
+import {
+  parseCutInPlacement, readCutInPlacement, type CutInPortraitPlacement,
+} from "@/lib/battle-pixi/presentation/cutInPortraitPlacement";
 import { CUT_IN_DURATION_MS, CUT_IN_FRAME_COUNT, DEFAULT_CUT_IN_ASSET } from "@/lib/battle-pixi/presentation/cutInRules";
 import { getPlayerCutInPortrait, type PortraitCropEdges } from "@/lib/battle-pixi/presentation/premiumCutInPortraits";
 import { currentPlayerCardImage } from "@/lib/cards/cardAssets";
@@ -120,6 +123,7 @@ function drawPortrait(
   portrait: HTMLImageElement,
   framing: number[] | undefined,
   cropEdges: PortraitCropEdges | undefined,
+  placement: CutInPortraitPlacement,
   frame: number,
 ) {
   if (frame < clip.firstPortraitFrame || frame > clip.lastPortraitFrame) return;
@@ -133,13 +137,14 @@ function drawPortrait(
   context.lineTo(left, bottomLeft);
   context.closePath();
   context.clip();
-  context.translate(x, y);
+  context.translate(x + placement.x, y + placement.y);
   context.rotate(clip.rotation * Math.PI / 180);
   const [anchorX, anchorY, width] = framing ?? [0.5, 0.31, 720];
   const height = width * portrait.naturalHeight / portrait.naturalWidth;
   const artX = -width * anchorX;
   const artY = -height * anchorY;
-  context.scale(scale, scale);
+  const portraitScale = scale * placement.scale / 100;
+  context.scale(portraitScale, portraitScale);
   context.imageSmoothingQuality = "high";
   context.drawImage(portrait, artX, artY, width, height);
   if (cropEdges) featherPortraitCrop(context, artX, artY, width, height, cropEdges);
@@ -157,10 +162,11 @@ type Props = {
   durationMs?: number;
   color?: CutInColor;
   frame?: number;
+  placement?: CutInPortraitPlacement;
 };
 
 export default function GameInterruptCutIn({
-  asset = DEFAULT_CUT_IN_ASSET, label, accent, durationMs = CUT_IN_DURATION_MS, color = DEFAULT_CUT_IN_COLOR, frame,
+  asset = DEFAULT_CUT_IN_ASSET, label, accent, durationMs = CUT_IN_DURATION_MS, color = DEFAULT_CUT_IN_COLOR, frame, placement,
 }: Props) {
   const { tier, hue } = color;
   const { framing, cropEdges } = getPlayerCutInPortrait(asset) ?? {};
@@ -176,6 +182,7 @@ export default function GameInterruptCutIn({
     const startedAt = performance.now();
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const heldFrame = frame ?? (reduceMotion ? Math.floor(CUT_IN_FRAME_COUNT / 2) : undefined);
+    const portraitPlacement = placement ?? parseCutInPlacement(readCutInPlacement(asset));
 
     void preloadCutIn(asset).then((assets) => {
       if (cancelled) return;
@@ -197,7 +204,7 @@ export default function GameInterruptCutIn({
           }
           if (index >= CUT_IN_FRAME_COUNT) return;
           drawSheet(primary, assets.plate, clip, index);
-          drawPortrait(portrait, assets.portrait, framing, cropEdges, index);
+          drawPortrait(portrait, assets.portrait, framing, cropEdges, portraitPlacement, index);
           drawSheet(light, assets.light, clip, index);
           drawSheet(coins, assets.coins, clip, index);
           const filter = cutInLightFilter({ tier, hue }, index);
@@ -222,7 +229,7 @@ export default function GameInterruptCutIn({
       cancelled = true;
       cancelAnimationFrame(request);
     };
-  }, [asset, cropEdges, durationMs, frame, framing, hue, tier]);
+  }, [asset, cropEdges, durationMs, frame, framing, hue, placement, tier]);
 
   if (unavailable) return <BattleInterruptCutIn asset={asset} label={label} accent={accent} durationMs={durationMs} />;
 

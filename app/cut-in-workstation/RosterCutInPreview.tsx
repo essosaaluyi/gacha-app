@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import GameInterruptCutIn, { preloadCutIn } from "@/components/battle/GameInterruptCutIn";
 import EnemyFatalTease from "@/components/battle/EnemyFatalTease";
 import { auditionSfx } from "@/lib/audio/sfxStore";
@@ -14,11 +14,17 @@ import {
   CUT_IN_COLOR_LABEL, parseInterruptColor, readInterruptColorValue, saveInterruptColor,
   subscribeInterruptColors, type CutInColor,
 } from "@/lib/battle-pixi/presentation/cutInColor";
+import {
+  commitCutInPlacement, defaultCutInPlacement, emptyCutInPlacementSnapshot, parseCutInPlacement,
+  readCutInPlacement, sameCutInPlacement, subscribeToCutInPlacement, type CutInPortraitPlacement,
+} from "@/lib/battle-pixi/presentation/cutInPortraitPlacement";
 import { currentPlayerCardImage } from "@/lib/cards/cardAssets";
 import { cards } from "@/lib/game-config/generated";
+import CutInPlacementPanel from "./CutInPlacementPanel";
 import styles from "./workstation.module.css";
 
 const getServerColor = () => "";
+const PREVIEW_FRAME = 35;
 type EnemyStep = 1 | 2 | 3 | "warning";
 type Run = { id: number; enemyStep: EnemyStep };
 
@@ -38,7 +44,9 @@ export default function RosterCutInPreview() {
   const [playerCode, setPlayerCode] = useState(players[0].code);
   const [enemyCode, setEnemyCode] = useState(enemies[0].code);
   const [draft, setDraft] = useState<CutInColor | null>(null);
-  const [still, setStill] = useState<number | null>(35);
+  const [placementDrafts, setPlacementDrafts] = useState<Partial<Record<string, CutInPortraitPlacement>>>({});
+  const [placementMessage, setPlacementMessage] = useState("");
+  const [still, setStill] = useState<number | null>(PREVIEW_FRAME);
   const [saveMessage, setSaveMessage] = useState("");
   const [sound, setSound] = useState(true);
   const [soundError, setSoundError] = useState(false);
@@ -54,9 +62,16 @@ export default function RosterCutInPreview() {
   const savedValue = useSyncExternalStore(subscribeInterruptColors, () => readInterruptColorValue(image), getServerColor);
   const savedColor = parseInterruptColor(savedValue);
   const { tier, hue } = draft ?? savedColor;
+  const savedPlacement = useSyncExternalStore(
+    subscribeToCutInPlacement, () => readCutInPlacement(image), emptyCutInPlacementSnapshot,
+  );
+  const committedPlacement = useMemo(() => parseCutInPlacement(savedPlacement), [savedPlacement]);
+  const placement = placementDrafts[image] ?? committedPlacement;
+  const placementDirty = !sameCutInPlacement(placement, committedPlacement);
   const imageReady = assetStatus?.key === image && assetStatus.ready;
   const imageError = assetStatus?.key === image && !assetStatus.ready;
   const runId = run?.id;
+  const enemyStep = run?.enemyStep ?? 3;
 
   useEffect(() => () => audio.current?.abort(), []);
 
@@ -104,11 +119,10 @@ export default function RosterCutInPreview() {
     stop();
     setDraft(null);
     setSaveMessage("");
+    setPlacementMessage("");
     if (enemyMode) setEnemyCode(code);
-    else {
-      setPlayerCode(code);
-      setStill(still ?? 35);
-    }
+    else setPlayerCode(code);
+    setStill(still ?? PREVIEW_FRAME);
   }
 
   function stop() {
@@ -139,7 +153,28 @@ export default function RosterCutInPreview() {
     setSoundError(false);
     setSaveMessage("");
     setDraft(color);
-    setStill(still ?? 35);
+    setStill(still ?? PREVIEW_FRAME);
+  }
+
+  function editPlacement(next: CutInPortraitPlacement) {
+    stop();
+    setPlacementDrafts((current) => ({ ...current, [image]: next }));
+    setPlacementMessage("");
+    setStill(still ?? PREVIEW_FRAME);
+  }
+
+  function savePlacement() {
+    if (!placementDirty) return;
+    if (!commitCutInPlacement(image, placement)) {
+      setPlacementMessage("配置を保存できませんでした");
+      return;
+    }
+    setPlacementDrafts((current) => {
+      const next = { ...current };
+      delete next[image];
+      return next;
+    });
+    setPlacementMessage(fighter.shortCode + " の配置をコミットしました");
   }
 
   function updateSavedColor(color: CutInColor | null) {
@@ -163,16 +198,18 @@ export default function RosterCutInPreview() {
                 label={fighter.label}
                 color={{ tier, hue }}
                 frame={still ?? undefined}
+                placement={placement}
               />
             )}
-            {run && enemyMode && (
+            {enemyMode && imageReady && (run || still !== null) && (
               <EnemyFatalTease
-                key={run.id}
+                key={run?.id ?? "still"}
                 active
-                stage={run.enemyStep === "warning" ? "warning" : "anticipation"}
-                stops={run.enemyStep === "warning" ? 3 : run.enemyStep}
+                stage={enemyStep === "warning" ? "warning" : "anticipation"}
+                stops={enemyStep === "warning" ? 3 : enemyStep}
                 enemyImage={image}
                 enemyName={fighter.label}
+                placement={placement}
               />
             )}
           </div>
@@ -213,6 +250,16 @@ export default function RosterCutInPreview() {
               />
             </label>
           )}
+          <CutInPlacementPanel
+            key={image}
+            placement={placement}
+            dirty={placementDirty}
+            canReset={!sameCutInPlacement(placement, defaultCutInPlacement)}
+            message={placementMessage}
+            onChange={(field, value) => editPlacement({ ...placement, [field]: value })}
+            onReset={() => editPlacement(defaultCutInPlacement)}
+            onCommit={savePlacement}
+          />
           {!enemyMode && (
             <fieldset className={styles.colors}>
               <legend>帯と発光の色</legend>
@@ -249,9 +296,9 @@ export default function RosterCutInPreview() {
               stop();
               setDraft(null);
               setSaveMessage("");
-              const showEnemy = event.target.value === "enemy";
-              setEnemyMode(showEnemy);
-              if (!showEnemy) setStill(35);
+              setPlacementMessage("");
+              setEnemyMode(event.target.value === "enemy");
+              setStill(PREVIEW_FRAME);
             }}>
               <option value="player">カットイン（割り込み・フェイタル子役）</option>
               <option value="enemy">敵フェイタル予兆</option>
