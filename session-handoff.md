@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【完了】ORBIT・VOLTのWeb画角、手前軸のテーブルとばね式DRAW ／ Codex ／ 2026-12-13 ／ main
+- 両案を現行Web画角（1920×1080、中央1250×618）で再設計。手前に支点、奥が3°から13.5°へ昇降。排出の予告灯、3列の独立反転と現行DrawKnob3D v7の押し込み・首振りを組み合わせた。
+- 独立試作 `outputs/cabinet-concepts/v2/` の PLAY.html、Web-Demo.mp4（24fps・約13秒）、Web-Compare.jpg、ORBIT_Web.blend、VOLT_Web.blend と制作スクリプト。アプリ変更なし。
+- EdgeのローカルHTMLでドラッグ・復帰、任意順、AUTO、切替、キー・タッチ操作を確認。両blendの再読込で画像内包と可動確認。全144コマの投影で支点固定、奥は約62px移動し戦闘画面と重ならない。
+- 戦闘・手札と結果は比較用の固定例。テーブルは事前レンダー、レバーはWebGL。未確認はiPhone実機と本編接続。次の担当は採用案決定後にゲーム側との連携を検討。先行作業を含むpushは保留。
+
 ### 【完了・共有プレビュー確認済み】マミの斜めカットイン v1（青い帯・金コイン）を正式反映 ／ Codex ／ 2026-12-13 ／ main
 - オーナー指定の outputs/after-effects/bucha-cutin-v1/bucha-style-cutin-preview.mp4 と同じ版の render-final を採用。マミ（UR1）のボーナス割り込みを2.6秒に変更。30fpsの全78コマを版付き透過WebPシート7枚に変換し、既存の割り込み効果音を使用。
 - 変更は BattleCutInOverlay、GameInterruptCutIn、cutInRules、mamiInterruptClip.json、カットインワークステーションの RosterCutInPreview、書き出し用スクリプトと透過素材。本編とワークステーションは同じ描画を使用。
@@ -3082,6 +3088,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**筐体のWeb試作（2026-12-13）** 手前軸と現行DRAWを組み込んだORBIT・VOLTは `outputs/cabinet-concepts/v2/PLAY.html` で切替可能。ゲーム本編は変更なし。
 
 **マミの斜めカットイン v1（2026-12-13）** 指定の青い帯・金コイン版をUR1のボーナス割り込みに正式反映。共有バトルと /cut-in-workstation の「割り込み」で再生確認済み。原本は outputs/after-effects/bucha-cutin-v1/。iPhone実機は未確認。
 
