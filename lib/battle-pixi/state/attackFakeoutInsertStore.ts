@@ -10,7 +10,7 @@ import {
 import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
 import { playSfx } from "@/lib/audio/sfxStore";
 
-export type AttackFakeoutInsertTone = "white" | "blue" | "green" | "red";
+export type AttackFakeoutInsertTone = "white" | "blue" | "red";
 export type AttackFakeoutInsertSide = "player" | "enemy";
 
 export type AttackFakeoutInsertSubject = {
@@ -256,17 +256,15 @@ function pickWeightedTone(
 function getTone(predeterminedSuccess: boolean): AttackFakeoutInsertTone {
   if (predeterminedSuccess) {
     return pickWeightedTone({
-      white: 25,
+      white: 55,
       blue: 20,
-      green: 30,
       red: 25,
     });
   }
 
   return pickWeightedTone({
-    white: 45,
+    white: 60,
     blue: 30,
-    green: 15,
     red: 10,
   });
 }

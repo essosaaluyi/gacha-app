@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【反映・検証完了】バトルセリフ・白青赤の3色 ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- `AttackFakeoutInsert.module.css` と `attackFakeoutInsertStore.ts` を更新。緑を候補から外し、緑に割り当てていた分を白に寄せた。
+- 味方と敵それぞれの成功・不成功の全400ケースで白・青・赤の3色への分布を確認。アプリの型確認と対象lint通過。今回の変更後の実機表示は未確認。
+
 ### 【反映・共有プレビュー確認完了】バトルセリフ・話者を指す三角と濃い期待度色 ／ Codex（文字制作） ／ 2026-12-13 ／ main
 - `AttackFakeoutInsert.tsx`、`AttackFakeoutInsert.module.css`、`attackDialoguePlacement.ts` を更新。吹き出しに銀縁と黒い内側の三角をつなぎ、キャラの方向に合わせて上辺・下辺と傾きを調整。青・緑・赤の本文をより鮮やかで濃い色に更新。
 - 正規mainの共有プレビューでR1と敵1をPC・幅390pxで試写。上下に向く三角、4種の文字色、白黒枠、セリフの重なりと退場を確認。型確認と対象lint通過。通常のカード抽選からの通し・iPhone実機・本番は未確認。試写は `outputs/text-production/battle-dialogue-tail-v4/`。
@@ -3148,6 +3152,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**バトルセリフの3色（2026-12-13）** 期待度色を白・青・赤に統一。緑の割り当ては白へ変更。
 
 **バトルセリフの三角と濃い文字色（2026-12-13）** 白黒枠に話者へ向く三角を付け、青・緑・赤の文字色を強めた。PC・幅390pxの試写は `outputs/text-production/battle-dialogue-tail-v4/`。
 

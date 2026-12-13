@@ -26,7 +26,6 @@
 }
 
 .anchor[data-tone="blue"] { --phrase-color: #168cff; }
-.anchor[data-tone="green"] { --phrase-color: #00cb54; }
 .anchor[data-tone="red"] { --phrase-color: #ff3d32; }
 
 .tail {
