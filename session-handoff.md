@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【肩調整の試写完了・確認待ち】R4 Young Knight・背面待機リグ v2 ／ Codex ／ 2026-12-13 ／ main
+- 前回の比較画像右下の0042はゲームの既存連番。比較画像を作り直し、既存0042・実リグv1・実リグv2を同じ拡大率で明示した。
+- 胸と手前肩を下げ、首と前腕で補正し、頭の向きと剣の構えを維持。腕の上下動を弱めた。成果は `outputs/rigby2d/r4-young-knight-rear-idle-v2/` の比較PNG、全身4秒GIF、編集原本、JSON 4.2とアトラス。
+- Rigby2Dで構造・画像・JSONを検証。透過97コマの足裏が固定、開始と終了の画素一致、GIF全96コマを確認。 .skel 出力制限はv1と同じ。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
+
 ### 【札への反応・通し試写完了】SR3 Vigilante・開示で構える v4 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 伏せ札が光る33〜36コマで膝を小さくゆるめ、表を向く66コマで腰を約7cm落として両膝を曲げる。手印と視線の向きを保ち、終わりまで構える。v3の呼吸・布の動きに編集用NLAトラックを重ねた。
 - `outputs/battle-bg-3d/sr3-card-reveal-v4/` に編集用Blender、5.6秒の通しGIF、動作・前版比較と制作手順を保存。
@@ -3067,6 +3072,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R4背面待機の肩調整（2026-12-13）** 従来連番0042と実リグv1・v2を明示。肩を下げて腕の上下動を弱めた4秒GIFと編集原本は `outputs/rigby2d/r4-young-knight-rear-idle-v2/`。確認待ち。
 
 **セリフ演出B案の実装（2026-12-13）** 味方と敵を話者のそばの小窓に統一。顔アイコン28体を個別調整。共有バトルと顔一覧は `outputs/text-production/battle-dialogue-b-v1/`。
 
