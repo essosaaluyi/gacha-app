@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了・共有プレビュー確認済み】マミの斜めカットイン v1（青い帯・金コイン）を正式反映 ／ Codex ／ 2026-12-13 ／ main
+- オーナー指定の outputs/after-effects/bucha-cutin-v1/bucha-style-cutin-preview.mp4 と同じ版の render-final を採用。マミ（UR1）のボーナス割り込みを2.6秒に変更。30fpsの全78コマを版付き透過WebPシート7枚に変換し、既存の割り込み効果音を使用。
+- 変更は BattleCutInOverlay、GameInterruptCutIn、cutInRules、mamiInterruptClip.json、カットインワークステーションの RosterCutInPreview、書き出し用スクリプトと透過素材。本編とワークステーションは同じ描画を使用。
+- 共有プレビューでマミのボーナス中のカードめくりに本番コードが発火し、演出後に進行へ戻ることを確認。ワークステーションのUR1正式版とR1の再生、全78コマのデコードと縮小後の透過一致、アプリの型検査、対象lintを確認。iPhone実機と本番公開は未確認。
+
 ### 【UR2反映・UR3正面パネル完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - UR2は承認された6パネルB案A05（直前に提示した2枚目）を public/images/battle-assets/destiny-title/ur2.v1.webp とワークステーションの roster.ts に登録。承認原画からのWebP一致、共有プレビューの目元・双剣・Eliasとの表示を目視。対象lint通過。
 - UR3は元カードと6パネルA〜Cを参照し、映写室を背景に真正面の顔と琥珀色の両目が見える追加候補1コマを制作。outputs/character-art/ur3-abandoned-doll-frontal-panel-v1/ に1672×941 PNGと生成指示。目視・PNGデコード済み。
@@ -3077,6 +3082,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**マミの斜めカットイン v1（2026-12-13）** 指定の青い帯・金コイン版をUR1のボーナス割り込みに正式反映。共有バトルと /cut-in-workstation の「割り込み」で再生確認済み。原本は outputs/after-effects/bucha-cutin-v1/。iPhone実機は未確認。
 
 **R4背面待機の肩調整（2026-12-13）** 従来連番0042と実リグv1・v2を明示。肩を下げて腕の上下動を弱めた4秒GIFと編集原本は `outputs/rigby2d/r4-young-knight-rear-idle-v2/`。確認待ち。
 

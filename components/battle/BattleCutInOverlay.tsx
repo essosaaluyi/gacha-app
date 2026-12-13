@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import BattleInterruptCutIn from "@/components/battle/BattleInterruptCutIn";
+import GameInterruptCutIn, { preloadMamiInterruptCutIn } from "@/components/battle/GameInterruptCutIn";
+import { isMamiInterruptCutIn } from "@/lib/battle-pixi/presentation/cutInRules";
 import {
   getBattleCutIn,
   subscribeBattleCutIn,
 } from "@/lib/battle-pixi/state/battleCutInStore";
+import {
+  getCurrentPlayerBattleCard,
+  subscribePlayerBattleCard,
+} from "@/lib/battle-pixi/state/playerBattleCardStore";
 
 const toneStyles = {
   info: {
@@ -49,6 +54,16 @@ export default function BattleCutInOverlay() {
     });
   }, []);
 
+  useEffect(() => {
+    const prepare = () => {
+      if (isMamiInterruptCutIn(getCurrentPlayerBattleCard()?.image)) {
+        void preloadMamiInterruptCutIn().catch(() => {});
+      }
+    };
+    prepare();
+    return subscribePlayerBattleCard(prepare);
+  }, []);
+
   if (!cutIn) return null;
 
   const style = toneStyles[cutIn.tone];
@@ -61,7 +76,7 @@ export default function BattleCutInOverlay() {
         // the point-reveal video rather than behind it.
         style={{ position: "absolute", inset: 0, zIndex: 10000, pointerEvents: "none" }}
       >
-        <BattleInterruptCutIn
+        <GameInterruptCutIn
           asset={cutIn.asset}
           label={cutIn.title}
           accent={style.border}

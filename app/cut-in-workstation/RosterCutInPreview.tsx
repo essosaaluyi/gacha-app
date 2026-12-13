@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import BattleInterruptCutIn from "@/components/battle/BattleInterruptCutIn";
+import GameInterruptCutIn, { preloadMamiInterruptCutIn } from "@/components/battle/GameInterruptCutIn";
 import EnemyFatalTease from "@/components/battle/EnemyFatalTease";
 import FatalCutIn from "@/components/battle/fatalfx/FatalCutIn";
 import { DEFAULT_FATAL_FX, TIER_LABEL } from "@/components/battle/fatalfx/fatalFxSettings";
 import { auditionSfx } from "@/lib/audio/sfxStore";
 import { getEnemyCharacterName, getPlayerCharacterName } from "@/lib/battle-pixi/config/characterNames";
 import { battleEnemies } from "@/lib/battle-pixi/config/enemyConfig";
-import { BATTLE_INTERRUPT_CUT_IN_DURATION_MS } from "@/lib/battle-pixi/presentation/cutInRules";
+import { getInterruptCutInDuration, isMamiInterruptCutIn } from "@/lib/battle-pixi/presentation/cutInRules";
 import { FATAL_CUT_IN_TIERS, type FatalCutInTier } from "@/lib/battle-pixi/presentation/fatalCutInPlan";
 import { currentPlayerCardImage } from "@/lib/cards/cardAssets";
 import { cards } from "@/lib/game-config/generated";
@@ -42,7 +42,7 @@ export default function RosterCutInPreview() {
   const [tier, setTier] = useState<FatalCutInTier>("white");
   const [sound, setSound] = useState(true);
   const [soundError, setSoundError] = useState(false);
-  const [imageStatus, setImageStatus] = useState<{ image: string; ready: boolean } | null>(null);
+  const [assetStatus, setAssetStatus] = useState<{ key: string; ready: boolean } | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const nextId = useRef(0);
   const audio = useRef<AbortController | null>(null);
@@ -52,8 +52,11 @@ export default function RosterCutInPreview() {
   const selection = enemyMode ? enemyCode : playerCode;
   const fighter = roster.find(({ code }) => code === selection) ?? roster[0];
   const { image } = fighter;
-  const imageReady = imageStatus?.image === image && imageStatus.ready;
-  const imageError = imageStatus?.image === image && !imageStatus.ready;
+  const hasFinalInterrupt = mode === "interrupt" && isMamiInterruptCutIn(image);
+  const interruptDuration = getInterruptCutInDuration(image);
+  const assetKey = hasFinalInterrupt ? image + "#mami-v1" : image;
+  const imageReady = assetStatus?.key === assetKey && assetStatus.ready;
+  const imageError = assetStatus?.key === assetKey && !assetStatus.ready;
   const runId = run?.id;
 
   useEffect(() => () => audio.current?.abort(), []);
@@ -62,12 +65,14 @@ export default function RosterCutInPreview() {
     let cancelled = false;
     const cardImage = new window.Image();
     cardImage.src = image;
-    void cardImage.decode().then(
-      () => { if (!cancelled) setImageStatus({ image, ready: true }); },
-      () => { if (!cancelled) setImageStatus({ image, ready: false }); },
+    const resources = [cardImage.decode()];
+    if (hasFinalInterrupt) resources.push(preloadMamiInterruptCutIn().then(() => undefined));
+    void Promise.all(resources).then(
+      () => { if (!cancelled) setAssetStatus({ key: assetKey, ready: true }); },
+      () => { if (!cancelled) setAssetStatus({ key: assetKey, ready: false }); },
     );
     return () => { cancelled = true; };
-  }, [image]);
+  }, [assetKey, hasFinalInterrupt, image]);
 
   const finish = useCallback(() => {
     setRun((current) => current?.id === runId ? null : current);
@@ -76,7 +81,7 @@ export default function RosterCutInPreview() {
   useEffect(() => {
     if (runId === undefined || mode === "fatal") return;
     if (mode === "interrupt") {
-      const timer = window.setTimeout(finish, BATTLE_INTERRUPT_CUT_IN_DURATION_MS);
+      const timer = window.setTimeout(finish, interruptDuration);
       return () => window.clearTimeout(timer);
     }
 
@@ -89,7 +94,7 @@ export default function RosterCutInPreview() {
     );
     timers.push(window.setTimeout(finish, 1680 + 650));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [finish, mode, runId]);
+  }, [finish, interruptDuration, mode, runId]);
 
   function selectFighter(code: string) {
     if (code === selection) return;
@@ -136,11 +141,11 @@ export default function RosterCutInPreview() {
         <section className={styles.viewer} aria-label="再生画面">
           <div className={styles.stage} data-playing={Boolean(run)}>
             {run && mode === "interrupt" && (
-              <BattleInterruptCutIn
+              <GameInterruptCutIn
                 key={run.id}
                 asset={image}
                 label={fighter.label}
-                durationMs={BATTLE_INTERRUPT_CUT_IN_DURATION_MS}
+                durationMs={interruptDuration}
               />
             )}
             {run && mode === "fatal" && (
@@ -181,8 +186,8 @@ export default function RosterCutInPreview() {
               </label>
             )}
             <span role="status" className={styles.status}>
-              {imageError && "カード画像を読み込めませんでした"}
-              {!imageError && !imageReady && "画像を読み込み中"}
+              {imageError && "演出素材を読み込めませんでした"}
+              {!imageError && !imageReady && "演出素材を読み込み中"}
               {imageReady && (soundError ? "効果音を再生できませんでした" : run ? "再生中" : "")}
             </span>
           </div>
@@ -194,6 +199,7 @@ export default function RosterCutInPreview() {
             <div>
               <span>{fighter.code}</span>
               <h2>{fighter.displayName || fighter.code}</h2>
+              {hasFinalInterrupt && <span>正式版 v1</span>}
             </div>
           </div>
 

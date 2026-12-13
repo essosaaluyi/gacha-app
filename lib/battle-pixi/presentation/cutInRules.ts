@@ -1,4 +1,5 @@
-import { playerCardFrontImage } from "@/lib/cards/cardAssets";
+import { currentPlayerCardImage, playerCardFrontImage } from "@/lib/cards/cardAssets";
+import mamiClip from "./mamiInterruptClip.json";
 import type {
   BattleCardSymbol,
   BattleOutcome,
@@ -29,6 +30,16 @@ export const BATTLE_INTERRUPT_CUT_IN_ASSETS: Record<string, string | null> = {
 // how long the overlay stays mounted, the CSS is how long it animates.
 export const BATTLE_INTERRUPT_CUT_IN_DURATION_MS = 2000;
 
+export function isMamiInterruptCutIn(asset?: string | null) {
+  return Boolean(asset && currentPlayerCardImage(asset) === playerCardFrontImage("UR1"));
+}
+
+export function getInterruptCutInDuration(asset?: string | null) {
+  return isMamiInterruptCutIn(asset)
+    ? mamiClip.frameCount * 1000 / mamiClip.fps
+    : BATTLE_INTERRUPT_CUT_IN_DURATION_MS;
+}
+
 export function showInterruptCutIn(options?: {
   title?: string;
   subtitle?: string;
@@ -36,17 +47,17 @@ export function showInterruptCutIn(options?: {
   asset?: string | null;
   durationMs?: number;
 }) {
+  const asset = options?.asset ??
+    getCurrentPlayerBattleCard()?.image ??
+    BATTLE_INTERRUPT_CUT_IN_ASSETS.default;
   playSfx("cutIn");
   showBattleCutIn({
     title: options?.title ?? "CUT IN",
     subtitle: options?.subtitle,
     tone: options?.tone ?? "rainbow",
-    durationMs: options?.durationMs ?? BATTLE_INTERRUPT_CUT_IN_DURATION_MS,
+    durationMs: options?.durationMs ?? getInterruptCutInDuration(asset),
     variant: "interrupt",
-    asset:
-      (options?.asset ??
-        getCurrentPlayerBattleCard()?.image ??
-        BATTLE_INTERRUPT_CUT_IN_ASSETS.default) ?? undefined,
+    asset: asset ?? undefined,
   });
 }
 
