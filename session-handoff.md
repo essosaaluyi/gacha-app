@@ -1,5 +1,13 @@
 # Session Handoff
 
+### 【完了】フェイタル勝利→ボーナス開始の流れ（フリーズ直結・開幕で1段使わない）／ボーナス改修の提案 ／ Claude ／ 2026-12-13 ／ main
+- オーナー指示：勝利のフリーズ後に通常バトル画面へ戻らず、そのままボーナス動画へ。動画は1ゲーム目のDRAWまで流し、開幕で1段使わない。
+- 実装：撃破時にボーナス種別を決め（開幕手札を裏で引いてChance判定、種別の確率は従来どおり）、開幕動画を予約。判定のフリーズ動画が終わると直接開幕動画へ（判定なしは撃破から3秒後、BAR CHANCE表示中は待つ、20秒の保険あり）。開幕動画は最後のコマで止めて待ち、DRAWでそのまま1ゲーム目。MAXはDRAWで先にフリーズ→MAXへ。AUTO中は終わったら進む。ストックボーナス（BAR）の開幕手札の流れは従来のまま。
+- 変更：`lib/battle-pixi/stage/handleBattleEnemyDefeated.ts`、`handleBonusDraw.ts`（`settleBonusGrade` に共通化）、`lib/battle-pixi/state/bonusPresentationStore.ts`（予約・保存/復元）、`components/battle/BonusOverlay.tsx`、`components/battle/slotfx/SlotJudge.tsx`、`BattleScreen.tsx`（開発用 `&fatal-win=1`：Fatal試写を必勝に）。
+- 確認：共有プレビュー（canonical main）で `/battle?start=fatal&ally=R1&enemy=1&fatal-win=1`。freeze.mp4 → bonus-super.mp4 が同じ瞬間に切り替わり間にバトル画面なし、動画終了後も最後のコマで待機、DRAW 1回で「6/7」（1ゲーム目）。コンソールエラーなし、型検査通過。未確認：MAX（フリーズ割り込み）経路、動画途中のDRAW、ストックボーナス、保存からの復元、iPhone。
+- 提案（未実装・オーナー判断待ち）：`outputs/bonus-redesign-proposal/2026-12-13/index.html`。③宝箱ボーナスを「味方が攻撃→開く／開かない」に（開かない時：A持ち越し〈推奨〉／B 0P／C必ず開く）。攻撃は既存フェイタル攻撃動画を流用し、宝箱の結果動画は Codex 依頼想定。④ピッカー見た目3案（伏せ札の扇〈推奨〉／宝物庫／魔法陣）。
+- 次の担当への依頼：③④はオーナー決定後。Codex の DESTINY BATTLE（VS→交互攻撃→結果）が本編に入るときは、結果表示の終わりで `startQueuedBonusOpening()` を呼べば同じ流れでボーナスへつながる（今は SlotJudge のフリーズ終了で呼んでいる）。
+
 ### 【実装・共有プレビュー確認完了】キャラ別の現行カットイン確認ワークステーション ／ Codex ／ 2026-12-13 ／ main
 - `/cut-in-workstation` の「現行演出」で味方15体と敵13体を選択。ゲームの割り込み・フェイタルの子役5色・敵の予兆コンポーネントと現行カード絵を使用。敵の３停止は試写用に一定間隔で進める。従来の調整は「割り込み演出の調整」から開ける。
 - 変更は `app/cut-in-workstation/` の画面、ロスター再生、スタイルと引き継ぎ。SEの再生・中断は既存の試聴処理を使用。
