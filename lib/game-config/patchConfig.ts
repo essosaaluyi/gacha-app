@@ -242,7 +242,7 @@ export const patchConfig = {
   // "0 points" and "contents unchanged", so a bonus pays less on average).
   // BAR reset / fake games and the super-max nested loop are not chests.
   bonusChest: {
-    // PROVISIONAL: the owner has not picked the open rate yet.
+    // Owner decision 2026-12-15: 60% of chests open.
     openRate: 0.6,
     // Expectancy: the colour of the attack slash. Rolled after the outcome, so
     // a hotter colour means the chest is more likely to open. Relative weights.
