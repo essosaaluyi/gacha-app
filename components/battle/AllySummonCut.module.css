@@ -1,0 +1,335 @@
+/* PROVISIONAL — the ally's summon cut (owner 2026-12-15), see AllySummonCut.tsx.
+   Times count from the moment the video plays (the layers mount then). Video v3: 7.65 s, 20 fps,
+   Codex's Turn-02-R1 timeline: 0-1 s pan, ~1.75 s the card face down, 3.3-4.3 s it opens,
+   4.6-5.2 s the spear comes out of the card tip first, 5.2-5.65 s it swings up and stops at the
+   owner's angle, then hovers to the end.
+   --t   = 5.7 s: the letters of the white, trapezoid ANCIENT SPEAR!! slam in one by one, BANG BANG
+           BANG: --st (0.085 s) apart, each from 3.4x size beyond the camera, accelerating into
+           its place (0.13 s), a white flash and a pop of light on impact, and the screen jolts on
+           every hit.
+   --ig  = --t + 1.3 s, all landed: a burst of light, a bigger shake, the blue fire catches and
+           loops, a glint runs over the letters.
+   Then the spear hovers (a seamless loop) in its aura through the table flips; the cut fades out
+           when closed (data-closing, ALLY_SUMMON_FADE_MS).
+   No dim: the field stays as it is. Nothing is visible before its start: every first keyframe
+   that is shown before the delay is transparent. */
+
+.cut {
+  --t: 5.7s;
+  --st: 0.085s;
+  --fly: 0.13s;
+  --ig: calc(var(--t) + 1.3s);
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+.cut[data-showing="false"] {
+  visibility: hidden;
+}
+
+.cut[data-closing="true"] {
+  animation: cutOut 0.4s ease-in forwards;
+}
+
+/* No screen jolts for the title (owner 2026-12-15: the spear floats, so no quake). The stage only
+   moves for the camera shake of an aura rise (AllySummonCut sets its transform per frame). */
+.stage {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* the intro sits over the hover loop and is hidden once it has ended */
+.video[data-hidden="true"] {
+  visibility: hidden;
+}
+
+/* SpearAura: the Three.js aura, over the video and under the title */
+.aura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.layers {
+  position: absolute;
+  inset: 0;
+}
+
+/* the title goes 3 s after it is complete (owner 2026-12-15) */
+.cut[data-playing="true"] .layers {
+  animation: cutOut 0.35s calc(var(--ig) + 3s) ease-in forwards;
+}
+
+/* The title canvas is 2120x560 (the letters 1840 wide at x 140, y 190): 101.76cqw wide puts the
+   letters at 88cqw, the same width as the WALL BARRIER title, along the bottom of the screen. */
+.title {
+  position: absolute;
+  left: -0.88cqw;
+  bottom: -1cqw;
+  width: 101.76cqw;
+  aspect-ratio: 2120 / 560;
+}
+
+.title img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fireLoop,
+.glyph {
+  position: absolute;
+  inset: 0;
+}
+
+.glyph {
+  transform-origin: 50% -10%;
+  animation: slam var(--fly) calc(var(--t) + var(--i) * var(--st)) linear both;
+}
+
+.land {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  width: 9%;
+  background: radial-gradient(circle, #fff 0%, rgba(190, 230, 255, 0.95) 22%, rgba(60, 120, 255, 0.55) 44%, transparent 68%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: land 0.26s calc(var(--t) + var(--i) * var(--st) + var(--fly) * 0.72) ease-out;
+}
+
+.fireLoop {
+  background-repeat: no-repeat;
+  background-size: 400% 400%;
+  transform-origin: 50% 60%;
+  animation:
+    fireIn 0.4s var(--ig) cubic-bezier(0.2, 0.8, 0.3, 1) both,
+    fireX 0.25s var(--ig) steps(4) infinite,
+    fireY 1s var(--ig) steps(4) infinite,
+    surge 1.6s calc(var(--ig) + 0.8s) ease-out infinite;
+}
+
+.ignite {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 110%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(170, 220, 255, 0.95) 10%, rgba(50, 110, 255, 0.6) 24%, transparent 50%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: ignite 0.55s calc(var(--ig) - 0.02s) ease-out;
+}
+
+/* a white band running over the letters only */
+.shine {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: var(--src);
+  mask-image: var(--src);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.85) 49%,
+    rgba(255, 250, 220, 0.7) 51%,
+    transparent 58%
+  );
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  animation: glint 2.4s calc(var(--ig) + 0.3s) linear infinite;
+}
+
+/* accelerating in from beyond the camera, a hard stop with a white flash, a small recoil */
+@keyframes slam {
+  0% { opacity: 0; transform: scale(3.4); filter: brightness(1.6); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  25% { opacity: 1; }
+  72% { transform: scale(0.94); filter: brightness(3.2); animation-timing-function: ease-out; }
+  86% { transform: scale(1.03); filter: brightness(1.8); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+
+/* one jolt per letter hit: down and back, scaled a touch so the frame edges never show */
+@keyframes hit {
+  0% { transform: translate(0, 0.9cqh) scale(1.02); }
+  45% { transform: translate(0, -0.25cqh) scale(1.02); }
+  100% { transform: translate(0, 0) scale(1.02); }
+}
+
+@keyframes land {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+
+@keyframes fireIn {
+  from { opacity: 0; transform: scale(0.94, 0.3); filter: brightness(2.6); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* 4x4 sprite sheet: x steps through a row every 0.25 s, y moves on a row each time */
+@keyframes fireX {
+  from { background-position-x: 0%; }
+  to { background-position-x: 133.333%; }
+}
+
+@keyframes fireY {
+  from { background-position-y: 0%; }
+  to { background-position-y: 133.333%; }
+}
+
+@keyframes surge {
+  0%, 100% { filter: none; }
+  8% { filter: brightness(1.45) saturate(1.2); }
+  30% { filter: none; }
+}
+
+@keyframes ignite {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.15, 0.06); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1, 0.4); }
+}
+
+@keyframes glint {
+  0% { background-position: 120% 0; }
+  25% { background-position: -20% 0; }
+  100% { background-position: -20% 0; }
+}
+
+@keyframes shake {
+  0% { transform: translate(0, 0) scale(1.02); }
+  20% { transform: translate(-0.8cqw, 0.7cqh) scale(1.02); }
+  45% { transform: translate(0.7cqw, -0.6cqh) scale(1.02); }
+  70% { transform: translate(-0.4cqw, 0.3cqh) scale(1.02); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes cutOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Throw and wall-hit shots (owner 2026-12-15): hidden until AllySummonCut shows them (inline
+   visibility, set on the exact frame). The title is gone once the spear is thrown. */
+.later {
+  visibility: hidden;
+}
+
+.cut[data-phase="throw"] .layers,
+.cut[data-phase="hit"] .layers,
+.cut[data-phase="result"] .layers {
+  visibility: hidden;
+}
+
+/* Lose: the spear is knocked back and the screen goes half dark. */
+.dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  animation: dimIn 0.6s ease-out forwards;
+}
+
+@keyframes dimIn {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Win: the hit video's 2:1 frame as object-fit: cover lays it out, so the badge sits on the hole. */
+.hitFrame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 200cqh);
+  height: max(50cqw, 100cqh);
+  transform: translate(-50%, -50%);
+}
+
+/* The DESTINY BATTLE badge pops out of the broken wall, rises a little and sways left and right. */
+.badge {
+  position: absolute;
+  width: min(30%, 64cqw);
+  transform: translate(-50%, -50%);
+  animation: badgeOut 0.55s cubic-bezier(0.2, 1.5, 0.45, 1) both;
+}
+
+.badge img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 30%;
+  filter: drop-shadow(0 0.6cqh 1.2cqh rgb(0 0 0 / 0.55));
+  animation: badgeSway 1.3s 0.55s ease-in-out infinite alternate both;
+}
+
+.badgeGlow {
+  position: absolute;
+  inset: -30% -20%;
+  background: radial-gradient(closest-side, rgb(255 226 140 / 0.85), rgb(255 190 80 / 0.35) 45%, transparent 75%);
+  mix-blend-mode: screen;
+  animation: badgeGlow 1.3s ease-out both;
+}
+
+@keyframes badgeOut {
+  0% {
+    transform: translate(-50%, -30%) scale(0.12);
+    opacity: 0;
+    filter: brightness(3);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -62%) scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+@keyframes badgeSway {
+  from {
+    transform: rotate(-5deg) translateX(-1.5%);
+  }
+  to {
+    transform: rotate(5deg) translateX(1.5%);
+  }
+}
+
+@keyframes badgeGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+}

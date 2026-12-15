@@ -235,6 +235,22 @@ export const patchConfig = {
     fakePoints: 20,
   },
 
+  // PROVISIONAL (owner 2026-12-15): the aura on the ally's summoned weapon
+  // (AllySummonCut). It starts white and can rise on each of the three table
+  // flips: white -> blue -> green -> red. Like the other expectancy colours it
+  // is rolled after the outcome (`win` = the attack lands), so a hotter final
+  // colour means a likelier hit; red is near-certain. The rises are spread over
+  // the flips at random (any flip may carry one). A flip that jumps two steps
+  // at once is rare and almost always a win. Relative weights / chances.
+  allySummonAura: {
+    finalWeights: {
+      win: { white: 5, blue: 15, green: 30, red: 50 },
+      lose: { white: 45, blue: 35, green: 17, red: 3 },
+    },
+    // Chance that one flip carries two steps (only when the final is green or red).
+    doubleStepChance: { win: 0.4, lose: 0.03 },
+  },
+
   // Treasure-chest bonus (owner 2026-12-13): each ordinary classic-bonus game
   // is the ally attacking a chest. The hand still decides what is inside
   // (bonusRewards: Attack 20 / Defense 30 / Reply 50 / Chance 100, unchanged);
