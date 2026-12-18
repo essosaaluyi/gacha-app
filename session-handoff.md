@@ -1,5 +1,8 @@
 # Session Handoff
 
+### 【完了】UR3 機械顔8案 v4 ／ シン ／ main
+- outputs/fatal-mode/destiny-battle-ur3-machine-v4/ur3-machine.v4.png を新規保存。添付2枚の機械顔と8構図を目視確認。次はオーナー選定。画面未反映・実機未確認。
+
 ### 【完了・オーナー承認済み・main にコミット】味方の召喚シーン：槍（Codex の Turn-02-R1 Card=1）＋タイトル「ANCIENT SPEAR!!」 ／ Claude ／ 2026-12-15 ／ main
 - オーナー指示：味方キャラのシーン。Codex の素材をそのまま併用。まず槍：カードが伏せから開き、中から槍の3Dが召喚、チャレンジタイトルと同じデザインで「ANCIENT SPEAR!!」。暗転なし、文字はカメラの外から画面の中へ入る感じで画面の下部に。出方はお任せ。
 - 動画：Codex の `C:\workspace\SummonStudio13\Turn-02-R1.blend`（Card=1、読み取りのみ・保存なし）を Blender 5.0 で 2:1（1776×888）に描画。`outputs/ally-summon-spear-v1/render_spear.py`：縦基準のセンサーで横を広げ、パンの最初（〜14コマ）だけ元の画角→20コマで広角へ（セットの端が映らないように）。新規 `public/videos/battle-assets/ally-summon-spear.v1.mp4`（H.264、20fps、7.65秒、2.9MB）、`public/images/battle-assets/ally-summon/ally-summon-spear-poster.v1.webp`。
