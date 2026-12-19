@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【絵コンテ完了・確認待ち】R1 対 Enemy1「咆哮と一閃」 ／ レン・ソラ（Codex） ／ 2026-12-19 ／ main
+- outputs/storyboard/r1-enemy1-draw-v1/ の storyboard.png、storyboard.mp4、単コマPNG、timing.json、生成指示。R1の三つ子は左、エリアスは右。03→04は音圧でR1優勢、05→06のみ右から左へ読ませて敵優勢、11は技だけで相殺。12・13は同時に力尽きて引き分け。
+- 全13コマと無音試写の各カット先頭・結果表示を目視。両陣営の同居なし。24fps・360フレーム・15秒、末尾30フレームは13の尺に含む結果表示。本編変更なし。未確認はオーナー試写。次は構成の確認。既存の未送信304コミットを含むpushは保留。
+
 ### 【絵柄・構え選定待ち】R4 Young Knight・絵柄3案と構え3案 v6 ／ ソラ（Codex） ／ 2026-12-19 ／ main
 - 初代カードと開示v5から、Aセル画・Bアニメと厚塗り・C油彩調を比較。Bを基準に①前に出る構え、②初陣の緊張、③フィオーレの「窓の構え」を参考にした案を作成。
 - `outputs/battle-bg-3d/r4-card-reveal-v6/` に `styles.v6.png`、`poses.v6.png`、`pose-1.png` 〜 `pose-3.png`、`prompts.txt`。R1とSR3の共通画角でパン停止時の19コマ目と開示後の81コマ目に配置して目視。静止画選定用。v5・背面・本編に変更なし。次はオーナーの組み合わせ選定。新規リグと本編確認は未実施。先行コミットを含むpush保留。
@@ -3410,6 +3414,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1 対 Enemy1 絵コンテ（2026-12-19）** 先制・反撃・引き分けを単独カットで構成。冒頭「咆哮と一閃」参照。静止画と15秒試写の確認待ち。本編対象外。
 
 **DESTINY BATTLE 本編（2026-12-19）** 銀シャッター開放後にワークステーションと同じ対戦タイトルを再生。名簿・画角・描画は lib/destiny-title/ に移動。/battle?start=fatal で DRAW から確認可能。Edge で3組の対戦を確認。通常突入・オート・iPhone は未確認。
 
