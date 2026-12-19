@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】DESTINY BATTLE 対戦タイトルを銀シャッター後に本編反映 ／ Codex ／ 2026-12-19 ／ main
+- 味方フェイタル開始時、最初の DRAW で銀シャッターの開き終わりから対戦タイトルを5.55秒再生。専用攻撃がある場合は先読みし、タイトル終了から映像と音を開始。次の DRAW が先に通れば次のカットへ進む。タイトル未登録の組合せは従来の進行。
+- PlayerFatalModeOpeningInsertTest と CSS、fatalfx/DestinyBattleTitle・FatalAttackCut、playerFatalModeOpeningStore・fatalAttackCutStore の表示制御を変更。ワークステーションの描画・配置・名簿は lib/destiny-title/ へ共通化。同じブラウザーのコミット済み画角を使用。キャラ追加は同所の roster.ts。
+- 共有プレビュー /battle?start=fatal の Edge で R1・R3・SR2 対 NME1 の再生と音声デコード、攻撃の開始時刻、R3 対敵2の未登録時の動作、ワークステーションの初期表示を確認。記録は outputs/fatal-mode/destiny-title-main-v1/。アプリ型検査・対象 ESLint 成功。未確認は通常進行からの突入、オート、iPhone。次の担当への依頼なし。
+
 ### 【完了】UR3 基準シートと右目線 ／ シン ／ main
 - UR3/character-sheet/abandoned-doll-sheet-details.md に六面図を主素材として記録。outputs/fatal-mode/ur3-gaze-right-v1/ur3-title-gaze-right.v1.png の右視線を確認。元絵より目が少し開く。採用待ち、タイトル未反映・実機未確認。
 
@@ -3383,6 +3388,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**DESTINY BATTLE 本編（2026-12-19）** 銀シャッター開放後にワークステーションと同じ対戦タイトルを再生。名簿・画角・描画は lib/destiny-title/ に移動。/battle?start=fatal で DRAW から確認可能。Edge で3組の対戦を確認。通常突入・オート・iPhone は未確認。
 
 **カットイン配置の編集（2026-12-13）** ワークステーションで味方・敵ごとの位置と倍率を試写し、コミットで同じブラウザーに保存。バトルの各カットインは共通の保存値を参照する。共有プレビューで保存と初期配置への復帰を確認。
 

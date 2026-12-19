@@ -12,6 +12,7 @@ import {
 } from "@/lib/battle-pixi/state/fatalAttackCutStore";
 import { isFatalModeActive, subscribeFatalMode } from "@/lib/battle-pixi/state/fatalModeStore";
 import { isFatalModeWindowOpen, subscribeFatalModeWindow } from "@/lib/battle-pixi/state/fatalModeWindowStore";
+import { getPlayerFatalModeOpeningState, subscribePlayerFatalModeOpening } from "@/lib/battle-pixi/state/playerFatalModeOpeningStore";
 import FatalMovieFrame from "./FatalMovieFrame";
 import { DEFAULT_FREEZE } from "./fatalFxSettings";
 
@@ -44,6 +45,7 @@ export default function FatalAttackCut() {
   const cut = useSyncExternalStore(subscribeFatalAttackCut, getFatalAttackCutState, getFatalAttackCutState);
   const fatalActive = useSyncExternalStore(subscribeFatalMode, isFatalModeActive, () => false);
   const windowOpen = useSyncExternalStore(subscribeFatalModeWindow, isFatalModeWindowOpen, () => false);
+  const opening = useSyncExternalStore(subscribePlayerFatalModeOpening, getPlayerFatalModeOpeningState, getPlayerFatalModeOpeningState);
   const [layers, setLayers] = useState<Layer[]>([]);
   const [readyKey, setReadyKey] = useState(0);
   const [frozenKey, setFrozenKey] = useState(0);
@@ -76,9 +78,10 @@ export default function FatalAttackCut() {
     if (!windowOpen && !previewParam()) hideFatalAttackCut();
   }, [windowOpen]);
 
-  // The shutter lead: the movie joins the screen only once its delay has run
-  // out. The cut before it (if any) is kept as the one layer underneath.
+  // Decode cut 1 behind the shutter. Its playback clock and sound wait for
+  // the title to finish, so it can appear immediately at the cut.
   const { active, key: cutKey, src: cutSrc, delayMs } = cut;
+  const waitingForOpening = opening.active && opening.matchup !== null;
   useEffect(() => {
     if (!active || !cutSrc) return;
     const timer = window.setTimeout(
@@ -103,8 +106,8 @@ export default function FatalAttackCut() {
         <CutLayer
           key={layer.key}
           layer={layer}
-          playing={layer === newest}
-          ready={layer !== newest || newestReady}
+          playing={layer.key === cutKey && !waitingForOpening}
+          ready={!waitingForOpening && (layer !== newest || newestReady)}
           frozen={frozenKey === layer.key}
           onReady={() => setReadyKey((key) => Math.max(key, layer.key))}
           onEnded={() => setFrozenKey(layer.key)}
@@ -151,11 +154,17 @@ function CutLayer({ layer, playing, ready, frozen, onReady, onEnded }: {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (!playing) { video.pause(); return; }
+    if (!playing) {
+      video.pause();
+      const markDecoded = () => onReadyRef.current();
+      if (video.readyState >= video.HAVE_CURRENT_DATA) markDecoded();
+      else video.addEventListener("loadeddata", markDecoded, { once: true });
+      return () => video.removeEventListener("loadeddata", markDecoded);
+    }
     let cancelled = false;
     const markReady = () => { if (!cancelled) onReadyRef.current(); };
     video.muted = getSfxMuted();
-    video.currentTime = 0;
+    if (video.currentTime !== 0) video.currentTime = 0;
     // The first frame actually presented, not merely "play() resolved".
     if (typeof video.requestVideoFrameCallback === "function") video.requestVideoFrameCallback(markReady);
     else video.addEventListener("playing", markReady, { once: true });

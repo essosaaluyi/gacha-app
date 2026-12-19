@@ -15,9 +15,9 @@ import {
   type FramingField,
   type PortraitFraming,
   type SavedFraming,
-} from "./framing";
-import { createTitlePreview, sceneVideo } from "./preview";
-import { enemies, players, type PreviewFighter } from "./roster";
+} from "@/lib/destiny-title/framing";
+import { createTitlePreview, sceneVideo } from "@/lib/destiny-title/preview";
+import { enemies, players, type PreviewFighter } from "@/lib/destiny-title/roster";
 import styles from "./workstation.module.css";
 
 function FighterPicker({

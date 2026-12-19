@@ -165,6 +165,7 @@ export function createTitlePreview(
   video: HTMLVideoElement,
   onPairDrawn: (key: string) => void,
   onError: (message: string) => void,
+  initialTime = previewTime,
 ) {
   const context = canvas.getContext("webgl", { alpha: false, antialias: false });
   if (!context) throw new Error("このブラウザーでは対戦プレビューを表示できません。");
@@ -253,10 +254,10 @@ export function createTitlePreview(
 
   function displayMatchup() {
     if (!pair || video.readyState < video.HAVE_METADATA) return;
-    if (Math.abs(video.currentTime - previewTime) > .001) {
-      video.currentTime = previewTime;
+    if (Math.abs(video.currentTime - initialTime) > .001) {
+      video.currentTime = initialTime;
     } else {
-      draw(previewTime);
+      draw(initialTime);
     }
   }
 
@@ -285,6 +286,7 @@ export function createTitlePreview(
   }
 
   video.addEventListener("loadedmetadata", displayMatchup);
+  video.addEventListener("loadeddata", frameReady);
   video.addEventListener("seeked", frameReady);
   video.addEventListener("ended", frameReady);
   video.addEventListener("error", mediaError);
@@ -297,7 +299,7 @@ export function createTitlePreview(
       video.pause();
       try {
         const sources = await Promise.all([player.portrait, enemy.portrait, player.card, enemy.card].map(loadImage));
-        if (disposed || revision !== selection) return;
+        if (disposed || revision !== selection) return false;
         sources.forEach((source, index) => {
           if (index < 2) {
             upload(index + 1, source);
@@ -317,8 +319,10 @@ export function createTitlePreview(
         pair = { key: `${player.id}/${enemy.id}`, fighters: [player, enemy] };
         lastDrawn = "";
         displayMatchup();
+        return true;
       } catch {
         if (!disposed && revision === selection) onError("キャラクターの画像を読み込めませんでした。");
+        return false;
       }
     },
     setFraming(key: string, player: PortraitFraming, enemy: PortraitFraming) {
@@ -335,6 +339,7 @@ export function createTitlePreview(
       if (hasVideoFrameCallback) video.cancelVideoFrameCallback(frameRequest);
       else cancelAnimationFrame(frameRequest);
       video.removeEventListener("loadedmetadata", displayMatchup);
+      video.removeEventListener("loadeddata", frameReady);
       video.removeEventListener("seeked", frameReady);
       video.removeEventListener("ended", frameReady);
       video.removeEventListener("error", mediaError);

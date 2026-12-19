@@ -1,6 +1,6 @@
 // Full-screen attack movies played on the draws of the player's Fatal Mode.
 //
-// Draw 1 plays cut 1 (as the silver opening shutter comes in), draw 2 plays
+// Draw 1 plays the silver shutter, the matchup title and cut 1, draw 2 plays
 // cut 2, draw 3 plays the "just before the hit" cut. Draw 4 has its own
 // presentation still to be authored.
 // Presentation only: nothing here touches the roll or the outcome.
@@ -13,6 +13,7 @@ import { getPlayerFatalSnapshot, isFatalModeActive } from "./fatalModeStore";
 import { getCurrentPlayerBattleCard } from "./playerBattleCardStore";
 import { markFatalModeDrawStarted } from "./fatalModeWindowStore";
 import { getCurrentEnemy } from "./currentEnemyStore";
+import { hidePlayerFatalModeOpening } from "./playerFatalModeOpeningStore";
 
 type CutNumber = 1 | 2;
 
@@ -52,7 +53,7 @@ function beforeHitCut(characterKey: string | null) {
   return BEFORE_HIT_CUTS[enemy.id];
 }
 
-/** How long the shutter runs before cut 1 starts underneath it. */
+/** How long the shutter runs before the band and cut 1 mount underneath it. */
 const SHUTTER_LEAD_MS = 700;
 
 export type FatalAttackCutState = {
@@ -128,6 +129,8 @@ function announceDraw() {
  */
 export function onFatalModeDraw(openingStarted: boolean) {
   announceDraw();
+  // A later accepted draw can interrupt the title just like any attack movie.
+  if (!openingStarted) hidePlayerFatalModeOpening();
   // Outside Fatal Mode, and on draws with no movie of their own, the draw
   // cuts whatever was still on screen.
   if (!isFatalModeActive()) { lastPlayed = ""; hideFatalAttackCut(); return; }
@@ -136,7 +139,7 @@ export function onFatalModeDraw(openingStarted: boolean) {
   const { totalGames, gamesLeft } = getPlayerFatalSnapshot();
   const turn = totalGames - gamesLeft + 1;
   const tag = `${totalGames}:${turn}`;
-  if (tag === lastPlayed) return;
+  if (!openingStarted && tag === lastPlayed) return;
   const key = characterKey();
   const src =
     key && (turn === 1 || turn === 2) ? CUTS[key]?.[turn]

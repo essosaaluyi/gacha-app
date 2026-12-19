@@ -10,7 +10,8 @@
 .overlay {
   position: absolute;
   inset: 0;
-  z-index: 9997;
+  /* Paint after the slot seals at the same level, below the battle cover. */
+  z-index: 9998;
   overflow: hidden;
   pointer-events: none;
   isolation: isolate;
@@ -26,4 +27,11 @@
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.titleSource {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }

@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import {
+  finishPlayerFatalModeOpening,
+  getCurrentDestinyTitleMatchup,
   getPlayerFatalModeOpeningState,
-  hidePlayerFatalModeOpening,
   subscribePlayerFatalModeOpening,
 } from "@/lib/battle-pixi/state/playerFatalModeOpeningStore";
+import { isFatalModeActive, subscribeFatalMode } from "@/lib/battle-pixi/state/fatalModeStore";
+import { isFatalModeWindowOpen, subscribeFatalModeWindow } from "@/lib/battle-pixi/state/fatalModeWindowStore";
 import { playSfx } from "@/lib/audio/sfxStore";
+import DestinyBattleTitle from "./fatalfx/DestinyBattleTitle";
 
 import styles from "./PlayerFatalModeOpeningInsertTest.module.css";
 
@@ -99,16 +103,15 @@ export default function PlayerFatalModeOpeningInsertTest({
 }: PlayerFatalModeOpeningInsertTestProps) {
   const [runId, setRunId] = useState(0);
   const [previewVisible, setPreviewVisible] = useState(false);
-  const [productionState, setProductionState] = useState(
-    getPlayerFatalModeOpeningState()
+  const [shutterFinishedKey, setShutterFinishedKey] = useState(0);
+  const productionState = useSyncExternalStore(
+    subscribePlayerFatalModeOpening,
+    getPlayerFatalModeOpeningState,
+    getPlayerFatalModeOpeningState,
   );
+  const fatalActive = useSyncExternalStore(subscribeFatalMode, isFatalModeActive, () => false);
+  const windowOpen = useSyncExternalStore(subscribeFatalModeWindow, isFatalModeWindowOpen, () => false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    return subscribePlayerFatalModeOpening(() => {
-      setProductionState(getPlayerFatalModeOpeningState());
-    });
-  }, []);
 
   // Warm the sequence once the battle opening has finished, so the insert is
   // instant whenever it is eventually won.
@@ -119,8 +122,13 @@ export default function PlayerFatalModeOpeningInsertTest({
     });
   }, [warmUpReady]);
 
-  const active = mode === null ? productionState.active : previewVisible;
-  const runKey = mode === null ? productionState.key : runId;
+  const production = mode === null || productionState.active;
+  const runKey = production ? productionState.key : runId;
+  const titleStarted = productionState.active && shutterFinishedKey === productionState.key;
+  const shutterActive = production ? productionState.active && !titleStarted : previewVisible;
+  const preloadTitle = fatalActive && production && !windowOpen;
+  const matchup = productionState.matchup ?? (preloadTitle ? getCurrentDestinyTitleMatchup() : null);
+  const hasTitle = productionState.matchup !== null;
 
   // Dev preview loop. Production runs are driven by the store instead.
   useEffect(() => {
@@ -157,12 +165,17 @@ export default function PlayerFatalModeOpeningInsertTest({
   // stretching it — the insert always lands on its authored duration, which is
   // what keeps it locked to the sound effect.
   useEffect(() => {
-    if (!active) return;
+    if (!shutterActive) return;
 
     let cancelled = false;
     let raf = 0;
     let startedAt = 0;
 
+    const finishShutter = () => {
+      if (!production) return;
+      if (hasTitle) setShutterFinishedKey(runKey);
+      else finishPlayerFatalModeOpening(runKey);
+    };
     playSfx("fatalModeInsert");
 
     void loadFrames()
@@ -170,7 +183,7 @@ export default function PlayerFatalModeOpeningInsertTest({
         if (cancelled) return;
 
         const context = canvasRef.current?.getContext("2d") ?? null;
-        if (!context) return;
+        if (!context) { finishShutter(); return; }
 
         const render = (now: number) => {
           if (cancelled) return;
@@ -183,7 +196,7 @@ export default function PlayerFatalModeOpeningInsertTest({
             // The last authored frame is fully transparent, so the insert has
             // already faded out by the time this runs.
             context.clearRect(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
-            if (mode === null) hidePlayerFatalModeOpening();
+            finishShutter();
             return;
           }
 
@@ -196,36 +209,48 @@ export default function PlayerFatalModeOpeningInsertTest({
         raf = window.requestAnimationFrame(render);
       })
       .catch((error) => {
+        if (cancelled) return;
         console.warn("Fatal-mode insert failed to play:", error);
         // Never leave the insert stuck on screen because artwork failed.
-        if (mode === null) hidePlayerFatalModeOpening();
+        finishShutter();
       });
 
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(raf);
     };
-  }, [active, runKey, mode]);
-
-  if (!active) return null;
+  }, [shutterActive, runKey, production, hasTitle]);
 
   return (
-    <div
-      key={runKey}
-      aria-label="Destiny Battle player Fatal Mode opening"
-      className={styles.overlay}
-      data-player-fatal-mode-opening-frame-count={FRAME_COUNT}
-      data-player-fatal-mode-opening-frame-rate={FRAME_RATE}
-      data-player-fatal-mode-opening-insert={mode ?? "production"}
-      data-player-fatal-mode-opening-version="authored-sequence-0806"
-      role="img"
-    >
-      <canvas
-        className={styles.sequenceCanvas}
-        height={FRAME_HEIGHT}
-        ref={canvasRef}
-        width={FRAME_WIDTH}
-      />
-    </div>
+    <>
+      {matchup && (
+        <DestinyBattleTitle
+          key={`${matchup[0].id}/${matchup[1].id}`}
+          player={matchup[0]}
+          enemy={matchup[1]}
+          showFirstFrame={productionState.active && windowOpen}
+          runKey={titleStarted ? productionState.key : 0}
+        />
+      )}
+      {shutterActive && (
+        <div
+          key={runKey}
+          aria-label="Destiny Battle player Fatal Mode opening"
+          className={styles.overlay}
+          data-player-fatal-mode-opening-frame-count={FRAME_COUNT}
+          data-player-fatal-mode-opening-frame-rate={FRAME_RATE}
+          data-player-fatal-mode-opening-insert={production ? "production" : mode}
+          data-player-fatal-mode-opening-version="authored-sequence-0806"
+          role="img"
+        >
+          <canvas
+            className={styles.sequenceCanvas}
+            height={FRAME_HEIGHT}
+            ref={canvasRef}
+            width={FRAME_WIDTH}
+          />
+        </div>
+      )}
+    </>
   );
 }
