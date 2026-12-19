@@ -1,5 +1,8 @@
 # Session Handoff
 
+### 【完了】UR3 基準シートと右目線 ／ シン ／ main
+- UR3/character-sheet/abandoned-doll-sheet-details.md に六面図を主素材として記録。outputs/fatal-mode/ur3-gaze-right-v1/ur3-title-gaze-right.v1.png の右視線を確認。元絵より目が少し開く。採用待ち、タイトル未反映・実機未確認。
+
 ### 【試写完了・確認待ち】SR3 Vigilante 背面待機 v2 ／ ソラ（Codex） ／ 2026-12-19 ／ main
 - outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に編集原本、筐体相当と全身の4秒GIF、JSON 4.2と透過連番。v1の34ボーンを継承し、腰・胸・印の手と耳、襟布・尾を調整。腿のウェイトを修正。
 - 120Hzで3周の両脚IK、全97枚の接地輪郭、裾の隙間、始終一致、GIF96コマ4000msとJSON往復を確認。.skelは未対応。本編反映・実機未確認。次はオーナー試写。
