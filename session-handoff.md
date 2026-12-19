@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【中断・接続許可待ち】R4 Young Knight・①の顔と握りをDreaminaで調整 v8 ／ ソラ（Codex） ／ 2026-12-20 ／ main
+- オーナーはv7①を支持。`outputs/battle-bg-3d/r4-card-reveal-v8/` に `01-standing.png`（v7①と同一）、`02-card.png`（card.v3.webpの原画部分）、`reference-check.png`、`dreamina-prompt.txt` と入力用ZIP。少年の顔立ち・短髪、右手の握りと柄頭の位置を修正予定。構えと目線は維持。
+- 利用上限によりブラウザの自動承認が失敗。再試行も解除未確認のため拒否。Dreaminaへの送信・生成は未実施。再接続の許可を依頼中。次は許可と制限解除の確認後に同サービスで生成・照合。既存版・本編変更なし。先行コミットを含むpushは保留。
+
 ### 【試写完了・確認待ち】SSR1 放電 v2 ／ ソラ（Codex） ／ 2026-12-19 ／ main
 - outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ に角・翼・前脚・尾を追う金色の放電を内蔵した.rigby、全身・筐体GIF、放電単体の透過WebP、JSON4.2を保存。v1保全。体の編集時は発光連番を再同期。
 - 編集原本から出力し接地、始終一致、両GIF96コマ4000ms、JSON往復を確認。本編未反映、実機未確認。次はオーナー試写。
