@@ -9,6 +9,7 @@ import {
 } from "@/lib/battle-pixi/config/characterNames";
 import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
 import { playSfx } from "@/lib/audio/sfxStore";
+import { pickWeighted } from "@/lib/battle-pixi/core/rng";
 
 export type AttackFakeoutInsertTone = "white" | "blue" | "green" | "red";
 export type AttackFakeoutInsertSide = "player" | "enemy";
@@ -241,16 +242,7 @@ function pickWeightedTone(
     AttackFakeoutInsertTone,
     number,
   ][];
-  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
-  let roll = Math.random() * total;
-
-  for (const [tone, weight] of entries) {
-    roll -= weight;
-
-    if (roll <= 0) return tone;
-  }
-
-  return "white";
+  return pickWeighted(entries.map(([tone, weight]) => ({ tone, weight }))).tone;
 }
 
 function getTone(predeterminedSuccess: boolean): AttackFakeoutInsertTone {

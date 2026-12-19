@@ -3,6 +3,7 @@ import {
   visualPatternsByResult as configuredVisualPatternsByResult,
 } from "@/lib/game-config/generated";
 import { patchConfig } from "@/lib/game-config/patchConfig";
+import { pickWeighted } from "@/lib/battle-pixi/core/rng";
 
 export type BattleCardSymbol =
   | "Attack"
@@ -147,18 +148,6 @@ export function getBattleResultWeights(): WeightedBattleResult[] {
         }
       : { result: item.result, weight: item.weight * restScale }
   );
-}
-
-function pickWeighted<T extends { weight: number }>(items: readonly T[]): T {
-  const total = items.reduce((sum, item) => sum + item.weight, 0);
-  let rand = Math.random() * total;
-
-  for (const item of items) {
-    rand -= item.weight;
-    if (rand <= 0) return item;
-  }
-
-  return items[items.length - 1];
 }
 
 export function pickBattleResult(): BattleOutcome {

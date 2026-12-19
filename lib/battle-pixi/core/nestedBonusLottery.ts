@@ -3,6 +3,7 @@
 
 import { patchConfig } from "@/lib/game-config/patchConfig";
 import type { BattleOutcome } from "@/lib/battle-pixi/core/resultLottery";
+import { pickWeighted } from "@/lib/battle-pixi/core/rng";
 
 /** True if a main-loop draw should drop into the nested loop. */
 export function isNestedTriggerOutcome(outcome: BattleOutcome): boolean {
@@ -17,18 +18,7 @@ export function rollNestedBonusSelected(): boolean {
 /** Weighted reward when a Chance card appears inside the nested loop (50/100/200/300). */
 export function rollNestedChancePoints(): number {
   const table = patchConfig.nestedBonus.nestedChanceTable;
-  const total = table.reduce((sum, entry) => sum + entry.weight, 0);
-
-  let roll = Math.random() * total;
-  let picked = table[0]?.points ?? patchConfig.nestedBonus.nestedMinPoints;
-
-  for (const entry of table) {
-    roll -= entry.weight;
-    if (roll < 0) {
-      picked = entry.points;
-      break;
-    }
-  }
-
-  return picked;
+  return table.length > 0
+    ? pickWeighted(table).points
+    : patchConfig.nestedBonus.nestedMinPoints;
 }

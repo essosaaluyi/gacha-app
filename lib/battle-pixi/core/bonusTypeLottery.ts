@@ -11,6 +11,7 @@
 // bonus grade is one decision with one set of odds.
 
 import { patchConfig } from "@/lib/game-config/patchConfig";
+import { pickWeighted } from "@/lib/battle-pixi/core/rng";
 
 export type BonusType = "regular" | "super" | "superMax";
 
@@ -20,14 +21,7 @@ function weightedPick(weights: Partial<Record<BonusType, number>>): BonusType {
 
   if (total <= 0) return "regular";
 
-  let roll = Math.random() * total;
-
-  for (const [type, weight] of entries) {
-    roll -= weight;
-    if (roll <= 0) return type;
-  }
-
-  return entries[entries.length - 1][0];
+  return pickWeighted(entries.map(([type, weight]) => ({ type, weight }))).type;
 }
 
 /**

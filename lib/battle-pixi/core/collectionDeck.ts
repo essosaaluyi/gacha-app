@@ -4,6 +4,7 @@
 // remain unchanged.
 
 import { patchConfig } from "@/lib/game-config/patchConfig";
+import { shuffle } from "@/lib/battle-pixi/core/rng";
 
 export type CollectionCardType =
   | "collect"
@@ -19,18 +20,6 @@ export type CollectionCard = {
   points: number;
   picks: number;
 };
-
-function fisherYates<T>(items: T[]): T[] {
-  const shuffled = [...items];
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[swapIndex]] = [
-      shuffled[swapIndex],
-      shuffled[index],
-    ];
-  }
-  return shuffled;
-}
 
 function scalePointValue(value: number, cap: number) {
   const baseCap = Math.max(1, patchConfig.collection.baseCap);
@@ -66,5 +55,5 @@ export function buildCollectionDeck(
     cards.push({ type: "chance", points: 0, picks: 0 });
   }
 
-  return fisherYates(cards);
+  return shuffle(cards);
 }

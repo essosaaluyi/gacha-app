@@ -11,6 +11,7 @@
 import { addPoints } from "@/lib/wallet/walletStore";
 import { playSfx } from "@/lib/audio/sfxStore";
 import { patchConfig } from "@/lib/game-config/patchConfig";
+import { pickWeighted } from "@/lib/battle-pixi/core/rng";
 
 // ---------------------------------------------------------------------------
 // ASSET PATHS — both reveals are PNG frame sequences, played as two layers:
@@ -114,15 +115,7 @@ function notify() {
 }
 
 function rollPoints(): number {
-  const total = CHANCE_POINTS_TIERS.reduce((sum, tier) => sum + tier.weight, 0);
-  let roll = Math.random() * total;
-
-  for (const tier of CHANCE_POINTS_TIERS) {
-    roll -= tier.weight;
-    if (roll <= 0) return tier.points;
-  }
-
-  return CHANCE_POINTS_TIERS[0].points;
+  return pickWeighted(CHANCE_POINTS_TIERS).points;
 }
 
 /**
