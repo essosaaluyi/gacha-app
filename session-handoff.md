@@ -1,5 +1,8 @@
 # Session Handoff
 
+### 【完了】UR3 虹彩限定修正 ／ シン ／ main
+- outputs/fatal-mode/ur3-gaze-right-v2/ur3-title-gaze-right.v2.png。添付原画から目の内側181画素のみ変更、差分検査・目視済み。採用待ち、実機未確認。
+
 ### 【完了】DESTINY BATTLE 対戦タイトルを銀シャッター後に本編反映 ／ Codex ／ 2026-12-19 ／ main
 - 味方フェイタル開始時、最初の DRAW で銀シャッターの開き終わりから対戦タイトルを5.55秒再生。専用攻撃がある場合は先読みし、タイトル終了から映像と音を開始。次の DRAW が先に通れば次のカットへ進む。タイトル未登録の組合せは従来の進行。
 - PlayerFatalModeOpeningInsertTest と CSS、fatalfx/DestinyBattleTitle・FatalAttackCut、playerFatalModeOpeningStore・fatalAttackCutStore の表示制御を変更。ワークステーションの描画・配置・名簿は lib/destiny-title/ へ共通化。同じブラウザーのコミット済み画角を使用。キャラ追加は同所の roster.ts。
