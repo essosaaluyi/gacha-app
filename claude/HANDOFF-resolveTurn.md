@@ -198,3 +198,21 @@ export function resolveTurn(snapshot: TurnSnapshot, rng: Rng = defaultRng): Turn
 
 `session-handoff.md` の Shared Claude / Codex restart セクションに、次を追記する:
 変更したファイル、決めたこと、確認したこと・できなかったこと、残りの作業、次の担当。
+
+---
+
+## 8. 実施記録と手順4への申し送り（2026-12-19 Claude 追記）
+
+### 手順0〜3の結果（ブランチ `claude/sharp-johnson-hmran0`）
+- 手順0：ブラウザの代わりに `tools/odds-baseline.mjs` で基準値を取得（`__sampleBattleOdds` と同じ抽選＋BAR CHANCE込みの実ドロー＋各記号の位置）。`outputs/` は Git 管理外でクラウド環境では消えるため、`tools/baselines/odds-baseline-2026-12.json` に置いた（200,000回、seed 1）。
+- `--seed` を付けると Math.random をシード付きに差し替えてから読み込むので、変更前後を「1回ずつ同じか」で比べられる。手順1a・2・3はすべて変更前と完全一致。
+- 手順1b（Fisher–Yates）だけは並びが変わる。ターゲット枠は独立に一様に引かれるので、記号がターゲットに乗る確率は数学的に不変。2,000,000回×3シードで役の割合の差は最大0.05pt、Attackがターゲットに乗る率は新旧とも39.1〜39.6%（ノイズの範囲）。
+
+### 手順4の前に分かったこと（HANDOFF本文とのずれ）
+- 行番号は古い。`BattlePixiStage.tsx` は現在4,852行。結果の抽選は 1844〜2325 行の `startNewDraw` 内にある。
+- 宝箱（`handleBonusDraw.ts:300`、`rollChestTone`）は現在のコードに存在しない。`devFirstDrawChanceOnTarget` も存在しない。
+- **表にない「結果」の抽選**：防御シールドの色 `awardDefenseShield`（色で生存率20/40/80/100%が決まる）と生存判定 `consumeDefenseShieldForFatal`（`state/defenseShieldStore.ts`、どちらも URL 上書きあり）。`evaluateCommittedEnemyWindow`（1636行）から呼ばれる。`resolveTurn` に含めるべき。
+- 他にも `state/` に `Math.random` が残る：`playerWinRateStore`（勝率の幅、結果）、`cabinetSignalStore`・`bonusPresentationStore`・`magicCircleStore`・`chanceIconOverlayStore`（演出と思われる）。手順6で分類する。
+- `startNewDraw` は抽選とストア更新（`startEnemyAttackMode`・`consumeFakeoutTurn`・`overrideFakeoutToSuccess`・`startFatalMode`・`consumeFatalModeTurn` など）が交互に並び、後の分岐が前の更新結果を読む。`resolveTurn` は「スナップショット→結果＋適用すべき状態遷移」を返す形（reducer に近い形）にしないと、分岐を完全に同じにできない。
+- 結果の抽選の現在の位置（呼び出し順）：役 1846 → チャンスポイント 1909 → フェイク中の上書き攻撃 2057/2060 → 敵の必殺技 2131 → シールド（`evaluateCommittedEnemyWindow` 内）→ 必殺モード中の攻撃 2145/2160 → 通常の攻撃 2219/2233/2239。演出の抽選（予告音60% 1905、フェイク演出 1971、振動25% 2305 など）がこの間に挟まっている。
+- 必殺技の結果は、すでに `commitFatalPlan` → `saveBattleSession` で保存されている。`TurnOutcome` の保存はこの仕組みに乗せられる。

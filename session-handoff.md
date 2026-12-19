@@ -1,8 +1,12 @@
 # Session Handoff
 
-### 【作業中】1ターンの抽選を `resolveTurn` に集約（`claude/HANDOFF-resolveTurn.md`） ／ Claude ／ 2026-12-19 ／ ブランチ claude/sharp-johnson-hmran0
-- 開始時点：`origin/main` の `94ba47f` と同じ、作業ツリーはクリーン。クラウド環境での作業なので、PC の未コミット作業と :3000 は見えない。
-- 触るファイル：`lib/battle-pixi/core/`（`resultLottery`・`bonusTypeLottery`・`barResetLottery`・`enemyFatalRoll`・`attackAttemptSystem`・`fakeoutPresentationLottery`・新規 `rng`・`devOverrides`）、`lib/battle-pixi/state/chancePointsRevealStore.ts`、`tools/` の新規テスト。`BattlePixiStage.tsx` と `stage/` は手順4以降なので、着手時にこの記録を更新する。
+### 【中断・手順4の前で停止】1ターンの抽選を `resolveTurn` に集約（`claude/HANDOFF-resolveTurn.md`） ／ Claude ／ 2026-12-19 ／ ブランチ claude/sharp-johnson-hmran0（main 未統合）
+- やったこと：HANDOFF の手順0〜3。抽選の共通部品 `core/rng.ts`（シード付き乱数・重み抽選・Fisher–Yates）を作り、core の抽選すべてに `rng` 引数を追加。開発用の URL 上書きを `core/devOverrides.ts`（純粋）と `lib/battle-pixi/devOverrideEnv.ts`（ブラウザを読む唯一の場所）へ移した。core/ に Math.random・window・process.env は残っていない。
+- 変更したファイル：`lib/battle-pixi/core/`（rng・devOverrides 新規、resultLottery・bonusTypeLottery・barResetLottery・enemyFatalRoll・attackAttemptSystem・fakeoutPresentationLottery・nestedBonusLottery・collectionDeck）、`lib/battle-pixi/devOverrideEnv.ts` 新規、`state/` の chancePointsReveal・attackFakeoutInsert・fakeoutChanceReveal、`stage/handleBonusDraw`・`handleNestedBonusDraw`、`BattlePixiStage.tsx`（import と抽選呼び出し1行のみ）、`tools/odds-baseline.mjs`・`tools/test-battle-rng.mjs`・`tools/baselines/odds-baseline-2026-12.json` 新規。
+- 確認したこと：シード付きで変更前と1回ずつ比較し、手順1a・2・3は完全一致（20万回の役ドロー、ボーナス種別・ネスト・フェイク演出・コレクションデッキ、開発用スイッチ8種×メイン/ボーナス）。`tsc` 0件、関係ファイルの lint 0件（BattlePixiStage は既存の警告2件のまま）、新テスト9/9。既存テストの enemy-fatal 25/25、two-step-draw 11/11 など通過。
+- 未確認：**:3000 での見た目・流れの確認は未実施**（クラウド環境のため）。`npm run build` も未実施。既存テストのうち 7 本（battle-hand-confirm、two-step-motion、enemy-runtime-videos ほか）は変更前のコミットでも同じく失敗する（クラウド環境での読み込み・素材の都合）。
+- 決めたこと／要確認：手順1の Fisher–Yates 化だけは画面に出る（同じ役の中で記号が並ぶ位置が均等になる。例：Attack役の Reply が中央に来る率 49%→33%）。勝敗や確率は変わらないことを確認済み。HANDOFF の指示どおり実施し、単独で戻せるようコミットを分けた（`0e7b7cb`）。基準値は `outputs/` ではなく `tools/baselines/` に置いた（`outputs/` はGit管理外で、クラウド環境では残らないため）。
+- 次の担当への依頼：オーナーがこのブランチを PC に取り込み、:3000 で通常バトル・ボーナス・BAR CHANCE・必殺技と `?triple-chance=true` などの開発用スイッチを確認する。問題なければ手順4へ。手順4の前提（防御シールドの抽選が表から漏れていること、行番号のずれ、宝箱が存在しないこと、`resolveTurn` を状態遷移も返す形にする必要があること）は `claude/HANDOFF-resolveTurn.md` の 8 章にまとめた。
 
 ### 【完了・配信用】承認済みチャンス報酬の数字演出 ／ Codex（文字制作） ／ 2026-12-04 ／ main
 - オーナー承認の金色の +20／+30／+50 を本体の報酬演出に適用。3拍のフラッシュ後、効果音の2.16秒で中央に着地。15枚の既存のキャラ背景で、共通の透過WebPの字形を使用。
