@@ -1,5 +1,8 @@
 # Session Handoff
 
+### 【完了】UR3 六面図 ／ シン ／ main
+- public/images/cards/player/UR3/character-sheet/ に全体と方向別・顔PNGを保存。原画と6方向を目視確認。上下は透視図。ゲーム表示未確認、採用待ち。
+
 ### 【SR2本編反映・SR4初稿試写完了】SR2／SR4 背面待機 ／ ソラ（Codex） ／ 2026-12-18 ／ main
 - オーナー承認のSR2 v1を通常バトルの召喚完了後に既定表示。BattleSpawnSceneと既存のRigby2D描画を共用し、版付きJSONと可逆WebPアトラスを public/rigby2d/sr2/ に配置。ロード失敗時は従来の連番を表示。
 - 正規mainの共有 /battle でSR2を手札から召喚し、WebPを含む3ファイルのHTTP 200と描画を確認。読み込み失敗時の連番復帰、R1試写の起動、対象型検査とlint（既存画像警告4件）を確認。証跡は outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/main-integration/。
