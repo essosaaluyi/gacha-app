@@ -51,6 +51,11 @@ export type BarChanceTone = "blue" | "green" | "red";
 
 export type DrawBattleResultOptions = {
   barChance?: "main" | "none";
+  /**
+   * Skips the BAR CHANCE roll and uses this outcome instead (main battle
+   * only). Set by the dev overrides; production never passes it.
+   */
+  forcedBarOutcome?: BarChanceOutcome;
   barOdds?: {
     successChance: number;
     fakeChance: number;
@@ -167,7 +172,7 @@ function pickBattleResultWithoutBar(rng: Rng = defaultRng): BattleOutcome {
     rng
   ).result;
 }
-// Fisher–Yates. The old `sort(() => Math.random() - 0.5)` favoured some
+// Fisher–Yates. The old random-comparator sort favoured some
 // positions (e.g. an Attack hand's Reply sat in the middle slot 48% of the
 // time). The target slot is drawn independently and uniformly, so neither
 // shuffle changes the chance that a symbol lands on target -- only where the
@@ -208,41 +213,6 @@ export function generateCardsFromResult(
 }
 
 return shuffleCards(selectedPattern.cards, rng);
-}
-
-// Dev-only console helper: `__sampleBattleOdds(20000)` reports the live
-// outcome distribution, including any debug probability pins.
-if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
-  (
-    window as Window & {
-      __sampleBattleOdds?: (runs?: number) => Record<string, string>;
-    }
-  ).__sampleBattleOdds = (runs = 20000) => {
-    const counts: Record<string, number> = {};
-    let handsWithOneChance = 0;
-
-    for (let i = 0; i < runs; i += 1) {
-      const result = pickBattleResult();
-      counts[result] = (counts[result] ?? 0) + 1;
-
-      const cards = generateCardsFromResult(result);
-      if (cards.filter((card) => card === "Chance").length === 1) {
-        handsWithOneChance += 1;
-      }
-    }
-
-    const pct = (n: number) => `${((100 * n) / runs).toFixed(2)}%`;
-    const report: Record<string, string> = {};
-
-    Object.keys(counts)
-      .sort()
-      .forEach((key) => {
-        report[key] = pct(counts[key]);
-      });
-
-    report["** hands with exactly one Chance **"] = pct(handsWithOneChance);
-    return report;
-  };
 }
 
 function pickBarTone(
@@ -301,11 +271,6 @@ function rollMainBarChance(
   },
   rng: Rng = defaultRng
 ): BarChanceOutcome | null {
-  if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
-    const forced = new URLSearchParams(window.location.search).get("bar-chance");
-    if (forced === "success" || forced === "fake") return forced;
-  }
-
   // Independent flags; when both land, the successful triple takes priority.
   const success = chance(odds.successChance, rng);
   const fake = chance(odds.fakeChance, rng);
@@ -316,64 +281,10 @@ export function drawBattleResult(
   options: DrawBattleResultOptions = { barChance: "main" },
   rng: Rng = defaultRng
 ): BattleResult {
-  if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
-    const query = new URLSearchParams(window.location.search);
-
-    if (query.get("defense-shield") === "true") {
-      return {
-        result: "Defense",
-        cards: ["Defense", "Defense", "Defense"],
-        targetSlot: 1,
-      };
-    }
-
-    if (query.get("reply-frame") === "true") {
-      return {
-        result: "Reply",
-        cards: ["Reply", "Reply", "Reply"],
-        targetSlot: 1,
-      };
-    }
-
-    if (query.get("triple-chance") === "true") {
-      return {
-        result: "TripleChance",
-        cards: ["Chance", "Chance", "Chance"],
-        targetSlot: 1,
-      };
-    }
-
-    if (query.get("attack-target") === "true") {
-      const cards = generateCardsFromResult("Attack", rng);
-      const attackIndex = cards.indexOf("Attack");
-      return {
-        result: "Attack",
-        cards,
-        targetSlot: Math.max(0, attackIndex) as 0 | 1 | 2,
-      };
-    }
-  }
-
-  if (
-    // Browser play of the main battle only: the headless odds tools and
-    // the bonus draws must keep measuring the real table.
-    typeof window !== "undefined" &&
-    process.env.NODE_ENV !== "production" &&
-    options.barChance !== "none" &&
-    chance(patchConfig.debug.devAttackOnTargetRate, rng)
-  ) {
-    const cards = generateCardsFromResult("Attack", rng);
-    return {
-      result: "Attack",
-      cards,
-      targetSlot: Math.max(0, cards.indexOf("Attack")) as 0 | 1 | 2,
-    };
-  }
-
   const barOutcome =
     options.barChance === "none"
       ? null
-      : rollMainBarChance(options.barOdds, rng);
+      : options.forcedBarOutcome ?? rollMainBarChance(options.barOdds, rng);
 
   if (barOutcome) return createBarChanceResult(barOutcome, "battle", undefined, rng);
 

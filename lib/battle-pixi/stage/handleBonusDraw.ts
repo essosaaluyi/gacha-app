@@ -1,4 +1,5 @@
 import { Container, Sprite } from "pixi.js";
+import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
 
 import { addBattleLog } from "@/lib/battle-pixi/state/battleLogStore";
 import { playSfx } from "@/lib/audio/sfxStore";
@@ -120,7 +121,7 @@ export function handleBonusDraw({
 
   incrementGameCount();
 
-  const result = drawBattleResult({ barChance: "none" });
+  const result = drawBattleResultForPlay({ barChance: "none" });
   setCurrentBattleResult(result);
 
   // Data counter: bonus draws count as games but stay free (no cost carry-over).

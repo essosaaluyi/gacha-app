@@ -4,7 +4,8 @@ import { addBattleLog } from "@/lib/battle-pixi/state/battleLogStore";
 import { playSfx } from "@/lib/audio/sfxStore";
 import type { BattleCardView } from "@/lib/battle-pixi/presentation/battleCardView";
 import { incrementGameCount } from "@/lib/battle-pixi/state/battleGameStore";
-import { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
+import type { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
+import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
 import {
   addNestedPoints,
   clearNestedResultConfirm,
@@ -126,7 +127,7 @@ export function handleNestedBonusDraw({
 
   incrementGameCount();
 
-  const result = drawBattleResult({ barChance: "none" });
+  const result = drawBattleResultForPlay({ barChance: "none" });
   setCurrentBattleResult(result);
 
   // Nested-bonus draws count as games but stay free (no cost carry-over).

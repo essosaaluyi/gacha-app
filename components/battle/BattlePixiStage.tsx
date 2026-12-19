@@ -30,7 +30,8 @@ import {
 
 import { STAGE, UI } from "@/lib/battle-pixi/config";
 import { PresentationContext } from "@/lib/battle-pixi/presentation/presentationContext";
-import { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
+import type { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
+import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
 import { FACE_FRAME_RADIUS, battleSymbolFaceRim, battleSymbolImage } from "@/lib/battle-pixi/presentation/battleSymbolImages";
 import { arrangeBarChanceCards } from "@/lib/battle-pixi/core/barChanceReveal";
 import { rollDrawTell } from "@/lib/battle-pixi/presentation/drawTell";
@@ -1843,7 +1844,7 @@ export default function BattlePixiStage({
 
         const boostedBarOdds = consumeBarBoostGame();
         setCurrentBattleResult(
-          drawBattleResult(
+          drawBattleResultForPlay(
             boostedBarOdds
               ? { barChance: "main", barOdds: boostedBarOdds }
               : { barChance: "main" }
