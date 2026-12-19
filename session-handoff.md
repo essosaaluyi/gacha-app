@@ -4,6 +4,10 @@
 - SR4は後日ワークステーションで位置調整。SSR1 Great Thunder Dragonは現行0034から28ボーン、3メッシュ、両脚IK。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v1/ に原本と全身／筐体相当GIF、比較、JSON4.2を保存。
 - 4秒96コマ。接地・始終一致、120Hzで反転なし、JSON往復確認。放電なし、仮配置。本編・実機未確認。次はオーナー試写。
 
+### 【構え3案・確認待ち】R4 Young Knight・添付3点からの構え再設計 v7 ／ ソラ（Codex） ／ 2026-12-19 ／ main
+- v6のBの塗りとv5の胸・目線を基準に、添付順で①剣を下げる立ち姿、②頭上の逆手、③低い踏み込みを新規生成。③は手前の肩を直した再生成版。①は添付と剣を持つ側が逆、②は顔の後方に刃を通し、③は開示後に刀身中央が札に隠れる。
+- `outputs/battle-bg-3d/r4-card-reveal-v7/` の `reference.v7.png`（添付比較）、`review.v7.png`（最終配置）、`direction.v7.png`（v5との比較）、透過 `pose-1.png`〜`pose-3.png`。共通カメラで19・81コマ目を出力し接地と右への視線・札との重なりを目視。最終配置は `layout.py` と `review.mjs`。③の再生成指示は `third-pose.txt`。ポーズ選定待ち。リグ・動画・本編確認は未実施。既存版・背面・ゲーム本編は変更なし。先行コミットを伴うpush保留。
+
 ### 【比較完了・提案】SR4 配置比較 ／ ソラ（Codex） ／ 2026-12-19 ／ main
 - outputs/rigby2d/sr4-night-crawler-rear-idle-v2/placement.png に各リグの試写設定で544×306の合成比較。SR4の右端は前回59%、左下へ寄せた案52%。SR2もこの比率では全身が入る。配置・向き確認待ち。本編変更なし、実機未確認。
 
