@@ -3,7 +3,7 @@ import {
   visualPatternsByResult as configuredVisualPatternsByResult,
 } from "@/lib/game-config/generated";
 import { patchConfig } from "@/lib/game-config/patchConfig";
-import { pickWeighted } from "@/lib/battle-pixi/core/rng";
+import { pickWeighted, shuffle } from "@/lib/battle-pixi/core/rng";
 
 export type BattleCardSymbol =
   | "Attack"
@@ -159,8 +159,13 @@ function pickBattleResultWithoutBar(): BattleOutcome {
     getBattleResultWeights().filter((item) => item.result !== "Bar")
   ).result;
 }
+// Fisher–Yates. The old `sort(() => Math.random() - 0.5)` favoured some
+// positions (e.g. an Attack hand's Reply sat in the middle slot 48% of the
+// time). The target slot is drawn independently and uniformly, so neither
+// shuffle changes the chance that a symbol lands on target -- only where the
+// symbols are shown.
 function shuffleCards(cards: readonly BattleCardSymbol[]): BattleCardSymbol[] {
-  return [...cards].sort(() => Math.random() - 0.5);
+  return shuffle(cards);
 }
 
 const visualPatternsByResult =
