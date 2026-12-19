@@ -1,5 +1,11 @@
 # Session Handoff
 
+### 【SR2本編反映・SR4初稿試写完了】SR2／SR4 背面待機 ／ ソラ（Codex） ／ 2026-12-18 ／ main
+- オーナー承認のSR2 v1を通常バトルの召喚完了後に既定表示。BattleSpawnSceneと既存のRigby2D描画を共用し、版付きJSONと可逆WebPアトラスを public/rigby2d/sr2/ に配置。ロード失敗時は従来の連番を表示。
+- 正規mainの共有 /battle でSR2を手札から召喚し、WebPを含む3ファイルのHTTP 200と描画を確認。読み込み失敗時の連番復帰、R1試写の起動、対象型検査とlint（既存画像警告4件）を確認。証跡は outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/main-integration/。
+- SR4 Night Crawlerは現行0000の右奥向きから、装甲と赤いセンサーを保ち、5つの接地点を固定して胴体・爪とケーブルが順に動く4秒待機を制作。outputs/rigby2d/sr4-night-crawler-rear-idle-v1/ に49ボーンの原本、全身／筐体相当GIF、比較・拡大、透過PNGと実行用JSON。
+- SR4は全97出力の接地輪郭・開始と終点を確認し、4,940三角形の反転0とGIF各96コマを検証。既定位置では頭部が低いため筐体GIFは試写上の上下位置を＋11%から−14%へ調整。次はオーナーの試写確認。SR4本編適用、iPhone実機、本番配信は未確認。
+
 ### 【完了】UR3 機械顔8案 v4 ／ シン ／ main
 - outputs/fatal-mode/destiny-battle-ur3-machine-v4/ur3-machine.v4.png を新規保存。添付2枚の機械顔と8構図を目視確認。次はオーナー選定。画面未反映・実機未確認。
 
@@ -3372,7 +3378,7 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **ORBITターン切替（2026-12-13）** /battle でドロップ即召喚、手元は未使用の味方だけ。7種同方向の回転・3枚回収後の再始動、照明格納とガラスの光路、19°のDRAWを反映。
 
-**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2初稿は現行0036を使用し、`outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に原本と全身／筐体サイズの4秒GIFを保存。試写確認待ち。
+**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4は試写確認待ち。
 
 **味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。
 

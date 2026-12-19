@@ -1,0 +1,11 @@
+import { R1_RIG_ASSET } from "./r1Assets";
+
+export const BATTLE_RIGS = {
+  r1: { asset: R1_RIG_ASSET, width: 556, height: 417, x: 278, y: 396.5 },
+  sr2: {
+    asset: "/rigby2d/sr2/sr2-red-torn-dragon-rear-idle.v1",
+    width: 640, height: 360, x: 264.5, y: 250,
+  },
+} as const;
+
+export type BattleRigId = keyof typeof BATTLE_RIGS;

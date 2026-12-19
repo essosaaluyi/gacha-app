@@ -1,14 +1,12 @@
 import * as PIXI from "pixi.js";
 import { rigbyPixi, type RigbySkeleton } from "@rigby2d/pixi-js";
-import { R1_RIG_ASSET } from "./r1Assets";
+import { BATTLE_RIGS, type BattleRigId } from "./battleRigAssets";
 
-const WIDTH = 556;
-const HEIGHT = 417;
 const { loadRigby, RigbySkeleton: Skeleton } = rigbyPixi(PIXI);
 
 type DebugBone = { name: string; parent?: string };
 
-export type R1RigControls = {
+export type BattleRigControls = {
   playing?: boolean;
   speed?: number;
   bones?: boolean;
@@ -57,13 +55,15 @@ function drawMesh(graphics: PIXI.Graphics, hero: RigbySkeleton) {
   graphics.stroke({ color: 0x83b9ff, width: 1.15, alpha: 0.55 });
 }
 
-export async function mountR1Rig(
+export async function mountBattleRig(
   canvas: HTMLCanvasElement,
-  controls: () => R1RigControls,
+  rig: BattleRigId,
+  controls: () => BattleRigControls,
   fail: () => void,
   signal: AbortSignal,
 ) {
-  const data = await loadRigby(`${R1_RIG_ASSET}.json`, `${R1_RIG_ASSET}.atlas`);
+  const { asset, width, height, x, y } = BATTLE_RIGS[rig];
+  const data = await loadRigby(`${asset}.json`, `${asset}.atlas`);
   if (signal.aborted) return;
   const app = new PIXI.Application();
   let request = 0;
@@ -84,11 +84,11 @@ export async function mountR1Rig(
 
   try {
     const screenWidth = canvas.getBoundingClientRect().width;
-    const resolution = Math.min(2, Math.max(1, screenWidth * (window.devicePixelRatio || 1) / WIDTH));
+    const resolution = Math.min(2, Math.max(1, screenWidth * (window.devicePixelRatio || 1) / width));
     await app.init({
       canvas,
-      width: WIDTH,
-      height: HEIGHT,
+      width,
+      height,
       resolution,
       backgroundAlpha: 0,
       antialias: false,
@@ -102,7 +102,7 @@ export async function mountR1Rig(
     const hero = new Skeleton(data, { animation: "idle", autoUpdate: false });
     const bones = new PIXI.Graphics();
     const mesh = new PIXI.Graphics();
-    const group = new PIXI.Container({ x: 278, y: 396.5, scale: 0.5 });
+    const group = new PIXI.Container({ x, y, scale: 0.5 });
     group.addChild(hero, mesh, bones);
     app.stage.addChild(group);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");

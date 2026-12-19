@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ally from "@/components/battle/AllyPresentation.module.css";
-import { R1RigCanvas, type R1RigStatus } from "@/components/battle/rigby/R1RigCanvas";
+import { BattleRigCanvas, type BattleRigStatus } from "@/components/battle/rigby/BattleRigCanvas";
 import { R1_ORIGINAL, R1_RIG_DURATION } from "@/components/battle/rigby/r1Assets";
 import { DEFAULT_ALLY_PRESENTATION, readAllyPresentation } from "@/lib/battle-pixi/presentation/allyPresentation";
 import styles from "./preview.module.css";
@@ -60,7 +60,7 @@ export default function R1Preview() {
   const [mesh, setMesh] = useState(false);
   const [field, setField] = useState(false);
   const [gameSize, setGameSize] = useState(false);
-  const [status, setStatus] = useState<R1RigStatus>("loading");
+  const [status, setStatus] = useState<BattleRigStatus>("loading");
   const motion = useSyncExternalStore(listenToMotionPreference, prefersMotion, () => true);
   const running = playing ?? motion;
   const characterClass = `${styles.character}${gameSize ? " battle-spawn-character" : ""}`;
@@ -99,7 +99,7 @@ export default function R1Preview() {
           <h2 id="animated">Rigby2D{status === "ready" && running ? " · 再生中" : ""}</h2>
           <Stage gameSize={gameSize} field={field}>
             {status !== "ready" && reference}
-            <R1RigCanvas className={characterClass} controls={{ playing: running, speed, bones, mesh }}
+            <BattleRigCanvas rig="r1" className={characterClass} controls={{ playing: running, speed, bones, mesh }}
               onStatus={setStatus} />
           </Stage>
           <p role="status" className={styles.status}>
