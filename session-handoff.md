@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【絵柄・構え選定待ち】R4 Young Knight・絵柄3案と構え3案 v6 ／ ソラ（Codex） ／ 2026-12-19 ／ main
+- 初代カードと開示v5から、Aセル画・Bアニメと厚塗り・C油彩調を比較。Bを基準に①前に出る構え、②初陣の緊張、③フィオーレの「窓の構え」を参考にした案を作成。
+- `outputs/battle-bg-3d/r4-card-reveal-v6/` に `styles.v6.png`、`poses.v6.png`、`pose-1.png` 〜 `pose-3.png`、`prompts.txt`。R1とSR3の共通画角でパン停止時の19コマ目と開示後の81コマ目に配置して目視。静止画選定用。v5・背面・本編に変更なし。次はオーナーの組み合わせ選定。新規リグと本編確認は未実施。先行コミットを含むpush保留。
+
 ### 【原画確認待ち】SR4 背面原画 v2 ／ ソラ（Codex） ／ 2026-12-19 ／ main
 - 現行0000を使ったv1は斜め正面のため背面には不採用。カードと現行素材を参照し、右奥に向けて顔が隠れる背面を新規作画。outputs/rigby2d/sr4-night-crawler-rear-idle-v2/ の rear-v2.png と comparison.png で向き・透過を確認。比較は合成。オーナー確認後に再リグ。v1保全、本編未変更・実機未確認。
 
