@@ -8,6 +8,10 @@
 - outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ に角・翼・前脚・尾を追う金色の放電を内蔵した.rigby、全身・筐体GIF、放電単体の透過WebP、JSON4.2を保存。v1保全。体の編集時は発光連番を再同期。
 - 編集原本から出力し接地、始終一致、両GIF96コマ4000ms、JSON往復を確認。本編未反映、実機未確認。次はオーナー試写。
 
+### 【再構成完了・確認待ち】R1 対 Enemy1 遠近2本の絵コンテ再設計 ／ レン・ソラ（Codex） ／ 2026-12-19 ／ main
+- outputs/storyboard/r1-enemy1-duels-v2/ の close.png と far.png が通し版。同名MP4は合成仮音付き。各15コマを時系列で配置。近は剣払い→爪で武装解除→時間切れ、遠は咆哮→斬撃→相殺。各陣営6カット＋環境3カットで相手の身体や武器を同じコマに描かない。
+- analysis.md に映画・アニメ・パチスロ各5件の出典、画像リンク、採用箇所。prompts.txt に作画指示を記録（近距離敵は依頼文）。全30コマ、動画の各カット先頭と結果表示を目視。各15秒、360フレーム、音声2ch。未確認は端末試聴とオーナー試写。本編・前作は変更なし。先行コミットを含むpush保留。
+
 ### 【試写完了・確認待ち】SSR1 背面待機 v1 ／ ソラ（Codex） ／ 2026-12-19 ／ main
 - SR4は後日ワークステーションで位置調整。SSR1 Great Thunder Dragonは現行0034から28ボーン、3メッシュ、両脚IK。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v1/ に原本と全身／筐体相当GIF、比較、JSON4.2を保存。
 - 4秒96コマ。接地・始終一致、120Hzで反転なし、JSON往復確認。放電なし、仮配置。本編・実機未確認。次はオーナー試写。
@@ -3437,6 +3441,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1 対 Enemy1 遠近2本の絵コンテ再設計（2026-12-19）** 通し版は r1-enemy1-duels-v2/ の close.png・far.png と各MP4。片側ずつ交互に見せる構成を確認待ち。本編変更なし。
 
 **R1 対 Enemy1 近距離戦（2026-12-19）** 「三つ子、懐へ！」頭突き、肘打ち、同時場外の全13コマ。絵コンテと15秒試写の確認待ち。本編変更なし。
 
