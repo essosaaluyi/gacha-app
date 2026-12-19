@@ -1,5 +1,8 @@
 # Session Handoff
 
+### 【完了】UR3 タイトル右目線反映 ／ シン ／ main
+- lib/destiny-title/roster.ts と public/images/battle-assets/destiny-title/ur3.v3.webp。承認済み右目線v2から顔を拡大。共有ワークステーションでUR3対NME1再生、目と口の視認性確認。上帯はギア上端に重なる。対象ESLint成功。本編通し・実機未確認、依頼なし。
+
 ### 【完了】UR3 虹彩限定修正 ／ シン ／ main
 - outputs/fatal-mode/ur3-gaze-right-v2/ur3-title-gaze-right.v2.png。添付原画から目の内側181画素のみ変更、差分検査・目視済み。採用待ち、実機未確認。
 

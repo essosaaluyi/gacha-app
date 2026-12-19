@@ -29,10 +29,10 @@ const playerFraming = {
   SSR3: [-156, 120, 1280, 720],
   UR1: [-106, -40, 1120, 1142],
   UR2: [-352, 115, 1560, 878],
-  UR3: [4, 1, 990, 990],
+  UR3: [-84, 0, 1120, 1260],
 } as const;
 
-const playerPortraitVersions: Record<string, number> = { R1: 3, UR3: 2 };
+const playerPortraitVersions: Record<string, number> = { R1: 3, UR3: 3 };
 
 export const players: PreviewFighter[] = Object.entries(playerFraming).map(([id, box]) => ({
   id,
