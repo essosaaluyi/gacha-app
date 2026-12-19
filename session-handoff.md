@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【作業中】1ターンの抽選を `resolveTurn` に集約（`claude/HANDOFF-resolveTurn.md`） ／ Claude ／ 2026-12-19 ／ ブランチ claude/sharp-johnson-hmran0
+- 開始時点：`origin/main` の `94ba47f` と同じ、作業ツリーはクリーン。クラウド環境での作業なので、PC の未コミット作業と :3000 は見えない。
+- 触るファイル：`lib/battle-pixi/core/`（`resultLottery`・`bonusTypeLottery`・`barResetLottery`・`enemyFatalRoll`・`attackAttemptSystem`・`fakeoutPresentationLottery`・新規 `rng`・`devOverrides`）、`lib/battle-pixi/state/chancePointsRevealStore.ts`、`tools/` の新規テスト。`BattlePixiStage.tsx` と `stage/` は手順4以降なので、着手時にこの記録を更新する。
+
 ### 【完了・配信用】承認済みチャンス報酬の数字演出 ／ Codex（文字制作） ／ 2026-12-04 ／ main
 - オーナー承認の金色の +20／+30／+50 を本体の報酬演出に適用。3拍のフラッシュ後、効果音の2.16秒で中央に着地。15枚の既存のキャラ背景で、共通の透過WebPの字形を使用。
 - 本体の描画と効果音同期の必要差分だけを収録。隔離した本番用ツリーのビルド、型検査、三つの額・三拍・2.16秒着地・動きを減らす設定を確認。先行の共有開発環境でPCの実バトルと33組の上位レア試写を確認。iPhone実機は未確認。
