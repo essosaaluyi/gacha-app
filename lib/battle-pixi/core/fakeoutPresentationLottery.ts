@@ -11,9 +11,11 @@ import {
   type FakeoutPresentation,
 } from "@/lib/game-config/patchConfig";
 import { logEvent } from "@/lib/events/gameEventStore";
-import { pickWeighted } from "@/lib/battle-pixi/core/rng";
+import { defaultRng, pickWeighted, type Rng } from "@/lib/battle-pixi/core/rng";
 
-export function rollFakeoutPresentation(): FakeoutPresentation {
+export function rollFakeoutPresentation(
+  rng: Rng = defaultRng
+): FakeoutPresentation {
   const forced = patchConfig.debug.forceFakeoutPresentation;
 
   if (forced) {
@@ -26,7 +28,7 @@ export function rollFakeoutPresentation(): FakeoutPresentation {
 
   const entries = patchConfig.fakeout.presentations;
   const picked: FakeoutPresentation =
-    entries.length > 0 ? pickWeighted(entries).presentation : "dialogue";
+    entries.length > 0 ? pickWeighted(entries, rng).presentation : "dialogue";
 
   logEvent({ kind: "fakeoutVariant", detail: { variant: picked, forced: false } });
   return picked;

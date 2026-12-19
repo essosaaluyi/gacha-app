@@ -4,7 +4,7 @@
 // remain unchanged.
 
 import { patchConfig } from "@/lib/game-config/patchConfig";
-import { shuffle } from "@/lib/battle-pixi/core/rng";
+import { defaultRng, shuffle, type Rng } from "@/lib/battle-pixi/core/rng";
 
 export type CollectionCardType =
   | "collect"
@@ -28,7 +28,8 @@ function scalePointValue(value: number, cap: number) {
 
 export function buildCollectionDeck(
   bonusCap: number,
-  extraMode = false
+  extraMode = false,
+  rng: Rng = defaultRng
 ): CollectionCard[] {
   const config = patchConfig.collection;
   const values = extraMode
@@ -55,5 +56,5 @@ export function buildCollectionDeck(
     cards.push({ type: "chance", points: 0, picks: 0 });
   }
 
-  return shuffle(cards);
+  return shuffle(cards, rng);
 }

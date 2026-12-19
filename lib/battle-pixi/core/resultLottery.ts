@@ -3,7 +3,14 @@ import {
   visualPatternsByResult as configuredVisualPatternsByResult,
 } from "@/lib/game-config/generated";
 import { patchConfig } from "@/lib/game-config/patchConfig";
-import { pickWeighted, shuffle } from "@/lib/battle-pixi/core/rng";
+import {
+  chance,
+  defaultRng,
+  pickIndex,
+  pickWeighted,
+  shuffle,
+  type Rng,
+} from "@/lib/battle-pixi/core/rng";
 
 export type BattleCardSymbol =
   | "Attack"
@@ -150,13 +157,14 @@ export function getBattleResultWeights(): WeightedBattleResult[] {
   );
 }
 
-export function pickBattleResult(): BattleOutcome {
-  return pickWeighted(getBattleResultWeights()).result;
+export function pickBattleResult(rng: Rng = defaultRng): BattleOutcome {
+  return pickWeighted(getBattleResultWeights(), rng).result;
 }
 
-function pickBattleResultWithoutBar(): BattleOutcome {
+function pickBattleResultWithoutBar(rng: Rng = defaultRng): BattleOutcome {
   return pickWeighted(
-    getBattleResultWeights().filter((item) => item.result !== "Bar")
+    getBattleResultWeights().filter((item) => item.result !== "Bar"),
+    rng
   ).result;
 }
 // Fisher–Yates. The old `sort(() => Math.random() - 0.5)` favoured some
@@ -164,8 +172,11 @@ function pickBattleResultWithoutBar(): BattleOutcome {
 // time). The target slot is drawn independently and uniformly, so neither
 // shuffle changes the chance that a symbol lands on target -- only where the
 // symbols are shown.
-function shuffleCards(cards: readonly BattleCardSymbol[]): BattleCardSymbol[] {
-  return shuffle(cards);
+function shuffleCards(
+  cards: readonly BattleCardSymbol[],
+  rng: Rng = defaultRng
+): BattleCardSymbol[] {
+  return shuffle(cards, rng);
 }
 
 const visualPatternsByResult =
@@ -174,15 +185,16 @@ const visualPatternsByResult =
     readonly WeightedPattern[]
   >;
 
-export function generateTargetSlot(): 0 | 1 | 2 {
-  return Math.floor(Math.random() * 3) as 0 | 1 | 2;
+export function generateTargetSlot(rng: Rng = defaultRng): 0 | 1 | 2 {
+  return pickIndex(3, rng) as 0 | 1 | 2;
 }
 
 export function generateCardsFromResult(
-  result: BattleOutcome
+  result: BattleOutcome,
+  rng: Rng = defaultRng
 ): BattleCardSymbol[] {
   const patterns = visualPatternsByResult[result];
-  const selectedPattern = pickWeighted(patterns);
+  const selectedPattern = pickWeighted(patterns, rng);
 
   // Defense, Reply, Bar stay visually matched.
   // Others are shuffled so Attack/Chance/Coin can land in random slots.
@@ -195,7 +207,7 @@ export function generateCardsFromResult(
   return [...selectedPattern.cards];
 }
 
-return shuffleCards(selectedPattern.cards);
+return shuffleCards(selectedPattern.cards, rng);
 }
 
 // Dev-only console helper: `__sampleBattleOdds(20000)` reports the live
@@ -233,23 +245,33 @@ if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
   };
 }
 
-function pickBarTone(outcome: BarChanceOutcome): BarChanceTone {
+function pickBarTone(
+  outcome: BarChanceOutcome,
+  rng: Rng = defaultRng
+): BarChanceTone {
   const weights =
     outcome === "success"
       ? { blue: 10, green: 30, red: 90 }
       : { blue: 80, green: 50, red: 5 };
   const entries = Object.entries(weights) as [BarChanceTone, number][];
-  return pickWeighted(entries.map(([tone, weight]) => ({ tone, weight }))).tone;
+  return pickWeighted(
+    entries.map(([tone, weight]) => ({ tone, weight })),
+    rng
+  ).tone;
 }
 
 export function createBarChanceResult(
   outcome: BarChanceOutcome,
   scope: "battle" | "bonus",
-  targetSlot: 0 | 1 | 2 = generateTargetSlot()
+  targetSlot?: 0 | 1 | 2,
+  rng: Rng = defaultRng
 ): BattleResult {
-  const freeze = scope === "battle" && outcome === "success" && Math.random() < 0.5;
+  // Same draw order as before: target slot, freeze, bonus type, cards, tone,
+  // freeze delay.
+  const slot = targetSlot ?? generateTargetSlot(rng);
+  const freeze = scope === "battle" && outcome === "success" && chance(0.5, rng);
   const bonusType = freeze
-    ? Math.random() < 0.6
+    ? chance(0.6, rng)
       ? "super"
       : "superMax"
     : "regular";
@@ -259,14 +281,14 @@ export function createBarChanceResult(
     cards:
       outcome === "success"
         ? ["Bar", "Bar", "Bar"]
-        : shuffleCards(["Bar", "Bar", "Empty"]),
-    targetSlot,
+        : shuffleCards(["Bar", "Bar", "Empty"], rng),
+    targetSlot: slot,
     barChance: {
       outcome,
-      tone: pickBarTone(outcome),
+      tone: pickBarTone(outcome, rng),
       scope,
       freeze,
-      freezeDelayMs: freeze ? Math.random() * 2000 : 0,
+      freezeDelayMs: freeze ? rng() * 2000 : 0,
       bonusType,
     },
   };
@@ -276,7 +298,8 @@ function rollMainBarChance(
   odds: DrawBattleResultOptions["barOdds"] = {
     successChance: 1 / 128,
     fakeChance: 1 / 78,
-  }
+  },
+  rng: Rng = defaultRng
 ): BarChanceOutcome | null {
   if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
     const forced = new URLSearchParams(window.location.search).get("bar-chance");
@@ -284,13 +307,14 @@ function rollMainBarChance(
   }
 
   // Independent flags; when both land, the successful triple takes priority.
-  const success = Math.random() < odds.successChance;
-  const fake = Math.random() < odds.fakeChance;
+  const success = chance(odds.successChance, rng);
+  const fake = chance(odds.fakeChance, rng);
   return success ? "success" : fake ? "fake" : null;
 }
 
 export function drawBattleResult(
-  options: DrawBattleResultOptions = { barChance: "main" }
+  options: DrawBattleResultOptions = { barChance: "main" },
+  rng: Rng = defaultRng
 ): BattleResult {
   if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
     const query = new URLSearchParams(window.location.search);
@@ -320,7 +344,7 @@ export function drawBattleResult(
     }
 
     if (query.get("attack-target") === "true") {
-      const cards = generateCardsFromResult("Attack");
+      const cards = generateCardsFromResult("Attack", rng);
       const attackIndex = cards.indexOf("Attack");
       return {
         result: "Attack",
@@ -336,9 +360,9 @@ export function drawBattleResult(
     typeof window !== "undefined" &&
     process.env.NODE_ENV !== "production" &&
     options.barChance !== "none" &&
-    Math.random() < patchConfig.debug.devAttackOnTargetRate
+    chance(patchConfig.debug.devAttackOnTargetRate, rng)
   ) {
-    const cards = generateCardsFromResult("Attack");
+    const cards = generateCardsFromResult("Attack", rng);
     return {
       result: "Attack",
       cards,
@@ -347,17 +371,19 @@ export function drawBattleResult(
   }
 
   const barOutcome =
-    options.barChance === "none" ? null : rollMainBarChance(options.barOdds);
+    options.barChance === "none"
+      ? null
+      : rollMainBarChance(options.barOdds, rng);
 
-  if (barOutcome) return createBarChanceResult(barOutcome, "battle");
+  if (barOutcome) return createBarChanceResult(barOutcome, "battle", undefined, rng);
 
   // BAR is governed solely by the dedicated flags above. Excluding the legacy
   // spreadsheet BAR weight prevents an unannounced second path to triple BAR.
-  const result = pickBattleResultWithoutBar();
+  const result = pickBattleResultWithoutBar(rng);
 
   return {
     result,
-    cards: generateCardsFromResult(result),
-    targetSlot: generateTargetSlot(),
+    cards: generateCardsFromResult(result, rng),
+    targetSlot: generateTargetSlot(rng),
   };
 }

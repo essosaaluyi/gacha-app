@@ -1,8 +1,9 @@
 import type { BattleOutcome } from "./resultLottery";
 import type { DefenseShieldResolution } from "../state/defenseShieldStore";
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 
 /** Two independent decisions. UI/reveal/restore must never call this again. */
-export function rollEnemyFatal(result: BattleOutcome, random = Math.random, protectedOutcome = false) {
+export function rollEnemyFatal(result: BattleOutcome, random: Rng = defaultRng, protectedOutcome = false) {
   const attackSample = result === "Empty" && random() < 0.5;
   const attack = attackSample && !protectedOutcome;
   const teaseSample = random();

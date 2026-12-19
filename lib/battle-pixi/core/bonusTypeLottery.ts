@@ -11,17 +11,23 @@
 // bonus grade is one decision with one set of odds.
 
 import { patchConfig } from "@/lib/game-config/patchConfig";
-import { pickWeighted } from "@/lib/battle-pixi/core/rng";
+import { defaultRng, pickWeighted, type Rng } from "@/lib/battle-pixi/core/rng";
 
 export type BonusType = "regular" | "super" | "superMax";
 
-function weightedPick(weights: Partial<Record<BonusType, number>>): BonusType {
+function weightedPick(
+  weights: Partial<Record<BonusType, number>>,
+  rng: Rng
+): BonusType {
   const entries = Object.entries(weights) as [BonusType, number][];
   const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
 
   if (total <= 0) return "regular";
 
-  return pickWeighted(entries.map(([type, weight]) => ({ type, weight }))).type;
+  return pickWeighted(
+    entries.map(([type, weight]) => ({ type, weight })),
+    rng
+  ).type;
 }
 
 /**
@@ -31,11 +37,15 @@ function weightedPick(weights: Partial<Record<BonusType, number>>): BonusType {
  * opening game removes the regular bonus from the table entirely, so the
  * player is guaranteed at least a super bonus.
  */
-export function rollBonusType(openingHandHasChance: boolean): BonusType {
+export function rollBonusType(
+  openingHandHasChance: boolean,
+  rng: Rng = defaultRng
+): BonusType {
   const odds = patchConfig.bonusType;
 
   return weightedPick(
-    openingHandHasChance ? odds.withBonusChance : odds.base
+    openingHandHasChance ? odds.withBonusChance : odds.base,
+    rng
   );
 }
 
