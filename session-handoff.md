@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【試写完了・確認待ち】SSR1 背面待機 v1 ／ ソラ（Codex） ／ 2026-12-19 ／ main
+- SR4は後日ワークステーションで位置調整。SSR1 Great Thunder Dragonは現行0034から28ボーン、3メッシュ、両脚IK。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v1/ に原本と全身／筐体相当GIF、比較、JSON4.2を保存。
+- 4秒96コマ。接地・始終一致、120Hzで反転なし、JSON往復確認。放電なし、仮配置。本編・実機未確認。次はオーナー試写。
+
 ### 【比較完了・提案】SR4 配置比較 ／ ソラ（Codex） ／ 2026-12-19 ／ main
 - outputs/rigby2d/sr4-night-crawler-rear-idle-v2/placement.png に各リグの試写設定で544×306の合成比較。SR4の右端は前回59%、左下へ寄せた案52%。SR2もこの比率では全身が入る。配置・向き確認待ち。本編変更なし、実機未確認。
 
@@ -3432,7 +3436,7 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **ORBITターン切替（2026-12-13）** /battle でドロップ即召喚、手元は未使用の味方だけ。7種同方向の回転・3枚回収後の再始動、照明格納とガラスの光路、19°のDRAWを反映。
 
-**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。sr4-night-crawler-rear-idle-v2/ の rear-v2.png と placement.png で向き・配置確認後に再リグ。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
+**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。SR4の位置は後日ワークステーションで調整、v2原画は保全。SSR1は現行0034から outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v1/ に4秒の初稿を保存、試写待ち。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
 
 **味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。
 
