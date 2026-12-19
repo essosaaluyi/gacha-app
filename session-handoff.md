@@ -18,6 +18,10 @@
 ### 【完了】UR3 六面図 ／ シン ／ main
 - public/images/cards/player/UR3/character-sheet/ に全体と方向別・顔PNGを保存。原画と6方向を目視確認。上下は透視図。ゲーム表示未確認、採用待ち。
 
+### 【試写出力済み・テンプレート再検証完了】味方開示の敵位置テンプレートとR4斜め構え v4 ／ ソラ（Codex） ／ 2026-12-18 ／ main
+- 全味方の開示カット専用。SR3 v10承認済み。対象はR4 Young Knight。outputs/battle-bg-3d/ally-reveal-template-v1/ の stage.json で仮の敵を813×548の画面外（930,105）に設定。opponent.py が顔と剣を同じ目標へ向ける。enemy-guide.html で試写を読み込み目・柄・先端を指定。瞳は目視確認。
+- outputs/battle-bg-3d/r4-card-reveal-v4/ にセル調原画、r4-ready.v4.png、r4-card-reveal.v4.blend、同名GIF・MP4。112コマ、5.6秒。停止後の顔制御と剣の軸の誤差各0.001px未満。足ずれ0。初回Edge試験でv3の剣のずれ42.3px、v4は0.0px。初回に保留した復帰と書き出しはv5制作時に再検証し、Edgeで確認済み。ゲーム本編・背面は変更なし。
+
 ### 【SR2本編反映・SR4初稿試写完了】SR2／SR4 背面待機 ／ ソラ（Codex） ／ 2026-12-18 ／ main
 - オーナー承認のSR2 v1を通常バトルの召喚完了後に既定表示。BattleSpawnSceneと既存のRigby2D描画を共用し、版付きJSONと可逆WebPアトラスを public/rigby2d/sr2/ に配置。ロード失敗時は従来の連番を表示。
 - 正規mainの共有 /battle でSR2を手札から召喚し、WebPを含む3ファイルのHTTP 200と描画を確認。読み込み失敗時の連番復帰、R1試写の起動、対象型検査とlint（既存画像警告4件）を確認。証跡は outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/main-integration/。
