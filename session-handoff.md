@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【8案確認待ち】R4 Young Knight・自然体の8コマ比較 v9 ／ ソラ（Codex） ／ 2026-12-20 ／ main
+- v8は接続許可後にDreaminaのログイン画面まで到達。オーナー指示でチャット内生成へ変更し、Dreaminaに画像は送信していない。v7①の立ち姿と原画を参照し、顔・髪・剣の握りを頭から太ももまでの4列×2段で生成。
+- `outputs/battle-bg-3d/r4-card-reveal-v9/r4-eight.v9.png`（1536×1024）と `prompt.txt`。8コマを目視。08は原画の表情に近いが07・08は柄頭と刃の軸にずれ、03は柄頭が見えず。握りは02推奨。次は案の選定。全身化・リグ・本編確認は未実施。旧版と本編は保全。他担当の未統合ブランチと先行コミットを含むpushは保留。
+
 ### 【試写完了・確認待ち】SSR1 Three.js 放電 v3 ／ ソラ（Codex） ／ 2026-12-20 ／ main
 - outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v3/ に単体HTML、全身・筐体相当MP4、GIF、比較、final/fx/ の透過WebP。v1の身体24fpsにThree.jsで分岐・再発光・接点光を48fpsで描画。v1/v2は保全。
 - Edge / RTX3060で再生・停止・強度・コマ送り・ループと4秒192コマを確認。筐体版は仮配置合成。本編・iPhone未確認。次はオーナー試写。他担当の抽選変更 claude/sharp-johnson-hmran0 は中断中・未統合のまま。
