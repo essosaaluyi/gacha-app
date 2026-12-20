@@ -33,16 +33,18 @@ export default function AttackFakeoutInsert() {
     const camera = cameraRef.current;
     const subtitle = subtitleRef.current;
     if (!screen || !camera) return;
-    if (!latest?.line || !subtitle || exiting) {
+    // A silent item (miss-draw fake) moves the camera in with no line.
+    const silent = latest?.silent === true;
+    if (!latest || exiting || (!silent && (!latest.line || !subtitle))) {
       camera.move(null);
       return;
     }
 
     let release = 0;
     const showSubtitle = () => {
-      subtitle.dataset.captionState = "showing";
+      if (subtitle) subtitle.dataset.captionState = "showing";
       release = window.setTimeout(() => {
-        subtitle.dataset.captionState = "leaving";
+        if (subtitle) subtitle.dataset.captionState = "leaving";
         camera.move(null);
       }, HOLD_MS);
     };

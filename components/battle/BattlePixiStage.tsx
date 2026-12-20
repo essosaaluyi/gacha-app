@@ -163,6 +163,15 @@ import {
   getPlayerFaceoffImage,
 } from "@/lib/battle-pixi/presentation/attackFaceoffAssets";
 import {
+  hideDefenseChallenge,
+  isDefenseChallengeBlocking,
+  isDefenseChallengeShowing,
+  resolveDefenseChallenge,
+  rollDefenseChallengeLevel,
+  showDefenseChallenge,
+} from "@/lib/battle-pixi/state/defenseChallengeStore";
+import { flipAllySummonAura, isAllySummonBlocking, isAllySummonHoldingLever } from "@/lib/battle-pixi/state/allySummonStore";
+import {
   hideFakeoutChanceReveal,
   showFakeoutChanceReveal,
   resumeFakeoutChanceReveal,
@@ -214,8 +223,21 @@ import { getGameCount } from "@/lib/battle-pixi/state/battleGameStore";
 import {
   clearAttackFakeoutInserts,
   showEnemyAttackFakeoutInsert,
+  showMissFakeInsert,
   showPlayerAttackFakeoutInsert,
 } from "@/lib/battle-pixi/state/attackFakeoutInsertStore";
+import {
+  getMissFakeCut,
+  hideMissFakeCut,
+  isMissFakeCut,
+  isMissFakeCutPlayingIn,
+  isMissFakeCutShowing,
+  releaseMissFakeCut,
+  rollMissFake,
+  rollMissFakeCameraAtLever,
+  rollMissFakeCameraLine,
+  showMissFakeCut,
+} from "@/lib/battle-pixi/state/missFakeStore";
 import {
   canRequestBattleDraw,
   areBattleSummonsReady,
@@ -970,7 +992,7 @@ export default function BattlePixiStage({
       let autoPlayEnabled = false;
       let autoProgressBusy = false;
       let dealBusy = false;
-      const presentationBlocked = () => document.visibilityState === "hidden" || isCardOverviewOpen() ||
+      const presentationBlocked = () => document.visibilityState === "hidden" || isCardOverviewOpen() || isDefenseChallengeBlocking() || isAllySummonBlocking() ||
         getBattleMode() === "collection" || getBattlePresentationFlow().phase === "bonus_video";
       const presentationClock = createPresentationClock(() => performance.now(), presentationBlocked);
       // A tap on a delivered card while its neighbours are still feeding waits
@@ -1585,6 +1607,16 @@ export default function BattlePixiStage({
       // presentation, which shows it only some of the time; decides nothing.
       let handAttackWon = false;
       let pendingFakeoutDialogue: PendingFakeoutDialogue | null = null;
+      // Miss-draw fake close-up (owner 2026-12-14): either side, at lever-on
+      // or on flip 1 (this holds the flip-1 ones). Cleared with the inserts on
+      // the next draw.
+      let pendingMissFakeCamera: {
+        side: "player" | "enemy";
+        withLine: boolean;
+        card: ReturnType<typeof getCurrentPlayerBattleCard>;
+        enemy: ReturnType<typeof getCurrentEnemy>;
+      } | null = null;
+      let missFakeInsertShown = false;
       // Fatal Mode 子役 cut-in rolled at the draw, shown on the third (last) flip.
       let pendingFatalCutIn: FatalCutInTier | null = null;
       let pendingTripleDefenseGrade: DefenseShieldGrade | null = null;
@@ -1816,6 +1848,13 @@ export default function BattlePixiStage({
         resetCardsToGroup();
         fatalSequenceBusy = false;
         pendingFakeoutDialogue = null;
+        // A miss fake belongs to its own game only.
+        pendingMissFakeCamera = null;
+        hideMissFakeCut();
+        if (missFakeInsertShown) {
+          missFakeInsertShown = false;
+          clearAttackFakeoutInserts();
+        }
         pendingFatalCutIn = null;
         pendingTripleDefenseGrade = null;
         // Last hand's target is stale the moment a new one is dealt; the new
@@ -1860,6 +1899,7 @@ export default function BattlePixiStage({
             clearAttackFakeoutInserts();
             hideFakeoutChanceReveal();
             hideAttackLandReveal();
+            hideDefenseChallenge();
             cancelPlayerFatalModeOpening();
           }
 
@@ -2053,25 +2093,14 @@ export default function BattlePixiStage({
           // gone the moment this draw commits.
           clearAttackFakeoutInserts();
           hideFakeoutChanceReveal();
+          hideDefenseChallenge();
           pendingFakeoutDialogue = null;
 
           if (fakeoutTurn.isPayoffGame) {
-            // Payoff game: the struggle starts on THIS draw click and runs
-            // while the hand is flipped; the third flip names the winner.
-            const playerCard = getCurrentPlayerBattleCard();
-            const enemy = getCurrentEnemy();
-
-            startAttackLandStruggle({
-              playerImage:
-                getPlayerFaceoffImage(playerCard?.name) ??
-                PLAYER_CARD_BACK_IMAGE,
-              playerName: getPlayerCharacterName(playerCard).label,
-              enemyImage:
-                getEnemyFaceoffImage(enemy?.id) ?? PLAYER_CARD_BACK_IMAGE,
-              enemyName: getEnemyCharacterName(enemy).label,
-            });
-
-            addBattleLog("Struggle!", "fakeout");
+            // Payoff game (owner 2026-12-14): the enemy's defense challenge cut
+            // replaces the electricity struggle. It starts below, once the
+            // outcome is read; the third flip resolves it.
+            addBattleLog("Break the Wall Barrier!", "fakeout");
           } else if (fakeoutTurn.presentation === "chanceReveal") {
             const crvCard = getCurrentPlayerBattleCard();
             const crvCast = resolveChanceRevealCast(
@@ -2162,9 +2191,17 @@ export default function BattlePixiStage({
               detail: { variant: "cycle", success: cycleSucceeded },
             });
 
-            // The struggle is already on screen (started at this draw's click);
-            // the third flip names the winner. See finalizePlacement.
+            // The third flip names the winner (finalizePlacement).
             pendingStruggleWinner = cycleSucceeded ? "player" : "enemy";
+
+            // Lever presentation: the enemy summons its Wall Barrier and the
+            // expectation row leans on the outcome decided above (PROVISIONAL).
+            showDefenseChallenge({
+              level: rollDefenseChallengeLevel(cycleSucceeded),
+              success: cycleSucceeded,
+              enemyImage: getEnemyFaceoffImage(getCurrentEnemy()?.id),
+              enemyName: getEnemyCharacterName(getCurrentEnemy()).label,
+            });
 
             if (cycleSucceeded) {
               cyclePaidOff = true;
@@ -2390,6 +2427,47 @@ export default function BattlePixiStage({
 
           if (!presentAttempt) {
             addBattleLog("No attack triggered.");
+
+            // Miss-draw fakes (owner 2026-12-14): a plain miss sometimes
+            // plays a fake so the game is not dead air. Decides nothing.
+            const plainMiss =
+              !getAttackFakeoutState().active &&
+              !isFatalModeActive() &&
+              !isEnemyAttackModeActive() &&
+              pendingEnemyDefeatPresentation === null &&
+              getBonusModeState().phase === null;
+
+            if (plainMiss) {
+              const missCard = getCurrentPlayerBattleCard();
+              const missFake = rollMissFake(missCard?.name ?? "");
+
+              // Pachislot timing (owner 2026-12-14): a fake fires at lever-on
+              // (this draw press) or on the first flip. A cut starts now and
+              // opens its card on the third flip (releaseMissFakeCut).
+              if (missFake && isMissFakeCut(missFake)) {
+                const cut = getMissFakeCut(missCard?.name ?? "", missFake);
+                if (cut) showMissFakeCut(cut);
+              } else if (missFake) {
+                const camera = {
+                  side: (missFake === "allyCamera" ? "player" : "enemy") as
+                    | "player"
+                    | "enemy",
+                  withLine: rollMissFakeCameraLine(),
+                  card: missCard,
+                  enemy: getCurrentEnemy(),
+                };
+                if (rollMissFakeCameraAtLever()) {
+                  missFakeInsertShown = true;
+                  showMissFakeInsert(camera);
+                } else {
+                  pendingMissFakeCamera = camera;
+                }
+              }
+
+              if (missFake && BATTLE_LOG_DEBUG) {
+                addBattleLog(`Miss fake: ${missFake}`, "fakeout");
+              }
+            }
           }
         }
 
@@ -3778,8 +3856,16 @@ export default function BattlePixiStage({
         };
       }
 
-      // Flip 1 speaks for the player, flip 3 answers for the enemy.
+      // Flip 1 speaks for the player, flip 3 answers for the enemy. A held
+      // miss-fake close-up (either side) goes on flip 1.
       const showFakeoutDialogueForFlip = (flip: 1 | 3) => {
+        const missCamera = pendingMissFakeCamera;
+        if (missCamera && flip === 1) {
+          pendingMissFakeCamera = null;
+          missFakeInsertShown = true;
+          showMissFakeInsert(missCamera);
+        }
+
         const dialogue = pendingFakeoutDialogue;
         if (!dialogue) return;
 
@@ -4065,6 +4151,15 @@ export default function BattlePixiStage({
         const card = drawCards[cardIndex];
         if (revealed[cardIndex] || !card.visible) return;
         if (getChanceWaitRemaining() > 0) return;
+        // A miss-fake cut opens its card on the third flip, so that flip
+        // waits until the cut has panned in and set the card face down.
+        if (
+          revealed.filter(Boolean).length === 2 &&
+          isMissFakeCutPlayingIn()
+        ) {
+          handTimeout(() => placeCardFromHover(cardIndex), 80);
+          return;
+        }
 
         setCardPhase("flipping", `place-card-${cardIndex + 1}`);
 
@@ -4208,6 +4303,8 @@ export default function BattlePixiStage({
 
           const revealOrder = revealedCount + 1;
           notifyCabinetProgress(`flip${revealOrder}` as "flip1" | "flip2" | "flip3");
+          // The ally spear cut (defense challenge payoff game): each flip may raise its aura.
+          flipAllySummonAura();
 
           if (barChanceActive && (symbol === "Bar" || symbol === "Empty")) {
             const nextBarState = revealBarChanceSymbol(symbol);
@@ -4243,12 +4340,15 @@ export default function BattlePixiStage({
 
           if (revealedCount === 2) {
             showFakeoutDialogueForFlip(3);
+            releaseMissFakeCut();
 
             // Payoff game: the struggle has been running since the draw click;
             // this flip names the winner.
             if (pendingStruggleWinner !== null) {
               const struggleWinner = pendingStruggleWinner;
-              revealAttackLandWinner(struggleWinner);
+              // The defense challenge cut resolves itself on this flip; the
+              // struggle overlay is only the fallback (restored hands).
+              if (!resolveDefenseChallenge()) revealAttackLandWinner(struggleWinner);
               if (struggleWinner === "player") {
                 armPlayerFatalModeOpening();
               }
@@ -4734,7 +4834,7 @@ const globalY = cardGroup.y + card.y;
       const requestDraw = () => {
         if(cabinetMode && cardsAreOut && dealPhase==="set") {
           if (dealBusy || orbit?.state.returning) return;
-          if (presentationBlocked() || !canUseBattleControls()) {
+          if (presentationBlocked() || isAllySummonHoldingLever() || !canUseBattleControls()) {
             // A committed ORBIT hand has no second press. Resume after the
             // blocking presentation or overview without drawing again.
             if (orbit && ejectHoldTimer === null) {
@@ -4791,7 +4891,7 @@ const globalY = cardGroup.y + card.y;
         // Owner 2026-11-30: pressed again while the cards are still being set, the press is remembered and the
         // deal starts the moment they are set (a real cabinet remembers the lever through its wait).
         if (cabinetMode && dealPhase === "setting") { queuedDealPress = true; return; }
-        if (presentationBlocked() || dealBusy || !canUseBattleControls() || !canRequestBattleDraw() || cardsAreOut) return;
+        if (presentationBlocked() || isAllySummonHoldingLever() || dealBusy || !canUseBattleControls() || !canRequestBattleDraw() || cardsAreOut) return;
 
         // Failure and no-freeze success results clear on the next accepted
         // Draw click, even when the cabinet's 4.1s wait holds the new deal.
@@ -4858,6 +4958,12 @@ const globalY = cardGroup.y + card.y;
         if (!canUseBattleControls() || autoProgressBusy || cardsAreOut || !canRequestBattleDraw()) return;
         if (getBonusModeState().waitingForResultConfirm) return;
         if (getNestedBonusState().waitingForResultConfirm) return;
+        // Let a miss-draw card cut play out its opening before the next lever.
+        if (isMissFakeCutShowing()) return;
+        // The defense challenge cut holds the deal until its title and meter are read.
+        if (isDefenseChallengeShowing()) return;
+        // The ally spear cut (after the wall) holds it until the wall result has played.
+        if (isAllySummonHoldingLever()) return;
 
         clearBarChance();
 

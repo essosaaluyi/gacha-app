@@ -87,6 +87,12 @@ export function consumeFakeoutTurn(
   };
 }
 
+/** Dev only: arm a cycle whose next draw is already the payoff game. */
+export function devArmFakeoutPayoff(predeterminedSuccess: boolean) {
+  startAttackFakeout(predeterminedSuccess);
+  fakeoutState.gamesPlayed = fakeoutState.buildupGames;
+}
+
 export function clearAttackFakeout() {
   fakeoutState = emptyState();
 }

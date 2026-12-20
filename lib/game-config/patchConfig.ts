@@ -11,6 +11,17 @@ export type FakeoutPresentation = "dialogue" | "chanceReveal";
 // reads this config, so importing back would close a dependency cycle.
 export type ChanceRevealColorName = "blue" | "green" | "red";
 
+// Fake presentations on a plain miss draw (owner 2026-12-14). The cardOpen*
+// kinds are pre-rendered cuts per character; see missFakeStore.ts for which
+// ones exist.
+export type MissFakeKind =
+  | "enemyCamera"
+  | "allyCamera"
+  | "cardOpenEmpty"
+  | "cardOpenShatter"
+  | "cardOpenNoCard"
+  | "cardOpenWeaponShatter";
+
 // Hand-tuned card odds, written the way the odds sheet reads them: "1 in N".
 //
 // Empty is deliberately absent -- it is the remainder, and is what these seven
@@ -149,6 +160,43 @@ export const patchConfig = {
       forceCharacter: "UR3",
       forceColor: "blue" as ChanceRevealColorName,
     },
+  },
+
+  // Miss-draw fakes (owner 2026-12-14: "ハズレ目時が虚無"). A plain miss -- no
+  // attack attempt, no fakeout cycle, no Fatal / enemy attack mode, no
+  // predetermined defeat -- plays one fake presentation at `chance`. It is pure
+  // presentation and decides nothing.
+  //   enemyCamera / allyCamera: the dialogue close-up; a white line is shown
+  //     at `cameraLineChance`, otherwise the camera moves in silently.
+  //   cardOpen*: the card-open cut (R1 only so far). Kinds whose cut has not
+  //     been rendered for the active card drop out of the roll.
+  // Timing (owner 2026-12-14): like a pachislot, a camera fake fires at lever-on
+  // (the draw press) at `cameraAtLeverChance`, otherwise on the first flip. A
+  // card-open cut starts at lever-on and holds the card face down until the
+  // third flip, which opens it.
+  //
+  // PROVISIONAL (owner 2026-12-14, not yet confirmed): the enemy's defense
+  // challenge cut on the payoff game's lever. levelWeights are the odds of
+  // showing 1..5 lit card icons, split by the already-decided outcome.
+  defenseChallenge: {
+    levelWeights: {
+      win: [5, 10, 25, 35, 25],
+      lose: [35, 30, 22, 10, 3],
+    },
+  },
+
+  missFake: {
+    chance: 0.3,
+    cameraLineChance: 0.5,
+    cameraAtLeverChance: 0.5,
+    weights: {
+      enemyCamera: 25,
+      allyCamera: 25,
+      cardOpenEmpty: 20,
+      cardOpenShatter: 10,
+      cardOpenNoCard: 10,
+      cardOpenWeaponShatter: 10,
+    } as Record<MissFakeKind, number>,
   },
 
   // Bonus grade. Rolled once, at the opening draw, and it decides both which
@@ -444,15 +492,19 @@ export const patchConfig = {
   debug: {
     forceFakeoutPresentation: null as FakeoutPresentation | null,
 
+    // Pins every plain miss draw to one miss fake (and fires it every time).
+    // null = the normal missFake roll.
+    forceMissFake: null as MissFakeKind | null,
+
     // Development builds only: this share of ordinary draws is replaced by
     // an Attack card sitting on the target slot, so that presentation can be
     // reviewed without waiting for it. 0 = off. Never applied in production.
-    devAttackOnTargetRate: 1 / 3,
+    devAttackOnTargetRate: 0, // owner 2026-12-12: off (was 1 / 3)
 
     // Development builds only (owner 2026-11-29, temporary): the first main
     // draw after each page load is a single Chance card on the target slot,
-    // to review the chance-on-target table effect. false = off.
-    devFirstDrawChanceOnTarget: true,
+    // to review the chance-on-target table effect. false = off (owner 2026-12-12: turned off).
+    devFirstDrawChanceOnTarget: false,
 
     // Pins a battle outcome to a fixed probability (0-1), overriding the
     // spreadsheet odds. Every other outcome keeps its relative odds and shares

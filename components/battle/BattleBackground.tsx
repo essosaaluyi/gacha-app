@@ -31,11 +31,13 @@ const LAYERS = [
 ] as const;
 
 // The cabinet screen shows one looping video of the 3D field instead of the
-// parallax layers. Rendered at 2x; the lighter file is that render scaled down.
+// parallax layers. Owner 2026-12-14: the field is shot from the R1 card-cut
+// camera (low, painted sky) so idle and the card cut share one look.
+// Rendered at 2x; the lighter file is a separate 1x render of the same blend.
 const LOOP_VIDEO = {
-  poster: "/images/battle-assets/stage-day-field-cabinet.v3.webp",
-  src: "/videos/battle-assets/stage-day-field-cabinet.v3.1776.mp4",
-  srcHiDpi: "/videos/battle-assets/stage-day-field-cabinet.v3.3548.mp4",
+  poster: "/images/battle-assets/stage-cut-angle-field.v1.webp",
+  src: "/videos/battle-assets/stage-cut-angle-field.v1.1776.mp4",
+  srcHiDpi: "/videos/battle-assets/stage-cut-angle-field.v1.3552.mp4",
   hiDpiMedia: "(min-resolution: 1.5dppx) and (min-width: 1024px)",
 } as const;
 

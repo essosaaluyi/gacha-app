@@ -27,6 +27,75 @@
   container-type: size;
 }
 
+/* The bow (owner 2026-12-17 "全文字同時に出てくる形、その分早くフェードアウト"): all the letters
+   slam in together in one hit (a little slower, 0.18 s), the fire catches right after, and the
+   title goes 1.5 s after that instead of 3 s. */
+.cut[data-kind="bow"] {
+  --st: 0s;
+  --fly: 0.18s;
+  --ig: calc(var(--t) + 0.2s);
+  --hold: 1.5s;
+}
+
+/* The spear (owner 2026-12-18 "not like a slide show"): the camera stays put and the whole title flies
+   in from behind it, huge and blurred beyond the frame, zooming down onto the screen, a small
+   overshoot and settle. The light catches as it lands. Its aura is a slow, organic glow (no fire). */
+.cut[data-kind="spear"] {
+  --fly: 0.75s;
+  --ig: calc(var(--t) + 0.55s);
+}
+
+.cut[data-kind="spear"] .title {
+  /* about the screen's centre: grown from there, the title is outside the frame (behind the camera) */
+  transform-origin: 50% 38%;
+  animation: flyIn var(--fly) var(--t) linear both;
+}
+
+.cut[data-kind="spear"] .glyph {
+  animation: none;
+}
+
+.cut[data-kind="spear"] .land,
+.cut[data-kind="spear"] .fireLoop {
+  display: none;
+}
+
+.glow {
+  display: none;
+}
+
+.cut[data-kind="spear"] .glow {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: glowIn 0.9s calc(var(--ig) - 0.05s) ease-out forwards;
+}
+
+/* the letters' silhouette in two blues, blurred together, breathing out of step with a slight sway:
+   slow and organic, no hard rim */
+.cut[data-kind="spear"] .glow {
+  filter: blur(1.1cqw);
+}
+
+.glow::before,
+.glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #2f74ff;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+  transform-origin: 50% 70%;
+  animation: glowBreathe 3.4s ease-in-out infinite;
+}
+
+.glow::after {
+  background: #8cc8ff;
+  animation: glowSway 5.2s -1.3s ease-in-out infinite;
+  opacity: 0.75;
+}
+
 .cut[data-showing="false"] {
   visibility: hidden;
 }
@@ -72,9 +141,9 @@
   inset: 0;
 }
 
-/* the title goes 3 s after it is complete (owner 2026-12-15) */
+/* the title goes 3 s after it is complete (owner 2026-12-15; the bow sooner, --hold) */
 .cut[data-playing="true"] .layers {
-  animation: cutOut 0.35s calc(var(--ig) + 3s) ease-in forwards;
+  animation: cutOut 0.35s calc(var(--ig) + var(--hold, 3s)) ease-in forwards;
 }
 
 /* The title canvas is 2120x560 (the letters 1840 wide at x 140, y 190): 101.76cqw wide puts the
@@ -164,6 +233,29 @@
 }
 
 /* accelerating in from beyond the camera, a hard stop with a white flash, a small recoil */
+@keyframes flyIn {
+  0% { opacity: 0; transform: scale(4.2); filter: blur(0.2cqw) brightness(0.95); animation-timing-function: cubic-bezier(0.4, 0, 0.75, 0.6); }
+  12% { opacity: 1; }
+  72% { transform: scale(0.94); filter: blur(0) brightness(2.2); animation-timing-function: ease-out; }
+  86% { transform: scale(1.03); filter: brightness(1.4); }
+  100% { opacity: 1; transform: scale(1); filter: none; }
+}
+
+@keyframes glowIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes glowBreathe {
+  0%, 100% { transform: scale(1.02, 1.08); opacity: 0.85; }
+  50% { transform: translateY(-0.6cqw) scale(1.04, 1.18); opacity: 1; }
+}
+
+@keyframes glowSway {
+  0%, 100% { transform: skewX(-2deg) scale(1.01, 1.04); }
+  50% { transform: translateY(-0.8cqw) skewX(2deg) scale(1.03, 1.1); }
+}
+
 @keyframes slam {
   0% { opacity: 0; transform: scale(3.4); filter: brightness(1.6); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
   25% { opacity: 1; }
@@ -268,22 +360,26 @@
   transform: translate(-50%, -50%);
 }
 
-/* The DESTINY BATTLE badge pops out of the broken wall, rises a little and sways left and right. */
+/* The DESTINY BATTLE badge pops out of the broken wall, rises a little and sways left and right.
+   v2 (owner 2026-12-17): smaller, and it yaws (turns about its upright axis) instead of tilting.
+   v3 (same day, "I thought it was a Blender 3D model turning about Y"): the badge model itself is
+   turned in Blender (outputs/ally-summon-bow-v1/badge/badge_yaw.py, -28° to +28°, 24 frames) and
+   played from a 6 x 4 sheet (destiny-battle-badge-yaw.v1.webp, cells 400x297), back and forth. */
 .badge {
   position: absolute;
-  width: min(30%, 64cqw);
+  width: min(22%, 48cqw);
   transform: translate(-50%, -50%);
   animation: badgeOut 0.55s cubic-bezier(0.2, 1.5, 0.45, 1) both;
 }
 
-.badge img {
+.badgeSpin {
   position: relative;
-  display: block;
   width: 100%;
-  height: auto;
-  transform-origin: 50% 30%;
+  aspect-ratio: 400 / 297;
+  background-size: 600% 400%;
+  background-repeat: no-repeat;
   filter: drop-shadow(0 0.6cqh 1.2cqh rgb(0 0 0 / 0.55));
-  animation: badgeSway 1.3s 0.55s ease-in-out infinite alternate both;
+  animation: badgeYaw 1.6s 0.55s linear infinite alternate both;
 }
 
 .badgeGlow {
@@ -310,13 +406,32 @@
   }
 }
 
-@keyframes badgeSway {
-  from {
-    transform: rotate(-5deg) translateX(-1.5%);
-  }
-  to {
-    transform: rotate(5deg) translateX(1.5%);
-  }
+@keyframes badgeYaw {
+  0% { background-position: 0% 0%; animation-timing-function: steps(1, end); }
+  4.167% { background-position: 20% 0%; animation-timing-function: steps(1, end); }
+  8.333% { background-position: 40% 0%; animation-timing-function: steps(1, end); }
+  12.5% { background-position: 60% 0%; animation-timing-function: steps(1, end); }
+  16.667% { background-position: 80% 0%; animation-timing-function: steps(1, end); }
+  20.833% { background-position: 100% 0%; animation-timing-function: steps(1, end); }
+  25% { background-position: 0% 33.33%; animation-timing-function: steps(1, end); }
+  29.167% { background-position: 20% 33.33%; animation-timing-function: steps(1, end); }
+  33.333% { background-position: 40% 33.33%; animation-timing-function: steps(1, end); }
+  37.5% { background-position: 60% 33.33%; animation-timing-function: steps(1, end); }
+  41.667% { background-position: 80% 33.33%; animation-timing-function: steps(1, end); }
+  45.833% { background-position: 100% 33.33%; animation-timing-function: steps(1, end); }
+  50% { background-position: 0% 66.67%; animation-timing-function: steps(1, end); }
+  54.167% { background-position: 20% 66.67%; animation-timing-function: steps(1, end); }
+  58.333% { background-position: 40% 66.67%; animation-timing-function: steps(1, end); }
+  62.5% { background-position: 60% 66.67%; animation-timing-function: steps(1, end); }
+  66.667% { background-position: 80% 66.67%; animation-timing-function: steps(1, end); }
+  70.833% { background-position: 100% 66.67%; animation-timing-function: steps(1, end); }
+  75% { background-position: 0% 100%; animation-timing-function: steps(1, end); }
+  79.167% { background-position: 20% 100%; animation-timing-function: steps(1, end); }
+  83.333% { background-position: 40% 100%; animation-timing-function: steps(1, end); }
+  87.5% { background-position: 60% 100%; animation-timing-function: steps(1, end); }
+  91.667% { background-position: 80% 100%; animation-timing-function: steps(1, end); }
+  95.833% { background-position: 100% 100%; animation-timing-function: steps(1, end); }
+  100% { background-position: 100% 100%; }
 }
 
 @keyframes badgeGlow {

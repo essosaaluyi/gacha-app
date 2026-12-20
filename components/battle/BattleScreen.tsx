@@ -32,6 +32,9 @@ import BattlePoints from "@/components/battle/BattlePoints";
 import AttackFakeoutInsert from "@/components/battle/AttackFakeoutInsert";
 import AttackLandRevealOverlay from "@/components/battle/AttackLandRevealOverlay";
 import FakeoutChanceReveal from "@/components/battle/FakeoutChanceReveal";
+import MissFakeCut from "@/components/battle/MissFakeCut";
+import DefenseChallengeCut from "@/components/battle/DefenseChallengeCut";
+import DefenseChallengeDevPanel from "@/components/battle/DefenseChallengeDevPanel";
 import AllySummonCut from "@/components/battle/AllySummonCut";
 import ChancePointsRevealOverlay from "@/components/battle/ChancePointsRevealOverlay";
 import ChanceIconOverlay from "@/components/battle/ChanceIconOverlay";
@@ -1047,7 +1050,10 @@ export default function BattleScreen({ orbit = false }: { orbit?: boolean }) {
                   <SlotFxLayer />
                   <AttackFakeoutInsert />
                   <FakeoutChanceReveal />
+                  <MissFakeCut />
                   <AttackLandRevealOverlay previewWinner={attackLandPreviewWinner} />
+                  <DefenseChallengeCut />
+                  <DefenseChallengeDevPanel />
                   <AllySummonCut />
                   <ChancePointsRevealOverlay />
                   <BonusOverlay />

@@ -202,7 +202,7 @@ body:has(.game-topbar-shell) > .global-bgm-player {
   content: "";
   position: absolute;
   inset: 0;
-  background: #637c76 url("/images/battle-assets/stage-day-field-cabinet.v3.webp") center / cover no-repeat;
+  background: #637c76 url("/images/battle-assets/stage-cut-angle-field.v1.webp") center / cover no-repeat;
 }
 
 /* Looping 3D field. The still above is its first frame, so it covers the
@@ -252,7 +252,8 @@ body:has(.game-topbar-shell) > .global-bgm-player {
 
 .battle-cabinet-screen .battle-spawn-actor-enemy .battle-spawn-character-slot {
   left: 44%;
-  top: 25%;
+  /* Owner 2026-12-14: low card-cut camera puts the floor in the bottom fifth. */
+  top: 45%;
   width: 44%;
   height: 55%;
 }
@@ -9559,7 +9560,9 @@ body.page-video-active .trust-page {
 .battle-cabinet-screen .battle-spawn-actor-enemy[data-enemy-emerge] .battle-spawn-particle-sprite { animation-delay: 2760ms, 2760ms; }
 .battle-cabinet-screen .battle-spawn-actor-enemy[data-enemy-emerge] .battle-spawn-character-stand:not([data-ally-settled]) {
   left: calc(44% + var(--ally-idle-x, 0%));
-  top: calc(25% + var(--ally-idle-y, 0%));
+  /* Must match the settled enemy slot (45%, low card-cut camera) or the enemy
+     emerges floating and drops to the floor when it turns idle. */
+  top: calc(45% + var(--ally-idle-y, 0%));
   transform-origin: 50% 82%;
   transform: scale(var(--ally-idle-scale, 1));
   animation: enemyEmerge 1800ms linear 100ms both;

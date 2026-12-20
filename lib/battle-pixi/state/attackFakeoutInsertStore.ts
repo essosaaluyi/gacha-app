@@ -32,6 +32,8 @@ export type AttackFakeoutInsertItem = {
   line: string;
   tone: AttackFakeoutInsertTone;
   side: AttackFakeoutInsertSide;
+  /** Miss-draw fake: the camera moves in with no line and no sound. */
+  silent?: boolean;
 };
 
 export type AttackFakeoutInsertState = {
@@ -349,6 +351,37 @@ export function showEnemyAttackFakeoutInsert(args: {
   });
 }
 
+/**
+ * Miss-draw fake (owner 2026-12-14): the dialogue close-up on one side, in
+ * white only -- a miss never shows blue or red -- or silent (camera only).
+ */
+export function showMissFakeInsert(args: {
+  side: AttackFakeoutInsertSide;
+  card: Card | null;
+  enemy: BattleEnemy | null;
+  withLine: boolean;
+}) {
+  const isPlayer = args.side === "player";
+  const line = !args.withLine
+    ? ""
+    : isPlayer
+      ? getPlayerLine(args.card)
+      : getEnemyLine(args.enemy);
+
+  enqueueAttackFakeoutInsert({
+    id: nextId,
+    subject: isPlayer ? toPlayerSubject(args.card) : toEnemySubject(args.enemy),
+    line,
+    tone: "white",
+    side: args.side,
+    silent: !line,
+  });
+}
+
+function playInsertSfx(item: AttackFakeoutInsertItem) {
+  if (!item.silent) playSfx("textInsertFakeout");
+}
+
 function enqueueAttackFakeoutInsert(item: AttackFakeoutInsertItem) {
   nextId += 1;
 
@@ -359,7 +392,7 @@ function enqueueAttackFakeoutInsert(item: AttackFakeoutInsertItem) {
       inserts: [...state.inserts, item],
       phase: "idle",
     };
-    playSfx("textInsertFakeout");
+    playInsertSfx(item);
     notify();
     return;
   }
@@ -379,7 +412,7 @@ function enqueueAttackFakeoutInsert(item: AttackFakeoutInsertItem) {
       inserts: [survivingInsert, item],
       phase: "idle",
     };
-    playSfx("textInsertFakeout");
+    playInsertSfx(item);
     notify();
   }, HISTORY_SCROLL_MS);
 }

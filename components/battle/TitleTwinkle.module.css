@@ -1,0 +1,42 @@
+/* PROVISIONAL — looping star glints over a title's letters (owner 2026-12-18: the glitter baked into
+   the title art stood still; it should twinkle in a loop). Each star grows, turns and fades on its
+   own phase; --delay is when the title has landed. */
+.twinkle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  width: var(--s);
+  aspect-ratio: 1;
+  opacity: 0;
+  filter: drop-shadow(0 0 0.3cqw var(--tint, #6fb6ff)) drop-shadow(0 0 0.8cqw var(--tint, #6fb6ff));
+  transform: translate(-50%, -50%) scale(0);
+  animation: twinkle var(--dur) calc(var(--delay, 0s) + var(--at)) ease-in-out infinite;
+}
+
+/* a four-point star: two thin bright rays crossed, with a soft core */
+.star::before,
+.star::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0) 30%, #fff 50%, rgba(255, 255, 255, 0) 70%, transparent 100%)
+      center / 100% 9% no-repeat,
+    linear-gradient(0deg, transparent 0%, rgba(255, 255, 255, 0) 30%, #fff 50%, rgba(255, 255, 255, 0) 70%, transparent 100%)
+      center / 9% 100% no-repeat;
+}
+
+.star::after {
+  inset: 22%;
+  background: radial-gradient(circle, #fff 0%, var(--tint, rgba(170, 220, 255, 0.9)) 25%, transparent 65%);
+}
+
+@keyframes twinkle {
+  0%, 62%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+  74% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(30deg); }
+  86% { opacity: 0.6; transform: translate(-50%, -50%) scale(0.55) rotate(55deg); }
+}

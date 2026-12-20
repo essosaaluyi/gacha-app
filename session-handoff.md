@@ -80,6 +80,36 @@
 ### 【完了】UR3 六面図 ／ シン ／ main
 - public/images/cards/player/UR3/character-sheet/ に全体と方向別・顔PNGを保存。原画と6方向を目視確認。上下は透視図。ゲーム表示未確認、採用待ち。
 
+### 【作業中・オーナー確認待ち】盾の壁 STAR AEGIS：カード絵に忠実な 3D モデル v2 ／ Claude ／ 2026-12-18 ／ main
+- オーナー：Codex の STAR AEGIS（カード1）の 3D モデルは「クオリティが低すぎて使い物にならない」、イラストに忠実なハイクオリティなモデルを。
+- 新規 `outputs/star-aegis-v2/aegis_model.py`（Git 管理外）：中央の稜線で折れた二面の盾、面取りした銀の縁・金の細線・ヘアライン鋼の面、銀枠のひし形と紺の四面、面の立った金の四芒星、3段の羽（左右）。Codex の v1 と同じ座標枠・部品は単一マテリアルの閉じた形（壁割れの部品ごと割りにそのまま使える）。Codex の .blend は読み込みのみ・保存しない。
+- `outputs/defense-challenge-v5/wall2x/front_wall6.py`：WALL=shield のとき v1 の部品を v2 に差し替え（`AEGIS=v1` で旧モデル）。槍・弓の割れ（wall_judge）もこの台本を通るので同じく v2 になる。控え `front_wall6.pre-aegis2.py`。
+- 12-19 オーナー「非常に良くなりました。シルバーや金色のツヤをイラストぐらい強く」→ 金属の地の映り込みを暗くし、細く強い光の帯（反射ベクトル＋面の斜めの流れ）を発光で足した（`AEGIS_GLOSS` で強さ、0 で無し）。控え `aegis_model.v2a.py`。
+- 盾の割れ動画（旧モデル）の書き出しは中止。オーナーの OK 後に、盾の出現動画と槍・弓の割れ動画を v2 で作り直す（ファイル名は v2）。未コミット。
+- 12-20 オーナー「これで作り直して」→ 作り直し済み。途中で割れの不具合：縁・金線・面の輪（`offset()` の内側オフセット）が先端と上の角で自分と交差していて、セル分割が部品の凸包ごと埋め、盾の後ろに大きな箱が出た。`offset()` を修正（最も深い輪 0.152 で交差する点をすべての輪で同じく直線補間に置き換え、頂点数は不変）。全部品で自己交差 0・分割後の体積が元と一致（サファイアのみ約 1.4 倍だが本体の中で見えない）。控え `aegis_model.v2b.py`。`outputs/glass-wall-v1/glass_patch.py` に `FRACBOOL=1`（ブーリアンを生かしたまま残す試し、既定オフ）を追加、控え `glass_patch.pre-bool.py`。
+- 書き出し（`outputs/star-aegis-v2/render_all.sh`、PCT 100、121 コマ目は 120 で差し替え）：`outputs/star-aegis-v2/enc/` に `defense-summon-star-aegis.v2.mp4`（7.65 秒）・`summon-star-aegis-poster.v2.webp`・`ally-summon-{spear,bow}-shield-{break,bounce}.v1.mp4`（6.0／5.2 秒）。コマの一覧で成功（粉々に散る）と失敗（ヒビが閉じ盾が残る）を確認。GIF `outputs/star-aegis-v2/gif/` をオーナーへ送付。
+- **未反映**：`public/` へのコピーが自動モードで止められたため、ゲームの素材はまだ旧モデル（出現 v1）で、盾の割れ動画は public に無い（`allySummonKinds.ts` は v1 の名前を参照済み）。オーナー許可後に enc の 6 ファイルを `public/videos/battle-assets/`・`public/images/battle-assets/defense-challenge/` にコピーし、`DefenseChallengeCut.tsx` の shield を v2 に変更、ゲーム内の通し録画。旧モデルの描画は `*.oldmodel`・`*.hullbug` に退避（outputs 内）。
+- 12-20 オーナー「まだテクスチャがバグっている、自己分析を」「ツヤが左右で違うのはなぜ」「置いた角度をコンクリートの壁と同じに」→ 分析 `outputs/star-aegis-v2/qa/self-analysis.md`。主なバグ：ヘアラインのノイズが画素より細く砂目になる、ツヤの帯が細く非対称で折れた左右の面の片側にしか入らない、割れの破片ごとに物体座標がずれて模様がつぎはぎ。角度は `front_wall6.py` で Star Aegis の空の親の余分な回転（−0.66）を 0 に（`AEGIS_YAW`）→ コンクリートと同じ −35.8° を測定で確認、140 コマ目の止め絵のみ。**enc の動画（上記 6 ファイル）は旧角度・旧テクスチャなので使わない**。テクスチャ修正と書き出し直しはオーナー確認待ち。
+
+### 【完了・未使用の部品として本編に追加】ORBIT カード回転（呼び出し式） ／ Claude ／ 2026-12-20 ／ main
+- オーナー（2026-12-20）：回転は常時ではなく特定の条件で使う（例：プレイヤーに有利なとき一定確率で、めくりを1回転でなく3回転→次のドローが良いかもの示唆。ボーナス当選でオープニング映像中に実機のリール逆回転のように回す）。「まずアニメーションを作り、後で使えるように」。
+- `lib/battle-pixi/presentation/orbitTable.ts`：`spinOrbitCards({ turns?, direction?: 1|-1, rps? })` と `stopOrbitSpin()` を追加（`OrbitFrame.spin`、手の reset で消える）。turns 指定＝その回転数で元の面（伏せなら裏・開いていれば表）に戻る。省略＝stop まで回り続け、次の平らな姿勢で元の面に止まる。direction -1 で逆回転。回転中に伏せ札をクリックすると、ゲームのめくり時間（360ms）内に本当の結果の表で止まる（結果・入力・タイミングは不変）。表で止まる直前の1周は本当の種類を見せ、それ以外の周は7種類を順に。開発中のみ `window.__orbitSpin.spin({...}) / .stop()` で試せる。
+- `app/cabinet-a-test/OrbitTable.tsx`（Codex の ORBIT。作業中の記録なしを確認して編集）：回転の描画（`drawSpin`・`turnSpins`）と `orbit-spin-v1` の7枚の読み込み。素材がそろうまで・reduced motion・配り終わる前と回収中は回さない。めくり途中の札は回さない。**ゲームからはまだ呼んでいない**（発生条件・確率はオーナー決定待ち）。
+- 確認：共有プレビュー /battle で召喚→DRAW→コンソールから spin／stop（裏で静止）、回転中に中央をクリック（REPLY の表で着地）、逆回転3回転（左右は裏、開いた中央は REPLY の表に戻る）。型検査（outputs 以外 0 件）・eslint 通過。止まった直後にブレたコマが残る不具合を修正済み。未確認：呼び出し元の実装（ターンの回収時に回す案は、回収中は回らない作りなので別途対応が必要）、iPhone、音。未コミット。
+
+### 【試作完了・オーナー確認待ち】ORBIT 高速回転を Blender の実モデルで ／ Claude ／ 2026-12-19 ／ main
+- オーナー：「実際のモデルを回したい。ターン移行時のめくり（Blender 内）を流用して高速回転。片面は表にして、表が出るたびに種類（アタック・コイン・リプレイ・ハズレ・バー・チャンス等）を切り替える」。
+- `outputs/cabinet-concepts/v6/ORBIT_Web.blend`（Codex、読み込みのみ・保存しない）の `FLIP | 1〜3`（ターンのめくりと同じ回転台。片面が表の絵、反対が裏）を 15° 刻みで1周描画。`outputs/orbit-spin-v1/render_spin.py`（めくりの面シートと同じ切り抜き・8サンプル・72コマ目の台の姿勢、Blender 5.0 で約8分）、`pack.cjs` で 928×352 のコマを4列に → 新規 `public/images/cabinet-a/orbit-spin-v1/{attack,defense,coin,reply,bar,chance,empty}.v1.webp`（attack は1周24コマで裏も兼ねる、他は表側13コマ。計約5.4MB）。
+- `app/orbit-card-spin/page.tsx` を作り直し：3列が独立に回転、表が見えるたびに7種類を順番（列ごとにシャッフル）に切り替え、1フレームで通過した角度を重ねてブレ。クリックで左→中→右に止まる（止まった瞬間に小さく縦に揺れる）。速さ（毎秒1〜10回転、初期4）と止まる面（裏／表）をページ上で切り替え可能。
+- 確認：ブラウザで回転中に複数種類の表、裏止め・表止め（REPLY・COIN・REPLY）を目視。eslint 通過。不具合1件（表止めで attack の時に横向きのコマが出る、コマ番号のずれ）を修正済み。
+- 未確認：本番の DRAW の流れへの組み込み（OrbitTable は Codex 担当、未着手）、iPhone、音。停止の跳ね返りは15°刻みのため回転ではなく縦揺れで代用。未コミット。
+
+### 【試作完了・オーナー確認待ち】ORBIT テーブル：カードを3スロットで高速回転・クリックで停止 ／ Claude ／ 2026-12-18 ／ main
+- オーナー：「カードがテーブルに置かれる工程にパターンを。スロットにセット→縦軸で高速回転（表は見せない）、3スロットずっと回り、クリックでビタッと止まる。まずプレビューで」。
+- 新規 `app/orbit-card-spin/page.tsx`（試作ページ、本編は無変更）：ORBIT の lift 素材の最終ポーズに、カード裏 `back-reel.webp` を縦の軸（テーブルのめくりと同じ Y 軸、カードの中心線）で毎秒7回転、両面とも裏。残像5枚でブレ。クリック（Space/Enter も可）で左→中→右の順に、次の平らな向きで止まり小さく跳ね返る。全部止まった後のクリックで再回転。定数は `SPIN`。
+- 確認：tsc・eslint エラーなし。共有プレビュー :3000 の /orbit-card-spin で回転と3つの停止を確認。未確認：本編（DRAW 後の流れ）への組み込み、音、iPhone。未コミット。
+- 途中で旧 `CardDeal3D.tsx` に入れかけたが、/battle では使われていない（現行は OrbitTable）と分かり、自分の追加分だけ元に戻した。
+
 ### 【試写出力済み・テンプレート再検証完了】味方開示の敵位置テンプレートとR4斜め構え v4 ／ ソラ（Codex） ／ 2026-12-18 ／ main
 - 全味方の開示カット専用。SR3 v10承認済み。対象はR4 Young Knight。outputs/battle-bg-3d/ally-reveal-template-v1/ の stage.json で仮の敵を813×548の画面外（930,105）に設定。opponent.py が顔と剣を同じ目標へ向ける。enemy-guide.html で試写を読み込み目・柄・先端を指定。瞳は目視確認。
 - outputs/battle-bg-3d/r4-card-reveal-v4/ にセル調原画、r4-ready.v4.png、r4-card-reveal.v4.blend、同名GIF・MP4。112コマ、5.6秒。停止後の顔制御と剣の軸の誤差各0.001px未満。足ずれ0。初回Edge試験でv3の剣のずれ42.3px、v4は0.0px。初回に保留した復帰と書き出しはv5制作時に再検証し、Edgeで確認済み。ゲーム本編・背面は変更なし。
@@ -93,6 +123,74 @@
 ### 【完了】UR3 機械顔8案 v4 ／ シン ／ main
 - outputs/fatal-mode/destiny-battle-ur3-machine-v4/ur3-machine.v4.png を新規保存。添付2枚の機械顔と8構図を目視確認。次はオーナー選定。画面未反映・実機未確認。
 
+### 【完了】ガラスの壁のバージョン ／ Claude（弓のチャット） ／ 2026-12-17 ／ main
+- オーナー：「ガラスの壁のバージョンの作成」→ 石の壁と別の種類として追加、壁が出る防御カットと槍・弓が当たる場面の両方。見た目は以前のデザイン = Codex の PRISM VEIL（`C:\workspace\SummonStudio13` のカード 3、透明な厚いガラスに水色の縁と虹色の膜）。
+- 防御カット：`outputs/defense-challenge-v5/wall2x/front_wall6.py` に `WALL=glass`（Card=3、白く光る対象を PRISM VEIL の部品に、plate も Card 3）。既定は石のまま（変更前は `front_wall6.v9.py`）。v9 と同じ設定で描画（`glass_test.sh`、本番は `glass/full`）。121 コマ目が石の時と同じくピンクに化けるので 120 コマ目で差し替え。素材 `public/videos/battle-assets/defense-summon-prism-veil.v1.mp4`（7.65 秒）・`public/images/battle-assets/defense-challenge/summon-prism-veil-poster.v1.webp`。タイトル（BREAK THE WALL BARRIER）は共通。
+- 当たり：新規 `outputs/glass-wall-v1/glass_patch.py`（槍チャットの `hit/wall_judge.py` のソースを読み込んでガラス用に置き換えるだけ。wall_judge.py 本体は無変更）：壁 = ガラス板＋縁＋ハイライトを 1 つのメッシュに、割れ目は白〜水色の光（半透明）、破片はガラス、石くずの代わりにガラスのきらめき、光と火花も寒色。ガラスは板に垂直にだけ割る（種を板の中央面に。厚み方向にもばらまくと板と平行な大きい面ができ、白く曇って見えた）。割る道具がまだ残す板と平行な面は、元のガラスの材質に戻す（`_glass_flat`）。槍は `glass_judge.py`、弓は `arrow_judge.py` に `WALL=glass` の分岐を追加。描画 `glass_hit.sh spear|bow`、FX は槍チャットの `judge-fx.cjs`。素材 `ally-summon-{spear,bow}-glass-{break,bounce}.v1.mp4`（6.0 秒／5.2 秒、石と同じ長さ・同じ判定タイミング）。
+- ゲーム：`allySummonStore.ts` に `DefenseWallKind`（stone／glass）と `wall`、`defenseChallengeStore.ts` で挑戦ごとに抽選（`rollDefenseWall`、**仮で 50/50**、オーナー未決定）→ 槍・弓のカットに同じ壁を渡す。`DefenseChallengeCut.tsx` は動画・ポスターを壁で切替、`allySummonKinds.ts` の `hit` を壁ごと、`AllySummonCut.tsx` は `art.hit[cut.wall][cut.outcome]`。試運転パネル（`?dctest=1`）に「壁：石／ガラス／ランダム」の段、コンソール `__defenseWallPin("glass")`。録画スクリプト `record-cycle.mjs` は `WALL=glass` で固定。
+- 確認：tsc エラーなし、eslint は既存の警告 2 件のみ。ヘッドレス Edge の通し録画（弓・突破・ガラス、`game/g2-bow-cycle-L0-win`）：ガラスの壁→タイトル→弓（槍チャットの新しいオーラ v7）→ひび→粉々→バッジ→ボーナスまで止まらず進む。GIF `game/glass-wall-appear.v1.gif`・`glass-wall-hit-bow.v1.gif` 送付。1 回目の録画は編集の途中で読み込んだ古い状態のため止まった（`cut.wall` が無く AllySummonCut が落ちた）。読み込み直しで解消。
+- 未確認：槍×ガラスと失敗（弾かれる）はゲーム内で未録画（素材は描画して目視済み）、iPhone、石とガラスの比率。未コミット。`C:\glass` に空のフォルダーが残っている（Blender の出力先の間違いで作られた。削除は安全確認で止められたのでそのまま）。
+### 【完了】DESTINY BATTLE バッジを Blender で実際に回す（v3） ／ Claude（弓のチャット） ／ 2026-12-17 ／ main
+- オーナー：「アイコンが平べったい。Blender の 3D モデルが Y 軸で左右に回っているのかと思っていた」→「やる」。
+- 新規 `outputs/ally-summon-bow-v1/badge/badge_yaw.py`：槍チャットの `badge/badge2.py`（`website project/3ds/title.blend` を読み取り専用、保存しない）でバッジを組んだ後、全体を支点に付け、縦軸（world Y）で -28°〜+28° を 24 コマ（端でゆっくりになるよう cos 間隔）描画。`LENS=44 COIN_Y=0.3 R=1.9`、96 サンプル、720px。注意：組んだ直後は word の配置が matrix_world に反映されていないため view_layer.update() が必要だった。`pack.cjs`：全コマ共通の範囲で切り抜き、6×4 の WebP に → `public/images/battle-assets/ally-summon/destiny-battle-badge-yaw.v1.webp`（1 コマ 400×297、745KB）。
+- `AllySummonCut.tsx`：BADGE を新しいシートに、img を `.badgeSpin`（背景のシート）に。`AllySummonCut.module.css`：`.badgeSpin`、`badgeYaw` を 24 コマの keyframes（steps(1)、1.6 秒で片道、alternate）に。大きさ 22%・出現の動きはそのまま。槍・弓共通。v2 の画像は残してある。
+- 確認：tsc エラーなし、eslint は既存の警告のみ。ブラウザのプレビューと、ゲーム内の通し録画（`game/b3-bow-cycle-L0-win`）で回転を確認。GIF `game/badge-yaw.v3.gif` 送付。未確認：iPhone。未コミット。
+
+### 【一部完了・コミット済み】槍カットのやり直し（オーラ v9・タイトルの飛び込み・きらめき） ／ Claude（槍カットのチャット） ／ 2026-12-17〜20 ／ main
+- 2026-12-20 オーナー「これをメインに反映」：オーナーの選択で、相互に依存する未コミットのバトル演出一式（12-14以降の低いカメラの背景、ハズレ時のフェイク、敵の壁カット、槍・弓カット、ガラスの壁、タイトル生成ツール、使用素材）を1つのコミットにまとめた。別に切り出したコミットを tsc で確認、エラー 0。含めていないもの：`app/cabinet-a-test/OrbitTable.tsx`、`lib/battle-pixi/presentation/orbitTable.ts`、`app/orbit-card-spin/`、`public/images/cabinet-a/orbit-spin-v1/`、`next.config.ts`（LAN の設定）、`docs/codex-request-cabinet-a-balance.md`。push は保留のまま。
+- 残り：カードからの登場（イラストの発光、真っ白に光る槍、決め絵の着地）。
+- オーナー指示（2026-12-17）：オーラは参考画像1のように濃く、上へ登りすぎずカーブを描いて揺らぐ、色が上がる時は一瞬飛び散る。カードから出る時はイラストを強く発光、出てくるモデルを真っ白に発光させつつかっこいいアニメーションで決め絵に着地。タイトルのオーラは有機的にゆっくり。タイトルのデザインと配置を参考画像2のように、モデルが主役の決め絵の配置に。参考画像3くらいの遠近法で手前に大きく。
+- まず触るファイル：`components/battle/SpearAura.tsx`（オーラ）。`AllySummonCut.tsx`・`allySummonKinds.ts` は弓チャットが作業中のため、触る前に調整する。
+- オーラ v8（済・オーナー確認待ち・未コミット）：`SpearAura.tsx` だけ変更（v7 は scratchpad の SpearAura.v7.tsx）。濃い色の煙状の炎（ドメインワープのノイズ、ゆっくり上がりつつ左右に揺らぐ）、外形はマスクを中心から 1.45 倍に広げて持ち上げ・曲げたもの、明るい筋、槍は内側から色で光る（縁の光はなし）、槍の上にはオーラを重ねない。色が上がる時は、burst の跳ね上がりを SpearAura 側で検出し（uSplash）、オーラの破片が中心（マスクの重心 uCen）から外へ 0.7 秒飛び散る。投げた時は 3 フレームで消える。GIF `outputs/ally-summon-spear-v1/hit/spear-aura.v8.gif`。弓のオーラも同じ部品なので変わる（未確認）。
+- 2026-12-18 オーナー追加指示（済・確認待ち・未コミット）：
+  - タイトル：スライドショーのような1文字ずつの出方をやめ、カメラは固定したまま、タイトル全体がカメラの後ろから大きく飛んできて画面に着地する（`.cut[data-kind="spear"] .title` の flyIn、0.75 秒、4.2 倍から縮んで少し行き過ぎて戻る）。タイトルの炎はやめ、ゆっくり揺らぐ青いグロー（`.glow`：文字の形を青2色でぼかし、呼吸とゆらぎ）。文字のデザインは現状のまま。弓は変更なし。
+  - オーラ v9（`SpearAura.tsx`）：炎の噴き上がりをやめ、槍のまわりのゆっくり有機的に揺らぐ光に。色が上がる時の飛び散りは維持。v8 は scratchpad の SpearAura.v8.tsx。弓のオーラも同じ部品なので変わる。
+  - きらめき：新規 `components/battle/TitleTwinkle.tsx`・`.module.css`（ループで光る4方向の星）。味方タイトル（文字ごと、弓も）と敵タイトル（`DefenseChallengeCut.tsx`、BREAK THE / WALL BARRIER の文字の角に11個、色は --hot）に追加。敵側はヘッドレス録画で表示を確認。
+  - GIF：`outputs/ally-summon-spear-v1/hit/spear-title-aura.v9.gif`。確認用の録画ツール `outputs/ally-summon-spear-v1/rec-defense.mjs`（敵タイトル、ポート 9343）。
+  - 未確認：実際の速さでの再生、iPhone、弓での見え方。
+- 残り（未着手）：カードからの登場（イラストの発光、真っ白に光るモデル、決め絵への着地）、タイトルのオーラを有機的にゆっくり、タイトルのデザインと配置（参考2）、遠近法で手前に大きく（参考3）。まず決め絵の静止画で構図を確認してから動かす予定。
+
+### 【試作完了・オーナー確認待ち・未コミット】槍のオーラの見た目をスーパーサイヤ人風に（v7） ／ Claude（槍カットのチャット） ／ 2026-12-17 ／ main
+- オーナー指示：「呪いのような感じではなく、スーパーサイヤ人のオーラのように」。変更は `components/battle/SpearAura.tsx` だけ（変更前は scratchpad の SpearAura.before-ssj.tsx）。弓も同じ部品なので弓のオーラも変わる。
+- 内容：外側の暗い縁（くすんだ色の帯）をやめ、上へ鋭く噴き上がる炎（高さはまちまち、高いほど細く薄く）、槍のまわりの白熱した芯、包み込む光、明滅、上へ走る光の筋。色は段階の色（白→青→赤）が炎を占め、白は芯と上昇の閃光だけ。投げた瞬間は、待機姿勢に合わせた輪郭が合わなくなるので、芯・縁・切り抜きを外して 3 フレームで消す（uThrow）。
+- 確認：tsc でエラーなし。ヘッドレス Edge で通し録画（`outputs/ally-summon-spear-v1/rec-ssj-full`）、GIF `hit/spear-aura-ssj.v7.gif` を送付。未確認：実時間の再生、iPhone、弓のオーラの見え方。
+- 注意：浮遊〜投てきの動画の槍は元の淡い材質のまま、飛行〜壁の槍は v6 の深紅なので、投げた直後に色が変わって見える。
+
+### 【完了】弓カット v3：向き C・タイトルを全文字同時に ／ Claude（弓のチャット） ／ 2026-12-17 ／ main
+- オーナー指示：「向きは C が一番近い」（弓をまっすぐ立てたまま、矢を手前へ 45° 回す＝`AIM_YAW=-45`）、「タイトルは全文字同時に出てくる形、その分早くフェードアウト」。
+- タイトル（済）：`AllySummonCut.module.css` に `.cut[data-kind="bow"]`（全文字が 5.7 秒に同時に着地、0.18 秒、炎は直後、タイトルは 7.4 秒で消える。槍は今まで通り）、`AllySummonCut.tsx` の root に `data-kind`。ブラウザで 11 文字とも同じ開始時刻を確認。
+- 描画中：`render_v3.sh`（frames3・track3・shots3）→ `encode3.sh` で `ally-summon-bow-{intro,loop,shot}.v3.mp4`、マスク v3、軌跡を作り直す予定。共有プレビュー（3000）が止まっていたので、このチャットから起動した。
+- 追加（同日オーナー）：①バッジを小さく・左右に傾けるのでなくヨーで →（済）`AllySummonCut.module.css` の `.badge` 幅 30%→22%、`badgeSway` を `badgeYaw`（perspective(60cqw) rotateY ±28°、1.6 秒往復）に。槍・弓共通。ブラウザで槍の成功プレビューを見て、縮小と回転を確認。②「壁の破片が地面に残る。小さく割れてすぐ消えて」→ 槍の `wall-break.v5`（別チャットの wall_judge v5 SHATTER）はすでにそうなっている。弓の壁動画は v4 の wall_judge で描いた古いもののため、wall_judge.py（別チャットが PERP・v6 で作業中）の確定を待って描き直す。別チャットへ連絡済み。
+- 完了（同日）：`ally-summon-bow-{intro,loop,shot}.v3.mp4`・`bow-aura-mask.v3.webp`・`bowAuraTrack.ts`／`bowShotTrack.ts` を作り直し、`allySummonKinds.ts` の弓を v3 に。tsc エラーなし。ゲーム内で弓を固定して通し録画（`game/v3-bow-cycle-L0-win`）：向き C の弓→全文字同時のタイトル→オーラ→射る→命中→破壊→小さく回るバッジ→ボーナスまで動作。GIF `game/bow-ingame-win.v3.gif` を送付。残り：弓の壁動画（v1、破片が残る旧版）を別チャットの wall_judge 確定版で描き直すこと。バッジを Blender で実際に回転させた連番にするかはオーナーに確認中（今は1枚の画像を CSS で回している）。未確認：iPhone、防がれる側の v3。未コミット。
+- 壁（同日、別チャットの wall_judge v6 確定を受けて）：`hit6.sh`（PERP 0.8 の既定値のまま＝槍と同じく正面寄りに刺さる、成功は粉々に砕けて消える）→ `judge-fx.cjs` → `ally-summon-bow-wall-{break,bounce}.v2.mp4`、`allySummonKinds.ts` の弓の行を v2 に（共有の HIT_* は IMPACT 14 のままなので変更なし）。ゲーム内の通し録画（`game/w2-bow-cycle-L0-{win,lose}`）で、成功＝砕けて地面に何も残らない→バッジ、失敗＝弾かれて半暗転→通常バトルを確認。GIF `game/bow-ingame-win.v4.gif` 送付。
+
+### 【完了】弓カット v2：弓をまっすぐ立てて敵へ向ける ／ Claude（弓のチャット） ／ 2026-12-16 ／ main
+- オーナー指示：「弓の角度傾いている。敵に向いてピンッと立たせてほしい」。
+- `render_bow.py` に UPRIGHT（既定オン）：弓の上下をまっすぐ、ひねりなし、矢は水平で画面右へ（奥へ AIM_YAW 20°）。射るときも上へ向け直さない、浮遊は左右の振りだけ、反動の傾きを小さく。矢が竜の頭に重ならないよう弓を少し上へ（HERO v 0.58→0.66）。旧版は `render_bow.v1.py`。
+- 描画中：`render_v2.sh`（frames2・track2・shots2、1〜91 コマは v1 を流用）→ `encode2.sh` で `ally-summon-bow-{intro,loop,shot}.v2.mp4`、オーラのマスク v2・軌跡を作り直して `allySummonKinds.ts` の弓の参照を更新する予定。
+- 完了（同日）：`ally-summon-bow-{intro,loop,shot}.v2.mp4`・`bow-aura-mask.v2.webp`・`bowAuraTrack.ts`／`bowShotTrack.ts` 作り直し、`allySummonKinds.ts` の弓を v2 に。tsc エラーなし。ゲーム内で弓を固定して通し録画（`game/v2-bow-cycle-L0-win`）：弓が立って水平に射る→壁を破壊→DESTINY BATTLE まで動作。GIF `game/bow-ingame-win.v2.gif` を送付。気づいた点：ゲームの画面では動画の上下が少し切れるため、弓の上端が上のバーに近い（小さくするかはオーナー判断待ち）。未確認：iPhone、防がれる側の v2 録画。未コミット。
+
+### 【完了】味方の召喚カット：弓版（Codex の Turn-02-R1 Card=3 ZENITH BOW） ／ Claude（防御カットのチャット） ／ 2026-12-16 ／ main
+- オーナー指示：「弓矢のバージョンを同じ画角で。弓が引かれた時に光の矢ができて放つ感じ」。
+- 触るファイル：`outputs/ally-summon-bow-v1/`（render_bow.py・arrow_judge.py・title/ ほか）、新規 `components/battle/allySummonKinds.ts`・`bowAuraTrack.ts`・`bowShotTrack.ts`、`tools/slotfx/slot-letter-f-outlines.cjs`（Z を追加のみ）、新しい素材 `ally-summon-bow-*.v1.mp4`・`ally-summon-bow-poster.v1.webp`・`bow-aura-mask.v1.webp`・`zenith-bow-anim-{fire,title}-white.v1.webp`。
+- 別チャットの「槍カットの修正」（作業中）が `AllySummonCut.tsx`・`hit/wall_judge.py` を編集中のため、それらは触らず待つ（2026-12-16 にそのチャットへ連絡済み）。弓の壁の当たりは wall_judge.py を読み込んで槍だけ光の矢に差し替える作り（arrow_judge.py）なので、向こうの完成版で描き直す予定。
+- 進捗（2026-12-16）：弓の動画・タイトル・オーラ用データまで完了。`render_bow.py`（Card=3、槍と同じカメラ・LOCK_CAM=121・HOVER_P=5。弓は回転しながらカードから出て画面左に浮遊。射る場面は浮遊の位相ごとに20本×28コマ：0〜15コマで弦を引き、光の粒が集まって弦の上に光の矢ができる→溜め→19コマ目で放ち、右上へ。配置 `HERO=0.34,0.58,2.6 HEIGHT=0.58 TGT=1.45,1.2,3.4`）。素材：`ally-summon-bow-{intro,loop}.v1.mp4`・`ally-summon-bow-shot.v1.mp4`（crf23、7.4MB）・`ally-summon-bow-poster.v1.webp`・`bow-aura-mask.v1.webp`・`zenith-bow-anim-{fire,title}-white.v1.webp`（タイトル画像は左右に余白を足して槍と同じ文字の高さ、文字の切り口は `title/remap.cjs` で換算）。`components/battle/bowAuraTrack.ts`・`bowShotTrack.ts`（生成物）、`allySummonKinds.ts`（武器ごとの表、まだどこからも読み込んでいない）。プレビュー GIF `outputs/ally-summon-bow-v1/bow-preview.v1.gif` を送付（タイトルは静止画を重ねた仮）。
+- 残り：光の矢が壁に当たる動画（`arrow_judge.py`。別チャットの wall_judge.py 完成版で描画）、`AllySummonCut.tsx` を武器ごとの表で動くようにする・SpearAura にマスクと軌跡を渡す・ゲームでどちらを出すか（開発パネルで選べるように）。未確認：ゲーム内の再生、iPhone。未コミット。
+- 完了（2026-12-16 同日）：別チャットの槍修正の完了連絡を受けて組み込み。
+  - 光の矢が壁に当たる動画：`arrow_judge.py`（槍側の確定版 wall_judge.py v4 を読み込み、槍の部分だけ光の矢に差し替え。`LO` を追加）→ `judge-fx.cjs` → `ally-summon-bow-wall-{break,bounce}.v1.mp4`（槍と同じ 6.0／5.2 秒、結果の時刻も同じ）。描画は `hit4.sh`。
+  - `AllySummonCut.tsx`：武器ごとの値（動画・射る場面の長さ・壁の当たり・タイトル・文字の切り口）を `allySummonKinds.ts` の表から読む形に変更。槍の値は別チャットの確定版（intro/loop v6・throw v2・wall v4・マスク v2）。`SpearAura.tsx`：mask・track・shotTrack を props で受け取る（省略時は槍）。
+  - `allySummonStore.ts`：`AllySummonKind = "spear" | "bow"`、`rollAllySummonKind()`（今は槍と弓が半々）、開発用 `devPinAllySummonKind`・`window.__allySummonPinKind("bow")`。`defenseChallengeStore.ts`：壁のあとに出る武器を `rollAllySummonKind()` で決める。`DefenseChallengeDevPanel.tsx`：「武器：槍／弓／ランダム」の行を追加。
+  - 確認：tsc（関係ファイル）エラーなし、eslint は既存の警告のみ。ゲーム内で弓を固定して通し録画（`outputs/ally-summon-bow-v1/record-cycle.mjs`、`game/`）：突破＝壁→弓→ZENITH BOW!!→青オーラ→光の粒→矢→放つ→追いかけ→命中→破壊→DESTINY BATTLE→ボーナス、防がれる＝弾かれて半暗転→通常バトル。GIF `game/bow-ingame-win.v1.gif` を送付。
+  - 未確認：iPhone・実機の手動プレイ、槍側の新しい版でのゲーム内通し（槍の素材はコードが参照するだけ）。槍と弓の出る割合（半々）は仮で、オーナー未決定。未コミット。
+
+### 【試作完了・オーナー確認待ち・未コミット】槍カットの修正：浮遊位置を下げる・壁までの飛行をパンで見せる ／ Claude ／ 2026-12-16 ／ main
+- オーナー指示：「槍の位置を少し下げてタイトルと一体感を」「槍が壁に接触するまでほぼ映っていないので、飛んでいる所もパンニングなどで映す」。
+- 浮遊位置：`render_spear_v2.py` に `DROP`（画面の高さに対する割合、採用 0.2）。槍がカードから抜けた後（104コマ目以降）だけ、カメラの下方向へずらして 113コマ目までに効かせる（カードから出る所は同じ）。`v6.sh` で 105〜240コマ・オーラ追跡・投てき20本を描き直し、`v6-assemble.cjs` で組み立て（1〜104は frames_v4、継ぎ目の差 0.32）。素材 `ally-summon-spear-intro.v6.mp4`・`loop.v6.mp4`・`throw.v2.mp4`、`spear-aura-mask.v2.webp`、`spearAuraTrack.ts`／`spearThrowTrack.ts` を再生成（`make-throw-track.cjs` は TRACK_JSON・THROW_JSON で入力を指定可）。
+- 壁判定 v4（`hit/wall_judge.py`、完成）：同じ防御カット v9 のカメラのまま、飛行を長く（IMPACT 6→14 コマ、0.7秒、RES 75 で結果は 3.75 秒）。槍は画面左の奥（SU 1.9・SV 0.7・SD 0.8、FLYK 1.5）から空を横切って飛び、カメラが回転（delta rotation のキー、ヨーとピッチだけ）で追いかけつつ 2.2 倍まで寄り、刺さる瞬間に元の画角へ戻る。`judge-fx.cjs` v3：飛行中に槍の後ろへ光の筋と細い速度線（`judge.json` の `flight`）。描画は `hit/jfull4.sh`。素材 `ally-summon-spear-wall-break.v4.mp4`／`wall-bounce.v4.mp4`。
+- `AllySummonCut.tsx`：上記の新しい版を参照、HIT_RESULT_S 3.85／3.9、HIT_END_S 7.6／6.4、HIT_AT (491,278)。`SpearAura.tsx`：マスク v2。旧版の素材はすべて残してある。
+- 確認：tsc で該当ファイルのエラーなし。共有プレビュー（3000）が止まっていたので `npm run dev`（.claude/launch.json の gacha-app）で起動し直した。新しい素材はすべて HTTP 200。ゲーム内の通し録画は、弓版チャットが `AllySummonCut.tsx` を作り替えている途中で、10秒目に「LOOP is not defined」で落ちた。作り替えの後は、`__allySummonPreview` のデモでめくりが進まず、tick が flip まで届かない（data-throw-clip が付かない。弓版チャットの作業中の状態）。そのため送った GIF は、①ゲーム内（0〜10秒、槍の位置とタイトル）`hit/spear-hover-title.v6.gif`、②③素材をそのままつないだもの（浮遊→投てき clip07→壁 v4）`hit/spear-throw-wall-{win,lose}.v4.gif`。オーラとバッジは②③には入っていない。`record-aura.mjs` は終了時に Edge をプロセスごと止めるよう修正。その後、弓版チャットの作り替えが終わってから撮り直し、ゲーム内の通し（成功・失敗）`hit/spear-full-{win,lose}.v6.gif` を送付（白→青→赤のオーラ、投てき、飛行のパン、白黒のインパクト、焦らし、結果まで確認）。追加（オーナー「壁はもっと粉々になって消えていい」）：`hit/wall_judge.py` を v5 に（v4 は `wall_judge.v4.py` に保存）。成功時だけ、40 個の破片をそれぞれ 5〜14 個に割り直し（計 293 個）、結果の瞬間に入れ替えて飛び散らせ、縮めて約 0.75 秒で消す。細かい石くず 160 個も追加。新しい割れ面は石の質感。結果の瞬間の後ろの光とヒビの光は短くした（ピンクに見えたため）。焦らしまでと失敗側は変更なし。`SHATTER=0` で v4 に戻る。弓の arrow_judge.py もこれを読み込むので、描き直すと弓も粉々になる。完成動画 `hit/judge5-win.mp4`、GIF `hit/spear-wall-shatter.v5.gif`。オーナー許可のうえ `public/videos/battle-assets/ally-summon-spear-wall-break.v5.mp4` にコピー（HTTP 200）し、`allySummonKinds.ts` の槍の win を v5 に変更。
+- 追加 2026-12-17（オーナー「飛行中の切っ先が途切れて見える／槍の色が薄い、フォトリアルに／刺さる角度が浅い、垂直に」）：wall_judge.py v6（v5 は `wall_judge.v5.py`、judge-fx は `judge-fx.v5.cjs` に保存）。①judge-fx の光の尾を穂先からではなく石突きの後ろから出す（白い帯が穂先を覆っていた）、飛行中のモーションブラーを 0.15 に。②槍の材質を作り直し（漆の赤・金・鋼・翡翠をノイズ・粗さ・コートつきの物理ベースに、房は専用の絹）。このショットの色調整（AgX＋青い影の持ち上げ＋トーンカーブ）が赤をくすんだピンクにするため、クリプトマット（EEVEE ではオブジェクトインデックスが空になる）で柄と房だけマスクして乗算で深紅に。③刺さる角度：壁の法線から 68° → 12°（PERP 0.8）。弓の arrow_judge.py も PERP 0.8 を受け継ぐ（材質とマスクは槍の名前だけ対象）。素材：`ally-summon-spear-wall-break.v6.mp4`・`wall-bounce.v6.mp4`、`allySummonKinds.ts` を v6 に。GIF `hit/spear-wall-{win,lose}.v6.gif`。未対応：浮遊と投てきの動画（intro v6・loop v6・throw v2）の槍は元の材質のまま（作り直すと浮遊〜投てきを全部描き直し）。未確認：ゲーム内の通し録画、iPhone。未コミット。未確認：ゲーム内の通し録画、iPhone。未コミット。注意：録画ツールの Edge が終了後もポート 9342 に残ることがあり、次の録画が EBUSY で失敗する（その Edge を止めてから撮る）。未確認：実時間の再生、iPhone。未コミット。
+- 弓版のチャットへ：`wall_judge.py`・`judge-fx.cjs` はこの版で確定（もう編集しない）。`AllySummonCut.tsx` もこの修正分で手を離すので、弓版の組み込みで編集してよい。
 ### 【完了・オーナー承認済み・main にコミット】味方の召喚シーン：槍（Codex の Turn-02-R1 Card=1）＋タイトル「ANCIENT SPEAR!!」 ／ Claude ／ 2026-12-15 ／ main
 - オーナー指示：味方キャラのシーン。Codex の素材をそのまま併用。まず槍：カードが伏せから開き、中から槍の3Dが召喚、チャレンジタイトルと同じデザインで「ANCIENT SPEAR!!」。暗転なし、文字はカメラの外から画面の中へ入る感じで画面の下部に。出方はお任せ。
 - 動画：Codex の `C:\workspace\SummonStudio13\Turn-02-R1.blend`（Card=1、読み取りのみ・保存なし）を Blender 5.0 で 2:1（1776×888）に描画。`outputs/ally-summon-spear-v1/render_spear.py`：縦基準のセンサーで横を広げ、パンの最初（〜14コマ）だけ元の画角→20コマで広角へ（セットの端が映らないように）。新規 `public/videos/battle-assets/ally-summon-spear.v1.mp4`（H.264、20fps、7.65秒、2.9MB）、`public/images/battle-assets/ally-summon/ally-summon-spear-poster.v1.webp`。
@@ -130,16 +228,123 @@
   - 確認：tsc エラーなし、eslint は既存の警告1件のみ。共有プレビューで HTTP 200（3本の動画・バッジ）。コマ送り録画で成功（赤・3枚目で2段階）と失敗（青）を通しで確認、GIF `outputs/ally-summon-spear-v1/aura5/spear-throw-win.gif`・`spear-throw-lose.gif` を送付。実時間再生（`rt-check2.mjs`、ヘッドレス Edge）でも 浮遊→投てき→壁→バッジ→閉じる まで通ることを確認。投てきの切り替えはループ動画自身の時刻で判定（時計とは 0.07秒ほどずれるため）。ヘッドレスでは切り替えが1〜2コマ遅れる場合あり（浮遊の揺れはごく小さいので目立たない想定）。未確認：実機ブラウザでの切り替えの見え方、iPhone、ゲームの流れへの組み込み。未コミット。
 
 - **main へ反映（オーナー 2026-12-15「いい感じ、メインに反映して」）**：壁判定 v3 までを承認。槍カットに必要なものだけをコミットした：`AllySummonCut.tsx`／`.module.css`、`SpearAura.tsx`、`spearAuraTrack.ts`、`spearThrowTrack.ts`、`allySummonStore.ts`、`BattleScreen.tsx` のマウント（AllySummonCut の import と1行だけ）、`patchConfig.ts` の `allySummonAura` だけ、参照中の素材10本（動画 intro.v5・loop.v5・throw.v1・wall-break.v3・wall-bounce.v3、画像 poster.v1・title/fire-white.v1・aura-mask.v1・badge.v2）。同じファイルにある他チャットの未コミット変更（MissFake・DefenseChallenge・debug 設定など）と、使っていない旧版素材（spear.v1〜v4、壁 v1・v2、赤タイトル、badge.v1）はコミットせず手元に残した。ローカル main は origin より大きく先行しているため push は保留（従来どおり）。ゲームの流れへの組み込みは未実施（出す場所はオーナー判断待ち）。未確認：iPhone、実機ブラウザでの実時間の見え方。
+### 【試作完了・オーナー確認待ち・未コミット】防御カット：召喚動画の壁を2倍・円と火花を削除 ／ Claude ／ 2026-12-15 ／ main
+- オーナー指示：「カードから空中に円と変な火花が常時映っている→消す」「壁を今の2倍ぐらい大きく」「タイトルは別チャットで作ったアニメーション付きのものを反映」「GIF を見せて」。
+- 円と火花の正体：動画ではなく、タイトル部品 `.sparks span`（オレンジの火花の輪）と `.ignite`（青い光）が `animation-fill-mode: both` のせいで、出番の前（召喚動画の間ずっと）最初のコマ＝不透明で画面中央に出ていた。両方 `forwards` に変更（`DefenseChallengeCut.module.css`、v6 の `.ignite` は別チャット作だが1語だけ直した）。
+- 壁2倍：`outputs/defense-challenge-v5/wall2x/front_wall2.py`（v4 の front_wall.py＋`WALLK=2`：リグの scale キーを105コマ目から倍、着地後の高さを補正、接地影も倍。Opening halo／Glint／Arrival wave／Card spark も描画から外した）。2倍だと敵が完全に隠れるので、壁を敵の右半分の前に置き、左から敵の上半身が見える配置：`WY=3.0 WX=-1.75 WYAW=0.3 UP=1.0 BACK=2.2 LENS=30 SX=0.06 SY=-0.15`。
+- 元の Codex のファイルで121コマ目だけ敵の画像が読めずピンクの板になる（v1 動画にも入っていた）。120コマ目の複製で差し替え（原本は `wall2x/f0121-pink.png`）。
+- 新規素材：`public/videos/battle-assets/defense-summon-monolith-wall.v2.mp4`、`public/images/battle-assets/defense-challenge/summon-monolith-{poster,plate}.v2.webp`。`DefenseChallengeCut.tsx` の VIDEO／PLATE／POSTER を v2 に。
+- タイミング：壁の着地（約6.0秒）の0.1秒後に暗転していたため、大きい壁が見えなかった。CSS `--t` 6.1→7.0秒、`DEFENSE_CHALLENGE_INTRO_MS` 8900→9800。
+- タイトル：別チャットの v6（炎／電気のアニメーション付き）はすでに組み込み済みで、そのまま使用。
+- **動画 v3（同日オーナー追加指示）**：「カードの伏せ→開きは Codex のカード開始カットと同じ構成、開いた後に縮小しない。開いたカードの中から壁が出る」「壁はもっと大きく、前方左に」「添付の画角でカメラは止める」「壁は斜め左向き」「着地の揺れは小刻みな地震程度で一瞬」「最後の BREAK の文字は消す（タイトル→次のレバーで味方の攻撃カードの想定）」。
+  - 新規 `outputs/defense-challenge-v5/wall2x/front_wall4.py`：Codex のカード（1〜96コマ）はそのまま。96コマ目以降はカードの世界位置を毎コマのキーで固定（カメラの台車の子なので）。壁（WALLK=3）はカードの中心から97コマ目に出て、カード面の前で小さく現れ→飛んで `WX=1.5 WY=2.2 WYAW=-0.5` に116コマ目で着地（落下は加速）。カメラは96→116で引いて止まる（`BACK=3.0 UP=1.0 LENS=26 SX=0.06 SY=-0.17`、Codex のレンズのシフトの振れ＝「ブレ」の元は削除）。着地に5コマの小さな揺れ（シフト ±0.004）。
+  - 揺れの正体：Codex のカメラの shift_x キーが着地前後で大きく振れていた（-0.117〜+0.06）。
+  - 121コマ目のピンクは今回も出たので120コマ目で差し替え。素材 `defense-summon-monolith-wall.v3.mp4`、`summon-monolith-{poster,plate}.v3.webp`。v2 素材は未使用のまま残っている。
+  - BREAK!!：`DefenseChallengeCut.tsx` で成功時の文字画像を出さない（防がれる側の BLOCKED... は残した）。成功時は壁なしの板＋破片のまま。
+  - 確認：tsc（対象ファイル）エラーなし。共有プレビューの通しのヘッドレス録画で、カードが開く→壁が出る→着地→タイトル→（3枚目）壁が消えて BREAK の文字なし→通常画面を確認。GIF `outputs/defense-challenge-v5/wall2x/defense-cut-v6-card-wall.gif`。
+  - 未確認・残り：タイトルが画面の大部分を覆うため、暗転中は壁と敵が上部にうっすら見える程度（オーナーは添付の画角で止めることを選択）。開いたカードは最後まで敵の右に立ったまま。次のレバーの味方の攻撃カードのカットは未作成。iPhone 未確認。未コミット。
+- **動画 v4＋タイトルで締め（同日オーナー）**：「壁の位置と向きは（v3 の着地のコマが）一番正しい、全く同じに」「カードから壁が出るときに表示カットと同じ光の演出」「出る瞬間はカードと壁を白く発光」「タイトルで締め、その後はなし」。
+  - 新規 `outputs/defense-challenge-v5/wall2x/front_wall5.py`（front_wall4.py＋光）：Codex の「Card | appearance controls」の Flash を97〜109コマ目に再キー（床の暖色の照り返し・周囲の照り返し）、カードの面と壁の材質に白い発光を足してキー（カード 98〜111、壁は出現〜着地前に消える）、白い点光源、Codex のカードの火花（Card spark 01〜10）の出現をカードの位置で再発火（大きさ5倍）。設定 `WYAW=-0.5 SPARKK=5 FLASHW=2500`、他は既定値。最後のコマは v3 と画素単位で同一を確認。
+  - 素材：`defense-summon-monolith-wall.v4.mp4`、`summon-monolith-poster.v4.webp`（121コマ目は今回も差し替え）。
+  - `DefenseChallengeCut.tsx`：result（3枚目）になったら即座に閉じる。壁の崩壊・破片・BLOCKED...・白フラッシュ・壁なしの板は全部削除（CSS の result 用の規則は未使用のまま残っている）。`DEFENSE_CHALLENGE_RESULT_MS` は store の安全時間でだけ使用。
+  - 確認：tsc・eslint（対象）OK。共有プレビューの通しの録画で、カード→白く光って壁→着地→タイトルが最後まで残ることを確認。GIF `outputs/defense-challenge-v5/wall2x/defense-cut-v7-flash-title-end.gif`。3枚目で閉じた後の流れ（決着の表示）は録画の範囲外で未確認。
+- **動画 v6（同日オーナー）**：オーナーの添付（正しい位置・角度）は試作 v4b（`WYAW=0.25`）の最後のコマだった。v4/v5 は誤って `WYAW=-0.5` にしていた。構成は「Codex の右パン（1〜19）→ Codex の近い画角のまま伏せたカードが開き始める → 開くとき（52〜82）に添付の画角まで引いて停止 → 白く光って壁 → 116 で着地 → タイトル」。
+  - 新規 `front_wall6.py`（front_wall5＋カードを Codex の世界座標で再生、カメラの引きの時刻を `PULL0/PULL1`、カードの遅延を `T` で指定）。採用設定 `T=0 PULL0=52 PULL1=82 WYAW=0.25 SPARKK=5 FLASHW=2500`。`T=16 PULL0=14 PULL1=34`（先に引いてからカードを置く案、`final7/`・`defense-summon-monolith-wall.v5.mp4`）はオーナーが不採用。
+  - 素材 `defense-summon-monolith-wall.v6.mp4`・`summon-monolith-poster.v6.webp` を `DefenseChallengeCut.tsx` に組み込み（121コマ目は差し替え）。v5 の mp4/poster は未使用のまま残っている。
+  - 未確認：ゲーム内の通し録画は v6 未実施（v4 で実施済み）。2026-12-15 時点で /battle は別チャット作業中の `AllySummonCut.tsx` が `allySummonStore.ts` に無い `ALLY_SUMMON_MS` を import していて 500 になるため録画できず（別チャットの担当なので触っていない）。動画のみの GIF `defense-cut-v9-closeup-until-open.gif`。iPhone 未確認。未コミット。
+- **動画 v7（同日オーナー）**：「伏せたカードが見えないので見える画角に」「引くときに一瞬止まって見えるのでスムーズに」。Codex の近い画角（レンズ 38.95）のまま右パン → 14〜26 でレンズ 32・shift_y -0.07 へ広げて伏せたカードを画面に入れる → 52〜82 の引きはキーを始点と終点の2つだけにして一つの S 字（途中のキーで速度が 0 になっていたのが止まって見えた原因）。`front_wall6.py` に `LENS0/SY0/PRE0/PRE1` を追加。採用設定 `T=0 PULL0=52 PULL1=82 LENS0=32 SY0=-0.07 WYAW=0.25 SPARKK=5 FLASHW=2500`。最後のコマは v6 と画素単位で同一。素材 `defense-summon-monolith-wall.v7.mp4`・`summon-monolith-poster.v7.webp` を組み込み（v6 以前は未使用で残置）。ゲーム内の通し録画 OK（`defense-cut-v10-ingame.gif`、/battle のエラーは別チャット側で解消済み）。iPhone 未確認。未コミット。
+- **動画 v8＋暗転（同日オーナー）**：「敵の右足が浮いて見える、カメラのアングルはなるべく変えない」「タイトルの暗転を少しだけ弱く」「Codex の画角を右下へずらせばカードが見えるはず」→ 比較画像で確認のうえオーナーが「右下へずらすだけ」を選択。原因：敵は平らな絵で、描かれた足が床より上にあり、床が見えるほど・カメラが高いほど浮いて見える（Codex の画角は足のすぐ下で切れている）。
+- **動画 v9（同日オーナー）**：「元（Codex の絵）がもう右足浮いてるので修正」。敵 `Elias | original sequence` は 121 枚の連番を貼った平らな板で、描かれた足が床より上（右足 約15cm、左足 約5cm、全コマ同じ。`outputs/defense-challenge-v5/wall2x/feet.mjs` で透明度から測定）。`front_wall6.py` に `ELIAS_DZ/ELIAS_ROLL/ELIAS_PIVX` を追加し、板を 5.2cm 下げて左足を支点に約4.4°傾けて両足を床につけた（Codex の素材と .blend は無変更、メモリ上だけ）。採用設定は v8 の設定に `ELIAS_DZ=0.052 ELIAS_ROLL=4.42` を追加。素材 `defense-summon-monolith-wall.v9.mp4`・`summon-monolith-poster.v9.webp` を組み込み（121コマ目は差し替え、v8 以前は残置）。ゲーム内の通し録画 OK（`defense-cut-v12-ingame.gif`）。注意：直すのは召喚動画の中だけ。通常バトルの敵の表示（Pixi 側）は触っていない。iPhone 未確認。未コミット。
+- **壁→槍の通し・試運転（同日オーナー、最新）**：「壁が出た後、味方のカットインで槍が飛んできて攻撃してジャッジするまでを含めて試運転できるように」。決着ゲーム（payoff）に別チャット作の槍カット（AllySummonCut）をつないだ：壁のタイトルが読み終わった時点（`holdDefenseChallenge`）で `showAllySummon("spear", { outcome: 突破なら win / 防がれるなら lose })`。槍が出てタイトルが出るまで（`ALLY_SUMMON_DEAL_WAIT_MS` 7.8秒）配りを止める（`isAllySummonBlocking` を `presentationBlocked` に追加）→ 3枚のめくりごとに `flipAllySummonAura()`（オーラの色上げ）→ 3枚目の0.5秒後に投てき→壁の判定（成功：壁が砕けて DESTINY BATTLE バッジ／失敗：弾かれて半暗転）→ 槍カットは結果の後に自分で閉じる（今までデモだけだった、`AllySummonCut.tsx` の close 条件を1か所変更）。3枚目のめくり後は槍が閉じるまで次のレバーを止める（`isAllySummonHoldingLever`：AUTO・手動・キャビネットの払い出しの3か所）。最初は「槍の表示中はレバー停止」にしたら決着ゲーム自身の配りまで止まり、槍が40秒浮いたままになった→「3枚めくった後だけ」に修正。壁のカット（DefenseChallengeCut）は槍の下で held のまま、3枚目で閉じる（従来どおり）。
+  - 変更：`lib/battle-pixi/state/allySummonStore.ts`（startedAt・isAllySummonBlocking・isAllySummonHoldingLever・冒頭コメント）、`defenseChallengeStore.ts`（hold で槍を開始）、`BattlePixiStage.tsx`（import と上記4か所＋めくり1か所）、`AllySummonCut.tsx`（ゲーム内でも結果後に閉じる。別チャットの完了済みファイル）、`DefenseChallengeDevPanel.tsx`（説明文）。
+  - 試し方：`/battle?dctest=1`（スマホは `http://192.168.11.3:3000/battle?dctest=1`、LAN で HTTP 200 確認）→ 左上「突破／防がれる／ランダム」→ レバー。前兆3ゲーム→4ゲーム目で壁→槍→判定。
+  - 確認：tsc（関連ファイル）エラーなし、eslint は既存の警告1件のみ。ヘッドレス Edge の AUTO 通し録画で、突破（壁→タイトル→槍→ANCIENT SPEAR→めくり3枚→投てき→壁が砕ける→バッジ→閉じる→WIN FOR A BONUS!?）と防がれる（弾かれる→半暗転→閉じる→通常バトル）の両方が止まらずに進むことを確認（`outputs/defense-challenge-v1/gif/cycle-L0-{win,lose}/sheetS.jpg`）。未確認：手動プレイ（自分でカードをタップする ORBIT の手）、実機スマホ／iPhone、槍カット中に下の盤面（ダメージ表示など）が進む点の見え方、敵1以外（動画は Elias 固定）。未コミット。
+  - `front_wall6.py`：寄りは Codex のレンズのまま、パンの後 14〜26 で shift だけ右下へ（`SX0=0.05 SY0=-0.08`、ズームなし）。引くときはカメラを上げない（`UP=0`、`LENS=26 SY=-0.06`）。採用設定 `T=0 PULL0=52 PULL1=82 SX0=0.05 SY0=-0.08 UP=0 LENS=26 SY=-0.06 WYAW=0.25 SPARKK=5 FLASHW=2500`。最後の着地の画は添付とほぼ同じ（地平線が少し下がり、上から見下ろす角度が浅くなった）で、画素単位の一致ではなくなった。
+  - 素材 `defense-summon-monolith-wall.v8.mp4`・`summon-monolith-poster.v8.webp` を組み込み（121コマ目は差し替え。v7 以前は未使用で残置）。
+  - `DefenseChallengeCut.module.css` の `.dim` を約15%弱めた（0.45/0.25/0.5/0.82 → 0.38/0.21/0.42/0.7）。
+  - 確認：ゲーム内の通し録画 OK（`defense-cut-v11-ingame.gif`、暗転越しに壁と背景が見える）。iPhone 未確認。未コミット。
+- 確認：共有プレビュー（3000、preview_start で起動）で通し（前兆3ゲーム→決着）をヘッドレス録画。円と火花が消えたこと（computed opacity 0）、2倍の壁が約1秒見えてから暗転→炎のタイトル→BREAK!! を確認。GIF `outputs/defense-challenge-v5/wall2x/defense-cut-v5-wall2x.gif`。tsc は未実行（定数と CSS のみの変更）。未確認：iPhone、手動プレイ、防がれる側の録画。未コミット。
+
+### 【試作完了・オーナー確認待ち・未コミット】WALL BARRIER タイトル：追加の縁＋炎／電気のエフェクト＋炎の背景 ／ Claude ／ 2026-12-15 ／ main
+- オーナー指示（参考：「天魔覚醒チャレンジ」の炎のタイトル）：「まだ文字がはっきりしない。背景と追加の縁に、炎や電気にも見えるエフェクトを」。
+- 新規 `tools/slotfx/fire-title-fx.py`（Blender 5.3 同梱の numpy で処理。Blender の機能は画像の読み書きだけ）：compose の素の板（SLOTFX_PLATE=1、黒縁 v4 の `levels/plate.*.v3.png`）の後ろに、楕円の炎の背景（端で透明に）→ 文字を浮かせる暗い縁取り → 縁から立ち上る炎（上へ伸びる・高さが不揃い）→ 炎の中の電気の筋 → 火の粉、を重ね、文字の外側に金のベベル（14px）＋マゼンタ（または青紫）のベベル（25px まで）＋細い黒線（29px まで）の追加の縁を付ける。炎が切れないよう画像を 2000×660 → 2120×860 に広げた（上に170・左右60・下30）。そのあと今までと同じ `finish-slot-title-blender.py` でブルームなどの仕上げ。
+  - `D:/blender/blender.exe -b --factory-startup -P tools/slotfx/fire-title-fx.py -- <板.png> <タイトル.png> <出力.png> white|red fire|electric [seed]`（パスは絶対パスで）。
+- 出力 `outputs/text-production/slot-title-f-v1/fire/`：`final.{red-fire.lv4,white-electric.lv2,white-fire.lv2}.v4.png`（透過）、ゲーム画面（召喚動画の最後のフレーム＋ゲームと同じ暗転）の上での比較 `title-fire-compare.v2.jpg`、1枚ずつ `in-game.*.v2.jpg`。
+- オーナー「これでいい」→ 白＝青い電気の炎、赤＝オレンジの炎（青より赤が熱い、のパチンコの色の順）。
+- v6 動き（同日オーナー「動きをつけたい。出方はお任せ、スマスロ・パチンコの演出であることを忘れずに。見てから指示するか判断」）：
+  - 素材を層に分けた：新規 `tools/slotfx/build-title-fire-anim.cjs`（`node tools/slotfx/build-title-fire-anim.cjs <作業フォルダ> [white red]`、1色約3.5分）→ `public/images/battle-assets/defense-challenge/wall-barrier-anim-{fire,title,odds-off,odds-on}-{white,red}.v1.webp`。fire＝炎のループ16枚（1秒・半分の大きさ）を4×4のスプライトシート（4240×1720、約2MB）、title＝文字＋金／マゼンタの縁（全サイズ）、odds-off／odds-on＝カードが全部消えた／全部点いた ODDS の行。全部同じ 2120×860 のキャンバス。
+  - `compose-slot-title-odds.cjs` に `SLOTFX_PART=title|row`（文字だけ／ODDS の行だけ）。`fire-title-fx.py` に第6引数 `still|title|pad|fx`（fx は出力名に {i}、ずらした2つの時刻を混ぜて継ぎ目なくループ。電気の筋は2枚ごとに形が変わる、火の粉は上へ昇って消える）。
+  - ゲーム：`DefenseChallengeCut.tsx` の1枚画像（v2 webp）を `FireTitle` に置き換え。CSS（`.fireTitle` 以下、v6 の注記にタイムライン）：暗転から 0.2秒で文字が叩きつけ（既存のフラッシュ・揺れ・火花）→ 0.42秒で光の破裂とともに炎が文字から広がり、ループ（1.6秒ごとに強まる）＋文字に光が走る → 0.9秒で ODDS の行が滑り込む → 1.15秒から0.24秒ごとにカードが1枚ずつ点く（光のはじけ）→ Lv5 だけ溜めて 2.56秒で5枚目、虹の光＋画面フラッシュ。intro 8.9秒の中に収まる。カードは odds-on を `clip-path` でカードごとに切り抜いて点ける（位置は `CARD_EDGES`）。
+  - 確認：tsc エラーなし、eslint は `<img>` の警告のみ。共有プレビュー（3000）は起動していなかった（Claude からの起動は許可されず）ため、ゲーム内は未確認。代わりに実際の CSS モジュールを読み込む単体ページ `outputs/text-production/slot-title-f-v1/anim/preview/preview.html`（`?theme=white|red&lv=1..5`）をヘッドレス Edge でコマ送り録画（`record.mjs`）：`title-anim.{white-lv3,red-lv5}.v1.mp4`。層のずれなし、タイミングどおり。
+  - 未確認・残り：ゲーム内（レバー→召喚動画→タイトル）での通し、iPhone／Safari（大きいスプライトシート・mask-image・clip-path）、手動プレイ。点いたカードが暗く（カードの裏の絵）、炎の上で目立ちにくい。旧 `.titleCard` の CSS と v2 webp は未使用のまま残っている。未コミット。
+
+### 【試作完了・オーナー確認待ち】防御カードのカット：Codexの3D召喚（MONOLITH WALL）→暗転→タイトル→期待度 ／ Claude ／ 2026-12-14〜15 ／ main
+- オーナー指示：攻撃・防御カードのカットをブラッシュアップ、まず防御。レバーで召喚まで進み、タイトルと期待度を出す。回答：召喚するのは敵、xxx は「Wall barrier」、文字は Codex 素材を使わず新規、期待度は星の代わりにカードのアイコン。参考はパチンコのミッション／VS画面3枚（決めの画角とインパクトあるタイトル）。
+- 流れ：アタック周期の決着ゲーム（payoff）のレバーで発動。敵の顔アップ（faceoff画像を低い寄りで）→ 防御カードが回転しながら上がる → 弾けて六角のバリアが広がる（白フラッシュ・リング・揺れ）→「BREAK THE」「WALL BARRIER!!!」が叩きつけで着地 → BREAK CHANCE の5枚のカードアイコンが点灯（5は虹）。約4.75秒。カット中は配りとAUTOが止まり、終わってから従来の電撃の競り合い→3枚目で勝敗。
+- 期待度：勝敗はアタックを引いた時点で決まっている。点灯数はそれに寄せる暫定値 `patchConfig.defenseChallenge.levelWeights`（勝ち 5/10/25/35/25、負け 35/30/22/10/3、1〜5の順。オーナー未確認）。
+- 新規：`components/battle/DefenseChallengeCut.tsx`＋`.module.css`、`lib/battle-pixi/state/defenseChallengeStore.ts`、`tools/battle-titles/render_break_title.py`（Blender 5.0・Dela Gothic One〈OFL、tools/slotfx/fonts〉でクロム文字を2行レンダー）、`public/images/battle-assets/defense-challenge/break-title-line1.v1.webp`・`line2.v1.webp`。
+- 変更：`BattlePixiStage.tsx`（payoff の勝敗確定直後に `showDefenseChallenge`、`presentationBlocked` と `autoProgressOnce` にカット中の待ち）、`BattleScreen.tsx`（マウント、z89＝競り合いの上）、`attackFakeoutStore.ts`（開発用 `devArmFakeoutPayoff`）、`patchConfig.ts`（defenseChallenge）。
+- 開発用：`__defenseChallengePreview(level, enemyId)` でその場再生、`__defenseChallengeArm(true|false, level)` で次のレバーを決着ゲームに。録画ツール `outputs/defense-challenge-v1/gif/record-defense.mjs`。
+- 確認：tsc（対象ファイル）エラーなし、eslint は `<img>` の警告のみ。共有プレビュー（3000）のヘッドレス録画で、単体再生（期待度2・4）と、AUTO の通し（期待度5・勝ち：カット→競り合い→R1勝利）を確認。GIF は `outputs/defense-challenge-v1/gif/`。
+- タイトル文字 v2（オーナー指示「AEの既存ファイルかBlenderで、最新スマスロの文字クオリティ」。Codex も並行制作中）：新規 `tools/battle-titles/render_slot_title.py`（Blender 5.0 単体で完結）。文字の形を距離場にして、外から金の細い縁→黒いキーライン＋下へ押し出した黒いブロック→削り出しの金ベベル→暗い溝→クロームの青い面、の層を高さに変え、法線マップにして Cycles で描画（上向きの面はキーライト、右はシアン、左は暖色を拾う）。重なった字形の輪郭でも割れない。出力 `outputs/defense-challenge-v1/title-v2/`、ゲーム用 `public/images/battle-assets/defense-challenge/break-title-line1.v2.webp`・`line2.v2.webp`（v1 は残してある）。カット側はCSSの白縁をやめ、文字だけに走る光のスイープ（2回）を追加。録画で確認。等倍では字の交点に小さな点が少し残る（表示サイズではほぼ見えない）。AE は GUI 操作が必要なため今回は使っていない。
+- v3（オーナー指示「参考画像のように派手で大きく」「防御カードの専用カットがあるので、今の競り合いは映さない」。専用の素材は見つからず、この防御カットのことと解釈）：決着ゲームで電撃の競り合いを出さなくした（`startAttackLandStruggle` の呼び出しを削除。再読み込みで復元した手だけは従来の競り合いで勝敗を出す）。カットは3段階に：intro（召喚→バリア→タイトル、配りを止める・4.3秒）→ held（タイトルを出したまま手札をめくる）→ 3枚目で result（勝ち：バリアが砕け「BREAK!!」、負け：バリアが光って耐え「BLOCKED...」、2.3秒で退場）。タイトルは画面中央に大きく（2行目は幅96%）、文字の形に沿った赤橙のオーラ、光線の放射、火花、金縁の BREAK CHANCE 板。結果の文字も同じ Blender の仕組みで作成（`render_slot_title.py` に配色 blue／fire／steel を追加、`public/images/battle-assets/defense-challenge/result-break.v1.webp`・`result-blocked.v1.webp`）。ストアに `holdDefenseChallenge`・`resolveDefenseChallenge`・`isDefenseChallengeBlocking`（intro 中だけ配りを止める）、開発用 `__defenseChallengeResolve()`。AUTO の勝ち・負けの通しを録画で確認（勝ち→BREAK!!→DESTINY WARS、負け→BLOCKED...→通常バトル）。GIF は `outputs/defense-challenge-v1/gif/defense-cut-v3-*.gif`。
+- v4（2026-12-15 オーナー：v3 は「ダメ」。Codex の召喚カット〈`C:\workspace\SummonStudio13`、リポジトリ外〉を使う。「召喚＋タイトル」「カメラを少し引き、壁を敵の右ではなく前に」「少し暗転してタイトル、大きく太く、文字同士を寄せる、期待度は文字の下」）：Codex の `Turn-01-Elias.blend` を元ファイルは変えずにスクリプトで編集してレンダー（`outputs/defense-challenge-v4/front_wall.py`：86〜124 フレームでカメラ台車を 0.5 後退・0.35 上昇、レンズ 38.95→31、壁の着地を敵の正面〈x -0.46, y 3.0, 正面向き〉へ、着地の波紋・影・落ちる光も追従）。1776×888（盤面の動画と同じ 2:1）・20fps・153 フレーム、H.264 `public/videos/battle-assets/defense-summon-monolith-wall.v1.mp4`、最初のフレーム `summon-monolith-poster.v1.webp`、壁なしの最終フレーム `summon-monolith-plate.v1.webp`（BREAK 時に切り替えて壁が消える）。タイトルは「BREAK THE / MONOLITH WALL!!!」（札の名前に合わせた）を同じ Blender の仕組みで作り直し：字間 0.94、字形を丸く太らせる `TITLE_BOLD` 0.045、「!」だけ字間を空ける `TITLE_BANG_KERN` 12（`render_slot_title.py` に追加、`monolith-title-line1/2.v1.webp`）。カットは動画→6.1秒で暗転→タイトル→その下に BREAK CHANCE、intro 8.9 秒（`DEFENSE_CHALLENGE_INTRO_MS`）。動画要素は常に読み込んだまま待機し、レバーで頭から再生、終わると最後のフレームで止まる。単体再生と AUTO の通し（勝ち→BREAK!!→DESTINY WARS、負け→BLOCKED...→通常バトル）を録画で確認、GIF `outputs/defense-challenge-v1/gif/defense-cut-v4-*.gif`。カット開始時に敵の頭へ出るオレンジの点の輪は既存の SlotFx 層（z9998）で、このカットではない。未確認：iPhone／Safari での動画の自動再生、手動プレイ、敵1以外（動画は Elias 固定）。`DefenseChallengeCut.tsx`／`.module.css` は v3 の 2D の敵・カード・六角バリアを削除。
+- 実機テスト（2026-12-15 オーナー「実機で試し打ち」）：開発中だけの切り替えボタン `components/battle/DefenseChallengeDevPanel.tsx`（URL に `?dctest=1` を付けたときだけ左上に「突破／防がれる／ランダム」、押すとアタックを引いた直後と同じ状態から始まり、煽り3ゲーム（前兆）→決着ゲームの順に進む〈2026-12-15 オーナー「通しに変えて」。前は決着ゲームへ直行で前兆が出なかった〉。煽り中に引いたアタックは通常どおり扱う〈成功なら勝ちに上書き、失敗なら周期がやり直し〉。本番では出ない。ストア `devStartDefenseCycle`、開発用コンソール `__defenseChallengeCycle(true|false)`、録画ツールに cycle モード。ヘッドレス録画で game1〜3 が前兆（chanceReveal×3）、game4 がチャレンジになることを確認。`BattleScreen.tsx` にマウント、ストアに `devArmDefenseChallenge`）。スマホから `http://192.168.11.3:3000/battle?dctest=1` で開けるよう、`next.config.ts` の `allowedDevOrigins` にこのPCのLANアドレス 192.168.11.3 を追加（IP が変わったら直す）。LAN アドレス経由で、ボタン→レバー→召喚動画の再生まで確認。未確認：実際の iPhone／Safari。
+- v5（2026-12-15 オーナー「壁を召喚した後のゲーム画面に反映」）：タイトルと BREAK CHANCE の札を、Blender で仕上げた1枚の画像（「BREAK THE / WALL BARRIER」＋ODDS の剣の行）に差し替えた。`public/images/battle-assets/defense-challenge/wall-barrier-title-{white,red}-lv{1..5}.v1.webp`（2000×660 透過、約160〜200KB）。色は暫定で期待度4以上が赤、それ以外は白（オーナー未決定）。`DefenseChallengeCut.tsx` は2行のタイトルとカードのアイコン（CardIcon／TitleLine）を削除し `.titleCard` の1枚に。CSS は `.titleCard`（叩きつけ→呼吸）と、明るい空でも白い文字が読めるよう `.dim` の上半分を濃くした。旧タイトルと BREAK CHANCE の CSS（.line1/.line2/.meter 等）は未使用のまま残っている。共有プレビュー（/battle、Cabinet A）で `__defenseChallengePreview(2,1)`・`(4,1)` を再生し、壁の上に白 lv2・赤 lv4 が出ることを確認（`outputs/defense-challenge-v5/`）。注意：ブラウザに保存されたボーナス選択の状態が残っているとカットが出ない（localStorage の `collection_phase_state`・`battle_session_snapshot`）。
+- v5 の直し（同日オーナー）：剣の座布団を削除。ODDS とカードの縁の光を細く・明るく（広がりを抑えた）。ODDS の文字は赤→黒のグラデーション（水色のネオンの縁は残した）。タイトルのテカリを抑えた（`render-slot-title-f.cjs` の6番目の引数 `soft=1`：面の暗い帯を明るくし、斜めの反射の帯を薄く）。BREAK THE を1.5倍（2行目に対し 0.93）。Blender のブルームも少し小さく。タイトルを画面の下部へ（`.titleCard` は bottom:0、`.dim` は下側を濃く、火花も下へ）。集中線（`.burst`）は描画をやめた。画像は `wall-barrier-title-{white,red}-lv{1..5}.v2.webp`（v1 は残してある）、元のタイトル `break-the-wall-barrier.{white,red}.v3.png`。「PLACE IT HERE」と矢印は、味方を召喚すると既に消える作り（`BattleSummonPanel` の `unavailable`）で、前回の画面は味方を召喚せずに撮ったため出ていた。召喚してからカットを再生し、出ないことを確認。キャプチャ `outputs/defense-challenge-v5/in-game-{white-lv2,red-lv4}.v2.png`。
+- タイトル文字の3案（同日オーナー「質感を変えて3案：リキッド／クロマティック・エナメル／おまかせ。自然にできた傷・デコボコ、表面に透明の層と中に小さめの文字、縁に溝＋大きめの縁＋カーブのある縁、もっと太く・奥行きを増す、BREAK THE をさらに2倍」）：Blender の本物の3Dで作り直した。`tools/slotfx/export-title-glyphs.cjs`（今までと同じ字形と配置をJSONに。BREAK THE は 0.93→1.86 倍、行の間を広げた）→ `tools/slotfx/build-title-3d-blender.py`（Blender 5.3・Cycles GPU。1文字ずつ：丸い外縁の本体→曲面の縁を持つ一段高い縁→溝→棚→その上に透明の層（ドーム状）→中に一回り小さい文字。字形の太らせは自前の計算で、鋭い角は面取り〈Blender の曲線オフセットは W の V 字で突き出るため〉）。金属・透明層にノイズのへこみと、ねじれた細い傷。案1 リキッド：中は流れる液体（白は青い流れの銀、赤は深い赤）、気泡入り。案2 クロマティック・エナメル：中は見る角度で色が変わるパール／ホロのエナメル、縁の金属も同じ色ずれ＋薄膜。案3 クリスタル・コア：ひびの入った曇りガラスの層、中の文字が発光。透明の層は影を落とさない設定（中の文字にライトを届かせるため）、映り込み用の大きな発光板（照明には効かない）、トーンは Khronos PBR Neutral（AgX は明るい赤がピンクになる）。出力 `outputs/text-production/title-3d-v1/`：`title-3d.{liquid,enamel,core}.{white,red}.v1.png`（2400×1150 透過）、比較 `title-3d-compare.v1.jpg`、拡大 `title-3d-closeup.v1.jpg`。オーナーの案選び待ち。ODDS 行・Blender コンポジット仕上げ・ゲームへの反映はまだ（今のゲームは v2 の2D版のまま）。
+- 未確認・残り：iPhone／Safari（コンテナ単位 cqw・SVGマスク・mask-image）、手動操作、R1以外の敵画像の収まり、攻撃カード版（次）、チャレンジ2ゲーム化（設計整理の記録）とのつなぎ、BREAK CHANCE の文字は Impact 指定（iPhone では代替フォント）。未コミット。
+
+### 【一部完了・作業中】ハズレ目のフェイク演出（R1でテスト） ／ Claude ／ 2026-12-14 ／ main
+- 2026-12-14 追加指示（パチスロのタイミング）：カメラ寄りは「レバーON時」か「1枚目が表になった時」（`missFake.cameraAtLeverChance` 0.5、暫定）。敵側も1枚目（以前は3枚目）。カードカットはレバーON時に開始し、札を伏せたまま止めて3枚目が表になった時に開く（`holdAt`、3枚目のめくりはカットが止まるまで待つ、最大5秒）。フェードをやめ、Codex の左パン入り `outputs/battle-bg-3d/r1-card-pan-v2/`（112コマ・20fps・5.6秒、札は66コマ目で開く→63コマ目で停止）を使う。
+- 変更：`missFakeStore.ts`（カット＝src＋holdAt、playing/held/released、`__missFakeCutRelease()`）、`MissFakeCut.tsx`／`.module.css`（フェード・黒背景を削除、最初のコマが出るまで非表示、rAFで停止）、`BattlePixiStage.tsx`（レバー／1枚目の振り分け、3枚目で release、3枚目のめくり待ち）、`patchConfig.ts`（cameraAtLeverChance）。
+- 確認：tsc・eslint OK。ヘッドレス録画で、敵カメラがレバー時に出て白セリフも読めること、旧カット（holdAt 2.2で一時テスト、元に戻し済み）が札を伏せて待ち、3枚目で開くことを確認。
+- 完了（オーナー許可）：パン版を `public/videos/battle-assets/r1-card-open-empty-pan.v1.mp4`（H.264 812×548、crf20、HTTP 200）に配置。ゲーム内のヘッドレス録画で、レバー時に横パンで入る→札を伏せて待つ→3枚目で開くを確認（`outputs/miss-fake-v1/gif/card-pan-cut.v1.560.gif`）。
+- 追加修正：AUTO の次のレバーが、開いた後の場面を途中で切っていた。`isMissFakeCutShowing()`（最大15秒）を足し、`autoProgressOnce` はカットが終わるまで次のドローを待つ。録画で、開き切ってから次のドローになることを確認。手動ドローは待たない（押せばすぐ次へ）。
+- 修正（オーナー指摘「最後のカードが表になった時に伏せ→表になってない」）：holdAt 3.1 秒は札が起き上がって表になった後だった。パン版は41コマ目から伏せて置かれ、53コマ目から起き上がって表、66コマ目で発光。holdAt を 2.45 秒（50コマ目・伏せのまま）に変更。録画で、1・2枚目の間は伏せたまま、3枚目で起き上がって表→発光を確認（`outputs/miss-fake-v1/gif/card-pan-cut.v2.560.gif`）。
+- 開発用：`__missFakeForce(kind, { line, atLever })` で白セリフとタイミングも固定できる（`rollMissFakeCameraLine`／`rollMissFakeCameraAtLever`）。録画ツール `record-miss.mjs` は第4・5引数で options と表示名を受ける。
+- パターン別GIF（`outputs/miss-fake-v1/gif/patterns/`）：敵カメラ セリフあり・レバー時／敵 セリフなし・1枚目／味方 セリフあり・1枚目／味方 セリフなし・レバー時／カードオープン ハズレ札。5本とも録画で動作を確認（味方カメラのレバー時も確認済み）。
+- オーナー指摘「途中フリップリセットしてない？」：録画を細かく見たが、手札のめくり・カット内の札ともに戻る動きは見つからず。カットは置く時と開く時に白く光ってから元の暗い柄に戻る（Codex の作り）ので、それが「リセット」に見えている可能性。オーナーに場所を確認中。
+- 未作成：粉砕／札なし／武器粉砕の3カット（素材なし）。
+- 未確認：手動（非AUTO）での見え方、iPhone 実機。未コミット。
+- オーナー指示「ハズレ目時が虚無なんでフェイク演出」：敵／味方へのカメラ寄り（白セリフあり・なし）、カードオープンカット4種（ハズレ札／セット→即粉砕／札すらセットされない／武器→着地即粉砕）。
+- 対象：素のハズレ（攻撃の試行なし・煽りサイクル外・FATAL／敵の攻撃モード外・撃破確定なし・ボーナス外）。何も決めない見た目だけ。
+- 暫定値（オーナー未確認）：`patchConfig.missFake` 発生30%、重み 敵カメラ25・味方カメラ25・ハズレ札20・粉砕10・セットなし10・武器粉砕10、カメラの白セリフ50%。カットが無いキャラ・種類は抽選から外れる（今は R1 のハズレ札だけ）。
+- 変更：新規 `lib/battle-pixi/state/missFakeStore.ts`（抽選・カット表・開発用 `__missFakeForce(kind)`／`__missFakeCutPreview()`）、`components/battle/MissFakeCut.tsx`＋`.module.css`（カット動画の重ね表示）。`patchConfig.ts`（missFake・debug.forceMissFake）、`attackFakeoutInsertStore.ts`（`showMissFakeInsert`、無音のカメラだけの項目）、`AttackFakeoutInsert.tsx`（無音項目でもカメラが寄る）、`BattleScreen.tsx`（MissFakeCut を追加）、`BattlePixiStage.tsx`（素のハズレで抽選、味方は1枚目・敵は3枚目のめくりで寄る、次のドローで消す）。
+- 確認：tsc・eslint エラーなし。共有プレビュー（3000）/battle R1×敵1 のAUTOで、敵カメラ（白セリフ2回・無音1回）、味方カメラ（無音）が出て次のドローで消えることをDOMで確認。
+- ハズレ札カット：`public/videos/battle-assets/r1-card-open-empty.v1.mp4`（Codex の r1-card-outcomes-v1 ハズレ連番を H.264 812×548・20fps・4.7秒に変換、オーナー許可で配置）。プレビューで再生（readyState 4）し、R1の巣→札が開いてハズレ面になるのを確認。画面（約2:1）より縦長なので `object-position: 50% 85%` で札の下端を残した。
+- 気づいた点：倒された後に残る「敵の寄り」は、アタックの決着画面（`.attack-land-reveal`、敵が勝った faceoff、z88）が閉じずに残っているもの。今回のプレビューでも再現（R1 撃破後）。未修正。
+- 未完了：②粉砕・セットなし・武器粉砕の3カットは未制作（missFakeStore の CUTS に追加すれば抽選に入る）。③AUTO では3枚目の後すぐ次のドローになるため、敵側の寄りは約0.6秒で消える（既存のセリフ演出と同じ動き）。④カット（4.7秒）は次のドローで消える。iPhone 未確認。コミットなし。
+
+### 【完了】ゲームプレイ確認GIF（新背景・時間帯・数字カウンター） ／ Claude ／ 2026-12-14 ／ main
+- オーナー依頼「現状追加した項目すべてが見えるGIF」。ヘッドレスEdge＋CDPのスクリーンキャストで共有プレビュー（3000）の `/battle?start=summon&ally=R1&enemy=1` を録画（R1召喚→オート）。録画スクリプト `outputs/gameplay-preview/2026-12-14/record.mjs`（引数：オート秒数、保存フォルダ名）。
+- 成果：`outputs/gameplay-preview/2026-12-14/gameplay-preview.v1.x2.640.gif`（2倍速・約57秒・15.6MB、800幅版 `gameplay-preview.v1.x2.gif` 25MB）。新背景ループ、朝→昼→夕方、敵カウンター、敵の攻撃とFATAL、BAR CHANCE、セリフのカメラ寄りが映る。夜は通常画面のまま映せず（下の不具合で止まった）。別の回 `run-bonus/` はボーナスに入り、時間帯の変化が見えない。
+- 気づいた点（未調査）：R1 が倒れて「Player Defeated! Choose a card」の後、敵のカメラ寄り（セリフのクローズアップ）が画面に残り続け、手札からのドラッグ召喚も通らなかった（`run2/frames/f03326.jpg`、約150秒時点）。録画の操作（座標ドラッグ）のせいの可能性もある。
+
+### 【完了・オーナー承認済み】メインのバトル背景をR1カード召喚カットの画角・空に変更
+- オーナー判断（2026-12-14）：「この見た目で進める」。
+- 2倍版：`main-stage-cut-angle.v1.2x.blend`（200%、ピクセル指定のぼかし4つと空の揺れ幅を2倍、`make_2x.py`）で 3552×1776 を240コマ書き出し（連番 `D:\asset-sources\gacha-app\blender\battle-bg\renders\cut-angle-v1-2x\`）。`public/videos/battle-assets/stage-cut-angle-field.v1.3552.mp4`（約6.3MB、240コマ・10秒）。縮小比較で1倍版と PSNR 38.7、つなぎ目 38.10 対 通常 38.17。`BattleBackground.tsx` の高精細側をこれに変更し、プレビューで読み込み・再生（readyState 4、3552×1776）を確認。高精細の画面での実際の切り替わりとiPhoneでの重さは未確認。確認用GIF `outputs/battle-bg-3d/main-stage-cut-angle-v1/preview-loop.v1.888.gif`。 ／ Claude ／ 2026-12-14 ／ main
+- オーナー指示「カード召喚カットに使っている新背景をメインに反映」「カットの画角に合わせる」。カットとメインは同じBlenderの舞台（BattleBG）。違いはカメラ（メイン BG_Cam 高さ1.5m → カット BG_Cam_R1_ReferenceAligned 高さ0.35m・見上げ）と、コンポジター `R1 | Anime Cinema` の塗りの空・色調。
+- 制作：`outputs/battle-bg-3d/main-stage-cut-angle-v1/`。`r1-card-outcomes.v1.blend` から札・R1・火花・札の光を非表示にし、縦の画角を保って2:1（1776×888）に広げた `main-stage-cut-angle.v1.blend`。空は引き伸ばさず切り抜き、10秒（240コマ・24fps）で左右±21pxにゆっくり揺らす（sin、つなぎ目なし）。草・蝶・鳥・世界の空の動きは元の240コマ周期のまま。スクリプト：`build_stage.py`、`fix_domain.py`（空のずらしが画面全体をずらす問題の修正）、`sky_sway.py`。連番は `D:\asset-sources\gacha-app\blender\battle-bg\renders\cut-angle-v1\`。
+- 組み込み：`public/images/battle-assets/stage-cut-angle-field.v1.webp`（1コマ目）を追加。`BattleBackground.tsx` の LOOP_VIDEO と `app/globals.css` の静止画を新ファイルへ（旧 v3 素材は残してある）。2倍（3548）版は未制作のため、高精細側も1776版を参照。床が画面下1/5になったため、敵の立ち位置 top を 25%→45%（`globals.css` と `AllyPresentation.module.css` の2か所）。 2026-12-15 修正：カードから出てくる間の規則（`globals.css` の `[data-enemy-emerge] .battle-spawn-character-stand`）が 25% のままで、召喚中だけ敵が宙に浮き、待機に変わると床へ落ちていた（オーナー報告）。45% にそろえ、召喚中と待機の top が同じ 271.8px になることをプレビューで確認。
+- 動画：`public/videos/battle-assets/stage-cut-angle-field.v1.1776.mp4`（H.264・yuv420p・24fps・240コマ・10秒・約1.4MB、原本は outputs の同名ファイル）。つなぎ目 240→1 の PSNR 42.6 は通常のコマ間（42.3〜42.7）と同じ。
+- 確認：共有プレビュー（3000、main）1920×1080 の /battle で、動画が 1776×888 で再生・ループ（readyState 4）。R1 と敵1を出し、敵が床に立ち、R1 が手前左に見えることをスクショで確認（`outputs/battle-bg-3d/main-stage-cut-angle-v1/in-game-r1-enemy1.v1.jpg`）。現ページのコンソールエラーなし（動画作成前の 404 のみ）。注意：CSS の変更は一度ページ再読込するまで反映されなかった。
+- 未確認・残り：2倍（3548）版、iPhone、R1 以外の味方・敵の立ち位置（敵の top は全キャラ共通で変えた）、R1 の位置の微調整、朝・昼・夕方・夜の色補正との相性、オーナーの見た目判断。コミットなし。
+
+### 【作業中・設計整理】アタック後の流れ：煽り3ゲーム＋チャレンジ2ゲーム（R1でテスト） ／ Claude ／ 2026-12-14 ／ main
+- オーナー決定：アタック／チャンスを引いた後、煽り3ゲーム（今の buildupGames=3 のまま）→ チャレンジミッション2ゲーム（今の決着1ゲームを置き換え）。合計5ゲーム。テストは R1 のみ。
+- 煽りには既存のセリフ演出と、Codex の R1 カード召喚カット（outputs/battle-bg-3d/r1-card-outcomes-v1/：ハズレ・チャンス青・チャンス赤、各4.7秒、緑なし）を混ぜる予定。
+- オーナー決定（A）：チャレンジの勝敗は、アタック／チャンスを引いた時点で裏で決まっている（今と同じ。成功確率は変えない）。チャレンジ2ゲームはそれを見せる演出。演出の中身（壁／攻撃カードの出し方、期待度の見せ方）は未決定。コードは未変更。
+
+### 【選定用8コマ絵コンテ完成】UR3アバンダンドドール・冷たい目線のアクロバット v3 ／ シン（Codex） ／ 2026-12-13 ／ main
+- オーナー選定のv2右下の静かな着地を演技の手がかりに、片手をついて跳ぶ別バージョンを作画。閉じた口元と細い琥珀色の光学眼を軸に、視線の先・まぶた・顔角度で冷静さを描き分けた。全8コマで顔が読め、6コマ目の靴底がカメラを向く。
+- outputs/fatal-mode/destiny-battle-ur3-acrobatic-kick-storyboard-v3/proposals/ に1774×887のPNGと画像生成指示を保存。片手の接地から空中回転、キック、低い着地までの順序とPNGデコードを確認。タイトルへの反映はオーナー選定後。
 
 ### 【初稿試写完了・確認待ち】SR2 Red Torn Dragon・背面待機リグ v1 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 現行95コマと採用カードを照合し、右を向く顔、左右の翼、両後ろ足が読める現行連番0036を原画に選んだ。白い鱗・赤い棘・青緑の翼を維持し、翼の境で見える隠れを補完。
 - 32ボーン・3メッシュと両後ろ足のIK。胸の呼吸、奥から手前へずれる翼のしなり、首と前脚の小さな追従、尾の遅れを4秒に調整。
 - `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に全身と筐体サイズのGIF、比較・接地と翼の拡大、Rigby2D原本、1280×720・24fpsの透過PNG、JSON 4.2とアトラス。両GIFを各96コマデコード。開始・終点の画素一致、足裏輪郭の変化0、120Hzで3,326三角形の反転0と両IK誤差0.001px未満を確認。
 - 次はオーナー試写確認。筐体は既定配置の合成。本編組み込みとiPhone実機は未確認。今回のメッシュは同版の `.skel` 出力未対応。
-
-### 【選定用8コマ絵コンテ完成】UR3アバンダンドドール・冷たい目線のアクロバット v3 ／ シン（Codex） ／ 2026-12-13 ／ main
-- オーナー選定のv2右下の静かな着地を演技の手がかりに、片手をついて跳ぶ別バージョンを作画。閉じた口元と細い琥珀色の光学眼を軸に、視線の先・まぶた・顔角度で冷静さを描き分けた。全8コマで顔が読め、6コマ目の靴底がカメラを向く。
-- outputs/fatal-mode/destiny-battle-ur3-acrobatic-kick-storyboard-v3/proposals/ に1774×887のPNGと画像生成指示を保存。片手の接地から空中回転、キック、低い着地までの順序とPNGデコードを確認。タイトルへの反映はオーナー選定後。
 
 ### 【低い構えで試写完了・確認待ち】R4 Young Knight・カード開示 v3 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 顎を引いて画面右へ視線を向け、両膝を曲げた原画に変更。ベルトの位置は19コマで前版より約47px下。剣を右へ傾け、握り直す間も中心線を同じボーンで動かす。
@@ -163,20 +368,20 @@
 - `outputs/rigby2d/sr1-necro-runner-rear-idle-v2/` に全身／筐体サイズGIF、比較・接点拡大PNG、Rigby2D原本、透過960×960・24fps、JSON 4.2とアトラス。v1とv2の内蔵原画・開始画像、v2の開始と終点が一致。120Hzで両足・握りのIK誤差0.001px未満、2,638三角形の反転0、足裏輪郭の変化0。各GIF96コマを確認。
 - 次はオーナー試写確認。ゲーム本編とiPhone実機は未確認。同版の `.skel` 出力は今回のメッシュに未対応。
 
-### 【完了・共有プレビュー確認済み】カットインワークステーションの位置・サイズ調整とコミット ／ Codex ／ 2026-12-13 ／ main
-- 味方15体・敵13体ごとに横位置、縦位置、サイズをスライダーと数値で試写。コミットで同じブラウザーの割り込み・フェイタル子役・敵フェイタル予兆に反映。初期配置への復帰もコミットで確定する。
-- app/cut-in-workstation の CutInPlacementPanel・RosterCutInPreview・CSS、GameInterruptCutIn、EnemyFatalTease と同CSS、lib/battle-pixi/presentation/cutInPortraitPlacement.ts を更新。
-- 正規mainの共有プレビューでスライダー、数値、未保存の再読み込み、R1とR2の個別値、コミット後の再読み込み、初期値への復帰、敵E1の試写とコミットを確認。バトルのボーナスでR1のカットイン起動を確認。対象lint、アプリ型検査、保存処理の検査を通過。iPhone実機、割り込み・フェイタル子役・敵予兆の各実戦トリガー、本番配信は未確認。先行コミットを含むpushは保留。
-
-### 【選定用8コマ絵コンテ完成】UR3アバンダンドドール・アクロバットキック ／ シン（Codex） ／ 2026-12-13 ／ main
-- 正面絵と元絵コンテの色・顔・片側の円形機構を引き継いで、一連の動きとして構え、軸足、跳躍、空中のひねり、膝の引きつけ、カメラへ蹴り込み、回転、着地を作画。5・6の顔と6の靴底が別々に読めることを目視。
-- outputs/fatal-mode/destiny-battle-ur3-acrobatic-kick-storyboard-v1/proposals/ に4×2の1774×887 PNGと生成指示を保存。PNGデコードと8コマの順序を確認。オーナー選定待ちのためタイトルへの反映は未実施。
-
 ### 【完了】ORBITの回転・回収・召喚・照明・DRAW傾斜 ／ Codex（レン・カイ・ミオ） ／ 2026-12-13 ／ main
 - app/cabinet-a-test の CabinetATest・DrawKnob3D・orbit-draw.json・orbitMeter、public/images/cabinet-a の orbit-title.v4.webp。台座・ノブを19°上向きへ。LED42灯の外形を同じカメラから投影し位置を合わせた。
 - OrbitTable・OrbitTableReels、components/battle/BattlePixiStage、lib/battle-pixi/presentation/orbitTable、orbit-table-v1/empty.webp。EMPTYも他6種と同じ3D反転。次DRAWで3枚を反転→台を下げて回収（計880ms）→既存の待機時間を満たすとリール再始動。色線はカードと排出口を避けたガラスの隙間に投影。確率・判定は維持。
 - components/battle の BattleScreen、BattleSummonPanel、OrbitHand.module.css、slotfx/drawLampStore。ソケットへのドロップ即召喚、出撃中の複製とIN PLAYを撤去。クリック概要は維持。ターン終了時に四隅の照明を格納。
 - Edge共有mainで /battle と召喚プレビュー、枠外・枠内・クリック、連続ターンの回収、3枚揃い、ライト格納とAUTOを確認。対象型・lintエラーなし。検証は outputs/orbit-turn/。再読込・iPhone実機・全ボーナスは未確認。次の担当は必要に応じ特殊演出を確認。先行作業が多くpush保留。
+
+### 【選定用8コマ絵コンテ完成】UR3アバンダンドドール・アクロバットキック ／ シン（Codex） ／ 2026-12-13 ／ main
+- 正面絵と元絵コンテの色・顔・片側の円形機構を引き継いで、一連の動きとして構え、軸足、跳躍、空中のひねり、膝の引きつけ、カメラへ蹴り込み、回転、着地を作画。5・6の顔と6の靴底が別々に読めることを目視。
+- outputs/fatal-mode/destiny-battle-ur3-acrobatic-kick-storyboard-v1/proposals/ に4×2の1774×887 PNGと生成指示を保存。PNGデコードと8コマの順序を確認。オーナー選定待ちのためタイトルへの反映は未実施。
+
+### 【完了・共有プレビュー確認済み】カットインワークステーションの位置・サイズ調整とコミット ／ Codex ／ 2026-12-13 ／ main
+- 味方15体・敵13体ごとに横位置、縦位置、サイズをスライダーと数値で試写。コミットで同じブラウザーの割り込み・フェイタル子役・敵フェイタル予兆に反映。初期配置への復帰もコミットで確定する。
+- app/cut-in-workstation の CutInPlacementPanel・RosterCutInPreview・CSS、GameInterruptCutIn、EnemyFatalTease と同CSS、lib/battle-pixi/presentation/cutInPortraitPlacement.ts を更新。
+- 正規mainの共有プレビューでスライダー、数値、未保存の再読み込み、R1とR2の個別値、コミット後の再読み込み、初期値への復帰、敵E1の試写とコミットを確認。バトルのボーナスでR1のカットイン起動を確認。対象lint、アプリ型検査、保存処理の検査を通過。iPhone実機、割り込み・フェイタル子役・敵予兆の各実戦トリガー、本番配信は未確認。先行コミットを含むpushは保留。
 
 ### 【承認記録完了】全味方キャラクター・背面待機リグの承認台帳 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - オーナー決定で、ソラの「背面待機リグ制作」チャットは今後すべての味方キャラクターの背面待機リグを担当。次はオーナーからのキャラクター指定待ち。
@@ -193,6 +398,10 @@
 - オーナー指示で、顔と両目は正面のまま胴をひねり、片肩と機械の手を前に出す構えへ変更。絵コンテ由来の頬装甲・琥珀色の目・円形機構を引き継いだ。1254×1254のPNGと生成指示は outputs/fatal-mode/destiny-battle-ur3-attack-ready-v1/。UR3の左枠を ur3.v2.webp へ更新。
 - 正規mainのタイトルワークステーションでNME1と並べ、両目・口・構えた指先がタイトル文字から見える配置を確認。WebPデコード・配信HTTP 200、対象lint、outputsを除いたアプリ型検査を確認。本番配信・iPhone実機は未確認。
 
+### 【DESTINY BATTLEに正面絵追加・共有プレビュー確認済み】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
+- オーナーの用途訂正に沿って絵コンテ4・5の琥珀色の両目、円形ユニット、紫からシアンの頬装甲を正面視で新規作画。1254×1254のPNGと生成指示は outputs/fatal-mode/destiny-battle-ur3-frontal-v1/。タイトルのUR3左枠に ur3.v1.webp を追加。
+- 正規mainのDESTINY BATTLEワークステーションでNME1と並べ、目・口・円形ユニットが中央VSと見出しの間に収まることを目視。WebPデコード・配信HTTP 200、対象lint・アプリ型検査を確認。別作業が共通カットインを旧採用反撃v1へ戻した設定を確認。タイトルの本番ビルド・iPhone実機は未確認。
+
 ### 【R4背面v4確定・R4開示とSR1背面試写完了】味方キャラの演出展開 ／ Codex ／ 2026-12-13 ／ main
 - オーナー確認でVigilanteの札開示と、`outputs/rigby2d/r4-young-knight-rear-idle-v4/` のR4背面待機v4を確定。R4開示は `outputs/battle-bg-3d/r4-card-reveal-v1/`。現行カード・確定背面・Vigilanteの画角を参照して全身透過原画を作画。敵へ向く横顔と両手の剣を維持し、札が表に止まる66コマ直後に肩と肘を内へ寄せ、両手の握りを締めた。5.6秒GIF・MP4、リグ編集用Blender、握り比較、生成指示。
 - 次のSR1 Necro Runnerは `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。既存連番の4姿勢とカード原画を比較し、杖と手、腰布が分かれる0030を暫定採用。27ボーンの連続メッシュ・両足IKで、杖を構えたまま呼吸と腰布を動かす4秒GIF、Rigby2D原本、JSONとアトラス。
@@ -202,10 +411,6 @@
 - 味方15体の位置・倍率を、斜め帯が開ききった40コマと表示画角に合わせ直した。SSR1の翼・角、R4の剣、SR4の爪が帯を横切らないサイズに調整。既存の原画に直線の途切れがある箇所のみ、描画時の透過グラデーションで光に馴染ませた。
 - UR3は依頼開始時に参照されていた反撃v2の一つ前に採用した ur3-counter.v1.webp を再指定。並行制作の絵コンテ版は素材と制作コミットを保全。変更は GameInterruptCutIn.tsx と premiumCutInPortraits.ts、legacyPoseCutInFraming.json、premiumCutInPortraitFraming.json。比較画像・位置合わせの検証は outputs/character-art/cut-in-framing-v4/。
 - 正規mainの共有プレビューで味方15体を表示、SSR1の実戦フェイタル子役、UR3の反撃v1の通し再生、新規読み込みのブラウザーエラー0を確認。幅広めの2.12比率で味方15体×40コマの輪郭の収まりを検査。アプリ型検査・対象lint通過。iPhone実機と本番公開は未確認。
-
-### 【DESTINY BATTLEに正面絵追加・共有プレビュー確認済み】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
-- オーナーの用途訂正に沿って絵コンテ4・5の琥珀色の両目、円形ユニット、紫からシアンの頬装甲を正面視で新規作画。1254×1254のPNGと生成指示は outputs/fatal-mode/destiny-battle-ur3-frontal-v1/。タイトルのUR3左枠に ur3.v1.webp を追加。
-- 正規mainのDESTINY BATTLEワークステーションでNME1と並べ、目・口・円形ユニットが中央VSと見出しの間に収まることを目視。WebPデコード・配信HTTP 200、対象lint・アプリ型検査を確認。別作業が共通カットインを旧採用反撃v1へ戻した設定を確認。タイトルの本番ビルド・iPhone実機は未確認。
 
 ### 【絵コンテから新規作画・カットイン反映済み】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
 - オーナー添付の絵コンテ2・4・5・6を直接参照。4・5の左横顔と円形ユニット、6の指先の構えで新規作画し、紫からシアンの頬装甲、赤い首の配線、肩の黄緑を反映。カットイン内でも頭上と指先の余白を確保。
@@ -238,15 +443,15 @@
 - `outputs/rigby2d/r4-young-knight-rear-idle-v4/` に全身GIF、握りの比較PNG、Rigby2D編集原本、JSON 4.2とアトラス。脚の上部は腰とウェイトを分け、重心を動かしても裾とのつながりを保つ。
 - 初コマの0042との輪郭・不透明画素、両足の足裏、ループ端の画素一致を確認。前版より上半身・腰と膝・布の輪郭変化が増加。GIF全96コマをデコードし、握りの輪郭を拡大目視。構造とJSONを検証。.skelは従来同様未対応。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
 
-### 【カットイン反映・共有プレビュー確認済み】UR3アバンダンドドール・反撃ポーズ ／ シン（Codex） ／ 2026-12-13 ／ main
-- オーナー選定の右下案を透過で描き直し、頭上と視線の先に余白を設けた。1536×1024のPNGは outputs/character-art/ur3-abandoned-doll-cut-in-final-v1/、同一アルファの版付きWebPは public/images/battle-assets/cut-ins/portraits.v3/ur3-counter.v1.webp。共通カットインのUR3参照とフレーミングを更新。
-- 正規mainの共有ワークステーションでUR3の16・36・50コマ目を目視し、頭と目線の先の余白を確認。配信HTTP 200、対象lint、outputsを除いたアプリの型検査、他14味方・13敵の参照一致を確認。全フォルダ型検査は既存outputs内の別作業コピーでエラー、実戦トリガー・iPhone実機・本番配信は未確認。
-
 ### 【完了】V6 ORBITの本編反映・初期タイトル下パネル・味方常時表示 ／ Codex（レン・ミオ・カイ） ／ 2026-12-13 ／ main
 - /battle と /cabinet-a-test にORBITを採用。app/battle/page.tsx、app/cabinet-a-test の筐体・DRAW・StageLayer・OrbitTable一式・slotOverride、public/images/cabinet-a の orbit-title.v3.webp と orbit-table-v1/。初期の lower-cabinet-led-on-v2-source.png を左右の透明カバー内に配置し再描画。反射と左の絵の位置を調整。制作・画面確認は outputs/orbit-main/。
 - components/battle の BattleScreen、BattleSummonPanel、OrbitHand.module.css で左下の扇を常時表示。未召喚を最大3枚、足りない場合は出撃中の味方も IN PLAY 表記で残す。収納なし。R1固定の既存テスト設定を維持。3枚を開き終えるまで右のログに開示数を表示。
 - 本編反映の依頼により BattlePixiStage と lib/battle-pixi/presentation/orbitTable.ts で抽選済み結果に接続。DRAW1回でガラス内リール・直接排出・傾斜、約2.2秒後に3枚揃い、各1クリックで反転。確率・消費・戦闘判定は変更なし。Empty は既存絵柄を投影する。シミュレータは従来操作。
 - 共有mainのEdgeで /battle の召喚・DRAW・3枚連続クリックと実結果、/battle?start=summon&ally=R4 の補充とAUTO、縮小表示を確認。対象の型検査・lintエラーなし。全体の型検査はoutputs/の既存エラーあり。iPhone実機・再開・全ボーナス・本番ビルド未確認。次の担当は必要に応じ特殊演出を確認。先行コミット多数のためpush保留。
+
+### 【カットイン反映・共有プレビュー確認済み】UR3アバンダンドドール・反撃ポーズ ／ シン（Codex） ／ 2026-12-13 ／ main
+- オーナー選定の右下案を透過で描き直し、頭上と視線の先に余白を設けた。1536×1024のPNGは outputs/character-art/ur3-abandoned-doll-cut-in-final-v1/、同一アルファの版付きWebPは public/images/battle-assets/cut-ins/portraits.v3/ur3-counter.v1.webp。共通カットインのUR3参照とフレーミングを更新。
+- 正規mainの共有ワークステーションでUR3の16・36・50コマ目を目視し、頭と目線の先の余白を確認。配信HTTP 200、対象lint、outputsを除いたアプリの型検査、他14味方・13敵の参照一致を確認。全フォルダ型検査は既存outputs内の別作業コピーでエラー、実戦トリガー・iPhone実機・本番配信は未確認。
 
 ### 【実演参照の試作完了・確認待ち】SR3 Vigilante・直立から同時着地 v8 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - SkimbleのDrop Squats実演とYogi Athleticsのスナップダウン解説を参照。交互の二歩を両足の素早い開きに変更。62コマ着地、65コマで体重を受けてAへ戻す。45〜79コマの腰の横振れはキャラ座標98→29。すねの重なりと足元の影も調整。
@@ -267,23 +472,14 @@
 - v4の細い首とスモーク透明カバーを基に、オーナー添付の短い前髪、後頭部の結び目、目元を反映。大型の円形機構を左耳の位置に下げ、左横顔・斜め・正面で頬の装甲と機構のつながりを確認。
 - outputs/character-art/ur3-abandoned-doll-turnaround-v5/ に1774×887 PNGとGPT画像生成の指示を保存。8方向の順序、左右差、PNGデコードを確認。採用・タイトルへの組み込みは未実施。
 
-### 【完了・共有プレビュー確認済み】指定10体のカットインを前の構図に戻して劇場版アニメ調に修正 ／ Codex ／ 2026-12-13 ／ main
-- UR1、R2、R3、R4、SR2、SR4、SSR1、SSR4、UR2、UR3に限定。UR1は承認済みAfter Effects初版の透過原画、他9体は以前の割り込みで使っていた透過原画を編集対象に、フェイタルタイトルの劇場版アニメ調で絵柄だけを更新。元の画角・動きに合わせて新原画を位置合わせ・縮尺調整した。
-- premiumCutInPortraits.ts、legacyPoseCutInFraming.json、1536×1024透過WebP10点（portraits.v3）。新旧同一コマの比較、制作原本、生成指示は outputs/character-art/legacy-pose-cut-ins-v3/。従来の共通演出から新素材を参照。
-- 共有プレビューで10体のフルHD人物表示、マミの通し再生と実戦フェイタル子役の発動を確認。新素材10枚はPNG原本とのアルファ一致、旧構図との輪郭の重なり90〜98％。指定外の味方5体と敵13体の参照、アプリの型検査、対象lintも確認。iPhone実機・本番公開は未実施。
-
 ### 【360度設定画更新・確認待ち】UR3アバンダンドドール・添付の顔と髪 ／ シン（Codex） ／ 2026-12-13 ／ main
 - v3のスモーク透明カバー、左右非対称の頭部装甲、後頭部に沿う短い毛束を引き継ぎ、オーナー添付の顔立ち・細い首・斜めの前髪と横髪を8方向に反映。ガラスの曲面と縁を調整し、黒髪の見え方を目視確認。
 - outputs/character-art/ur3-abandoned-doll-turnaround-v4/ に1774×887 PNGとGPT画像生成の指示を保存。8方向の順序、左側のみの大型機構、PNGデコードを確認。採用・タイトルへの組み込みは未実施。
 
-### 【試作完了・確認待ち】SR3 Vigilante・直立からAへの関節アニメーション v7 ／ ソラ（Codex） ／ 2026-12-13 ／ main
-- ファンパレのサムザップ講演・制作解説とSpineのIK資料を参照。直立と尾の原画を生成し、Aと直立の部品23点を25ボーンに直結。肩・肘・手首・股関節・足首を支点に回し、奥行きのある両膝を投影。左右順に足を外に運び、66コマでAに入り、68コマまで沈む。
-- `outputs/battle-bg-3d/sr3-card-reveal-v7/` の採用候補は `sr3-reveal.v7.blend`、`sr3-straight-to-A.v7.mp4` と同名GIF、`step.v7.gif`。`joints.v7.gif` は支点と動きの比較、`production.md` は出典・演技・再出力。
-- 全112コマでR1とカメラ・床・空・札・床光が一致。ハズレ面原本、接地中の足の固定、各素材と骨の長さを検査。書き出したGIFとMP4をデコードし、主要コマを目視。本編・iPhone実機は未確認。背面リグ・本編・旧版は変更なし。次は動きのオーナー確認。先行コミットを含むpushは保留。
-
-### 【元カード基準の横顔・360度設定画制作完了】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
-- 指定の public/images/cards/player/UR3/card.png だけから左横顔基準を作成し、元カードと基準絵から8方向を作画。鼻筋の近くまで回るスモーク透明カバー、ヘルメットの後ろから首に沿って落ちる短い毛束、左側の大きい円形機構と一体の頬装甲を照合。背面と反対側は元カードから見えない領域を補完。
-- outputs/character-art/ur3-abandoned-doll-turnaround-v3/ に1254×1254の左横顔、1774×887の8方向PNGと各GPT生成指示を保存。画像のデコード、角度の順序と左側のみの大型機構を確認。採用・タイトルへの組み込みは未実施。
+### 【完了・共有プレビュー確認済み】指定10体のカットインを前の構図に戻して劇場版アニメ調に修正 ／ Codex ／ 2026-12-13 ／ main
+- UR1、R2、R3、R4、SR2、SR4、SSR1、SSR4、UR2、UR3に限定。UR1は承認済みAfter Effects初版の透過原画、他9体は以前の割り込みで使っていた透過原画を編集対象に、フェイタルタイトルの劇場版アニメ調で絵柄だけを更新。元の画角・動きに合わせて新原画を位置合わせ・縮尺調整した。
+- premiumCutInPortraits.ts、legacyPoseCutInFraming.json、1536×1024透過WebP10点（portraits.v3）。新旧同一コマの比較、制作原本、生成指示は outputs/character-art/legacy-pose-cut-ins-v3/。従来の共通演出から新素材を参照。
+- 共有プレビューで10体のフルHD人物表示、マミの通し再生と実戦フェイタル子役の発動を確認。新素材10枚はPNG原本とのアルファ一致、旧構図との輪郭の重なり90〜98％。指定外の味方5体と敵13体の参照、アプリの型検査、対象lintも確認。iPhone実機・本番公開は未実施。
 
 ### 【完了】ORBIT・VOLTで手札を持ち上げガラスに置く操作 ／ Codex ／ 2026-12-13 ／ main
 - 既存v4を残して両筐体の独立版 `outputs/cabinet-concepts/v5/` に PLAY.html、In-Hand.mp4、In-Hand.jpg、制作ファイルを作成。v4の手前支点・ガラス下リールから3枚が左手に集まり、右手で好きな1枚を空き枠に置く。両手は3D手袋で表示切替可。戦闘と抽選ロジック本体は変更なし。
@@ -291,10 +487,19 @@
 - Edgeで中央→右→左の順に取得、右→左→中央に配置、枠外・使用済みからの復帰、タッチ模擬・両筐体・AUTOを確認。不要な操作領域を無効化し、手札表示前の黒い覆いを修正。待機時と操作中の上部液晶は比較画像で差分なし。動画はH.264＋AAC、24fps・364コマで手元の黒画面なし。
 - 6絵柄の仮抽選と戦闘静止画。未確認はiPhone実機と本編連携。次の担当は採用決定後に置き場所とバトル処理の対応を調整。先行作業を含むpushは保留。
 
-### 【完了・共有プレビュー確認済み】カットイン人物全体をフェイタル・バトルタイトルの劇場版アニメ調へ更新 ／ Codex ／ 2026-12-13 ／ main
-- 最新のDESTINY BATTLEタイトル絵と元カードを参照し、味方15体・敵13体を劇場版アニメ調で新規作画。R1の3体が帯に入るよう縮尺を詰め、E9は元カードの輪状の発光がある装甲腕を描き直した。原画はいずれも1536×1024の透過PNG。V2の透過WebPに変換し、味方の人物は1920×1080の専用レイヤーへ。UR1の青も新原画を使う。
-- 変更は cut-in-workstation の素材読込、GameInterruptCutIn、BattleCutInOverlay、EnemyFatalTease とCSS、premiumCutInPortraitFraming / premiumCutInPortraits、版付き人物素材28枚。ボーナス割り込み・フェイタル子役・敵予兆に反映。原画、一覧、生成指示は outputs/character-art/premium-cut-in-v2/。
-- 確認：共有プレビューで味方15体のフルHD人物レイヤーと敵13体の新WebP実表示、R1の実戦ボーナス割り込み、UR1の実戦フェイタル子役で更新コンポーネントが発火、ワークステーションで発光色切替、ブラウザーエラー0。28素材の画素寸法・デコード・原画とのアルファ一致、アプリ型検査と対象lint（既存img警告1件）を確認。iPhone実機と本番公開は未確認。
+### 【試作完了・確認待ち】SR3 Vigilante・直立からAへの関節アニメーション v7 ／ ソラ（Codex） ／ 2026-12-13 ／ main
+- ファンパレのサムザップ講演・制作解説とSpineのIK資料を参照。直立と尾の原画を生成し、Aと直立の部品23点を25ボーンに直結。肩・肘・手首・股関節・足首を支点に回し、奥行きのある両膝を投影。左右順に足を外に運び、66コマでAに入り、68コマまで沈む。
+- `outputs/battle-bg-3d/sr3-card-reveal-v7/` の採用候補は `sr3-reveal.v7.blend`、`sr3-straight-to-A.v7.mp4` と同名GIF、`step.v7.gif`。`joints.v7.gif` は支点と動きの比較、`production.md` は出典・演技・再出力。
+- 全112コマでR1とカメラ・床・空・札・床光が一致。ハズレ面原本、接地中の足の固定、各素材と骨の長さを検査。書き出したGIFとMP4をデコードし、主要コマを目視。本編・iPhone実機は未確認。背面リグ・本編・旧版は変更なし。次は動きのオーナー確認。先行コミットを含むpushは保留。
+
+### 【ローカル試写版完成・採用待ち】ガチャ5種・ボーナスOP3種 ／ Codex（演出） ／ 2026-12-13 ／ main
+- オーナー許可で同期をGitHub照合に代替。outputs/cinema-remaster-v1/ に PLAY.html、Highlights.mp4、音付き8本、Destiny-Replacement-v1.zip、制作メモ、生成ソース。現行カード裏・title.blendの立体文字・既存音源を活用し再制作。原本、アプリ、public は変更なし。ローカル限定、.git書き込み制約によりこの作業のコミット・pushなし。
+- 試写・差し替え計16本は元と同じ尺・解像度。ダイジェストを含む17本の全フレームデコード、音声長・ピーク、ZIPのCRCを確認。Windows WebKitで8本の再生開始、同秒の新旧切替、シークでの連続遷移、PC・幅390pxのレイアウトを確認。Edge起動不可、本編・iPhone・実機聴感は未確認。
+- 次の担当への依頼は採用後に replace/README.md に沿って新しい参照先と音声を接続すること。ボーナスは動画ミュート。MAX専用の効果音トリガーをフリーズ明けに追加し、割り込み・スキップ時の停止も確認。
+
+### 【元カード基準の横顔・360度設定画制作完了】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
+- 指定の public/images/cards/player/UR3/card.png だけから左横顔基準を作成し、元カードと基準絵から8方向を作画。鼻筋の近くまで回るスモーク透明カバー、ヘルメットの後ろから首に沿って落ちる短い毛束、左側の大きい円形機構と一体の頬装甲を照合。背面と反対側は元カードから見えない領域を補完。
+- outputs/character-art/ur3-abandoned-doll-turnaround-v3/ に1254×1254の左横顔、1774×887の8方向PNGと各GPT生成指示を保存。画像のデコード、角度の順序と左側のみの大型機構を確認。採用・タイトルへの組み込みは未実施。
 
 ### 【360度設定画修正完了・確認待ち】UR3アバンダンドドール・ポニーテールと透明カバー ／ シン（Codex） ／ 2026-12-13 ／ main
 - 元カードとオーナー指示を基に、ヘルメットの後ろから出る短い黒髪のひとつ結びと、額上から頭頂前方を覆う黒髪が透ける透明カバーを360度設定画に反映。左右の横顔と背面から結び目、正面と横顔からカバーの縁を目視確認。
@@ -304,19 +509,24 @@
 - `AttackFakeoutInsert.module.css` と `attackFakeoutInsertStore.ts` を更新。緑を候補から外し、緑に割り当てていた分を白に寄せた。
 - 味方と敵それぞれの成功・不成功の全400ケースで白・青・赤の3色への分布を確認。アプリの型確認と対象lint通過。今回の変更後の実機表示は未確認。
 
-### 【反映・共有プレビュー確認完了】バトルセリフ・話者を指す三角と濃い期待度色 ／ Codex（文字制作） ／ 2026-12-13 ／ main
-- `AttackFakeoutInsert.tsx`、`AttackFakeoutInsert.module.css`、`attackDialoguePlacement.ts` を更新。吹き出しに銀縁と黒い内側の三角をつなぎ、キャラの方向に合わせて上辺・下辺と傾きを調整。青・緑・赤の本文をより鮮やかで濃い色に更新。
-- 正規mainの共有プレビューでR1と敵1をPC・幅390pxで試写。上下に向く三角、4種の文字色、白黒枠、セリフの重なりと退場を確認。型確認と対象lint通過。通常のカード抽選からの通し・iPhone実機・本番は未確認。試写は `outputs/text-production/battle-dialogue-tail-v4/`。
-
-### 【360度設定画制作完了・確認待ち】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
-- ヘルメットv2と元カードの横顔に基づき、正面から45度刻みで首・肩を含む8方向の設定画をGPT画像生成で制作。左側だけの円形機構、分割装甲、黒髪、青紫の流路を照合し、元カードに写らない後部と反対側は既存の構造から補完した。
-- outputs/character-art/ur3-abandoned-doll-turnaround-v1/ に1774×887のPNGと生成指示を保存。8方向の順序、左右の機構差、背面の首の配線、PNGデコードを確認。設定画の採用およびタイトル画面への組み込みは未実施。
-
 ### 【完了】ORBIT・VOLTのガラス天板内リールとバトル画面の常時表示 ／ Codex ／ 2026-12-13 ／ main
 - ORBIT・VOLT両方の上部液晶を戦闘表示用に戻し、下のガラス天板内に3Dリール3本、歯車、光沢と反射を配置。v2のBlenderから天板の姿勢を取得し、昇降に同期。ガラス上にv3のカードを排出して手引き・反転。
 - 独立デモ `outputs/cabinet-concepts/v4/` の PLAY.html、Glass-Deck.mp4、Reels.mp4（手元の拡大）、制作スクリプト。v2・v3とアプリは変更なし。動画は11.08秒、H.264＋AAC、24fps。
 - Edgeで1列停止・排出・途中で戻す・任意順・自動・キーボード・タッチ模擬を確認。ORBITの抽選・排出・反転・結果、VOLTの自動結果と小画面タッチの各戦闘領域を同条件の待機画像と比較し差分ゼロ。映像の抜き取りも確認。
 - 試作は戦闘の静止例と6絵柄の仮抽選。未確認は本編連携、iPhone実機、実機製造時の部品干渉。次の担当は採用時に本編との接続を調整。先行作業を含むpushは保留。
+
+### 【360度設定画制作完了・確認待ち】UR3アバンダンドドール ／ シン（Codex） ／ 2026-12-13 ／ main
+- ヘルメットv2と元カードの横顔に基づき、正面から45度刻みで首・肩を含む8方向の設定画をGPT画像生成で制作。左側だけの円形機構、分割装甲、黒髪、青紫の流路を照合し、元カードに写らない後部と反対側は既存の構造から補完した。
+- outputs/character-art/ur3-abandoned-doll-turnaround-v1/ に1774×887のPNGと生成指示を保存。8方向の順序、左右の機構差、背面の首の配線、PNGデコードを確認。設定画の採用およびタイトル画面への組み込みは未実施。
+
+### 【反映・共有プレビュー確認完了】バトルセリフ・話者を指す三角と濃い期待度色 ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- `AttackFakeoutInsert.tsx`、`AttackFakeoutInsert.module.css`、`attackDialoguePlacement.ts` を更新。吹き出しに銀縁と黒い内側の三角をつなぎ、キャラの方向に合わせて上辺・下辺と傾きを調整。青・緑・赤の本文をより鮮やかで濃い色に更新。
+- 正規mainの共有プレビューでR1と敵1をPC・幅390pxで試写。上下に向く三角、4種の文字色、白黒枠、セリフの重なりと退場を確認。型確認と対象lint通過。通常のカード抽選からの通し・iPhone実機・本番は未確認。試写は `outputs/text-production/battle-dialogue-tail-v4/`。
+
+### 【完了・共有プレビュー確認済み】カットイン人物全体をフェイタル・バトルタイトルの劇場版アニメ調へ更新 ／ Codex ／ 2026-12-13 ／ main
+- 最新のDESTINY BATTLEタイトル絵と元カードを参照し、味方15体・敵13体を劇場版アニメ調で新規作画。R1の3体が帯に入るよう縮尺を詰め、E9は元カードの輪状の発光がある装甲腕を描き直した。原画はいずれも1536×1024の透過PNG。V2の透過WebPに変換し、味方の人物は1920×1080の専用レイヤーへ。UR1の青も新原画を使う。
+- 変更は cut-in-workstation の素材読込、GameInterruptCutIn、BattleCutInOverlay、EnemyFatalTease とCSS、premiumCutInPortraitFraming / premiumCutInPortraits、版付き人物素材28枚。ボーナス割り込み・フェイタル子役・敵予兆に反映。原画、一覧、生成指示は outputs/character-art/premium-cut-in-v2/。
+- 確認：共有プレビューで味方15体のフルHD人物レイヤーと敵13体の新WebP実表示、R1の実戦ボーナス割り込み、UR1の実戦フェイタル子役で更新コンポーネントが発火、ワークステーションで発光色切替、ブラウザーエラー0。28素材の画素寸法・デコード・原画とのアルファ一致、アプリ型検査と対象lint（既存img警告1件）を確認。iPhone実機と本番公開は未確認。
 
 ### 【A案・通し試作完了／確認待ち】SR3 Vigilante・カード開示の新規作画 v6 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 新たに描いた全身2案を分割前にR1と同じ画角・札で比較。オーナーの最終指定は両脚で踏ん張るA。Aだけで11点の分割素材と27ボーンのリグを組み、開示前後を一続きで演技。66コマで構えに入り、68コマで腰が最も沈む。
@@ -335,25 +545,25 @@
 - オーナー選定の光学迷彩6案の左上を元に、円形機構を頭頂までつながるヘルメットの側面に組み込み、前髪とサイドの黒髪が内側から見える構造へ改稿。琥珀色の目、正面の表情、頬と首の流路を目視確認。
 - outputs/character-art/ur3-abandoned-doll-helmet-v1/ に単体の1254×1254 PNG、左上抜粋とGPT画像生成の指示を保存。PNGデコードと原本一致を確認。タイトル画面への組み込みは未実施。
 
-### 【反映・共有プレビュー確認完了】バトルのセリフ枠・斜めの発光とキャラ避け ／ Codex（文字制作） ／ 2026-12-13 ／ main
-- 2026年導入の『モンスターハンターライズ：サンブレイク』と『ラグナドール』の会話・カットイン演出を参照。話者の近くに出す配置を活かし、枠幅を470pxから376pxに縮小。斜めの金属枠、登場時に縁を走る光、話者の方向を示す細い光を追加。
-- `AttackFakeoutInsert.tsx`、`AttackFakeoutInsert.module.css`、`attackDialoguePlacement.ts` を更新。キャラ画像の見えている範囲と上部カウンターを避けて配置。既存の肖像のトリミングを使用。
-- 正規mainの共有プレビューでR1・敵1とR4・敵9をPC・幅390pxで表示し、配置、肖像、セリフ履歴と退場を確認。アプリの型確認と対象lint通過。通常のカード抽選からの通し、iPhone実機、本番は未確認。参考資料と試写は `outputs/text-production/battle-dialogue-cut-in-v2/`。
-
 ### 【完了】ORBIT・VOLTの手引きドローと抽選演出 ／ Codex ／ 2026-12-13 ／ main
 - v2を残し、両筐体向けの独立試作を `outputs/cabinet-concepts/v3/` に制作。PLAY.html、Draw.mp4、制作スクリプト。DRAWを下げると3本のカードリールが順に停止し、光が排出口に移動。カードは途中で止まり、好きな順で手前へ引くと画面とテーブルが反転する。引き戻し・タップ・自動操作・合成音あり。
 - 各列で6絵柄を独立に並べ替えて停止位置から選ぶ仮抽選。重複あり。決定後に引き直しても結果を保持。v2の手前支点・WebGLレバーを再利用し、Blenderで途中の送り、昇降、絵柄別反転を再レンダー。アプリ・既存抽選の変更なし。
 - ローカルHTMLをEdgeでテスト。1列だけ停止、途中で戻す、右→左→中央の手引き、AUTO、タッチ入力の模擬、キーボード、リセットを確認。上下の絵柄とログの一致、カード裏・反転・抽選中を目視確認。動画は操作位置を白丸で表示。
 - 未確認はiPhone実機と本編連動。次の担当は採用後に本編の抽選結果を渡す位置を調整。先行作業を含むpushは保留。
 
+### 【6案制作完了・確認待ち】UR3アバンダンドドール・光学迷彩 ／ シン（Codex） ／ 2026-12-13 ／ main
+- 元カードの琥珀色の目、黒い短髪と首の配線を手がかりに、顔の装甲・眼の開き・顎の関節を比較する正面6案をGPT内画像生成で制作。透明な頬・毛束・胸部に、虹色の液体が流れる光学迷彩の機構を描いた。
+- outputs/character-art/ur3-abandoned-doll-optical-camouflage-six-designs-v1/ に1536×1024のPNGと生成指示を保存。6コマの両目、装甲と流路の差、PNGデコードを確認。採用案の決定・タイトル組み込みは未実施。
+
+### 【反映・共有プレビュー確認完了】バトルのセリフ枠・斜めの発光とキャラ避け ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- 2026年導入の『モンスターハンターライズ：サンブレイク』と『ラグナドール』の会話・カットイン演出を参照。話者の近くに出す配置を活かし、枠幅を470pxから376pxに縮小。斜めの金属枠、登場時に縁を走る光、話者の方向を示す細い光を追加。
+- `AttackFakeoutInsert.tsx`、`AttackFakeoutInsert.module.css`、`attackDialoguePlacement.ts` を更新。キャラ画像の見えている範囲と上部カウンターを避けて配置。既存の肖像のトリミングを使用。
+- 正規mainの共有プレビューでR1・敵1とR4・敵9をPC・幅390pxで表示し、配置、肖像、セリフ履歴と退場を確認。アプリの型確認と対象lint通過。通常のカード抽選からの通し、iPhone実機、本番は未確認。参考資料と試写は `outputs/text-production/battle-dialogue-cut-in-v2/`。
+
 ### 【原画から再制作・通し試写完了】SR3 Vigilante・開示の構え v5 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - v4で膝が左へねじれて見えた構えを作り直した。右上を向いた構えと中間の全身原画を新規生成し、先に同じ実画角・札・両足で静止確認。構えの原画を11部位に分割した後、25ボーンの開示用リグと足の固定を組んだ。
 - 伏せ札に小さく反応し、札が起きる56コマで描き起こした中間、表が出る66コマで構えに移る。開示後の頭・胸・腕・襟布・尾をリグで動かす。`outputs/battle-bg-3d/sr3-card-reveal-v5/` に原画、画角比較、分割PNG、編集用Blender、5.6秒GIF、制作指示を保存。
 - 確認：分割の再合成で元の輪郭と一致。全112コマでカメラ・札の軌道とハズレ面、構えに移った後の両足の固定を照合。GIF全112コマをデコードし、描き起こしのつながりと開示時の姿勢を目視。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
-
-### 【6案制作完了・確認待ち】UR3アバンダンドドール・光学迷彩 ／ シン（Codex） ／ 2026-12-13 ／ main
-- 元カードの琥珀色の目、黒い短髪と首の配線を手がかりに、顔の装甲・眼の開き・顎の関節を比較する正面6案をGPT内画像生成で制作。透明な頬・毛束・胸部に、虹色の液体が流れる光学迷彩の機構を描いた。
-- outputs/character-art/ur3-abandoned-doll-optical-camouflage-six-designs-v1/ に1536×1024のPNGと生成指示を保存。6コマの両目、装甲と流路の差、PNGデコードを確認。採用案の決定・タイトル組み込みは未実施。
 
 ### 【完了・共有プレビュー確認済み】UR1版カットインを全味方・ボーナス割り込み・フェイタル子役で共通化 ／ Codex ／ 2026-12-13 ／ main
 - UR1の承認済みAfter Effects v1から帯・発光・金コインを透過で書き出し、既存の味方15体の透過絵を当て込んだ。金コインと人物は発光の色調整から除外。UR1の既定の青は承認済みの映像をそのまま再生。どちらの発火経路も2.6秒の同じ描画を使用し、フェイタル子役はゲームの期待度の色を引き継ぐ。
@@ -364,31 +574,31 @@
 - 正面原画と元カードを基に、顔と両目がレンズに向いた6コマをGPT内画像生成で作成。上段は水平・煽り・俯瞰、下段は左右の肩越し・傾いたカメラ。円形機構の位置、琥珀の目、短い前髪、灰色の顔と首の配線を統一。
 - outputs/character-art/ur3-abandoned-doll-six-frontal-camera-views-v1/ に1536×1024 PNG1枚と生成指示。6コマの視線と機構の左右、PNGデコードを確認。採用・タイトル組み込みは未実施。
 
-### 【0042での試写完了・確認待ち】R4 Young Knight・背面待機リグ v3 ／ Codex ／ 2026-12-13 ／ main
-- オーナーが首と肩の見え方を理由に、現行待機連番の0042をリグ原画として指定。0042から首・頭、鎧、剣と握り、腰布、脚を分割し、ボーン位置と足IKをその全身姿勢に合わせた。
-- `outputs/rigby2d/r4-young-knight-rear-idle-v3/` に原画・開始・呼吸中の比較PNG、4秒の全身GIF、画像内蔵Rigby2DとJSON 4.2・アトラス。首と肩の間隔を保ちながら、呼吸と腰布の遅れを付けた。
-- 初コマは0042とシルエット一致、両方の完全不透明画素のRGB差0。透過97コマで両足の輪郭固定とループの端の画素一致、GIF全96コマをデコードし首・肩・剣を目視。構造とJSONは検証済み、.skelは従来同様未対応。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
-
 ### 【完了】ORBIT・VOLTのWeb画角、手前軸のテーブルとばね式DRAW ／ Codex ／ 2026-12-13 ／ main
 - 両案を現行Web画角（1920×1080、中央1250×618）で再設計。手前に支点、奥が3°から13.5°へ昇降。排出の予告灯、3列の独立反転と現行DrawKnob3D v7の押し込み・首振りを組み合わせた。
 - 独立試作 `outputs/cabinet-concepts/v2/` の PLAY.html、Web-Demo.mp4（24fps・約13秒）、Web-Compare.jpg、ORBIT_Web.blend、VOLT_Web.blend と制作スクリプト。アプリ変更なし。
 - EdgeのローカルHTMLでドラッグ・復帰、任意順、AUTO、切替、キー・タッチ操作を確認。両blendの再読込で画像内包と可動確認。全144コマの投影で支点固定、奥は約62px移動し戦闘画面と重ならない。
 - 戦闘・手札と結果は比較用の固定例。テーブルは事前レンダー、レバーはWebGL。未確認はiPhone実機と本編接続。次の担当は採用案決定後にゲーム側との連携を検討。先行作業を含むpushは保留。
 
-### 【完了・共有プレビュー確認済み】マミの斜めカットイン v1（青い帯・金コイン）を正式反映 ／ Codex ／ 2026-12-13 ／ main
-- オーナー指定の outputs/after-effects/bucha-cutin-v1/bucha-style-cutin-preview.mp4 と同じ版の render-final を採用。マミ（UR1）のボーナス割り込みを2.6秒に変更。30fpsの全78コマを版付き透過WebPシート7枚に変換し、既存の割り込み効果音を使用。
-- 変更は BattleCutInOverlay、GameInterruptCutIn、cutInRules、mamiInterruptClip.json、カットインワークステーションの RosterCutInPreview、書き出し用スクリプトと透過素材。本編とワークステーションは同じ描画を使用。
-- 共有プレビューでマミのボーナス中のカードめくりに本番コードが発火し、演出後に進行へ戻ることを確認。ワークステーションのUR1正式版とR1の再生、全78コマのデコードと縮小後の透過一致、アプリの型検査、対象lintを確認。iPhone実機と本番公開は未確認。
+### 【0042での試写完了・確認待ち】R4 Young Knight・背面待機リグ v3 ／ Codex ／ 2026-12-13 ／ main
+- オーナーが首と肩の見え方を理由に、現行待機連番の0042をリグ原画として指定。0042から首・頭、鎧、剣と握り、腰布、脚を分割し、ボーン位置と足IKをその全身姿勢に合わせた。
+- `outputs/rigby2d/r4-young-knight-rear-idle-v3/` に原画・開始・呼吸中の比較PNG、4秒の全身GIF、画像内蔵Rigby2DとJSON 4.2・アトラス。首と肩の間隔を保ちながら、呼吸と腰布の遅れを付けた。
+- 初コマは0042とシルエット一致、両方の完全不透明画素のRGB差0。透過97コマで両足の輪郭固定とループの端の画素一致、GIF全96コマをデコードし首・肩・剣を目視。構造とJSONは検証済み、.skelは従来同様未対応。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
+
+### 【肩調整の試写完了・確認待ち】R4 Young Knight・背面待機リグ v2 ／ Codex ／ 2026-12-13 ／ main
+- 前回の比較画像右下の0042はゲームの既存連番。比較画像を作り直し、既存0042・実リグv1・実リグv2を同じ拡大率で明示した。
+- 胸と手前肩を下げ、首と前腕で補正し、頭の向きと剣の構えを維持。腕の上下動を弱めた。成果は `outputs/rigby2d/r4-young-knight-rear-idle-v2/` の比較PNG、全身4秒GIF、編集原本、JSON 4.2とアトラス。
+- Rigby2Dで構造・画像・JSONを検証。透過97コマの足裏が固定、開始と終了の画素一致、GIF全96コマを確認。 .skel 出力制限はv1と同じ。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
 
 ### 【UR2反映・UR3正面パネル完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - UR2は承認された6パネルB案A05（直前に提示した2枚目）を public/images/battle-assets/destiny-title/ur2.v1.webp とワークステーションの roster.ts に登録。承認原画からのWebP一致、共有プレビューの目元・双剣・Eliasとの表示を目視。対象lint通過。
 - UR3は元カードと6パネルA〜Cを参照し、映写室を背景に真正面の顔と琥珀色の両目が見える追加候補1コマを制作。outputs/character-art/ur3-abandoned-doll-frontal-panel-v1/ に1672×941 PNGと生成指示。目視・PNGデコード済み。
 - UR3は候補画の確認待ち。ゲーム本編・iPhone実機は未確認。
 
-### 【肩調整の試写完了・確認待ち】R4 Young Knight・背面待機リグ v2 ／ Codex ／ 2026-12-13 ／ main
-- 前回の比較画像右下の0042はゲームの既存連番。比較画像を作り直し、既存0042・実リグv1・実リグv2を同じ拡大率で明示した。
-- 胸と手前肩を下げ、首と前腕で補正し、頭の向きと剣の構えを維持。腕の上下動を弱めた。成果は `outputs/rigby2d/r4-young-knight-rear-idle-v2/` の比較PNG、全身4秒GIF、編集原本、JSON 4.2とアトラス。
-- Rigby2Dで構造・画像・JSONを検証。透過97コマの足裏が固定、開始と終了の画素一致、GIF全96コマを確認。 .skel 出力制限はv1と同じ。本編組み込みとiPhone実機は未確認。先行作業を含むpushは保留。
+### 【完了・共有プレビュー確認済み】マミの斜めカットイン v1（青い帯・金コイン）を正式反映 ／ Codex ／ 2026-12-13 ／ main
+- オーナー指定の outputs/after-effects/bucha-cutin-v1/bucha-style-cutin-preview.mp4 と同じ版の render-final を採用。マミ（UR1）のボーナス割り込みを2.6秒に変更。30fpsの全78コマを版付き透過WebPシート7枚に変換し、既存の割り込み効果音を使用。
+- 変更は BattleCutInOverlay、GameInterruptCutIn、cutInRules、mamiInterruptClip.json、カットインワークステーションの RosterCutInPreview、書き出し用スクリプトと透過素材。本編とワークステーションは同じ描画を使用。
+- 共有プレビューでマミのボーナス中のカードめくりに本番コードが発火し、演出後に進行へ戻ることを確認。ワークステーションのUR1正式版とR1の再生、全78コマのデコードと縮小後の透過一致、アプリの型検査、対象lintを確認。iPhone実機と本番公開は未確認。
 
 ### 【札への反応・通し試写完了】SR3 Vigilante・開示で構える v4 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 伏せ札が光る33〜36コマで膝を小さくゆるめ、表を向く66コマで腰を約7cm落として両膝を曲げる。手印と視線の向きを保ち、終わりまで構える。v3の呼吸・布の動きに編集用NLAトラックを重ねた。
@@ -408,16 +618,27 @@
 - 提案（未実装・オーナー判断待ち）：`outputs/bonus-redesign-proposal/2026-12-13/index.html`。③宝箱ボーナスを「味方が攻撃→開く／開かない」に（開かない時：A持ち越し〈推奨〉／B 0P／C必ず開く）。攻撃は既存フェイタル攻撃動画を流用し、宝箱の結果動画は Codex 依頼想定。④ピッカー見た目3案（伏せ札の扇〈推奨〉／宝物庫／魔法陣）。
 - 次の担当への依頼：③④はオーナー決定後。Codex の DESTINY BATTLE（VS→交互攻撃→結果）が本編に入るときは、結果表示の終わりで `startQueuedBonusOpening()` を呼べば同じ流れでボーナスへつながる（今は SlotJudge のフリーズ終了で呼んでいる）。
 
+### 【完了】サテンシルバー選定と次世代カード筐体の別案 ／ Codex ／ 2026-12-13 ／ main
+- オーナーはゲーム用A筐体の比較からサテンシルバーを選定。次の依頼で別設計の ORBIT（発光リング・引き出し式グリップ・タッチ面）と VOLT（赤いフィン・ボールレバー・独立3ボタン）を試作。両案とも右にログ・DATA・AUTO・DRAW、左にリーダー・手札、中央に3つの排出口と反転台。
+- `outputs/cabinet-concepts/v1/` の ORBIT.blend、VOLT.blend、Compare_Studio.png、Compare_Front.png、ORBIT-VOLT.mp4、制作スクリプトと試作の見方。実写調v2の基板・電源・給紙機構を新シャーシに再配置。
+- Blenderで保存後の両モデルを開き、画像内包、DRAW、10～25.5°の傾斜、3枚の排出・反転、VOLTのボタンを確認。外観・操作面・内部を目視確認。比較動画はH.264、1920×1440、24fps・6秒。
+- 選定用3D試作。未確認は実物の搬送・干渉、ゲーム接続とブラウザー上の動作。次の担当は採用方針を確認してから本編反映を調整する。先行コミットを含むpushは保留。
+
+### 【UR1反映・UR2表情2案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 承認済みマミ正面アップを public/images/battle-assets/destiny-title/ur1.v1.webp とワークステーションの roster.ts に登録。共有プレビューでUR1選択、正面の目元・食いしばった口・Eliasとの表示を目視確認。
+- UR2「Double Striker」の6パネルB案／C案A05を、元カードの閉じた目と落ち着いた口元へ調整。構図、剣、背景は元コマを維持。outputs/character-art/ur2-double-striker-film6-B-C-A05-expression-v1/ に元コマ・1672×941 PNG各1枚・生成指示。
+- UR2は画像デコードと目視確認済み、採用確認待ち。ゲーム本編・iPhone実機は未確認。
+
 ### 【実装・共有プレビュー確認完了】キャラ別の現行カットイン確認ワークステーション ／ Codex ／ 2026-12-13 ／ main
 - `/cut-in-workstation` の「現行演出」で味方15体と敵13体を選択。ゲームの割り込み・フェイタルの子役5色・敵の予兆コンポーネントと現行カード絵を使用。敵の３停止は試写用に一定間隔で進める。従来の調整は「割り込み演出の調整」から開ける。
 - 変更は `app/cut-in-workstation/` の画面、ロスター再生、スタイルと引き継ぎ。SEの再生・中断は既存の試聴処理を使用。
 - 確認：正規ワークスペース・mainの共有プレビューでUR1の割り込み、子役の色選択と完走、敵13の予兆と警告、幅390pxのSSR4再生、既存調整画面、ブラウザーエラー0。対象lintとoutputsを除いたアプリの型確認を通過。
 - 未確認：iPhone実機と効果音の聴感。全作業ツリーの型確認ではoutputs内の旧試写・別worktreeで既存のエラーが出る。先行ローカルコミットを含むpushは保留。
 
-### 【UR1反映・UR2表情2案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
-- 承認済みマミ正面アップを public/images/battle-assets/destiny-title/ur1.v1.webp とワークステーションの roster.ts に登録。共有プレビューでUR1選択、正面の目元・食いしばった口・Eliasとの表示を目視確認。
-- UR2「Double Striker」の6パネルB案／C案A05を、元カードの閉じた目と落ち着いた口元へ調整。構図、剣、背景は元コマを維持。outputs/character-art/ur2-double-striker-film6-B-C-A05-expression-v1/ に元コマ・1672×941 PNG各1枚・生成指示。
-- UR2は画像デコードと目視確認済み、採用確認待ち。ゲーム本編・iPhone実機は未確認。
+### 【3案提案完了・選定待ち】ATTACK／CHANCE前後のセリフ枠 ／ Codex（文字制作） ／ 2026-12-13 ／ main
+- 第1開示の味方・第3開示の敵が出る `AttackFakeoutInsert` を対象。三洋『P咲-Saki-全国編』のセリフウィンドウ、山佐『モンキーターン』の吹き出し、DMMぱちタウン掲載『戦場のヴァルキュリア』の会話と全画面パターンを調査。
+- `outputs/text-production/battle-dialogue-directions-v1/` に通信帯・話者のそばの小窓・斜めカットインを同画角の6コマで比較したJPG、出典付きメモ、再合成スクリプト。現行R1・Eliasの原文と顔画像を用い、中央の敵カウンターとの位置関係を静止画で確認。
+- 推薦は通常にA。白い本文と細い期待色を共通にして、強い見せ場ではCも候補。次はオーナー選定後に入退場・既存報酬との優先順位と長文を確認する。ゲーム実装・動作・実機は未確認。引き継ぎのみローカルコミット。
 
 ### 【初稿完了・確認待ち】R4 Young Knight・背面待機リグ v1 ／ Codex ／ 2026-12-13 ／ main
 - SR3の次にR4の背面待機を試作。現行カード、現行の背面待機85コマ、剣をおろした既存の別素材を照合。カードと現行バトルで共通の、右奥へ剣を構えた姿を選び、idle.v2/0000.webpから分割。
@@ -429,43 +650,22 @@
 - `outputs/battle-bg-3d/sr3-card-reveal-v3/` に編集用Blender、5.6秒の通しGIF、v2との比較とボーンの表示、編集手順を保存。
 - 確認：再読込して全112コマでカメラ・札をR1と照合。両足の接地と、腰を手動で動かしたときの膝と足の固定、頭・布・尾の追従を確認。GIF全112コマをデコードし、めくり中の目元と足元を目視。本編組み込み・iPhone実機は未確認。先行作業を含むpushは保留。
 
-### 【完了】サテンシルバー選定と次世代カード筐体の別案 ／ Codex ／ 2026-12-13 ／ main
-- オーナーはゲーム用A筐体の比較からサテンシルバーを選定。次の依頼で別設計の ORBIT（発光リング・引き出し式グリップ・タッチ面）と VOLT（赤いフィン・ボールレバー・独立3ボタン）を試作。両案とも右にログ・DATA・AUTO・DRAW、左にリーダー・手札、中央に3つの排出口と反転台。
-- `outputs/cabinet-concepts/v1/` の ORBIT.blend、VOLT.blend、Compare_Studio.png、Compare_Front.png、ORBIT-VOLT.mp4、制作スクリプトと試作の見方。実写調v2の基板・電源・給紙機構を新シャーシに再配置。
-- Blenderで保存後の両モデルを開き、画像内包、DRAW、10～25.5°の傾斜、3枚の排出・反転、VOLTのボタンを確認。外観・操作面・内部を目視確認。比較動画はH.264、1920×1440、24fps・6秒。
-- 選定用3D試作。未確認は実物の搬送・干渉、ゲーム接続とブラウザー上の動作。次の担当は採用方針を確認してから本編反映を調整する。先行コミットを含むpushは保留。
-
-### 【3案提案完了・選定待ち】ATTACK／CHANCE前後のセリフ枠 ／ Codex（文字制作） ／ 2026-12-13 ／ main
-- 第1開示の味方・第3開示の敵が出る `AttackFakeoutInsert` を対象。三洋『P咲-Saki-全国編』のセリフウィンドウ、山佐『モンキーターン』の吹き出し、DMMぱちタウン掲載『戦場のヴァルキュリア』の会話と全画面パターンを調査。
-- `outputs/text-production/battle-dialogue-directions-v1/` に通信帯・話者のそばの小窓・斜めカットインを同画角の6コマで比較したJPG、出典付きメモ、再合成スクリプト。現行R1・Eliasの原文と顔画像を用い、中央の敵カウンターとの位置関係を静止画で確認。
-- 推薦は通常にA。白い本文と細い期待色を共通にして、強い見せ場ではCも候補。次はオーナー選定後に入退場・既存報酬との優先順位と長文を確認する。ゲーム実装・動作・実機は未確認。引き継ぎのみローカルコミット。
-
 ### 【原画の絵柄更新完了・確認待ち】UR1マミ 正面アップ ／ シン（Codex） ／ 2026-12-13 ／ main
 - 指定のmami-attack-closeup-premium-anime-hdr.pngを元に、GPT内画像生成で直近のマミA03の劇場版アニメ調へ更新。食いしばり、目線、拳、白背景を維持し、髪と布の陰影を調整。outputs/character-art/ur1-mami-attack-closeup-theatrical-style-v1/ にPNGと生成指示。
 - 元絵と同じ1242×1266 PNGに整え、構図・表情・衣装を目視、デコードを確認。元画像は保全。ワークステーション反映は未実施。
+
+### 【原画修正完了・確認待ち】UR1マミ A03・A04 対戦時の表情 ／ シン（Codex） ／ 2026-12-13 ／ main
+- 直前のA03・A04を元に、GPT内画像生成と部分合成で口を閉じて対戦相手に集中する表情へ。outputs/character-art/ur1-mami-film4-A03-A04-combat-expression-v2/ に1672×941 PNG各1枚と生成指示。
+- 眉・目元・口の周囲以外の元画像を維持。両PNGのデコードと最終画像を目視。ワークステーション反映は未実施。
 
 ### 【右上向きの通し試写完了】SR3 Vigilante・カード開示 v2 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - R1用の参照スクリーンショットを実際の開示コマに42%で重ねた。Vigilanteは手前の肩、胸・帯・つま先を少し画面右へ向け、顎と視線を右上へ。開示中は視線を右上に保ち、わずかに持ち上げる。手印・装束・尾はv1のデザインを継承。
 - `outputs/battle-bg-3d/sr3-card-reveal-v2/` に透過原画、R1・SR3 v1との比較、参照重ね、5.6秒GIF、編集用Blenderを保存。
 - 確認：再読込で112コマのカメラ・床・下縁ヒンジ・札の配置と確定ハズレ面がR1と一致。両足は同じ高さに接地し、めくり中に札が手前を通るときも目元を視認。差分の変化は目元のみ。GIF全112コマをデコード。ゲーム本編とiPhone実機は未確認。先行作業を含むpushは保留。
 
-### 【原画修正完了・確認待ち】UR1マミ A03・A04 対戦時の表情 ／ シン（Codex） ／ 2026-12-13 ／ main
-- 直前のA03・A04を元に、GPT内画像生成と部分合成で口を閉じて対戦相手に集中する表情へ。outputs/character-art/ur1-mami-film4-A03-A04-combat-expression-v2/ に1672×941 PNG各1枚と生成指示。
-- 眉・目元・口の周囲以外の元画像を維持。両PNGのデコードと最終画像を目視。ワークステーション反映は未実施。
-
 ### 【原画2案完了・確認待ち】UR1マミ 4パネルA03・A04 顔アップ ／ シン（Codex） ／ 2026-12-13 ／ main
 - 開いていたUR1の4パネルを参照。A03「門をまたいで空へ」とA04「掌から谷全体に広がる光」を、元カード寄りの頬・目・笑顔とカメラ目線でGPT内画像生成。outputs/character-art/ur1-mami-film4-A03-A04-face-closeups-v1/ に元コマ・生成指示・1672×941 PNG各1枚。
 - 両案の顔アップ、目線、門の青い光／谷の夕景、PNGデコードを確認。採用確認待ち。ワークステーション反映は未実施。
-
-### 【SSR3反映・UR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
-- 採用済みSSR3の2枚目を public/images/battle-assets/destiny-title/ssr3.v1.webp とワークステーションの roster.ts に登録。原画からのWebPと一致、共有プレビューで冠・青い手・Eliasとの表示を目視確認。対象lint通過。
-- UR1「マミ」は6パネルC案A04「空と髪に紫と橙の光が分かれて映る」を基に再生成。緑の両目をカメラへ向け、紫と橙の分かれた光と髪の流れを残した。outputs/character-art/ur1-mami-film6-C-A04-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存し、PNGデコードと目視確認。
-- UR1は原画の採用確認待ち。ゲーム本編・iPhone実機は未確認。
-
-### 【正面の原画・通し試写完了】SR3 Vigilante・ハズレのカード開示カット v1 ／ ソラ（Codex） ／ 2026-12-13 ／ main
-- オーナー指示を受けてSR3をカメラ正面へ。現行カード・背面と映画調6パネルA01/A06を照合し、覆面、手印、赤帯、銀青の尾、足元がつながる全身原画を新規生成。正面のまま伏せ札へ視線を落とす。
-- `outputs/battle-bg-3d/sr3-card-reveal-v1/` に正面の透過PNG、R1・カード原画との比較JPG、5.6秒の通しGIF、正面原画とハズレ面を内蔵した編集用Blender、制作記録を保存。横集中線と発光は同フォルダの合成工程で引き継いだ。
-- 確認：再読込で112コマのカメラ・札・ヒンジ・背景の照合、確定 `empty.v4.png` の同一性、目元以外の画素一致、GIF全112コマのデコード、両足の接地と開示時の重なりを確認。採用判断・本編組み込み・iPhone実機は未確認。先行作業を含むpushは保留。
 
 ### 【完了】ゲーム用A筐体 v31の左右列・DRAW座・ログ・ガラスの比較 ／ Codex ／ 2026-12-13 ／ main
 - 依頼書 `docs/codex-request-cabinet-a-balance.md` に従い、`outputs/cabinet-a-balance/v1/` に A（丸角のサテンシルバー枠・ガラス左端の反射）と B（グラファイトの面取り枠・ガラス奥の反射）を出力。両案でDRAWの縁・側壁・固定座と、暗い表示ガラスとベゼルを見分けられるようにした。
@@ -473,45 +673,55 @@
 - 1920×1080のCam_Game、DRAWの軸、カード読み取り窓、排出口、DATA/AUTOの札、3ソケットとテーブルの投影座標を照合。比較画像と、既存ハンドル・サンプル表示・3枚のカードを重ねたBlender画像を目視確認。
 - ゲーム素材・コードへの反映は選定後。未確認はブラウザー上のログ6行、DRAW押下、カード動作、消灯・衝撃素材。次はオーナー選定後、Claudeと分担して試写の寸法・材質を正規のBlenderスクリプトに反映し、版を上げて確認する。先行コミットを含むpushは保留。
 
-### 【完了】A筐体の初回DRAW・めくり案内 ／ レン（調整）・キウイ（実装） ／ 2026-12-13 ／ main
-- 通常戦の初回手動操作で、DRAWのセット・排出と残りの伏せ札を操作先のそばに表示。1手完了後は「Deal」「Reveal」の短い案内に切り替える。AUTO・モーダル・特殊モードでは非表示。遊び方ガイドを2回のDRAWと3枚のめくりに揃えた。抽選、支払い、待ち時間、演出尺は変更なし。
-- 変更：`components/battle/BattleScreen.tsx`、`components/battle/DrawGuidance.module.css`、`app/how-to-play/page.tsx`。正規mainの共有プレビューでゲストR1対Elias、初回の3段階、手動3枚、次の手の短い案内、AUTO中の非表示と次の手の自動めくり、幅390px・動きを減らす設定、ガイドを確認。対象lintは0エラー・既存12警告、アプリ型検査通過。証跡は `outputs/ui-review/2026-12-13/draw-guidance/`。
-- 未確認：実機iPhone、保存からの再開のブラウザー実操作、本番。排出し終えた手の途中でAUTOをONにしてもその手を自動でめくらない既存挙動を確認。
-- 次の担当への依頼：演出改修の前に、伏せ札をセットした時点で右のプレイヤー向けログに「Cards: …」「No attack triggered.」が出る順序を直す。その手の公開済み情報は即時、未公開の出目・結果は札や決着の表示に同期。通常戦に加えてボーナス／Continue／AUTOのログを確認後、同じ出目で通常ハズレと発展のテンポを比較する。今回はログに変更なし。先行のローカル作業を含むpushは保留。
-
-### 【SSR2反映・SSR3初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
-- 承認済みSSR2を public/images/battle-assets/destiny-title/ssr2.v1.webp とワークステーションの roster.ts に登録。原画由来のWebPと一致。共有プレビューでBlood Man選択、顔と赤い刃、Eliasとの表示を目視確認。対象lint通過。
-- SSR3「Ghost of Emperor」はパネル素材A08の青い手と光をベースに再生成し、冠の上と手の外側に余白を追加。outputs/character-art/ssr3-ghost-of-emperor-A08-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存。PNGデコードと目視確認済み。
-- SSR3は原画の採用確認待ち。ゲーム本編・iPhone実機は未確認。
+### 【SSR3反映・UR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 採用済みSSR3の2枚目を public/images/battle-assets/destiny-title/ssr3.v1.webp とワークステーションの roster.ts に登録。原画からのWebPと一致、共有プレビューで冠・青い手・Eliasとの表示を目視確認。対象lint通過。
+- UR1「マミ」は6パネルC案A04「空と髪に紫と橙の光が分かれて映る」を基に再生成。緑の両目をカメラへ向け、紫と橙の分かれた光と髪の流れを残した。outputs/character-art/ur1-mami-film6-C-A04-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存し、PNGデコードと目視確認。
+- UR1は原画の採用確認待ち。ゲーム本編・iPhone実機は未確認。
 
 ### 【復元・共有プレビュー確認完了】DESTINY BATTLEの5体を元の原画に復元 ／ Codex ／ 2026-12-13 ／ main
 - オーナー指示でSR4・SR3・SR2・R4・R2の原画参照と初期画角を、`6642c10` の差し替え前へ戻した。独立のSSR2登録を保全し、生成版5枚は履歴と素材フォルダに保管。
 - 今後の希望は、元絵を固定し、広げたキャンバスの外側だけをアウトペイントすること。元絵と追加領域を分け、元の画素を最後にそのまま重ねて保持する方針。今回の作業は復元と機能確認。
 - 共有mainのEdgeで5体の元WebPの読み込み、原画全体の表示と5.55秒の音付き再生を確認。差し替え前の座標と対象lintを照合。証跡は `outputs/fatal-mode/destiny-title-workstation/restore-original-framing/`。iPhone実機・本番は未確認。先行作業を含むpushは保留。
 
-### 【反映・共有プレビュー確認完了】DESTINY BATTLEの調整用原画5体を引きで再生成 ／ Codex ／ 2026-12-13 ／ main
-- 内蔵画像生成でSR4・SR3・SR2・R4・R2を既存原画から引きで再制作。SR4の装甲と爪、SR3の耳と外套・足元、SR2の角と翼・前脚、R4の剣先と足元、R2のひれ・尾・爪を画面内に収めた。全点1672×941、周囲に背景の余白あり。
-- `public/images/battle-assets/destiny-title/` の該当5点を `*.v2.webp` として追加し、`app/destiny-battle-workstation/roster.ts` の参照と初期画角を調整。従来版は保全。原画・生成指示は `outputs/character-art/destiny-title-wide-2026-12-13/`。
-- 共有mainのEdgeで新規5体の選択、原画全体・「全体を収める」、5.55秒の音付き再生と幅390pxを確認。全点のPNGとWebPの四辺・全寸法・画素と対象lintを照合。証跡は `outputs/fatal-mode/destiny-title-workstation/wider-portraits/`。iPhone実機・本番は未確認。先行作業を含むpushは保留。
+### 【SSR2反映・SSR3初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 承認済みSSR2を public/images/battle-assets/destiny-title/ssr2.v1.webp とワークステーションの roster.ts に登録。原画由来のWebPと一致。共有プレビューでBlood Man選択、顔と赤い刃、Eliasとの表示を目視確認。対象lint通過。
+- SSR3「Ghost of Emperor」はパネル素材A08の青い手と光をベースに再生成し、冠の上と手の外側に余白を追加。outputs/character-art/ssr3-ghost-of-emperor-A08-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存。PNGデコードと目視確認済み。
+- SSR3は原画の採用確認待ち。ゲーム本編・iPhone実機は未確認。
 
 ### 【SSR1反映・SSR2初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 肩修正前のSSR1を public/images/battle-assets/destiny-title/ssr1.v1.webp とワークステーションの roster.ts に登録。承認原画由来のWebPと一致。共有プレビューで選択、顔と雷の核、Eliasとの表示を目視確認。対象lint通過。
 - SSR2「Blood Man」は6パネルA案A02を元に、頭・額・顎周りに余白を足して、赤い刃が前髪を照らす構図を劇場版アニメ調で制作。outputs/character-art/ssr2-film6-A-A02-battle-title-v1/ に元コマ・1672×941 PNG・生成指示を保存。PNGデコード・目視確認済み。
 - SSR1はワークステーション反映、SSR2は原画の採用確認待ち。本編・iPhone実機は未確認。
 
+### 【反映・共有プレビュー確認完了】DESTINY BATTLEの調整用原画5体を引きで再生成 ／ Codex ／ 2026-12-13 ／ main
+- 内蔵画像生成でSR4・SR3・SR2・R4・R2を既存原画から引きで再制作。SR4の装甲と爪、SR3の耳と外套・足元、SR2の角と翼・前脚、R4の剣先と足元、R2のひれ・尾・爪を画面内に収めた。全点1672×941、周囲に背景の余白あり。
+- `public/images/battle-assets/destiny-title/` の該当5点を `*.v2.webp` として追加し、`app/destiny-battle-workstation/roster.ts` の参照と初期画角を調整。従来版は保全。原画・生成指示は `outputs/character-art/destiny-title-wide-2026-12-13/`。
+- 共有mainのEdgeで新規5体の選択、原画全体・「全体を収める」、5.55秒の音付き再生と幅390pxを確認。全点のPNGとWebPの四辺・全寸法・画素と対象lintを照合。証跡は `outputs/fatal-mode/destiny-title-workstation/wider-portraits/`。iPhone実機・本番は未確認。先行作業を含むpushは保留。
+
+### 【正面の原画・通し試写完了】SR3 Vigilante・ハズレのカード開示カット v1 ／ ソラ（Codex） ／ 2026-12-13 ／ main
+- オーナー指示を受けてSR3をカメラ正面へ。現行カード・背面と映画調6パネルA01/A06を照合し、覆面、手印、赤帯、銀青の尾、足元がつながる全身原画を新規生成。正面のまま伏せ札へ視線を落とす。
+- `outputs/battle-bg-3d/sr3-card-reveal-v1/` に正面の透過PNG、R1・カード原画との比較JPG、5.6秒の通しGIF、正面原画とハズレ面を内蔵した編集用Blender、制作記録を保存。横集中線と発光は同フォルダの合成工程で引き継いだ。
+- 確認：再読込で112コマのカメラ・札・ヒンジ・背景の照合、確定 `empty.v4.png` の同一性、目元以外の画素一致、GIF全112コマのデコード、両足の接地と開示時の重なりを確認。採用判断・本編組み込み・iPhone実機は未確認。先行作業を含むpushは保留。
+
 ### 【原画修正完了・確認待ち】SSR1 C案A04の肩接続修正 ／ シン（Codex） ／ 2026-12-13 ／ main
 - 画面左の肩と前脚が胸につながるように部分修正。outputs/character-art/ssr1-great-thunder-dragon-C-A04-shoulder-v2/ に1672×941 PNGと生成指示を保存。
 - つながりを目視し、部分合成で顔・雷の核の中心・右側の画素を保全。PNGデコードを確認。原画は保存、タイトル反映は未実施。
+
+### 【SR4反映・SSR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
+- 承認済みSR4を public/images/battle-assets/destiny-title/sr4.v1.webp とワークステーションの roster.ts に登録。共有プレビューでNight Crawler選択、赤いセンサー3基とEliasの対戦表示を目視確認。対象lint通過。
+- outputs/fatal-mode/destiny-battle-matchup-v29-sr4/ の5.55秒・音付きMP4全333コマをデコード。冒頭56コマ、2枚の静止画のElias側、AACはv28と一致。ゲーム本編・iPhone実機は未確認。
+- SSR1「Great Thunder Dragon」は6パネルC案A04を正面寄りに再生成。outputs/character-art/ssr1-great-thunder-dragon-C-A04-battle-title-v1/ に元コマ、1672×941 PNGと生成指示を保存。顔と稲妻の核を目視・PNGデコード済み。採用確認待ち。
 
 ### 【実装・共有プレビュー確認完了】DESTINY BATTLEワークステーションの原画全体表示 ／ Codex ／ 2026-12-13 ／ main
 - R1の左右半分に切り出した640×720素材を、三つ子が入る原画全体の1254×1254 `r1.v3.webp` に差し替え。三つの顔が左側に読める初期配置に調整し、引いたときの余白には原画から作ったぼかしを敷く。
 - 全キャラの編集欄に切らずに表示する「原画全体」と、画面に入る範囲を示す青枠を追加。「全体を収める」で選んだ絵をVS・帯・題字の外に収める。編集値は従来どおりコミット時にこのブラウザーへ保存。
 - 共有mainのEdgeで登録済み9キャラの原画・青枠・全体を収める操作、幅390px、音付き再生を確認。原画と全素材の寸法・画素を照合（SR2は原画下に背景を延長）。対象lint・アプリ型チェック通過。証跡は `outputs/fatal-mode/destiny-title-workstation/full-portrait-editor/`。iPhone実機、本番は未確認。先行作業を含むpushは保留。
 
-### 【SR4反映・SSR1初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
-- 承認済みSR4を public/images/battle-assets/destiny-title/sr4.v1.webp とワークステーションの roster.ts に登録。共有プレビューでNight Crawler選択、赤いセンサー3基とEliasの対戦表示を目視確認。対象lint通過。
-- outputs/fatal-mode/destiny-battle-matchup-v29-sr4/ の5.55秒・音付きMP4全333コマをデコード。冒頭56コマ、2枚の静止画のElias側、AACはv28と一致。ゲーム本編・iPhone実機は未確認。
-- SSR1「Great Thunder Dragon」は6パネルC案A04を正面寄りに再生成。outputs/character-art/ssr1-great-thunder-dragon-C-A04-battle-title-v1/ に元コマ、1672×941 PNGと生成指示を保存。顔と稲妻の核を目視・PNGデコード済み。採用確認待ち。
+### 【完了】A筐体の初回DRAW・めくり案内 ／ レン（調整）・キウイ（実装） ／ 2026-12-13 ／ main
+- 通常戦の初回手動操作で、DRAWのセット・排出と残りの伏せ札を操作先のそばに表示。1手完了後は「Deal」「Reveal」の短い案内に切り替える。AUTO・モーダル・特殊モードでは非表示。遊び方ガイドを2回のDRAWと3枚のめくりに揃えた。抽選、支払い、待ち時間、演出尺は変更なし。
+- 変更：`components/battle/BattleScreen.tsx`、`components/battle/DrawGuidance.module.css`、`app/how-to-play/page.tsx`。正規mainの共有プレビューでゲストR1対Elias、初回の3段階、手動3枚、次の手の短い案内、AUTO中の非表示と次の手の自動めくり、幅390px・動きを減らす設定、ガイドを確認。対象lintは0エラー・既存12警告、アプリ型検査通過。証跡は `outputs/ui-review/2026-12-13/draw-guidance/`。
+- 未確認：実機iPhone、保存からの再開のブラウザー実操作、本番。排出し終えた手の途中でAUTOをONにしてもその手を自動でめくらない既存挙動を確認。
+- 次の担当への依頼：演出改修の前に、伏せ札をセットした時点で右のプレイヤー向けログに「Cards: …」「No attack triggered.」が出る順序を直す。その手の公開済み情報は即時、未公開の出目・結果は札や決着の表示に同期。通常戦に加えてボーナス／Continue／AUTOのログを確認後、同じ出目で通常ハズレと発展のテンポを比較する。今回はログに変更なし。先行のローカル作業を含むpushは保留。
 
 ### 【SR3反映・SR4初稿完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-13 ／ main
 - 採用済みSR3 A02「振り向く目元」を public/images/battle-assets/destiny-title/sr3.v1.webp とワークステーションの roster.ts に追加。共有プレビューでVigilante選択・Eliasとの対戦表示を目視確認。
@@ -533,11 +743,6 @@
 - `roster.ts` にR1の `r1.v2.webp` とR4の配置を反映。R1のv1と原画は保管。再生成は `tools/render-destiny-title-workstation.cjs --portraits-only`。NME1の設定と共通演出は同じ。
 - 共有mainのEdgeでキャラ全選択、R1・R4の前後を目視、対するNME1側は中央分割線を除き画素一致。5.55秒の音付き再生と幅390px、対象lintを確認。比較は `outputs/fatal-mode/destiny-title-workstation/r1-r4-framing-v2/`。iPhone実機と本番は未確認。先行作業を含むpushは保留。
 
-### 【反映・共有プレビュー確認完了】敵攻撃カウンター・中央上の発光セグメント ／ Codex（文字制作） ／ 2026-12-12 ／ main
-- オーナー採用のA案で縦メーターを差し替え、バトル画面内の中央上へ移動。左は既存ストアの残りターン、右は80msごとの装飾、末尾に `LEFT`。値の減少時の短い発光、25%以下、00のDANGERと既存オーラ、FATALと残り回数を表示。`EnemyAttackCounter.tsx` と同CSS、`BattleScreen.tsx`、`app/globals.css`、`docs/game-text-inventory.md` を更新した。
-- 正規mainの共有 `/battle` で1920×1080・幅390px、待機中の左右の桁、ゲストAUTOの5→4→3、ストアを2/8にした低残数、開発用シーンのDANGER 00とFATAL 02→01、動きを減らす設定を確認。画像と確認スクリプトは `outputs/enemy-attack-digit-counter/integration/`。
-- アプリの型検査は通過。通常の全体型検査は `outputs/` 内の旧作業コピーを拾う。対象lintはエラーなし（BattleScreenの既存警告）。既存DRAW／FATALテストは36件中28件通過し、演出と別のテスト用定数・期待値で8件失敗。iPhone実機と本番配信は未確認。mainにローカルコミット。次はClaudeに既存の攻撃・保存との組み合わせを確認してもらう。
-
 ### 【試作完了・確認待ち】SR3 Vigilante・背面待機リグ v1 ／ ソラ（Codex） ／ 2026-12-13 ／ main
 - 現行カード、背面待機の89コマ、旧採用静止画の向き・装束・足元を照合。輪郭と布が鮮明な `still.v1.webp` を原画に、右奥向きと右手の印、装備・服・尾の意匠を維持し、細い隠れ面を補完した。
 - `outputs/rigby2d/sr3-vigilante-rear-idle-v1/` に既定の筐体比・配置での比較PNG、編集原本、4秒のGIF、透過576×864・24fpsのPNG、JSON 4.2とPNGアトラスを保存。34ボーン、11メッシュ、両足IK。胸の呼吸と襟布・尾の遅れを編集できる。
@@ -547,24 +752,29 @@
 - 初回劇場版アニメ版のSR2をベースに戻し、GPT内画像生成と部分合成で下顎を開いた差分を制作。outputs/character-art/sr2-b04-theatrical-open-mouth-v3/ に1672×941 PNGと生成指示を保存。
 - 両目と口周辺の編集範囲外は初回劇場版アニメ版と画素一致。開いた顎・歯・下端の余白を目視確認。タイトル反映は原画の採用確認後。
 
-### 【実装・共有プレビュー確認完了】DESTINY BATTLEのキャラクター切替ワークステーション ／ Codex ／ 2026-12-12 ／ main
-- 共有プレビューの `/destiny-battle-workstation`。左右の選択で静止画とカードがすぐ切り替わり、「演出を再生」で5.55秒の音付き試写。味方はR1〜R4、SR1。敵は承認済みアニメ版NME1。初期はR3対NME1。R1は三つ子全員の目と口がVSの外に収まる画角。
-- `app/destiny-battle-workstation/` で選択・合成。v22系の冒頭・帯・VS・炎・衝撃波・題字・着地音を共通素材に分離。HPや対戦ロジックの変更なし。新キャラは対応する絵・カード・配置を `roster.ts` に登録。共通映像の再生成は `tools/render-destiny-title-workstation.cjs`。素材は `public/{images,videos}/battle-assets/destiny-title/`。
-- 共有mainのEdgeで味方5択の絵・カード切替、右側の画素、音付き通し再生、幅390pxのレイアウトを確認。MP4全333コマのデコード、v22とのAAC一致、対象lint、アプリ型チェック（制作outputsを除外）を確認。証跡は `outputs/fatal-mode/destiny-title-workstation/`。iPhone実機と本番配信は未確認。先行作業を含むpushは保留。
-
 ### 【Elias差し替え・SR2目元案完了】DESTINY BATTLE ／ シン（Codex） ／ 2026-12-12 ／ main
 - 承認版を public/images/battle-assets/destiny-title/nme1.v2.webp に書き出し、切替ワークステーションの roster.ts のNME1参照を更新。ワークステーション本体は別作業で未追跡のため、同ファイルはその作業のコミット対象。
 - outputs/fatal-mode/destiny-battle-matchup-v26-nme1-anime/ で対戦静止画と音付き動画を確認。全333コマをデコードし、冒頭56コマ、2枚の静止画の味方側、AACがv24と一致。ローカルアプリはポート3000で未起動のため表示未確認。
 - SR2は outputs/character-art/sr2-b04-theatrical-predatory-eyes-v2/ に細い縦瞳孔・暗い虹彩・鋭いまぶたの修正版を保存。1672×941 PNG、編集範囲外は既存原画と画素一致。SR2は採用確認待ち。
 
-### 【通し試写完了】R1ハズレ・左パン時に空と遠景をカメラに合わせる ／ Codex ／ 2026-12-12 ／ main
-- v1は地面と植生が3Dカメラに追従し、空がコンポジット上の固定画像だった。既存の雲の絵をBlenderのワールドに固定した遠景板へ投影し、カメラの左パンで雲も画面右へ移動。画角外は同じ絵から補い、元の角度では従来の空に正確に重ねた。フレア位置もパンに沿って調整。
-- `outputs/battle-bg-3d/r1-card-pan-v2/` に5.6秒の通しGIF、カメラと背景を編集できるBlender、v1との比較。雲の画面内の移動、パン終端のつながり、後半94コマの素材一致、GIF全112コマのデコードと画面を確認。本編組み込みは未実施。先行作業を含むpushは保留。
+### 【反映・共有プレビュー確認完了】敵攻撃カウンター・中央上の発光セグメント ／ Codex（文字制作） ／ 2026-12-12 ／ main
+- オーナー採用のA案で縦メーターを差し替え、バトル画面内の中央上へ移動。左は既存ストアの残りターン、右は80msごとの装飾、末尾に `LEFT`。値の減少時の短い発光、25%以下、00のDANGERと既存オーラ、FATALと残り回数を表示。`EnemyAttackCounter.tsx` と同CSS、`BattleScreen.tsx`、`app/globals.css`、`docs/game-text-inventory.md` を更新した。
+- 正規mainの共有 `/battle` で1920×1080・幅390px、待機中の左右の桁、ゲストAUTOの5→4→3、ストアを2/8にした低残数、開発用シーンのDANGER 00とFATAL 02→01、動きを減らす設定を確認。画像と確認スクリプトは `outputs/enemy-attack-digit-counter/integration/`。
+- アプリの型検査は通過。通常の全体型検査は `outputs/` 内の旧作業コピーを拾う。対象lintはエラーなし（BattleScreenの既存警告）。既存DRAW／FATALテストは36件中28件通過し、演出と別のテスト用定数・期待値で8件失敗。iPhone実機と本番配信は未確認。mainにローカルコミット。次はClaudeに既存の攻撃・保存との組み合わせを確認してもらう。
+
+### 【実装・共有プレビュー確認完了】DESTINY BATTLEのキャラクター切替ワークステーション ／ Codex ／ 2026-12-12 ／ main
+- 共有プレビューの `/destiny-battle-workstation`。左右の選択で静止画とカードがすぐ切り替わり、「演出を再生」で5.55秒の音付き試写。味方はR1〜R4、SR1。敵は承認済みアニメ版NME1。初期はR3対NME1。R1は三つ子全員の目と口がVSの外に収まる画角。
+- `app/destiny-battle-workstation/` で選択・合成。v22系の冒頭・帯・VS・炎・衝撃波・題字・着地音を共通素材に分離。HPや対戦ロジックの変更なし。新キャラは対応する絵・カード・配置を `roster.ts` に登録。共通映像の再生成は `tools/render-destiny-title-workstation.cjs`。素材は `public/{images,videos}/battle-assets/destiny-title/`。
+- 共有mainのEdgeで味方5択の絵・カード切替、右側の画素、音付き通し再生、幅390pxのレイアウトを確認。MP4全333コマのデコード、v22とのAAC一致、対象lint、アプリ型チェック（制作outputsを除外）を確認。証跡は `outputs/fatal-mode/destiny-title-workstation/`。iPhone実機と本番配信は未確認。先行作業を含むpushは保留。
 
 ### 【絵柄調整完了・確認待ち】SR2 B04・エネミー1の劇場版アニメ調整 ／ シン（Codex） ／ 2026-12-12 ／ main
 - SR2はワークステーションB04の原コマを照合し、弧を描く首と伏せた顔を保つ顔アップ原画を作成。旧絵柄の試し配置は outputs/fatal-mode/destiny-battle-matchup-v25-sr2-b04/ に保存。
 - GPT内画像生成で劇場版アニメ寄りのSR2とEliasを各1枚制作。SR2はさらに顔へ寄せ、Eliasは元の兜・視線・構図を保持。outputs/character-art/sr2-nme1-theatrical-anime-v1/ に両PNGと生成指示を保存。
 - 両PNGの全画素デコード、SR2 1672×941・Elias 1254×1254、目元と絵柄を目視確認。オーナー指示により最新絵柄のタイトル反映は保留。採用確認待ち。
+
+### 【通し試写完了】R1ハズレ・左パン時に空と遠景をカメラに合わせる ／ Codex ／ 2026-12-12 ／ main
+- v1は地面と植生が3Dカメラに追従し、空がコンポジット上の固定画像だった。既存の雲の絵をBlenderのワールドに固定した遠景板へ投影し、カメラの左パンで雲も画面右へ移動。画角外は同じ絵から補い、元の角度では従来の空に正確に重ねた。フレア位置もパンに沿って調整。
+- `outputs/battle-bg-3d/r1-card-pan-v2/` に5.6秒の通しGIF、カメラと背景を編集できるBlender、v1との比較。雲の画面内の移動、パン終端のつながり、後半94コマの素材一致、GIF全112コマのデコードと画面を確認。本編組み込みは未実施。先行作業を含むpushは保留。
 
 ### 【試作完了・デザイン選定待ち】敵攻撃までの数字カウンター ／ Codex（文字制作） ／ 2026-12-12 ／ main
 - `outputs/enemy-attack-digit-counter/v1/` に発光セグメント・金属プレートの2案と、通常・残りわずか・攻撃準備・FATALの比較PNG、動作GIF、操作用 `index.html` を作成。左の大きな2桁は残りターン、コロン右の小さな2桁は80msごとの演出、最後に `LEFT`。23は添付に合わせた試写例。
@@ -575,10 +785,7 @@
 - 冒頭はカメラが右36度。定位置のまま左に振り、三つ子が左から画面に入る。動きが速い8コマで横の集中線と流れを合成し、元の画角で止まってからハズレの札を伏せて開く。今回の試写はハズレのみ。
 - `outputs/battle-bg-3d/r1-card-pan-v1/` に5.6秒のGIF、カメラと再配置済みの札・R1の動きを編集できるBlenderファイル、合成コード。着地時のカメラ座標・画角、札の出現前の停止、後半94コマの画素一致、GIF全112コマのデコードと見た目を確認。集中線は別合成。ゲーム組み込みは未実施。先行作業を含むpushは保留。
 
-### 【作業中】R1ハズレ演出・冒頭の左パンと横集中線 ／ Codex ／ 2026-12-12 ／ main
-- 右を向いたBlenderカメラを既存画角まで左パン。横集中線を加え、停止後に承認済みのハズレの伏せ札から開示までを接続。対象は `outputs/battle-bg-3d/r1-card-pan-v1/` と本記録。
-
-### 【依頼済み・Codex待ち】敵の攻撃カウンターをメーターから危険そうな数字カウンター（パチスロ風）へ ／ Claude（依頼書） ／ 2026-12-12 ／ main
+### 【Codexが組み込み済み（下の記録）】敵の攻撃カウンターをメーターから危険そうな数字カウンター（パチスロ風）へ ／ Claude（依頼書） ／ 2026-12-12 ／ main
 - オーナー指示で、Codex への依頼書 `docs/codex-request-enemy-attack-digit-counter.md` を作成。対象は `components/battle/EnemyAttackCounter.tsx`／`.module.css` の見た目だけで、ストアと攻撃判定のロジックは変えない。手順は、デザイン2〜3案を `outputs/enemy-attack-digit-counter/v1/` に置いてオーナーが選び、そのあと組み込む。Claude はコードをまだ変えていない。次の担当：Codex。
 
 ### 【3種の通し試写完了】R1の3D伏せ札にハズレ・チャンス青赤を適用 ／ Codex ／ 2026-12-12 ／ main
@@ -599,7 +806,38 @@
 - オーナー指示で右上のDRAWと枠、名前・SIGNAL欄、BLUE／RED、DETAILSと説明文を削除。絵柄は旧名前欄まで伸ばし、概要欄は空欄。ハズレは既存原画、青・赤は既存のCHANCEを参照し、文字と紋章の先端が収まる構図に再生成した。
 - 成果は `outputs/text-production/reveal-card-art-only-v4/reveal-cards-art-only.v4.jpg` と同フォルダの720×1080透過PNG3枚。UR3の外枠・透過、空欄、右上と旧名前欄の絵柄表示、72×108pxでの読み分けを確認。ゲーム組み込みと実機は未確認。引き継ぎのみローカルコミット。
 
-### 【完了・オーナー確認待ち・未コミット】味方の召喚のテンポ：置いたらすぐ召喚・召喚中も DRAW 可・召喚の効果音を戻す ／ Claude ／ 2026-12-12 ／ main
+### 【試作完了・オーナー確認待ち・未コミット】鏡面ゴールドのアルファベット A・B・C（数字 0〜9 と同じ作り） ／ Claude ／ 2026-12-15 ／ main
+- Codex の数字（`outputs/text-production/slot-digits-f-gold-v1/`、`tools/slotfx/render-slot-digits-f-gold.cjs`）と同じ描画（姿勢・正面の反射・側面・光の粒）で、文字の形だけを追加した。Codex のファイルは変更していない。
+- 新規：`tools/slotfx/slot-letter-f-outlines.cjs`（A・B・C の輪郭。数字と同じ 640px の設計空間・高さ y 118〜488・線の太さ約 95px）、`tools/slotfx/render-slot-letters-f-gold.cjs`（数字の `renderArt` に文字の輪郭を足して描く）。B は 8 の 2 つの穴をまっすぐな縦線に、C は 0 の右を開けた形。
+- 出力：`outputs/text-production/slot-letters-f-gold-v1/`（静止画 `source/stills/{A,B,C}.v1.png`、動き `motion/{A,B,C}/0000〜0071.v1.webp`（720×720・30fps）、並べた試写 `letters-motion.v1.mp4`、数字と並べた比較 `compare-digits-letters.v1.jpg`）。
+- 作り直し：`node tools/slotfx/render-slot-letters-f-gold.cjs <空のフォルダ> stills|motion [ABC]`。
+- 未実施：D〜Z、文字を並べたときの字間（アトラスと JSON）、ゲームへの組み込み。
+- 追記（同日）タイトルの並べ方：オーナーの参考画像（2 段の金属文字のタイトル）に合わせて「BREAK THE / WALL BARRIER」を試作。上段は小さく（下段の 0.62 倍）、下から見上げる角度（文字が大きく見えるように）。
+  - 文字の追加：`slot-letter-f-outlines.cjs` に E・H・I・K・L・R・T・W（A・B・C と同じ太さ・角）。
+  - 新規 `tools/slotfx/render-slot-title-f.cjs`：全部の文字を 1 つの平面に並べ、1 台のカメラ（見上げ pitch -34°、焦点 3600）で描くので、上が狭まり文字の下の面が見える。各文字の側面・正面・反射は数字と同じ関数。`node tools/slotfx/render-slot-title-f.cjs <出力.png> [white|blue|red|gold] [pitch] ["1段目|2段目"] [1段目の倍率]`。
+  - Codex のファイルへの変更：`render-slot-digits-f-gold.cjs` の末尾で `sidewall`・`frontPlate` も export（1 行。描き方は変えていない）。`render-slot-letters-f-gold.cjs` は読み込まれたときに走らないようにし、`themed` を export。
+  - 出力：`outputs/text-production/slot-title-f-v1/`（`break-the-wall-barrier.{white,blue,red,gold}.v2.png`、比較 `compare-colors.v2.jpg`。v1 は角度が弱く行間が詰まっていた版）。
+  - 未実施：参考画像のような文字ごとの上下のずれ・傾き、動き、光の粒、背景との合成。
+- 追記（同日）光の効果と ODDS の行：オーナー決定で色は**白と赤だけ**（青は不要）。期待度の表示は英語で「ODDS」。
+  - 新規 `tools/slotfx/compose-slot-title-odds.cjs`：タイトルに、色付きの広い発光と白い発光、斜めのつやの帯（文字の形で切り抜き）、星形のきらめき 6 個、横に伸びるレンズフレアとゴースト（丸い光）。その下に「剣の座布団」（柄・鍔・先の尖った刃の簡易な剣の形の暗い板、白い縁）、ODDS の文字（白の金属文字）、カードの枠 5 個（画面上で -14° 傾け、縦軸でも回したように横を縮めて斜めに）。期待度の数だけカードが点く（今回は 2）：ゲームのカードの裏 `public/images/cards/player/card-back.v3.webp`、白い縁と縁の発光、色付きの光。消えている枠は暗い板と細い線。
+  - `node tools/slotfx/compose-slot-title-odds.cjs <タイトル.png> <odds.png> <出力.png> white|red <期待度0〜5> [背景色]`。文字の追加：D・O・S。
+  - 出力：`outputs/text-production/slot-title-f-v1/title-odds.{white,red}.lv2.v1.png`（透過）、比較 `title-odds-compare.lv2.v1.jpg`。
+  - 未実施：動き（光の流れ・きらめきの点滅・カードが点く演出）、カードの本当の遠近（今は斜めに縮めた近似）、ゲームへの組み込み。
+  - 2 回目の直し（同日）：座布団の行（剣・ODDS・カード）を、平らに描いてから遠近の変形（ホモグラフィー）で少し奥へ倒した（上の辺が左右 3.5% ずつ狭い、`ROW_TILT`）。ODDS はタイトルと別の作りに：平らな斜体の文字、紫のグラデーション、白い細い縁、水色のネオンの発光（`neonText`）。点いたカードの縁と光は黄色（`CARD_LIGHT`）。使い方が変わった：`node tools/slotfx/compose-slot-title-odds.cjs <タイトル.png> <出力.png> white|red <期待度> [背景色]`（ODDS の画像は不要に）。出力 `title-odds.{white,red}.lv2.v2.png`、比較 `title-odds-compare.lv2.v2.jpg`。
+  - 黒縁版（同日）：オーナー「3D の3案はどれも不採用。前のデザインの色のまま縁を黒く」。`render-slot-title-f.cjs` に7番目の引数（黒い縁の太さ px、1920px 幅基準）を追加。14px で `break-the-wall-barrier.{white,red}.v4.png` → `levels/title-odds.{white,red}.lv{2,4}.blender-alpha.v3.png`、比較 `title-black-edge-compare.v2.jpg`（ゲームの地面の上、左が現行 v2・右が黒縁）。オーナー確認待ち。ゲームは未反映（v2 webp のまま）、Lv1〜5 の書き出しも未。
+  - Blender の仕上げ（同日）：オーナー「Blender のコンポジットでレンズフレア・ブルーム・シネマ風・カラコレ、メリハリとプレミア感」。`SLOTFX_PLATE=1` を付けて compose すると 2D の発光とフレアを抜いた素の板（`plate.{white,red}.lv2.v1.png`）が出る。それを `tools/slotfx/finish-slot-title-blender.py`（Blender 5.3、`D:/blender/blender.exe -b --factory-startup -P <これ> -- <板.png> <出力.png> white|red alpha|preview`）で仕上げる：ブルーム＋広いフォググロー、横のアナモルフィックの光の筋、斜め十字のキラキラ、フレアのゴースト、色収差、カラーバランス・S字カーブ・彩度、preview は暗い背景とビネット付き。alpha は透過 PNG（光はアルファにも入る）。出力 `title-odds.{white,red}.lv2.blender-{alpha,preview}.v1.png`、比較 `title-odds-compare.lv2.blender.v1.jpg`。強さはスクリプトの `glows` と `LOOK`。未確認：ゲーム画面の上での見え方。
+- 追記（同日）色の違い：オーナー「期待度で色が変わるので、白・青・赤を見たい」。`render-slot-letters-f-gold.cjs` に色（gold・white・blue・red）を追加。金の絵の色を明るさで各色の段階に置き換えるので、光・反射・奥行き・光の粒はそのまま色だけ変わる。色の段階は同ファイルの `THEMES`。赤は最初オレンジっぽく薄かったので濃くした。出力：`outputs/text-production/slot-letters-f-colors-v1/`（`compare-colors.v1.jpg`＝4色×A・B・C、`letters-colors-motion.v1.mp4`、`source/stills/{A,B,C}.{色}.v1.png`、`motion/{色}/{A,B,C}/`）。作り直し：`node tools/slotfx/render-slot-letters-f-gold.cjs <空のフォルダ> stills|motion ABC gold,white,blue,red`。
+
+### 【依頼済み・Codex待ち】A筐体 v31 の見た目のブラッシュアップ（左右のバランス・DRAW の枠・ログの窓・テーブルの艶） ／ Claude（依頼書） ／ 2026-12-12 ／ main
+- 依頼書：`docs/codex-request-cabinet-a-balance.md`。Codex がゲームカメラで 2〜3 案の比較画像を作る → オーナーが選ぶ → `tools/blender/cab_a_*` に反映して版を上げる。
+
+### 【完了・未コミット】最初の DRAW でチャンスカードが出る開発用設定を解除 ／ Claude ／ 2026-12-12 ／ main
+- 追記（同日、オーナー了承）：`devAttackOnTargetRate` も `0` に（開発時、通常の DRAW の 1/3 をターゲットのアタックに差し替えていた）。
+- オーナー指示で `lib/game-config/patchConfig.ts` の `debug.devFirstDrawChanceOnTarget` を `false` に（2026-11-29 から、開発時はページを開いて最初の DRAW がターゲットのチャンス 1 枚に固定されていた）。本番には元から効かない設定。
+- 残っている開発用の上書き：`devAttackOnTargetRate: 1/3`（開発時、通常の DRAW の 1/3 をターゲットのアタックに差し替え）。今回は触っていない。
+- 未確認：ブラウザでの 1 手（チャンスは通常でも約 1/91 で出るので、1 回では確かめられない）。
+
+### 【完了・コミット済み 9302fee】味方の召喚のテンポ：置いたらすぐ召喚・召喚中も DRAW 可・召喚の効果音を戻す ／ Claude ／ 2026-12-12 ／ main
 - オーナー指示「テンポよく」：カードを置いてから召喚までの待ち、召喚アニメ中の DRAW の鍵をなくす。味方の召喚の効果音を戻す。
 - 置いたらすぐ：`BattleSummonPanel.tsx` で、召喚の確認の後すぐ `onSummon()`。以前は置くアニメ（`PlacementFlight`、約 2.3 秒）の後だった。置くアニメは使わなくなった（`SummonPlacement.tsx` の `PlacementFlight` は残してある）。召喚の確認（「召喚しますか？」）はそのまま。
 - 召喚中も DRAW：`battlePresentationFlowStore.ts` の `areBattleSummonsReady()` を「両方の召喚が始まった」（敵が waiting でない・味方が absent でない）に変更。味方の召喚が始まった時点で、ラウンドの帯が出ていなければ `next_round_ready`（reason `summons-started`）にする。帯が出ている間は、今まで通り帯が消える時に開く。`BattleScreen.tsx` の `summonLocked` も同じ条件に。
@@ -3484,6 +3722,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **筐体の直接排出版（2026-12-13）** `outputs/cabinet-concepts/v6/PLAY.html`。拡張したガラスへ直接排出、各カードをクリックで反転。左下は味方3枚。左右の原画と左の排出口を復元。本編未接続。
 
+**ガチャ5種・ボーナスOP3種 試写第1版（2026-12-13）** `outputs/cinema-remaster-v1/PLAY.html` で現行比較・連続再生。差し替え候補は同所の replace/。本編未接続。採用後にMAX専用SEを含めて接続。
+
 **指定10体のカットインを旧構図に戻す（2026-12-13）** UR1・R2・R3・R4・SR2・SR4・SSR1・SSR4・UR2・UR3は旧ポーズ・旧画角の原画を劇場版アニメ調に更新。/cut-in-workstation とマミの実戦フェイタル子役で確認。新旧同一コマ比較と原画は outputs/character-art/legacy-pose-cut-ins-v3/。
 
 **手札を置く試作（2026-12-13）** `outputs/cabinet-concepts/v5/PLAY.html`。ガラス下の抽選後、左手の3枚から右手で任意の枠へ置く。手の表示切替可。比較元はv4。本編未接続。
@@ -3498,9 +3738,9 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **バトルセリフの白黒枠（2026-12-13）** キャラの近くに、アイコン・名前を省いた白黒のセリフ枠を表示。期待度の白・青・緑・赤はセリフ本文のみ。PCと幅390pxの確認画像は `outputs/text-production/battle-dialogue-monochrome-v3/`。
 
-**バトルのセリフ枠・斜めカットイン（2026-12-13）** 味方・敵のセリフを、幅を約2割縮めた角のある発光パネルに更新。キャラと上部カウンターを避ける配置。PC・幅390pxの確認画像と参考資料は `outputs/text-production/battle-dialogue-cut-in-v2/`。
-
 **ドローの操作試作（2026-12-13）** `outputs/cabinet-concepts/v3/PLAY.html`。レバーで抽選し半分出たカードを手で引く。6絵柄の仮抽選のみで本編未接続。
+
+**バトルのセリフ枠・斜めカットイン（2026-12-13）** 味方・敵のセリフを、幅を約2割縮めた角のある発光パネルに更新。キャラと上部カウンターを避ける配置。PC・幅390pxの確認画像と参考資料は `outputs/text-production/battle-dialogue-cut-in-v2/`。
 
 **UR1版カットインの共通化（2026-12-13）** 味方15体のボーナス割り込み・フェイタル子役を同じ2.6秒の演出に更新。/cut-in-workstation で色調整とブラウザー内保存。共有プレビューで両発火経路を確認済み。iPhone実機は未確認。
 
@@ -3522,9 +3762,9 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **ATTACK／CHANCEのセリフ枠3案（2026-12-13）** `outputs/text-production/battle-dialogue-directions-v1/` に会話帯・小窓・カットインの比較と参照元。対象は1枚目の味方と3枚目の敵の前兆セリフ。選定待ち。
 
-**A筐体の初回DRAW・めくり案内（2026-12-13）** 通常手のセット・排出・めくりを操作先のそばに表示し、ガイドの手順と一致させた。ゲスト手動、幅390px、型検査を確認。次は、札が伏せられている間に右ログが出目・攻撃結果を先出しする問題を直してから通常手の演出を比べる。
-
 **DESTINY BATTLEの5体復元（2026-12-13）** SR4・SR3・SR2・R4・R2を旧原画と旧画角に戻した。今後の希望は元絵を固定し、周囲だけをアウトペイントで拡張する方式。
+
+**A筐体の初回DRAW・めくり案内（2026-12-13）** 通常手のセット・排出・めくりを操作先のそばに表示し、ガイドの手順と一致させた。ゲスト手動、幅390px、型検査を確認。次は、札が伏せられている間に右ログが出目・攻撃結果を先出しする問題を直してから通常手の演出を比べる。
 
 **DESTINY BATTLEの調整用原画5体（2026-12-13）** SR4・SR3・SR2・R4・R2を引いた生成版に更新。ワークステーション内で5体の原画と全体表示を確認。原画・生成指示は `outputs/character-art/destiny-title-wide-2026-12-13/`。
 

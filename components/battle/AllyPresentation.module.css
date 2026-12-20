@@ -169,7 +169,8 @@
 
 :global(.battle-cabinet-screen) .actor:global(.battle-spawn-actor-enemy) :is(:global(.battle-spawn-character-idle), [data-ally-settled]) {
   left: calc(44% + var(--ally-idle-x));
-  top: calc(25% + var(--ally-idle-y));
+  /* Owner 2026-12-14: low card-cut camera; keep in step with globals.css. */
+  top: calc(45% + var(--ally-idle-y));
   transform: scale(var(--ally-idle-scale));
   transform-origin: 50% 82%;
 }

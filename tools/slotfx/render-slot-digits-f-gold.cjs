@@ -218,7 +218,8 @@ async function renderBatch(reference, output, mode) {
   if (mode === 'stills') await writeAtlas(output, order);
 }
 
-module.exports = { renderArt };
+// sidewall and frontPlate are also used by render-slot-title-f.cjs (whole titles through one camera).
+module.exports = { renderArt, sidewall, frontPlate };
 
 if (require.main === module) {
   renderBatch(process.argv[2], process.argv[3], process.argv[4]).catch(error => {

@@ -1,7 +1,8 @@
 // PROVISIONAL — the ally's summon cut (owner 2026-12-15): the ally's attack card turns up from
 // face down, opens, and its weapon is summoned in 3D (Codex's Turn-02-R1 cut, rendered at 2:1),
 // then a burning title flies in from beyond the camera to the bottom of the screen. No dim.
-// First kind: the spear, titled "ANCIENT SPEAR!!".
+// Kinds: the spear ("ANCIENT SPEAR!!") and the bow ("ZENITH BOW!!", owner 2026-12-16: a light arrow
+// forms as it is drawn and is loosed); the game picks one (rollAllySummonKind).
 //
 // Aura (owner 2026-12-15): once out of the card the weapon wears a white aura (Three.js,
 // SpearAura). Each of the three table flips can raise its colour a step — white, blue, green,
@@ -13,15 +14,33 @@
 // hits the wall the enemy summoned: a win breaks it (the DESTINY BATTLE badge comes out of the
 // gap and sways), a loss bounces off (the screen half-dims). The cut then sets `resolved`.
 //
-// Not wired into the game flow yet (where it plays is the owner's call). The game would call
-// showAllySummon(kind, { outcome }) on the lever, flipAllySummonAura() on each table flip and
-// closeAllySummon() when done. Dev hook: window.__allySummonPreview("spear", { outcome, plan,
+// Game flow (owner 2026-12-15 "試運転"): the defense challenge's payoff game. Once the wall cut's
+// title has been read (holdDefenseChallenge) the spear cuts in with the challenge's outcome, the
+// deal waits for its title (isAllySummonBlocking), each table flip calls flipAllySummonAura(),
+// and the cut closes itself after the wall result. AUTO holds the next lever while it shows.
+// Dev hook: window.__allySummonPreview("spear" | "bow", { outcome, plan,
 // hold }) plays it with the three flips simulated (AllySummonCut's DEMO_FLIPS).
 
 import { patchConfig } from "@/lib/game-config/patchConfig";
 
-export type AllySummonKind = "spear";
+export type AllySummonKind = "spear" | "bow";
 export type AllySummonOutcome = "win" | "lose";
+/** The enemy's wall (owner 2026-12-17: stone Monolith Wall, or the glass PRISM VEIL; 2026-12-18 the
+ *  STAR AEGIS shield). The defense cut rolls it; the ally's cut shows the hit on the same wall. */
+export type DefenseWallKind = "stone" | "glass" | "shield";
+export const DEFENSE_WALL_KINDS: readonly DefenseWallKind[] = ["stone", "glass", "shield"];
+
+/** The weapons the cut can summon (AllySummonCut's art table has one entry per kind). */
+export const ALLY_SUMMON_KINDS: readonly AllySummonKind[] = ["spear", "bow"];
+// Dev only (DefenseChallengeDevPanel): pin the weapon the game summons; null = random.
+let devKind: AllySummonKind | null = null;
+export function devPinAllySummonKind(kind: AllySummonKind | null) {
+  devKind = kind;
+}
+/** The weapon for the next cut in the game (owner 2026-12-16: spear or bow, even odds for now). */
+export function rollAllySummonKind(): AllySummonKind {
+  return devKind ?? ALLY_SUMMON_KINDS[Math.floor(Math.random() * ALLY_SUMMON_KINDS.length)];
+}
 
 /** Aura colours in rising order (index = level). */
 export const AURA_LEVELS = ["white", "blue", "green", "red"] as const;
@@ -34,6 +53,7 @@ export type AllySummonState = {
   closing: boolean;
   kind: AllySummonKind;
   outcome: AllySummonOutcome;
+  wall: DefenseWallKind;
   /** Steps the aura rises on flips 1..3 (each 0, 1 or 2; the sum is the final level). */
   plan: [number, number, number];
   /** Table flips seen so far (0..3). */
@@ -44,7 +64,13 @@ export type AllySummonState = {
   hold: boolean;
   /** The wall result is on screen (badge or dim): the game may go on. */
   resolved: boolean;
+  /** performance.now() when shown. */
+  startedAt: number;
 };
+
+/** In the game the deal (and so the flips) waits this long after the cut starts, so the
+ *  flips land once the spear is out and its title is up (the demo flips start at 8.2 s). */
+export const ALLY_SUMMON_DEAL_WAIT_MS = 7800;
 
 export const ALLY_SUMMON_FADE_MS = 400;
 
@@ -54,11 +80,13 @@ let state: AllySummonState = {
   closing: false,
   kind: "spear",
   outcome: "lose",
+  wall: "stone",
   plan: [0, 0, 0],
   flips: 0,
   demo: false,
   hold: false,
   resolved: false,
+  startedAt: 0,
 };
 let listeners: (() => void)[] = [];
 let closeTimer: number | undefined;
@@ -121,6 +149,8 @@ export function subscribeAllySummon(listener: () => void): () => void {
 
 export type ShowAllySummonOptions = {
   outcome?: AllySummonOutcome;
+  /** The wall it hits (the defense cut's); stone by default. */
+  wall?: DefenseWallKind;
   /** Fixes the rise (dev); otherwise rolled from the outcome. */
   plan?: [number, number, number];
   demo?: boolean;
@@ -136,11 +166,13 @@ export function showAllySummon(kind: AllySummonKind = "spear", options: ShowAlly
     closing: false,
     kind,
     outcome,
+    wall: options.wall ?? "stone",
     plan: options.plan ?? planAllySummonAura(outcome),
     flips: 0,
     demo: options.demo ?? false,
     hold: options.hold ?? false,
     resolved: false,
+    startedAt: performance.now(),
   };
   publish();
 }
@@ -178,10 +210,27 @@ export function isAllySummonShowing(): boolean {
   return state.showing;
 }
 
+/** The hand under the cut is done (three flips): the next lever waits for the wall result.
+ *  Before that the cut's own game must still deal, so this stays false. */
+export function isAllySummonHoldingLever(): boolean {
+  return state.showing && state.flips >= 3;
+}
+
+/** The game's deal waits while the spear is still coming out (not the dev demo). */
+export function isAllySummonBlocking(): boolean {
+  return (
+    state.showing &&
+    !state.demo &&
+    state.flips === 0 &&
+    performance.now() - state.startedAt < ALLY_SUMMON_DEAL_WAIT_MS
+  );
+}
+
 if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
   const w = window as unknown as {
     __allySummonPreview?: (kind?: AllySummonKind, options?: ShowAllySummonOptions | boolean) => void;
     __allySummonFlip?: () => void;
+    __allySummonPinKind?: (kind: AllySummonKind | null) => void;
   };
   // __allySummonPreview("spear") — a random outcome, the flips simulated.
   // __allySummonPreview("spear", { outcome: "win", plan: [0, 2, 1], hold: true })
@@ -194,4 +243,6 @@ if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
     });
   };
   w.__allySummonFlip = flipAllySummonAura;
+  // __allySummonPinKind("bow") — the game summons the bow (null: random again)
+  w.__allySummonPinKind = devPinAllySummonKind;
 }

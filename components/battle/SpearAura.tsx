@@ -1,6 +1,6 @@
 "use client";
 
-// PROVISIONAL — the aura on the summoned spear (owner 2026-12-15), drawn with Three.js over the
+// PROVISIONAL — the aura on the summoned spear (owner 2026-12-15; v9 2026-12-18 a slow, organic glow), drawn with Three.js over the
 // summon video. One full-frame shader: rising flame tongues and sparks around the spear's
 // silhouette (a mask drawn from the 3D spear, outputs/ally-summon-spear-v1/aura5), which follows
 // the spear's hover frame by frame (spearAuraTrack). Colour, shake and burst come from the cut
@@ -10,8 +10,9 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { SPEAR_AURA_TRACK } from "./spearAuraTrack";
 import { SPEAR_THROW_TRACK } from "./spearThrowTrack";
+import type { AuraTrack, ShotTrack } from "./allySummonKinds";
 
-const MASK = "/images/battle-assets/ally-summon/spear-aura-mask.v1.webp";
+const MASK = "/images/battle-assets/ally-summon/spear-aura-mask.v2.webp";
 const VIDEO_W = 1776;
 const VIDEO_H = 888;
 
@@ -49,6 +50,9 @@ uniform float uAlpha;
 uniform float uShake;
 uniform float uBurst;
 uniform vec3 uColor;
+uniform float uThrow;
+uniform float uSplash;
+uniform vec2 uCen;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -72,11 +76,16 @@ float fbm(vec2 p) {
   }
   return v;
 }
-vec3 maskAt(vec2 v) {
-  vec2 r = vec2(dot(uM0, vec3(v, 1.0)), dot(uM1, vec3(v, 1.0)));
+vec2 toR(vec2 v) {
+  return vec2(dot(uM0, vec3(v, 1.0)), dot(uM1, vec3(v, 1.0)));
+}
+vec3 maskR(vec2 r) {
   vec2 uv = r / vec2(${VIDEO_W}.0, ${VIDEO_H}.0);
   if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec3(0.0);
   return texture2D(uMask, uv).rgb;
+}
+vec3 maskAt(vec2 v) {
+  return maskR(toR(v));
 }
 
 void main() {
@@ -87,47 +96,70 @@ void main() {
   // the shake: the whole aura trembles
   v += sh * vec2(sin(t * 61.0) * 5.0 + sin(t * 37.0) * 3.0, cos(t * 53.0) * 3.5);
 
-  // flames rise: sample the envelope below the pixel by a noisy amount (noise stretched upward)
-  float n1 = fbm(vec2(v.x * 0.03, v.y * 0.012 + t * 2.0));
-  float n2 = fbm(vec2(v.x * 0.07 + 4.0, v.y * 0.03 + t * 3.6));
-  float turb = 1.0 + sh * 1.4 + uBurst * 0.8;
-  vec2 off = vec2((n2 - 0.5) * 10.0 * turb, (n1 * 0.75 + n2 * 0.35) * 52.0 * turb);
+  // v9 (owner 2026-12-18, the pachinko-hero reference): no rising flames. A slow, organic glow of
+  // the colour around the weapon: its edge wobbles gently (low-frequency noise on a slow clock),
+  // a little drift upward, soft falloff, a slow breath, and a slow inner variation.
+  float turb = 1.0 + sh * 0.6 + uBurst * 0.5;
   vec3 m = maskAt(v);
-  vec3 mf = maskAt(v + off);
+  float fit = 1.0 - uThrow;
+  float body = m.r * fit;
+  float tt = t * 0.32;
+  vec2 wob = vec2(fbm(v * 0.005 + vec2(tt, 0.0)) - 0.5, fbm(v * 0.005 + vec2(3.1, tt * 0.8)) - 0.5) * 46.0 * turb;
+  vec2 r0 = toR(v + wob + vec2(0.0, 12.0));
+  float grown = maskR(uCen + (r0 - uCen) / 1.55).b;
+  float wide = maskR(uCen + (r0 - uCen) / 1.9).b;
+  float env = max(max(maskR(r0).b, grown * 0.85), wide * 0.5);
+  float layer = fbm(v * 0.011 + vec2(0.0, -tt * 0.7));
+  float soft = smoothstep(0.02, 0.62, env);
+  float breath = 0.9 + 0.1 * sin(t * 1.9);
+  float dens = soft * (0.62 + 0.38 * layer) * breath;
+  float hi = smoothstep(0.6, 1.0, env) * (0.5 + 0.5 * layer);
+  // the weapon glows from inside in the aura's colour (not an edge glow)
+  float flick = 0.92 + 0.08 * sin(t * 1.9 + 1.0);
+  float inner = body * 0.3 * flick;
 
-  float body = m.r;
-  float dens = mf.b - (1.0 - n1) * 0.45 - (1.0 - n2) * 0.2;
-  float flame = smoothstep(0.05, 0.45, dens);
-  float inner = smoothstep(0.2, 0.9, mf.g);
-  float halo = m.b * 0.35;
-  float rim = clamp(m.g * 1.3, 0.0, 1.0) * (1.0 - body);
-  float a = max(flame * (0.7 + 0.3 * inner), halo);
-  a = max(a, rim * 0.9);
-  a *= 1.0 - body * 0.85;
+  // the rise: fragments of the aura fly outward from the weapon (scaled-out samples, broken up)
+  float sp = 0.0;
+  if (uSplash < 0.7) {
+    float k = uSplash / 0.7;
+    vec2 r = toR(v);
+    float e = 1.25 + 2.6 * (1.0 - pow(1.0 - k, 2.5));
+    vec2 rs = uCen + (r - uCen) / e;
+    float fb = maskR(rs).b;
+    float blobs = smoothstep(0.55, 0.75, fbm(rs * 0.045 + 7.0));
+    float streak = smoothstep(0.6, 0.95, noise(vec2(atan(r.y - uCen.y, r.x - uCen.x) * 9.0, 3.0)));
+    // only outside the aura's own body: the pieces fly off it
+    sp = fb * max(blobs, streak * 0.6) * pow(1.0 - k, 1.4) * fit * (1.0 - smoothstep(0.2, 0.7, m.b));
+  }
 
-  // sparks drifting up through the flames
-  vec2 g = (v + vec2(0.0, t * 90.0)) / 22.0;
-  vec2 id = floor(g);
-  vec2 fp = fract(g) - 0.5;
-  vec2 sp = vec2(hash(id + 3.1) - 0.5, hash(id + 7.7) - 0.5) * 0.6;
-  float spark = smoothstep(0.13, 0.0, length(fp - sp)) * step(0.8, hash(id)) * smoothstep(0.1, 0.5, mf.b);
+  float a = max(dens * 0.85, sp);
+  // on the weapon itself only its inner glow: the aura stays around it, never over it
+  a = mix(a, inner, smoothstep(0.1, 0.6, body));
+  a = clamp(a * (1.0 + uBurst * 0.4), 0.0, 1.0) * uAlpha;
 
-  // the colour outside, hotter (toward white) next to the spear and in a rise's flash
-  vec3 hot = mix(uColor, vec3(1.0), 0.4);
-  vec3 col = mix(uColor, hot, clamp(inner * 0.3 + rim * 0.4 + uBurst * 0.7, 0.0, 1.0));
-  // a deeper band of the colour along the flames' outer edge, so the aura reads against the sky
-  float edge = smoothstep(0.03, 0.14, dens) * (1.0 - smoothstep(0.14, 0.32, dens));
-  col = mix(col, uColor * 0.45, edge * 0.7 * (1.0 - inner));
-  a = max(a, edge * 0.85);
-  a = clamp((a + spark) * (1.0 + uBurst * 0.7), 0.0, 1.0) * uAlpha;
-  // a little additive: the aura glows over the sky
-  gl_FragColor = vec4(min(col * a * 1.05, vec3(1.0)), a);
+  // colour: deep and saturated; the strands and the weapon's inside run brighter, a white only
+  // in the strands' hearts and the rise's flash
+  vec3 deep = uColor * 0.78;
+  vec3 col = mix(deep, uColor, clamp(layer * 0.7 + hi, 0.0, 1.0));
+  col = mix(col, vec3(1.0), clamp(hi * 0.35 + uBurst * 0.5 + sp * 0.3, 0.0, 1.0));
+  col = mix(col, mix(uColor, vec3(1.0), 0.35), clamp(inner * 1.6, 0.0, 1.0));
+  // mostly covering (dense colour), a little additive on the bright strands
+  gl_FragColor = vec4(min(col * a * (1.0 + hi * 0.3), vec3(1.0)), a * (0.92 - hi * 0.15));
 }
 `;
 
-type Props = { className?: string; driver: () => AuraFrame | null };
+// The weapon (allySummonKinds): its mask and screen tracks; the spear's by default. Read once
+// when the aura mounts (the cut keys it per showing).
+type Props = {
+  className?: string;
+  driver: () => AuraFrame | null;
+  mask?: string;
+  track?: AuraTrack;
+  shotTrack?: ShotTrack;
+};
 
-export default function SpearAura({ className, driver }: Props) {
+export default function SpearAura({ className, driver, mask: maskSrc = MASK, track = SPEAR_AURA_TRACK, shotTrack = SPEAR_THROW_TRACK }: Props) {
+  const artRef = useRef({ maskSrc, track, shotTrack });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const driverRef = useRef(driver);
 
@@ -147,7 +179,25 @@ export default function SpearAura({ className, driver }: Props) {
     renderer.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const mask = new THREE.TextureLoader().load(MASK);
+    const art = artRef.current;
+    // the mask's centre (video px; the rise's fragments fly out from it)
+    const mask = new THREE.TextureLoader().load(art.maskSrc, (tex) => {
+      const img = tex.image as HTMLImageElement;
+      const cw = 222, ch = 111;
+      const c2 = document.createElement("canvas");
+      c2.width = cw; c2.height = ch;
+      const g2 = c2.getContext("2d");
+      if (!g2) return;
+      g2.drawImage(img, 0, 0, cw, ch);
+      const px = g2.getImageData(0, 0, cw, ch).data;
+      let sw = 0, sx = 0, sy = 0;
+      for (let y = 0; y < ch; y++)
+        for (let x = 0; x < cw; x++) {
+          const wgt = px[(y * cw + x) * 4 + 1];
+          sw += wgt; sx += wgt * x; sy += wgt * y;
+        }
+      if (sw > 0) uniforms.uCen.value.set(((sx / sw + 0.5) * VIDEO_W) / cw, ((sy / sw + 0.5) * VIDEO_H) / ch);
+    });
     mask.colorSpace = THREE.NoColorSpace;
     mask.generateMipmaps = false;
     mask.minFilter = THREE.LinearFilter;
@@ -162,6 +212,9 @@ export default function SpearAura({ className, driver }: Props) {
       uAlpha: { value: 0 },
       uShake: { value: 0 },
       uBurst: { value: 0 },
+      uThrow: { value: 0 },
+      uSplash: { value: 9 },
+      uCen: { value: new THREE.Vector2(VIDEO_W / 2, VIDEO_H / 2) },
       uColor: { value: new THREE.Vector3(1, 1, 1) },
     };
     const material = new THREE.ShaderMaterial({
@@ -190,9 +243,12 @@ export default function SpearAura({ className, driver }: Props) {
     observer.observe(canvas);
     resize();
 
-    const { first, last, m } = SPEAR_AURA_TRACK;
+    const { first, last, m } = art.track;
     let raf = 0;
     let blank = false;
+    // a colour rise shows as the burst jumping up: note when (the fragments' clock)
+    let lastBurst = 0;
+    let riseAt = -99;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const d = driverRef.current();
@@ -206,7 +262,7 @@ export default function SpearAura({ className, driver }: Props) {
       blank = false;
       let at: (j: number) => number;
       if (d.throwClip !== undefined) {
-        const { len, m: tm } = SPEAR_THROW_TRACK;
+        const { len, m: tm } = art.shotTrack;
         const f = Math.min(Math.max(d.frame, 0), len - 1);
         const i0 = Math.min(Math.floor(f), len - 2);
         const k = f - i0;
@@ -221,9 +277,14 @@ export default function SpearAura({ className, driver }: Props) {
       uniforms.uM0.value.set(at(0), at(1), at(2));
       uniforms.uM1.value.set(at(3), at(4), at(5));
       uniforms.uTime.value = d.time;
-      uniforms.uAlpha.value = d.alpha;
+      // thrown, the aura (fitted to the hover pose) lets go of the spear within three frames
+      uniforms.uAlpha.value = d.throwClip !== undefined ? d.alpha * Math.max(0, 1 - d.frame / 3) : d.alpha;
       uniforms.uShake.value = d.shake;
       uniforms.uBurst.value = d.burst;
+      if (d.burst > lastBurst + 0.25) riseAt = d.time;
+      lastBurst = d.burst;
+      uniforms.uSplash.value = d.time - riseAt;
+      uniforms.uThrow.value = d.throwClip !== undefined ? 1 : 0;
       uniforms.uColor.value.set(...d.color);
       renderer.render(scene, camera);
     };

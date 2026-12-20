@@ -1,0 +1,757 @@
+/* PROVISIONAL — enemy defense challenge cut v4 (Codex's 3D summon video).
+   Intro timeline (seconds from lever); --t = the wall has landed (6.1s):
+   0.00 summon video (pan in, card reveal, MONOLITH WALL lands in front)
+   --t       the screen dims
+   --t+0.15  rays burst, "BREAK THE" slams
+   --t+0.35  "MONOLITH WALL!!!" slams huge (flash, big shake, sparks)
+   --t+1.05  BREAK CHANCE plate under the title, icons pop, lit ones fire
+   8.9  held (DEFENSE_CHALLENGE_INTRO_MS): the video rests on its last frame
+   Result (third flip, 2.3s = DEFENSE_CHALLENGE_RESULT_MS): the wall shatters
+   (cut to the no-wall plate) + BREAK!!, or holds + BLOCKED..., leaves at 1.9s.
+   Above the attack-land layer (z 88). */
+
+.cut {
+  /* v2 video (2x wall): the wall lands at ~6.0s; dim at 7.0s so it reads for a second first. */
+  --t: 7s;
+  position: absolute;
+  inset: 0;
+  z-index: 89;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+.cut[data-showing="false"] {
+  visibility: hidden;
+}
+
+.cut[data-showing="true"][data-phase="result"] {
+  animation: cutOut 0.4s 1.9s ease-in both;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.cut[data-showing="true"][data-phase="intro"] .stage {
+  animation: shakeBig 0.45s calc(var(--t) + 0.35s) linear;
+}
+
+.cut[data-phase="result"][data-success="true"] .stage {
+  animation: shakeBig 0.5s linear;
+}
+
+.cut[data-phase="result"][data-success="false"] .stage {
+  animation: shake 0.35s 0.2s linear;
+}
+
+.video,
+.plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.layers {
+  position: absolute;
+  inset: 0;
+}
+
+/* The wall is gone: same camera, same last frame, no wall. */
+.plate {
+  animation: fadeIn 0.1s 0.06s both;
+}
+
+/* ---------- the title takes the stage ---------- */
+
+.dim {
+  position: absolute;
+  inset: 0;
+  /* v5: darker behind the title card (lower part of the screen) so the chrome reads */
+  /* v7 (owner 2026-12-15): "just a little" lighter so the background shows (~15% less) */
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.21) 45%, transparent 65%),
+    radial-gradient(ellipse 75% 70% at 50% 48%, rgba(2, 4, 16, 0.42), rgba(0, 0, 0, 0.7) 100%);
+  animation: fadeIn 0.35s var(--t) both;
+}
+
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 150cqw;
+  height: 150cqw;
+  margin: -75cqw 0 0 -75cqw;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 245, 220, 0.95) 0%, rgba(255, 140, 40, 0.55) 8%, transparent 30%),
+    repeating-conic-gradient(rgba(255, 190, 90, 0.38) 0deg 2.5deg, transparent 2.5deg 11deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 52%);
+  mask-image: radial-gradient(circle, #000 18%, transparent 52%);
+  mix-blend-mode: screen;
+  animation:
+    burstIn 0.7s calc(var(--t) + 0.15s) ease-out both,
+    spin 14s calc(var(--t) + 0.85s) linear infinite;
+}
+
+.titleExit {
+  position: absolute;
+  inset: 0;
+}
+
+.line1,
+.line2 {
+  position: absolute;
+  display: block;
+}
+
+.line1 img,
+.line2 img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.4cqw 0.5cqw rgba(0, 0, 0, 0.85));
+}
+
+/* Images carry an 18% clear margin for the glow; the lines overlap it so
+   the two lines read as one block. */
+.line1 {
+  left: calc(50% - 26cqw);
+  top: 1cqh;
+  width: 52cqw;
+  animation: slam 0.22s calc(var(--t) + 0.15s) cubic-bezier(0.3, 0.6, 0.3, 1.25) both;
+}
+
+.line2 {
+  left: 1cqw;
+  top: 19cqh;
+  width: 98cqw;
+  animation:
+    slamBig 0.26s calc(var(--t) + 0.35s) cubic-bezier(0.3, 0.6, 0.3, 1.2) both,
+    breathe 2.2s calc(var(--t) + 0.9s) ease-in-out infinite;
+}
+
+/* v5: the finished Blender title card (title + ODDS row, glow baked into its alpha).
+   The image is 2000x660; it lands in the lower part of the screen (owner 2026-12-15),
+   then breathes. The old rays burst (.burst) is no longer rendered. */
+.titleCard {
+  position: absolute;
+  left: 2cqw;
+  bottom: 0;
+  transform-origin: 50% 70%;
+  width: 96cqw;
+  height: auto;
+  display: block;
+  animation:
+    slamBig 0.26s calc(var(--t) + 0.2s) cubic-bezier(0.3, 0.6, 0.3, 1.2) both,
+    breathe 2.2s calc(var(--t) + 0.9s) ease-in-out infinite;
+}
+
+/* v6 (owner 2026-12-15): the burning title, stacked layers on one 2120x860 canvas.
+   The canvas is the old 2000x660 card plus 60px each side, 170 on top, 30 below, so the
+   letters keep the v5 size and place (96cqw wide, bottom edge on the screen's bottom).
+   --t+0.20  letters slam (flash + big shake at +0.35, sparks)
+   --t+0.42  the fire catches: a burst of light, the flames spread out from the letters,
+             then loop (16 frames, 1s) with a surge every 1.6s; a shine runs over the letters
+   --t+0.90  the ODDS row slides in
+   --t+1.15  cards light one by one, 0.24s apart; the 5th (level 5) waits a beat (+2.56s) and
+             lands with a rainbow flash. */
+.fireTitle {
+  --hot: rgba(255, 196, 90, 0.95);
+  --hot2: rgba(255, 70, 10, 0.6);
+  position: absolute;
+  left: -0.88cqw;
+  bottom: -1.44cqw;
+  width: 101.76cqw;
+  aspect-ratio: 2120 / 860;
+  transform-origin: 50% 55%;
+  animation: breathe 2.2s calc(var(--t) + 0.9s) ease-in-out infinite;
+}
+
+.fireTitle[data-theme="white"] {
+  --hot: rgba(160, 226, 255, 0.95);
+  --hot2: rgba(40, 110, 255, 0.6);
+}
+
+.fireTitle img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fireLoop,
+.letters,
+.odds,
+.card,
+.cardFinal {
+  position: absolute;
+  inset: 0;
+}
+
+.fireLoop {
+  background-repeat: no-repeat;
+  background-size: 400% 400%;
+  transform-origin: 50% 45%;
+  animation:
+    fireIn 0.4s calc(var(--t) + 0.42s) cubic-bezier(0.2, 0.8, 0.3, 1) both,
+    fireX 0.25s calc(var(--t) + 0.42s) steps(4) infinite,
+    fireY 1s calc(var(--t) + 0.42s) steps(4) infinite,
+    surge 1.6s calc(var(--t) + 1.2s) ease-out infinite;
+}
+
+.ignite {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--hot) 12%, var(--hot2) 28%, transparent 55%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  /* forwards, not both: with both the first keyframe (opacity 1) showed a glow in the middle
+     of the screen through the whole summon video (owner 2026-12-15). */
+  animation: ignite 0.55s calc(var(--t) + 0.4s) ease-out forwards;
+}
+
+.letters {
+  transform-origin: 50% 42%;
+  animation: slamBig 0.26s calc(var(--t) + 0.2s) cubic-bezier(0.3, 0.6, 0.3, 1.2) both;
+}
+
+/* a white band running over the letters only (masked by the letters layer itself) */
+.shine {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: var(--src);
+  mask-image: var(--src);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.85) 49%,
+    rgba(255, 250, 220, 0.7) 51%,
+    transparent 58%
+  );
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  animation: glint 2.4s calc(var(--t) + 0.75s) linear infinite;
+}
+
+.odds {
+  transform-origin: 75% 77%;
+  animation: oddsIn 0.24s calc(var(--t) + 0.9s) cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+
+.card,
+.cardFinal {
+  --at: calc(var(--t) + 1.15s + var(--i) * 0.24s);
+  transform-origin: var(--x) 77%;
+  animation: cardOn 0.22s var(--at) cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
+}
+
+.cardFinal {
+  --at: calc(var(--t) + 2.56s);
+  animation-duration: 0.3s;
+}
+
+/* the pop of light where a card lights */
+.card span,
+.cardFinal span {
+  position: absolute;
+  left: var(--x);
+  top: 77%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--hot) 25%, transparent 65%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: cardFlash 0.4s var(--at) ease-out both;
+}
+
+.cardFinal span {
+  width: 24%;
+  background: conic-gradient(#ff4d4d, #ffd24d, #5dff7a, #4dd2ff, #a64dff, #ff4dd2, #ff4d4d);
+  -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 15%, transparent 68%);
+  animation: cardFlashBig 0.75s var(--at) ease-out both;
+}
+
+/* level 5: the whole screen flashes when the last card lands */
+.cardFinal::after {
+  content: "";
+  position: absolute;
+  inset: -60% -10%;
+  background: #fff;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: flash 0.35s var(--at) ease-out;
+}
+
+/* Fiery aura: the title's own silhouette, blacked out, glowing red-orange. */
+.aura {
+  position: absolute;
+  inset: 0;
+  background: var(--src) center / 100% 100% no-repeat;
+  filter: brightness(0) drop-shadow(0 0 0.5cqw #ffb347) drop-shadow(0 0 1.2cqw #ff5a14)
+    drop-shadow(0 0 2.6cqw rgba(255, 30, 0, 0.85));
+  animation:
+    fadeIn 0.3s calc(var(--t) + 0.45s) both,
+    auraPulse 1.1s calc(var(--t) + 0.75s) ease-in-out infinite;
+}
+
+/* A white band sweeping across the letters only, repeating while held. */
+.glint {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: var(--src);
+  mask-image: var(--src);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.95) 49%,
+    rgba(255, 250, 220, 0.85) 51%,
+    transparent 58%
+  );
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  animation: glint 3s calc(var(--t) + 0.75s) linear infinite;
+}
+
+.line1 .glint {
+  animation-delay: calc(var(--t) + 0.6s);
+}
+
+.sparks {
+  position: absolute;
+  left: 50%;
+  top: 62%; /* v5: centre of the title card, now in the lower part */
+}
+
+.sparks span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4.5cqw;
+  height: 0.45cqw;
+  margin: -0.22cqw 0 0 0;
+  border-radius: 1cqw;
+  background: linear-gradient(90deg, transparent, #fff3c4 40%, #ff9a2a);
+  box-shadow: 0 0 0.8cqw #ff8a1a;
+  transform-origin: 0 50%;
+  opacity: 0;
+  /* forwards, not both: the first keyframe is opacity 1, so both left a ring of orange sparks
+     on screen during the summon video (owner 2026-12-15). */
+  animation: spark 0.55s calc(var(--t) + 0.35s + var(--sd)) cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+/* ---------- BREAK CHANCE plate, right under the title ---------- */
+
+.meterExit {
+  position: absolute;
+  inset: 0;
+}
+
+.meter {
+  position: absolute;
+  left: 50%;
+  top: 59cqh;
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  padding: 1.1cqw 3.4cqw 1.1cqw 2.8cqw;
+  transform: translateX(-50%) skewX(-12deg);
+  background: linear-gradient(180deg, rgba(30, 8, 4, 0.88), rgba(8, 2, 2, 0.94));
+  border-top: 0.28cqw solid #ffd36b;
+  border-bottom: 0.28cqw solid #b8741a;
+  box-shadow: 0 0 2cqw rgba(255, 120, 20, 0.5), inset 0 0 1.5cqw rgba(255, 140, 40, 0.25);
+  animation: meterIn 0.28s calc(var(--t) + 1.05s) cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+
+.meter > * {
+  transform: skewX(12deg);
+}
+
+.meterLabel {
+  font-family: Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 3.6cqw;
+  letter-spacing: 0.02em;
+  color: #ffe9a8;
+  background: linear-gradient(180deg, #fff8dc 0%, #ffd25a 48%, #c27a12 52%, #ffe9a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.18cqw 0 #2a1402) drop-shadow(0 0 0.7cqw rgba(255, 170, 40, 0.8));
+  white-space: nowrap;
+  /* The italic overhang falls outside the text box and loses its fill. */
+  padding-right: 0.25em;
+}
+
+.icons {
+  display: flex;
+  gap: 1cqw;
+}
+
+.icon {
+  display: block;
+  width: 6cqw;
+  aspect-ratio: 68 / 96;
+  animation: iconPop 0.22s calc(var(--t) + 1.15s + var(--i) * 0.08s) cubic-bezier(0.3, 0.7, 0.3, 1.4) both;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.iconBody {
+  fill: #0a1022;
+  stroke: #3b4c6e;
+  stroke-width: 4;
+}
+
+.iconInner {
+  fill: none;
+  stroke: #26324d;
+  stroke-width: 2;
+}
+
+.iconEmblem {
+  fill: #1a2440;
+}
+
+.icon[data-lit="true"] {
+  animation:
+    iconPop 0.22s calc(var(--t) + 1.15s + var(--i) * 0.08s) cubic-bezier(0.3, 0.7, 0.3, 1.4) both,
+    iconFire 0.35s calc(var(--t) + 1.55s + var(--li) * 0.16s) cubic-bezier(0.3, 0.7, 0.3, 1.5) both;
+}
+
+.icon[data-lit="true"] .iconBody {
+  animation: litBody 0.01s calc(var(--t) + 1.55s + var(--li) * 0.16s) both;
+}
+
+.icon[data-lit="true"] .iconInner {
+  animation: litInner 0.01s calc(var(--t) + 1.55s + var(--li) * 0.16s) both;
+}
+
+.icon[data-lit="true"] .iconEmblem {
+  animation: litEmblem 0.01s calc(var(--t) + 1.55s + var(--li) * 0.16s) both;
+}
+
+/* Max level: the lit row turns rainbow after it fills. */
+.icon[data-top="true"] svg {
+  animation: rainbow 1.2s calc(var(--t) + 2.4s) linear infinite;
+}
+
+/* ---------- result (third flip) ---------- */
+
+.cut[data-phase="result"][data-success="true"] .titleExit {
+  animation: titleBlowOff 0.38s ease-in both;
+}
+
+.cut[data-phase="result"][data-success="false"] .titleExit {
+  animation: titleSink 0.5s ease-out both;
+}
+
+.cut[data-phase="result"] .meterExit {
+  animation: fadeOut 0.25s both;
+}
+
+/* The dim lifts so the broken (or standing) wall reads. */
+.cut[data-phase="result"] .dim {
+  animation: dimLift 0.4s both;
+}
+
+.cut[data-phase="result"] .burst {
+  animation: fadeOut 0.3s both;
+}
+
+.result {
+  position: absolute;
+  inset: 0;
+}
+
+.resultBreak,
+.resultBlocked {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.resultBreak {
+  left: calc(50% - 44cqw);
+  top: 18cqh;
+  width: 88cqw;
+  filter: drop-shadow(0 0 0.6cqw #ffd27a) drop-shadow(0 0 1.8cqw #ff5a14)
+    drop-shadow(0 0 3.4cqw rgba(255, 30, 0, 0.8));
+  animation: slamBig 0.28s 0.16s cubic-bezier(0.3, 0.6, 0.3, 1.2) both;
+}
+
+.resultBlocked {
+  left: calc(50% - 36cqw);
+  top: 24cqh;
+  width: 72cqw;
+  filter: drop-shadow(0 0.4cqw 0.6cqw rgba(0, 0, 0, 0.9)) drop-shadow(0 0 1.4cqw rgba(120, 200, 255, 0.55));
+  animation: dropIn 0.35s 0.22s cubic-bezier(0.4, 0, 0.6, 1.3) both;
+}
+
+/* Concrete chunks thrown from where the wall stood. */
+.shards {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+}
+
+.shards span {
+  position: absolute;
+  left: -3.5cqw;
+  top: -3.5cqw;
+  width: 7cqw;
+  height: 7cqw;
+  clip-path: polygon(50% 0, 100% 28%, 86% 100%, 14% 86%, 0 30%);
+  background: linear-gradient(135deg, #f2efe8, #a7a39a 55%, #6d6a64);
+  box-shadow: inset 0 0 1cqw rgba(0, 0, 0, 0.35);
+  animation: shard 0.8s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+
+/* ---------- flashes ---------- */
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: flash 0.3s calc(var(--t) + 0.35s) ease-out;
+}
+
+.flashResult,
+.flashBlocked {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: flash 0.45s ease-out;
+}
+
+.flashResult {
+  background: radial-gradient(circle at 50% 55%, #fff 30%, #ffd9a0 100%);
+}
+
+.flashBlocked {
+  background: rgba(120, 210, 255, 0.7);
+  animation-duration: 0.3s;
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes dimLift {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cutOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.06); }
+}
+
+@keyframes burstIn {
+  from { opacity: 0; transform: scale(0.2); }
+  25% { opacity: 1; }
+  to { opacity: 0.45; transform: scale(1); }
+}
+
+@keyframes slam {
+  from { transform: scale(2.6) translateY(-10%); opacity: 0; filter: blur(0.6cqw) brightness(3); }
+  70% { opacity: 1; }
+  to { transform: scale(1); opacity: 1; filter: none; }
+}
+
+@keyframes slamBig {
+  from { transform: scale(3.4); opacity: 0; filter: blur(0.8cqw) brightness(3); }
+  70% { opacity: 1; }
+  to { transform: scale(1); opacity: 1; filter: none; }
+}
+
+@keyframes dropIn {
+  from { transform: translateY(-40cqh) scale(1.1); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.018); }
+}
+
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@keyframes glint {
+  0% { background-position: 120% 0; }
+  25% { background-position: -20% 0; }
+  100% { background-position: -20% 0; }
+}
+
+@keyframes spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(4cqw) scaleX(0.3); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scaleX(1.4); }
+}
+
+@keyframes shard {
+  from { opacity: 1; transform: rotate(var(--a)) translateX(2cqw) rotate(0deg) scale(0.6); }
+  to { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) rotate(var(--r)) scale(1.3); }
+}
+
+@keyframes titleBlowOff {
+  from { transform: scale(1); opacity: 1; filter: none; }
+  to { transform: scale(1.35); opacity: 0; filter: blur(0.6cqw) brightness(2.5); }
+}
+
+@keyframes titleSink {
+  to { transform: translateY(6cqh); opacity: 0.3; filter: grayscale(1) brightness(0.6); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-1.2cqw, 0.8cqh); }
+  40% { transform: translate(1cqw, -0.8cqh); }
+  60% { transform: translate(-0.6cqw, 0.5cqh); }
+  80% { transform: translate(0.4cqw, -0.3cqh); }
+}
+
+@keyframes shakeBig {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  15% { transform: translate(-1.8cqw, 1.4cqh) rotate(-0.6deg); }
+  35% { transform: translate(1.5cqw, -1.2cqh) rotate(0.5deg); }
+  55% { transform: translate(-0.9cqw, 0.8cqh) rotate(-0.3deg); }
+  75% { transform: translate(0.5cqw, -0.4cqh); }
+}
+
+@keyframes flash {
+  from { opacity: 0.95; }
+  to { opacity: 0; }
+}
+
+@keyframes meterIn {
+  from { opacity: 0; transform: translateX(-50%) skewX(-12deg) scaleX(0.2); }
+  to { opacity: 1; transform: translateX(-50%) skewX(-12deg) scaleX(1); }
+}
+
+@keyframes iconPop {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes iconFire {
+  from { transform: scale(1); filter: brightness(1); }
+  40% { transform: scale(1.45); filter: brightness(2.6) drop-shadow(0 0 1.2cqw #ffd860); }
+  to { transform: scale(1.08); filter: drop-shadow(0 0 0.8cqw rgba(255, 200, 70, 0.95)); }
+}
+
+@keyframes litBody {
+  to { fill: #ffcf4d; stroke: #fffbe8; }
+}
+
+@keyframes litInner {
+  to { stroke: #b06a08; }
+}
+
+@keyframes litEmblem {
+  to { fill: #fff7d6; }
+}
+
+@keyframes rainbow {
+  from { filter: hue-rotate(0deg) saturate(1.6); }
+  to { filter: hue-rotate(360deg) saturate(1.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .burst,
+  .line2 {
+    animation: none !important;
+  }
+}
+
+/* ---------- v6 burning title ---------- */
+
+@keyframes fireIn {
+  from { opacity: 0; transform: scale(0.92, 0.35); filter: brightness(2.6); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* 4x4 sprite sheet: x steps through a row every 0.25s, y moves to the next row each time */
+@keyframes fireX {
+  from { background-position-x: 0%; }
+  to { background-position-x: 133.333%; }
+}
+
+@keyframes fireY {
+  from { background-position-y: 0%; }
+  to { background-position-y: 133.333%; }
+}
+
+@keyframes surge {
+  0%, 100% { filter: none; }
+  8% { filter: brightness(1.45) saturate(1.2); }
+  30% { filter: none; }
+}
+
+@keyframes ignite {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.15, 0.08); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1, 0.5); }
+}
+
+@keyframes oddsIn {
+  from { opacity: 0; transform: translateX(12%) scaleX(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cardOn {
+  from { opacity: 0; transform: scale(1.7); filter: brightness(3); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes cardFlash {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(2.2); }
+}
+
+@keyframes cardFlashBig {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(2.4) rotate(160deg); }
+}
