@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【試写待ち】R4 Young Knight・剣の号令 v14 ／ ソラ（Codex） ／ 2026-12-21 ／ main
+- `outputs/battle-bg-3d/r4-card-reveal-v14/` に `r4-card-reveal.v14.blend` と同名GIF・MP4、`command.v14.gif`、`hero.v14.png`、README。右腕を分離して上げ、66〜75コマで「行けっ！」の表情。音声・字幕なし。
+- 全112コマの共通カメラ・札・足・剣長・口の切替と動画出力を確認。68〜112は剣の投影軸が仮想敵(930,105)を通る。次はオーナー試写。旧版保全、本編未反映・実機未確認。先行pushと他担当ブランチ統合は保留。
+
 ### 【試写待ち】SSR2 Blood Man 背面待機 v1 ／ ソラ ／ 2026-12-21 ／ main
 - outputs/rigby2d/ssr2-blood-man-rear-idle-v1/ に原本・全身／仮配置GIF・短いREADME。背面静止画の広い構え、25ボーン、握りと剣は一体。肩の隙間修正、接地・反転なし・4秒ループ・JSON往復確認。本編未反映、実機未確認。次はオーナー試写。
 
