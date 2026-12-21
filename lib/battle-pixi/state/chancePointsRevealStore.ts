@@ -10,8 +10,13 @@
 
 import { addPoints } from "@/lib/wallet/walletStore";
 import { playSfx } from "@/lib/audio/sfxStore";
-import { patchConfig } from "@/lib/game-config/patchConfig";
-import { chance, defaultRng, pickWeighted, type Rng } from "@/lib/battle-pixi/core/rng";
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
+import {
+  CHANCE_POINTS_WIN_RATE,
+  drawChancePointsGain,
+} from "@/lib/battle-pixi/core/chancePointsLottery";
+
+export { CHANCE_POINTS_WIN_RATE };
 
 // ---------------------------------------------------------------------------
 // ASSET PATHS — both reveals are PNG frame sequences, played as two layers:
@@ -74,15 +79,8 @@ export function chancePointsNumberBuilders(points: number) {
 }
 // ---------------------------------------------------------------------------
 
-export const CHANCE_POINTS_WIN_RATE =
-  patchConfig.tableCards.chancePointsWinRate;
-
-// Reward tiers and their relative weights (5:3:2).
-const CHANCE_POINTS_TIERS: { points: number; weight: number }[] = [
-  { points: 20, weight: 5 },
-  { points: 30, weight: 3 },
-  { points: 50, weight: 2 },
-];
+// The lottery itself (win rate, 20/30/50 tiers) lives in
+// core/chancePointsLottery.ts.
 
 export type ChancePointsReveal = {
   points: number;
@@ -114,26 +112,25 @@ function notify() {
   listeners.forEach((listener) => listener());
 }
 
-function rollPoints(rng: Rng): number {
-  return pickWeighted(CHANCE_POINTS_TIERS, rng).points;
-}
-
 /**
- * Rolls the single-Chance reward for a freshly drawn hand. Returns the points
- * won (queued for the next press), or 0 when the hand does not qualify or the
- * coin flip loses.
+ * Rolls the single-Chance reward for a freshly drawn hand and queues a win.
+ * Returns the points won (queued for the next press), or 0 when the hand does
+ * not qualify or the coin flip loses. The battle draws through resolveTurn and
+ * queues with queueChancePointsGain instead; this stays for tools and tests.
  */
 export function rollChancePointsGain(
   cards: readonly string[],
   cardName: string,
   rng: Rng = defaultRng
 ): number {
-  const chanceCount = cards.filter((symbol) => symbol === "Chance").length;
+  const points = drawChancePointsGain(cards, rng);
+  queueChancePointsGain(points, cardName);
+  return points;
+}
 
-  if (chanceCount !== 1) return 0;
-  if (!chance(CHANCE_POINTS_WIN_RATE, rng)) return 0;
-
-  const points = rollPoints(rng);
+/** Queues a win already decided by the turn lottery. 0 queues nothing. */
+export function queueChancePointsGain(points: number, cardName: string) {
+  if (points <= 0) return;
 
   state = {
     ...state,
@@ -141,7 +138,6 @@ export function rollChancePointsGain(
   };
 
   notify();
-  return points;
 }
 
 /** True while the reveal video is on screen (draws must stay blocked). */

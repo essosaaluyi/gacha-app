@@ -297,7 +297,9 @@ function windowRuntime(options={}) {
   let storedShield=options.shield??null, checks=0, awards=0;
   const a=stageSource.indexOf("      const evaluateCommittedEnemyWindow =");
   const b=stageSource.indexOf("      const completeFatalSequence =",a);
-  const deps={...mode, enemyFatalEscape,enemyFatalSurvives,addBattleLog:()=>{},
+  // No turn lottery here: the fragment falls back to its own rolls (the
+  // resolver's side is covered by tools/test-turn-resolver.mjs).
+  const deps={...mode, enemyFatalEscape,enemyFatalSurvives,addBattleLog:()=>{},turnForHand:()=>null,missingTurnRoll:()=>{},
     awardDefenseShield:()=>{awards++;storedShield=options.acquired??{grade:"purple",survivalChance:1,survived:true};return storedShield.grade;},
     consumeDefenseShieldForFatal:()=>{checks++;const value=storedShield;storedShield=null;return value;} };
   const engine=new Function(...Object.keys(deps),transpile("let pendingTripleDefenseGrade=null;"+stageSource.slice(a,b)+";return {run:(...args)=>{pendingTripleDefenseGrade=null;return evaluateCommittedEnemyWindow(...args);},grade:()=>pendingTripleDefenseGrade};"))(...Object.values(deps));
@@ -311,7 +313,8 @@ function entryRuntime(options={}) {
     getGuaranteedFatalBonusType:playerMode.getGuaranteedFatalBonusType,
     isFatalModeActive:playerMode.isFatalModeActive,getFatalModeGamesLeft:playerMode.getFatalModeGamesLeft,hasFatalModeHit:playerMode.hasFatalModeHit,
     evaluateCommittedEnemyWindow:window.run,Math:{random:options.random??(()=>.99)},
-    rollEnemyFatal:(...args)=>{rolls++;return rollEnemyFatal(...args);} };
+    turn:{enemyFatalEntry:null},missingTurnRoll:()=>{},
+    rollEnemyFatal:(result,_rng,protectedOutcome)=>{rolls++;return rollEnemyFatal(result,options.random??(()=>.99),protectedOutcome);} };
   const run=new Function(...Object.keys(deps),"currentBattleResult","evaluation",transpile("let shouldStopBattleEvaluation=false;let pendingEnemyDefeatPresentation=null;let enemyFatalRoll=null;"+stageSource.slice(a,b)+";return {shouldStopBattleEvaluation,enemyFatalRoll};"));
   return {run:(result,evaluation={chanceAttack:result.cards.includes("Chance"),attackOnTarget:result.cards[result.targetSlot]==="Attack"})=>run(...Object.values(deps),result,evaluation),window,rolls:()=>rolls};
 }

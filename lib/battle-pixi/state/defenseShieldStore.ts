@@ -1,6 +1,13 @@
 import { getCurrentRound } from "@/lib/battle-pixi/state/roundStore";
+import {
+  rollDefenseShieldGrade,
+  rollDefenseShieldSurvival,
+  type DefenseShieldGrade,
+  type DefenseShieldResolution,
+} from "@/lib/battle-pixi/core/defenseShieldLottery";
 
-export type DefenseShieldGrade = "blue" | "green" | "red" | "purple";
+// The grade and survival lotteries live in core/defenseShieldLottery.ts.
+export type { DefenseShieldGrade, DefenseShieldResolution };
 export type DefenseShieldPhase = "hidden" | "traveling" | "stored";
 
 export type DefenseShieldState = {
@@ -9,23 +16,6 @@ export type DefenseShieldState = {
   phase: DefenseShieldPhase;
   token: number;
 };
-
-export type DefenseShieldResolution = {
-  grade: DefenseShieldGrade;
-  survivalChance: number;
-  survived: boolean;
-};
-
-const GRADE_RULES: readonly {
-  grade: DefenseShieldGrade;
-  acquisitionWeight: number;
-  survivalChance: number;
-}[] = [
-  { grade: "blue", acquisitionWeight: 0.5, survivalChance: 0.2 },
-  { grade: "green", acquisitionWeight: 0.25, survivalChance: 0.4 },
-  { grade: "red", acquisitionWeight: 0.2, survivalChance: 0.8 },
-  { grade: "purple", acquisitionWeight: 0.05, survivalChance: 1 },
-];
 
 let state: DefenseShieldState = {
   grade: null,
@@ -40,7 +30,7 @@ function publish() {
   listeners.forEach((listener) => listener());
 }
 
-function readForcedGrade(): DefenseShieldGrade | null {
+export function readForcedShieldGrade(): DefenseShieldGrade | null {
   if (typeof window === "undefined" || process.env.NODE_ENV === "production") {
     return null;
   }
@@ -54,26 +44,29 @@ function readForcedGrade(): DefenseShieldGrade | null {
     : null;
 }
 
-function rollGrade(): DefenseShieldGrade {
-  const forced = readForcedGrade();
-  if (forced) return forced;
-
-  let roll = Math.random();
-  for (const rule of GRADE_RULES) {
-    roll -= rule.acquisitionWeight;
-    if (roll <= 0) return rule.grade;
+export function readForcedShieldSurvival(): "success" | "fail" | null {
+  if (typeof window === "undefined" || process.env.NODE_ENV === "production") {
+    return null;
   }
 
-  return "purple";
+  const value = new URLSearchParams(window.location.search).get("shield-survival");
+  return value === "success" || value === "fail" ? value : null;
 }
 
 export function getDefenseShieldState(): DefenseShieldState {
   return state;
 }
 
-/** Triple Defense replaces any shield already stored for this enemy. */
-export function awardDefenseShield(round = getCurrentRound()) {
-  const grade = rollGrade();
+/**
+ * Triple Defense replaces any shield already stored for this enemy. The battle
+ * passes the grade its turn lottery already drew (resolveTurn); with none it
+ * is rolled here.
+ */
+export function awardDefenseShield(
+  round = getCurrentRound(),
+  decidedGrade: DefenseShieldGrade | null = null
+) {
+  const grade = decidedGrade ?? rollDefenseShieldGrade(undefined, readForcedShieldGrade());
   state = {
     grade,
     round,
@@ -102,7 +95,8 @@ export function settleDefenseShield(token: number) {
  * previous enemy is discarded and can never protect the next battle.
  */
 export function consumeDefenseShieldForFatal(
-  round = getCurrentRound()
+  round = getCurrentRound(),
+  decided: DefenseShieldResolution | null = null
 ): DefenseShieldResolution | null {
   if (!state.grade || state.round !== round) {
     if (state.grade) clearDefenseShield();
@@ -110,20 +104,15 @@ export function consumeDefenseShieldForFatal(
   }
 
   const grade = state.grade;
-  const rule = GRADE_RULES.find((item) => item.grade === grade)!;
-  const forcedSurvival =
-    typeof window !== "undefined" &&
-    process.env.NODE_ENV !== "production" &&
-    new URLSearchParams(window.location.search).get("shield-survival");
-  const survived =
-    forcedSurvival === "success"
-      ? true
-      : forcedSurvival === "fail"
-        ? false
-        : Math.random() < rule.survivalChance;
+  // The battle passes the outcome its turn lottery already drew for this
+  // exact shield; anything else (or nothing) is rolled here.
+  const resolution =
+    decided?.grade === grade
+      ? { ...decided }
+      : rollDefenseShieldSurvival(grade, undefined, readForcedShieldSurvival());
 
   clearDefenseShield();
-  return { grade, survivalChance: rule.survivalChance, survived };
+  return resolution;
 }
 
 export function clearDefenseShield() {

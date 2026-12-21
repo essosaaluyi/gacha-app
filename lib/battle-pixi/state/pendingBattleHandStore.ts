@@ -1,5 +1,6 @@
 import type { BattleResult } from "../core/resultLottery";
 import type { FatalPlan } from "./fatalPresentationStore";
+import type { TurnOutcome } from "../core/turnResolver";
 
 export type PendingBattleHand = {
   version: 1;
@@ -11,6 +12,8 @@ export type PendingBattleHand = {
   enemyDefeat: FatalPlan["enemyDefeat"];
   struggleWinner: "player" | "enemy" | null;
   struggleCast?: { playerImage: string; playerName: string; enemyImage: string; enemyName: string };
+  /** The main-battle turn's result lotteries (absent for bonus hands and old saves). */
+  turn?: TurnOutcome;
 };
 let pending: PendingBattleHand | null = null;
 export function getPendingBattleHand() { return pending; }

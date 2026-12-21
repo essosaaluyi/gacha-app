@@ -34,7 +34,6 @@ import {
 import { STAGE, UI } from "@/lib/battle-pixi/config";
 import { PresentationContext } from "@/lib/battle-pixi/presentation/presentationContext";
 import type { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
-import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
 import { FACE_FRAME_RADIUS, battleSymbolFaceRim, battleSymbolImage } from "@/lib/battle-pixi/presentation/battleSymbolImages";
 import { arrangeBarChanceCards } from "@/lib/battle-pixi/core/barChanceReveal";
 import { rollDrawTell } from "@/lib/battle-pixi/presentation/drawTell";
@@ -181,7 +180,10 @@ import {
   hasChanceRevealAssets,
 } from "@/lib/battle-pixi/state/fakeoutChanceRevealStore";
 
-import { rollChancePointsGain } from "@/lib/battle-pixi/state/chancePointsRevealStore";
+import { queueChancePointsGain } from "@/lib/battle-pixi/state/chancePointsRevealStore";
+import { chance } from "@/lib/battle-pixi/core/rng";
+import type { TurnOutcome } from "@/lib/battle-pixi/core/turnResolver";
+import { readTurnSnapshot, resolveTurnForPlay } from "@/lib/battle-pixi/turnForPlay";
 
 import { resetBattleCardsToGroup } from "@/lib/battle-pixi/stage/resetBattleCardsToGroup";
 import { clearTableCards, setTableCard } from "@/components/battle/tableCards";
@@ -1621,6 +1623,16 @@ export default function BattlePixiStage({
       // Fatal Mode 子役 cut-in rolled at the draw, shown on the third (last) flip.
       let pendingFatalCutIn: FatalCutInTier | null = null;
       let pendingTripleDefenseGrade: DefenseShieldGrade | null = null;
+      // This main-battle hand's result lotteries (core/turnResolver.ts). Only
+      // trusted while its hand is the one on the table (see turnForHand).
+      let currentTurn: TurnOutcome | null = null;
+      const turnForHand = () =>
+        currentTurn && currentTurn.battle === currentBattleResult ? currentTurn : null;
+      // A roll the turn lottery should have made but did not: keep playing
+      // with a roll made here, and say so (the resolver missed a branch).
+      const missingTurnRoll = (turn: TurnOutcome | null, label: string) => {
+        if (turn) console.warn(`[resolveTurn] no ${label} decided for this turn; rolling it here`);
+      };
 
       const handleEnemyDefeated = (
         presentation: "default" | "barChance" = "default",
@@ -1746,7 +1758,13 @@ export default function BattlePixiStage({
         result: typeof currentBattleResult, evaluation: ReturnType<typeof evaluateResult>, entered: boolean
       ): FatalPlan["enemy"] => {
         const tripleDefense = result.cards.every(symbol => symbol === "Defense");
-        if (tripleDefense && !pendingTripleDefenseGrade) pendingTripleDefenseGrade = awardDefenseShield();
+        // The turn lottery has already drawn the grade and the shield check
+        // for a dealt hand; the dev previews (no turn) still roll here.
+        const turn = turnForHand();
+        if (tripleDefense && !pendingTripleDefenseGrade) {
+          if (!turn?.tripleDefenseGrade) missingTurnRoll(turn, "shield grade");
+          pendingTripleDefenseGrade = awardDefenseShield(undefined, turn?.tripleDefenseGrade ?? null);
+        }
         const escape = enemyFatalEscape(result.result, evaluation);
         if (escape.counter) registerPlayerCounter();
         if (escape.reset) registerEnemyAttackReset();
@@ -1754,7 +1772,7 @@ export default function BattlePixiStage({
         if (enemyTurn) {
           // Original semantics: look for one shield during the active
           // window and retain that exact decision, including a failed roll.
-          if (!getEnemyFatalShieldResolution()) holdEnemyFatalShieldResolution(consumeDefenseShieldForFatal());
+          if (!getEnemyFatalShieldResolution()) holdEnemyFatalShieldResolution(consumeDefenseShieldForFatal(undefined, turn?.enemyShield ?? null));
           const shield = getEnemyFatalShieldResolution();
           const plan: FatalPlan["enemy"] = { attack: true, tease: true, shield,
             entered,
@@ -1960,14 +1978,18 @@ export default function BattlePixiStage({
           return;
         }
 
+        // Every result lottery of this press, decided before anything is drawn
+        // (core/turnResolver.ts). Below, the stage applies the state changes
+        // in its usual order and reads the rolls from `turn`.
         const boostedBarOdds = consumeBarBoostGame();
-        setCurrentBattleResult(
-          drawBattleResultForPlay(
-            boostedBarOdds
-              ? { barChance: "main", barOdds: boostedBarOdds }
-              : { barChance: "main" }
-          )
+        const turn = resolveTurnForPlay(
+          readTurnSnapshot({
+            barOdds: boostedBarOdds ?? undefined,
+            enemyDefeatPending: pendingEnemyDefeatPresentation !== null,
+          })
         );
+        currentTurn = turn;
+        setCurrentBattleResult(turn.battle);
 
         // The disc's anticipation cue. It has to be rolled here rather than
         // when the pile sets, because the pile sets *before* this line runs —
@@ -2018,13 +2040,15 @@ export default function BattlePixiStage({
         // 0725 SE: a predetermined Chance card teases at 60%. Armed here (the
         // outcome is known) but played when the cards are drawn off the deck,
         // not when they are set to the disk.
+        // PRESENTATION ROLL
         pendingChanceUpCue =
-          currentBattleResult.cards.includes("Chance") && Math.random() < 0.6;
+          currentBattleResult.cards.includes("Chance") && chance(0.6);
 
-        // A lone Chance symbol rolls for bonus points; a win is revealed on
-        // the next draw press, not on the game that earned it.
-        const chancePointsWon = rollChancePointsGain(
-          currentBattleResult.cards,
+        // A lone Chance symbol wins bonus points (rolled by the turn); a win
+        // is revealed on the next draw press, not on the game that earned it.
+        const chancePointsWon = turn.chancePointsWon;
+        queueChancePointsGain(
+          chancePointsWon,
           getCurrentPlayerBattleCard()?.name ?? "R1"
         );
 
@@ -2033,15 +2057,7 @@ export default function BattlePixiStage({
         }
 
         const activePlayerCard = getCurrentPlayerBattleCard();
-        const evaluation = evaluateResult(
-          currentBattleResult,
-          activePlayerCard?.rarity,
-          activePlayerCard?.name,
-          getPlayerWinRateForRound(
-            activePlayerCard?.name ?? "",
-            getCurrentRound()
-          )
-        );
+        const evaluation = turn.evaluation;
         const fatalModeWasActive = isFatalModeActive();
         handAttackWon = false;
 
@@ -2160,12 +2176,12 @@ export default function BattlePixiStage({
             let overrideLanded = false;
             let overrideRate = 0;
 
-            if (evaluation.attackOnTarget || evaluation.attackOffTarget) {
-              overrideRate = evaluation.attackCardRate;
-              overrideLanded = rollAttackAttempt(overrideRate).success;
-            } else if (evaluation.chanceAttack) {
-              overrideRate = evaluation.chanceAttackRate;
-              overrideLanded = rollAttackAttempt(overrideRate).success;
+            if (evaluation.attackOnTarget || evaluation.attackOffTarget || evaluation.chanceAttack) {
+              overrideRate = evaluation.attackOnTarget || evaluation.attackOffTarget
+                ? evaluation.attackCardRate
+                : evaluation.chanceAttackRate;
+              if (!turn.fakeoutOverride) missingTurnRoll(turn, "fakeout override");
+              overrideLanded = turn.fakeoutOverride?.success ?? rollAttackAttempt(overrideRate).success;
             }
 
             if (overrideLanded) {
@@ -2251,7 +2267,8 @@ export default function BattlePixiStage({
           // stopped evaluation before consumeFatalModeTurn, so the player's
           // turn count froze and the attack movie never moved on.
           if (!isFatalModeActive() && !isEnemyAttackModeActive() && getEnemyAttackCounter() <= 0) {
-            const roll = rollEnemyFatal(currentBattleResult.result, Math.random, protectedOutcome);
+            if (!turn.enemyFatalEntry) missingTurnRoll(turn, "enemy Fatal entry");
+            const roll = turn.enemyFatalEntry ?? rollEnemyFatal(currentBattleResult.result, undefined, protectedOutcome);
             enemyFatalRoll = { ...roll, kind: "entry", shield: null };
             if (roll.attack) { startEnemyAttackMode(); entered = true; }
           }
@@ -2265,7 +2282,8 @@ export default function BattlePixiStage({
           let fatalHit = isTripleBarWin;
 
           if (!fatalHit && (evaluation.attackOnTarget || evaluation.attackOffTarget)) {
-            const attackResult = rollAttackAttempt(evaluation.attackCardRate);
+            if (!turn.fatalAttack) missingTurnRoll(turn, "Fatal Mode attack");
+            const attackResult = turn.fatalAttack ?? rollAttackAttempt(evaluation.attackCardRate);
             fatalHit = attackResult.success;
             handAttackWon = attackResult.success && evaluation.attackOnTarget;
             logEvent({
@@ -2280,7 +2298,8 @@ export default function BattlePixiStage({
               },
             });
           } else if (!fatalHit && evaluation.chanceAttack) {
-            fatalHit = rollAttackAttempt(evaluation.chanceAttackRate).success;
+            if (!turn.fatalAttack) missingTurnRoll(turn, "Fatal Mode Chance attack");
+            fatalHit = (turn.fatalAttack ?? rollAttackAttempt(evaluation.chanceAttackRate)).success;
           } else if (!fatalHit) {
             fatalHit =
               currentBattleResult.result === "Bar" ||
@@ -2347,7 +2366,8 @@ export default function BattlePixiStage({
             );
             addBattleLog("Attack Attempt!");
 
-            const attackResult = rollAttackAttempt(evaluation.attackCardRate);
+            if (!turn.attack) missingTurnRoll(turn, "attack");
+            const attackResult = turn.attack ?? rollAttackAttempt(evaluation.attackCardRate);
             attackAttemptSuccess = attackResult.success;
             attackRollSource = evaluation.attackOnTarget
               ? "attackCardOnTarget"
@@ -2361,13 +2381,15 @@ export default function BattlePixiStage({
 
             addBattleLog("Attack Attempt!");
 
-            const attackResult = rollAttackAttempt(evaluation.chanceAttackRate);
+            if (!turn.attack) missingTurnRoll(turn, "Chance attack");
+            const attackResult = turn.attack ?? rollAttackAttempt(evaluation.chanceAttackRate);
             attackAttemptSuccess = attackResult.success;
             attackRollSource = "chance";
           } else if (evaluation.emptySlotAttack) {
             // v-Next patch (feature 1): an Empty target slot rolls for an
           // attack attempt at the active card's tier rate (R10/SR20/SSR30/UR40).
-            const attackResult = rollAttackAttempt(
+            if (!turn.attack) missingTurnRoll(turn, "Empty-slot attack");
+            const attackResult = turn.attack ?? rollAttackAttempt(
               evaluation.emptySlotAttackRate
             );
             attackAttemptSuccess = attackResult.success;
@@ -2474,7 +2496,8 @@ export default function BattlePixiStage({
 
         // 0725 SE: this draw is predetermined to defeat the enemy — 25%
         // chance of a vibration tease as the cards set onto the disk.
-        if (pendingEnemyDefeatPresentation && Math.random() < 0.25) {
+        // PRESENTATION ROLL
+        if (pendingEnemyDefeatPresentation && chance(0.25)) {
           playSfx("vibration");
         }
 
@@ -3909,7 +3932,10 @@ export default function BattlePixiStage({
           identicalHand && handCards[0] === "Chance";
 
         if (tripleDefense) {
-          const grade = pendingTripleDefenseGrade ?? awardDefenseShield();
+          // The grade was drawn with the turn (resolveTurn); bonus hands and
+          // dev previews have no turn and roll it here.
+          const grade = pendingTripleDefenseGrade ??
+            awardDefenseShield(undefined, turnForHand()?.tripleDefenseGrade ?? null);
           pendingTripleDefenseGrade = null;
           const transferToPlayer =
             getDefenseShieldState().grade === grade;
@@ -4757,7 +4783,10 @@ const globalY = cardGroup.y + card.y;
           phase:dealPhase==="set"||dealPhase==="setting"?"set":dealPhase==="dealing"?"dealing":"reveal",settledSlots,
           enemyDefeat:pendingEnemyDefeatPresentation,
           struggleWinner:pendingStruggleWinner ?? getPendingBattleHand()?.struggleWinner ?? null,
-          struggleCast:pendingStruggleWinner ? getAttackLandRevealState() : getPendingBattleHand()?.struggleCast});
+          struggleCast:pendingStruggleWinner ? getAttackLandRevealState() : getPendingBattleHand()?.struggleCast,
+          // The hand's result lotteries travel with it, so a restored hand
+          // never draws them again (e.g. its triple Defense shield grade).
+          turn:turnForHand() ?? undefined});
         saveBattleSession(buildBattleSnapshot());
       };
       const runDrawRequest = (confirmBonusResult = false) => {
@@ -5146,6 +5175,9 @@ const globalY = cardGroup.y + card.y;
         const legacyResultMissing = !resumedFatal.result;
         if(pendingHand){pendingEnemyDefeatPresentation=pendingHand.enemyDefeat;restoreCommittedStruggle(pendingHand);}
         resetCardsToGroup();
+        currentTurn = pendingHand?.turn && resumedFatal.result
+          ? { ...pendingHand.turn, battle: resumedFatal.result }
+          : null;
         if (resumedFatal.result) setCurrentBattleResult(resumedFatal.result);
         pendingTripleDefenseGrade = resumedFatal.tripleDefenseGrade ?? null;
         cardsAreOut = true;
