@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【試写待ち】R4 Young Knight 開示 v13 ／ ソラ（Codex） ／ 2026-12-21 ／ main
+- v12承認。`outputs/battle-bg-3d/r4-card-reveal-v13/` に `r4-card-reveal.v13.blend` と同名GIF／MP4、`grip.v13.gif`、短い再開用README。12ボーンで肩→肘→手首、66コマ目に指を締め69で剣が追従。
+- 112コマ・5.6秒。保存シーン再読込で共通カメラ・札・接地・剣長、仕上げと動画のデコードを確認。次はオーナー試写。本編・実機は未確認。旧版保全。他担当ブランチの統合と先行変更を含むpushは保留。今後は差分のみ参照し簡潔に。
+
 ### 【右手と剣の修正・確認待ち】R4 Young Knight v12 ／ ソラ（Codex） ／ 2026-12-21 ／ main
 - v11の右手を描き直し、柄頭を拳の上に出し、剣を垂直から画面右へ25.5°に調整。旧刀身で隠れていた腰布と膝当てを補完。`outputs/battle-bg-3d/r4-card-reveal-v12/` の `r4.v12.png`、`compare.v12.png`、`stage-19.png`、`stage-81.png`。再現は保存済みの生成素材から `node finish.mjs` → R1 v2を開きBlenderで `stage.py` → `node verify.mjs`。
 - 顔・目・上体は元絵と画素一致。配置JSONはv11と同一。刃の中心の軸からのずれは原寸で平均0.29px。開示後も手と剣が札に隠れないことを目視。次はオーナー確認。静止画のみでリグ、ゲーム本編は未変更・未確認。別担当ブランチの統合と先行コミットを含むpushは保留。
