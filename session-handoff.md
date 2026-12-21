@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【初稿完了・試写待ち】SR1 Necro Runner・開示初稿 ／ ソラ（Codex） ／ 2026-12-21 ／ main
+- R4は腕を上げるv14を取り下げ、剣を下げたv13が現基準。両版保全。SR1は現行カード・背面v2・SR3を参照。`outputs/battle-bg-3d/sr1-card-reveal-v1/` の `sr1-card-reveal.final.v1.blend` と同名GIF／MP4、`review.v1.png`、README。
+- 爪と腰布を別メッシュに分け17ボーン。札開示で爪を引き寄せ目と杖を発光。112コマの共通カメラ・札、接地、杖長、動画出力を確認。次はオーナー試写。本編未反映・実機未確認。先行変更を含むpushと他担当ブランチ統合は保留。
+
 ### 【試写待ち】SSR2 赤インク待機 v2 ／ ソラ ／ 2026-12-21 ／ main
 - outputs/rigby2d/ssr2-blood-man-rear-idle-v2/ に剣の雫と背面の赤黒いインクを別レイヤーで内蔵した原本、全身・仮配置GIF、拡大MP4。両足と始終一致、4秒96枚、JSON往復確認。v1保全。身体変更時は再同期。本編未反映、実機未確認。
 
