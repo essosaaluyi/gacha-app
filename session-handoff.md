@@ -1,5 +1,16 @@
 # Session Handoff
 
+### 【完了・未push】1ターンの抽選を `resolveTurn` に集約（`claude/HANDOFF-resolveTurn.md` 手順0〜6） ／ Claude ／ 2026-12-21 ／ main（PC）
+- オーナー指示：PC の main で HANDOFF を実施。クラウドのブランチ `claude/sharp-johnson-hmran0` は古い main（94ba47f）が元なので**マージせず移植**した（ブランチはそのまま）。
+- コミット：`c5ec466`（手順0〜3：共通 Rng・抽選に rng 引数・開発用上書きを `core/devOverrides.ts` へ）、`08570af`（手順4：`core/turnResolver.ts`）、`01e1119`（手順5：`core/bonusTurnResolver.ts`）、`cc5fbd7`（手順6：演出の抽選に `// PRESENTATION ROLL`）。
+- 仕組み：DRAW を押した時点で、結果の抽選（手札・単独チャンスのポイント・フェイク上書き・敵の必殺突入・防御シールドの色と生存・必殺/通常の攻撃、ボーナスは等級・BARリセット・宝箱・ネスト配当）を全部先に決める。stage は今までと同じ順で状態を進め、結果は `turn.*` を読むだけ。抽選の回数・順番・確率は以前と同じ（テストで旧手順と同じ乱数位置になることを確認）。turn は保留中の手札と一緒に保存し、復元時に引き直さない。turn に無い抽選が来たら `[resolveTurn] no … decided` と警告してその場で引く（止まらない）。
+- 決めたこと：最初の1回の SingleChance 固定（`devFirstDrawChanceOnTarget`）は `devOverrides` の `takeFirstDrawPin` に移した。手順1の Fisher–Yates で、Attack/Reply の手札の当たり枠の偏り（29.7/48.5/21.8%）が均等（約33%ずつ）になった。HANDOFF どおりの変更だが、見た目の出方が少し変わる。勝率の幅（`playerWinRateStore`）は「結果」だが、カードとラウンドごとに1回だけ引いて保存する仕組みなので resolveTurn の外に残し、印だけ付けた。敵の選択は演出扱い（勝率はプレイヤーカード側なので）。敵にステータスが付いたら要確認。
+- 確認：`__simulateTurns(200000,1)` は基準値（`tools/baselines/odds-baseline-2026-12-pc.json`）との差が最大0.1pt前後で、同じ seed では同じ結果。`__simulateBonusTurns(200000,1)` は宝箱が開く率60.3%、BARリセット14.3%、フェイク17.2%、等級は regular 59.0/super 30.6/superMax 10.4。:3000 で以下をすべて確認、コンソールの警告・エラーなし：通常 AUTO、`?triple-chance` `?bar-chance=success` `?defense-shield`（+`?shield-grade=red`）`?attack-target` `?start=bonus`（宝箱・BARリセット）、`?start=fatal`（撃破→等級→7G、敵の必殺の窓）、`__startNestedBonus`（トリガー→ネスト→配当）。保存された手札に turn が入ることも確認。
+- テスト：新規 `tools/test-turn-resolver.mjs`（7件）、`test-bonus-turn-resolver.mjs`（5件）、`test-battle-rng.mjs`（10件）は全て通過。その他は作業前と同じ結果。作業前から落ちているもの：battle-hand-confirm、battle-summon-session 4、bonus-opening-video 3、enemy-fatal 4、gacha-pack-reveal-consumers 1、offering-rates、player-battle-cards、two-step-draw 7、two-step-motion 2。`npx tsc --noEmit` は outputs/ 以外0件。変更したファイルの eslint はエラー0。
+- 未確認：`npm run build`（Turbopack）は共有の `.next` を触るので本体では実行していない。一時 worktree で `next build --webpack` を実行し、コンパイルと TypeScript は通過。ただし静的生成は worktree に `.env.local` が無く `/admin` で止まった（supabaseUrl）。`npm run lint` は設定エラー（react-hooks プラグイン）で全体が動かない（作業前から。`lib components app` の範囲ではエラー3件で、`BattleAtmosphere.tsx`・`BattleFxScene.js` の既存分）。復元（保留中の手札をリロードして戻す）はブラウザでは未実施。
+- 触っていない：`allySummonStore.ts` の抽選（槍・弓のチャットが作業中のため）。他の人の未コミット変更（BattlePixiStage の orbit-spin、Cabinet A ほか）はコミットに含めていない。
+- 次の担当への依頼：①main は origin より大幅に先行（未push）。push はオーナー判断。②次の段階（Director 層）で、`PRESENTATION ROLL` の抽選を「結果ごとの出現率の表」にまとめる。③`allySummonStore` の抽選に印を付けるのは、槍・弓のチャットが終わってから。
+
 ### 【初稿完了・試写待ち】SR1 Necro Runner・開示初稿 ／ ソラ（Codex） ／ 2026-12-21 ／ main
 - R4は腕を上げるv14を取り下げ、剣を下げたv13が現基準。両版保全。SR1は現行カード・背面v2・SR3を参照。`outputs/battle-bg-3d/sr1-card-reveal-v1/` の `sr1-card-reveal.final.v1.blend` と同名GIF／MP4、`review.v1.png`、README。
 - 爪と腰布を別メッシュに分け17ボーン。札開示で爪を引き寄せ目と杖を発光。112コマの共通カメラ・札、接地、杖長、動画出力を確認。次はオーナー試写。本編未反映・実機未確認。先行変更を含むpushと他担当ブランチ統合は保留。
