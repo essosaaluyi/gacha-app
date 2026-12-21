@@ -1,15 +1,12 @@
 import { Container, Sprite } from "pixi.js";
-import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
+import { resolveBonusTurnForPlay } from "@/lib/battle-pixi/turnForPlay";
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 
 import { addBattleLog } from "@/lib/battle-pixi/state/battleLogStore";
 import { playSfx } from "@/lib/audio/sfxStore";
 import type { BattleCardView } from "@/lib/battle-pixi/presentation/battleCardView";
 import { incrementGameCount } from "@/lib/battle-pixi/state/battleGameStore";
-import {
-  createBarChanceResult,
-  drawBattleResult,
-  type BattleCardSymbol,
-} from "@/lib/battle-pixi/core/resultLottery";
+import type { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
 import {
   finishBonusMode,
   getBonusModeState,
@@ -50,10 +47,8 @@ hideBonusOverlay,
 queueBonusResultAfterReveal,
 setBonusGameText,
 } from "@/lib/battle-pixi/state/bonusPresentationStore";
-import { bonusRewards } from "@/lib/game-config/generated";
 import { recordDrawOutcome } from "@/lib/battle-pixi/state/drawCostStore";
 import { startCollectionPhase } from "@/lib/battle-pixi/state/collectionStore";
-import { rollBarResetEvent } from "@/lib/battle-pixi/core/barResetLottery";
 import { patchConfig } from "@/lib/game-config/patchConfig";
 import {
   beginCabinetDrawSignals,
@@ -76,27 +71,17 @@ type HandleBonusDrawArgs = {
 };
 
 /** Expectancy colour for a chest attack, rolled from the settled outcome. */
-function rollChestTone(opened: boolean): ChestTone {
+// PRESENTATION ROLL
+function rollChestTone(opened: boolean, rng: Rng = defaultRng): ChestTone {
   const weights = patchConfig.bonusChest.toneWeights[opened ? "open" : "shut"];
   const entries = Object.entries(weights) as [ChestTone, number][];
   const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
-  let roll = Math.random() * total;
+  let roll = rng() * total;
   for (const [tone, weight] of entries) {
     roll -= weight;
     if (roll < 0) return tone;
   }
   return "white";
-}
-
-function getBonusReward(result: string, hasBar: boolean) {
-  if (hasBar) {
-    return {
-      points: 0,
-      video: "/videos/bonus-reveals/reset.mp4",
-    };
-  }
-
-  return bonusRewards[result as keyof typeof bonusRewards] ?? bonusRewards.Attack;
 }
 
 /**
@@ -110,8 +95,12 @@ function getBonusReward(result: string, hasBar: boolean) {
  * off the Fatal result -- so that caller rolls the same hand unseen and passes
  * its answer here, which keeps the grade odds exactly as they were.
  */
-export function settleBonusGrade(openingHandHasChance: boolean): BonusType {
-  const bonusType = consumeForcedBonusOpeningType() ?? rollBonusType(openingHandHasChance);
+export function settleBonusGrade(
+  openingHandHasChance: boolean,
+  decidedGrade: BonusType | null = null
+): BonusType {
+  const bonusType =
+    decidedGrade ?? consumeForcedBonusOpeningType() ?? rollBonusType(openingHandHasChance);
 
   if (openingHandHasChance) {
     addBattleLog("Bonus Opening: CHANCE! Guaranteed super.", "success");
@@ -175,7 +164,15 @@ export function handleBonusDraw({
 
   incrementGameCount();
 
-  const result = drawBattleResultForPlay({ barChance: "none" });
+  // Every result of this draw is decided here, before the cards move.
+  const turn = resolveBonusTurnForPlay(
+    bonusState.phase === "opening"
+      ? { mode: "opening", forcedGrade: consumeForcedBonusOpeningType() }
+      : bonusState.phase === "bonus"
+        ? { mode: "bonus" }
+        : { mode: "plain" }
+  );
+  const result = turn.battle;
   setCurrentBattleResult(result);
 
   // Data counter: bonus draws count as games but stay free (no cost carry-over).
@@ -211,7 +208,7 @@ export function handleBonusDraw({
     // The opening video is armed for the deal (the release click) and plays
     // with these cards. A super-max grade still opens on a regular/super clip
     // -- the freeze cuts into it and promotes it.
-    armBonusOpening(settleBonusGrade(hasChance));
+    armBonusOpening(settleBonusGrade(hasChance, turn.grade));
 
     setCardsAreOut(true);
     drawButton.eventMode = "static";
@@ -240,10 +237,10 @@ if (remainingAfterThisDraw > 0) {
 }
   // Bonus BAR reset mechanic: roll real reset / fake / normal and force the
   // matching card combination so the flip reads correctly.
-  const barEvent = rollBarResetEvent();
+  const barEvent = turn.barEvent ?? "none";
 
   if (barEvent === "real") {
-    const barResult = createBarChanceResult("success", "bonus", result.targetSlot);
+    const barResult = turn.shown;
     setCurrentBattleResult(barResult);
     beginCabinetDrawSignals({
       cards: barResult.cards,
@@ -263,7 +260,7 @@ if (remainingAfterThisDraw > 0) {
   } else if (barEvent === "fake") {
     // BAR / BAR / EMPTY: the tension builds on the first two flips, then the
     // third breaks the reset and pays the fake amount instead.
-    const barResult = createBarChanceResult("fake", "bonus", result.targetSlot);
+    const barResult = turn.shown;
     setCurrentBattleResult(barResult);
     beginCabinetDrawSignals({
       cards: barResult.cards,
@@ -280,15 +277,10 @@ if (remainingAfterThisDraw > 0) {
   } else {
     // Normal reward: strip any naturally-drawn Bar so it can't masquerade as
     // a reset combination (bars are governed solely by the lottery above).
-    const safeCards: BattleCardSymbol[] = result.cards.map((card) =>
-      card === "Bar" ? "Coin" : card
-    );
-    const safeResult = result.result === "Bar" ? "Coin" : result.result;
-    setCurrentBattleResult({
-      result: safeResult,
-      cards: safeCards,
-      targetSlot: result.targetSlot,
-    });
+    const shown = turn.shown;
+    const safeCards = shown.cards;
+    const safeResult = shown.result;
+    setCurrentBattleResult(shown);
     beginCabinetDrawSignals({
       cards: safeCards,
       result: safeResult,
@@ -297,8 +289,8 @@ if (remainingAfterThisDraw > 0) {
 
     // Treasure chest: the hand decides what is inside, the ally's attack
     // decides whether it opens. Shut pays nothing and plays no reward video.
-    const reward = getBonusReward(safeResult, false);
-    const opened = Math.random() < patchConfig.bonusChest.openRate;
+    const reward = turn.chest ?? { opened: false, points: 0, video: "" };
+    const opened = reward.opened;
     setPendingChestBeat({ opened, tone: rollChestTone(opened), points: reward.points });
     if (opened) {
       // Credited by the chest beat as the chest opens (finishActiveChestBeat),

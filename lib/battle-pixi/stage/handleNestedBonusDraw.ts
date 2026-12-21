@@ -5,7 +5,7 @@ import { playSfx } from "@/lib/audio/sfxStore";
 import type { BattleCardView } from "@/lib/battle-pixi/presentation/battleCardView";
 import { incrementGameCount } from "@/lib/battle-pixi/state/battleGameStore";
 import type { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
-import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
+import { resolveBonusTurnForPlay } from "@/lib/battle-pixi/turnForPlay";
 import {
   addNestedPoints,
   clearNestedResultConfirm,
@@ -33,10 +33,6 @@ import { recordDrawOutcome } from "@/lib/battle-pixi/state/drawCostStore";
 import { startCollectionPhase } from "@/lib/battle-pixi/state/collectionStore";
 import { patchConfig } from "@/lib/game-config/patchConfig";
 import { logEvent } from "@/lib/events/gameEventStore";
-import {
-  isNestedTriggerOutcome,
-  rollNestedChancePoints,
-} from "@/lib/battle-pixi/core/nestedBonusLottery";
 
 type HandleNestedBonusDrawArgs = {
   immediateCommit: boolean;
@@ -127,7 +123,9 @@ export function handleNestedBonusDraw({
 
   incrementGameCount();
 
-  const result = drawBattleResultForPlay({ barChance: "none" });
+  // Every result of this draw is decided here, before the cards move.
+  const turn = resolveBonusTurnForPlay({ mode: "nested", inNested: state.inNested });
+  const result = turn.battle;
   setCurrentBattleResult(result);
 
   // Nested-bonus draws count as games but stay free (no cost carry-over).
@@ -144,22 +142,17 @@ export function handleNestedBonusDraw({
   drawCardsFromHolder();
   armBonusBackground();
 
-  const hasChance = result.cards.includes("Chance");
-
   // The outcome is settled here, but nothing visible is applied yet: points,
   // the loop counter, the reward video and the end-of-bonus result all wait
   // for resolveNestedBonusGame() once the three cards have revealed. Otherwise
   // the counter and balance describe a game the player has not been shown.
+  const nested = turn.nested!;
   setPendingNestedResolution({
     outcome: result.result,
-    hasChance,
-    inNested: state.inNested,
-    points: state.inNested
-      ? hasChance
-        ? rollNestedChancePoints()
-        : patchConfig.nestedBonus.nestedMinPoints
-      : 0,
-    isTrigger: state.inNested ? false : isNestedTriggerOutcome(result.result),
+    hasChance: nested.hasChance,
+    inNested: nested.inNested,
+    points: nested.points,
+    isTrigger: nested.isTrigger,
   });
 
   readyButton(setCardsAreOut, drawButton);

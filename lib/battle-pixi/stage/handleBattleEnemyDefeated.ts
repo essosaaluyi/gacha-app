@@ -1,10 +1,13 @@
 import { addBattleLog } from "@/lib/battle-pixi/state/battleLogStore";
 import { clearAttackFakeout } from "@/lib/battle-pixi/state/attackFakeoutStore";
-import { startBonusOpening } from "@/lib/battle-pixi/state/bonusModeStore";
+import {
+  consumeForcedBonusOpeningType,
+  startBonusOpening,
+} from "@/lib/battle-pixi/state/bonusModeStore";
 import { triggerEnemyDefeatPresentation } from "@/lib/battle-pixi/state/enemyDefeatPresentationStore";
 import { logEvent } from "@/lib/events/gameEventStore";
 import type { BonusType } from "@/lib/battle-pixi/core/bonusTypeLottery";
-import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
+import { resolveBonusTurnForPlay } from "@/lib/battle-pixi/turnForPlay";
 import { getCurrentPlayerBattleCard } from "@/lib/battle-pixi/state/playerBattleCardStore";
 import {
   addBonusStock,
@@ -68,8 +71,11 @@ export function handleBattleEnemyDefeated({
   // the grade odds are unchanged. A super-max grade converts the classic
   // opening into the nested loop inside settleBonusGrade.
   terminateActiveBarBoost();
-  const openingHand = drawBattleResultForPlay({ barChance: "none" });
-  const bonusType = settleBonusGrade(openingHand.cards.includes("Chance"));
+  const opening = resolveBonusTurnForPlay({
+    mode: "opening",
+    forcedGrade: consumeForcedBonusOpeningType(),
+  });
+  const bonusType = settleBonusGrade(opening.battle.cards.includes("Chance"), opening.grade);
   notifyBonusOpeningStarted();
   setBonusGameText("BONUS OPENING");
   queueAutoBonusOpening(bonusType);

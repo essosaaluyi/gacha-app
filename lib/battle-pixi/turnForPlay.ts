@@ -8,6 +8,12 @@ import {
   type TurnOutcome,
   type TurnSnapshot,
 } from "@/lib/battle-pixi/core/turnResolver";
+import {
+  resolveBonusTurn,
+  simulateBonusTurns,
+  type BonusTurnOutcome,
+  type BonusTurnSnapshot,
+} from "@/lib/battle-pixi/core/bonusTurnResolver";
 import { createRng, defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import { readDevOverrideEnv } from "@/lib/battle-pixi/devOverrideEnv";
 import { getAttackFakeoutState } from "@/lib/battle-pixi/state/attackFakeoutStore";
@@ -86,6 +92,14 @@ export function resolveTurnForPlay(snapshot: TurnSnapshot, rng: Rng = defaultRng
   return resolveTurn(snapshot, rng, readTurnDevEnv());
 }
 
+/** A bonus draw the game plays: every result lottery, plus dev overrides in dev. */
+export function resolveBonusTurnForPlay(
+  snapshot: BonusTurnSnapshot,
+  rng: Rng = defaultRng
+): BonusTurnOutcome {
+  return resolveBonusTurn(snapshot, rng, readDevOverrideEnv());
+}
+
 // Dev-only console helper: `__simulateTurns(200000, 1)` plays that many
 // independent turns from the current battle state with a seeded generator
 // (same seed, same numbers). It does not touch the game.
@@ -105,5 +119,16 @@ if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
       simEnv,
       seed
     );
+  };
+
+  // `__simulateBonusTurns(200000, 1)`: bonus grade, BAR reset, chest and
+  // nested-loop shares from a seeded generator.
+  (
+    window as Window & {
+      __simulateBonusTurns?: (turns?: number, seed?: number) => ReturnType<typeof simulateBonusTurns>;
+    }
+  ).__simulateBonusTurns = (turns = 200000, seed = 1) => {
+    const env = readDevOverrideEnv();
+    return simulateBonusTurns(turns, seed, env ? { ...env, takeFirstDrawPin: undefined } : null);
   };
 }
