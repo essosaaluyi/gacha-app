@@ -1,3 +1,4 @@
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import type { BattleResult } from "@/lib/battle-pixi/core/resultLottery";
 import { evaluateResult } from "@/lib/battle-pixi/core/evaluateResult";
 import { getBattleResultWeights } from "@/lib/battle-pixi/core/resultLottery";
@@ -211,10 +212,10 @@ function isTopTier(result: BattleResult, killLocked: boolean): boolean {
   return killLocked || barWin || result.result === "TripleChance" || result.result === "Bar";
 }
 
-function pick(weights: Weights): TellRung | null {
+function pick(weights: Weights, rng: Rng): TellRung | null {
   const entries = Object.entries(weights) as [TellRung | "none", number][];
   const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
-  let roll = Math.random() * total;
+  let roll = rng() * total;
 
   for (const [rung, weight] of entries) {
     roll -= weight;
@@ -229,7 +230,8 @@ function pick(weights: Weights): TellRung | null {
  *
  * @returns the colour to light the disc, or null to leave it dark
  */
-export function rollDrawTell(input: DrawTellInput): TellRung | null {
+// PRESENTATION ROLL
+export function rollDrawTell(input: DrawTellInput, rng: Rng = defaultRng): TellRung | null {
   // One ladder, everywhere. Fatal mode gets no table of its own: a locked kill
   // is simply another top-tier event, so it rolls the same weights as a bar or
   // a triple. What makes the ladder learnable is that a colour means the same
@@ -239,7 +241,7 @@ export function rollDrawTell(input: DrawTellInput): TellRung | null {
 
   const weights = deriveWeights();
 
-  if (isTopTier(input.result, killLocked)) return pick(weights.top);
-  if (isDecisive(input.result)) return pick(weights.mid);
-  return pick(weights.quiet);
+  if (isTopTier(input.result, killLocked)) return pick(weights.top, rng);
+  if (isDecisive(input.result)) return pick(weights.mid, rng);
+  return pick(weights.quiet, rng);
 }

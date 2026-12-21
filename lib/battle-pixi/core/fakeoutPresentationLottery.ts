@@ -13,6 +13,7 @@ import {
 import { logEvent } from "@/lib/events/gameEventStore";
 import { defaultRng, pickWeighted, type Rng } from "@/lib/battle-pixi/core/rng";
 
+// PRESENTATION ROLL
 export function rollFakeoutPresentation(
   rng: Rng = defaultRng
 ): FakeoutPresentation {

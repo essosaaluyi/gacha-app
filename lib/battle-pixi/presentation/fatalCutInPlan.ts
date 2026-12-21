@@ -1,3 +1,4 @@
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import type { BattleResult } from "@/lib/battle-pixi/core/resultLottery";
 import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
 import { evaluateResult } from "@/lib/battle-pixi/core/evaluateResult";
@@ -122,7 +123,8 @@ export function fatalChildHitRate(cardId: string, tier: string, winRate: number)
  * The colour for this hand, or null when it is not a 子役. `hit` is the
  * stage's own decision for this hand; `hitRate` is fatalChildHitRate().
  */
-export function rollFatalCutIn(result: BattleResult, hit: boolean, hitRate: number, random = Math.random): FatalCutInTier | null {
+// PRESENTATION ROLL
+export function rollFatalCutIn(result: BattleResult, hit: boolean, hitRate: number, random: Rng = defaultRng): FatalCutInTier | null {
   if (!isFatalChildRole(result)) return null;
   const rows = fatalCutInTable(hitRate);
   let roll = random();

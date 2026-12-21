@@ -215,6 +215,7 @@ export function generateCardsFromResult(
 return shuffleCards(selectedPattern.cards, rng);
 }
 
+// PRESENTATION ROLL: the BAR CHANCE colour, weighted by the outcome.
 function pickBarTone(
   outcome: BarChanceOutcome,
   rng: Rng = defaultRng
@@ -258,7 +259,7 @@ export function createBarChanceResult(
       tone: pickBarTone(outcome, rng),
       scope,
       freeze,
-      freezeDelayMs: freeze ? rng() * 2000 : 0,
+      freezeDelayMs: freeze ? rng() * 2000 : 0, // PRESENTATION ROLL
       bonusType,
     },
   };

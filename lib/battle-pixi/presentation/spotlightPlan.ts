@@ -1,3 +1,4 @@
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import type { BattleOutcome, BattleResult } from "@/lib/battle-pixi/core/resultLottery";
 
 /**
@@ -80,10 +81,11 @@ export function spotlightColourOf(result: BattleResult): SpotlightColour {
  * @param internalWin the hand has already won (see the header)
  * @returns the plan, or null to leave the machines away this hand
  */
+// PRESENTATION ROLL
 export function rollSpotlightPlan(
   result: BattleResult,
   internalWin: boolean,
-  random: () => number = Math.random
+  random: Rng = defaultRng
 ): SpotlightPlan | null {
   const rainbow = internalWin && random() < SPOTLIGHT_BALANCE.rainbowOnWin;
   if (!rainbow && random() >= (SPOTLIGHT_BALANCE.appear[result.result] ?? 0)) return null;

@@ -1,3 +1,4 @@
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import { cabinetSignalConfig } from "@/lib/game-config/cabinetSignalConfig";
 import type { BattleCardSymbol } from "@/lib/battle-pixi/core/resultLottery";
 
@@ -150,17 +151,18 @@ export function getCabinetSignalState() {
   return state;
 }
 
+// PRESENTATION ROLL: the white draw flash.
 export function beginCabinetDrawSignals(options: {
   cards: BattleCardSymbol[];
   result: string;
   barChance: boolean;
-}) {
+}, rng: Rng = defaultRng) {
   restoreSuperMaxBlackoutOnDraw();
 
   const chanceCount = options.cards.filter((card) => card === "Chance").length;
   const chanceWaitMs = 0;
   const drawFlashSelected =
-    Math.random() < cabinetSignalConfig.drawFlash.chance;
+    rng() < cabinetSignalConfig.drawFlash.chance;
 
   if (!panelsAreBlack() && chanceCount > 0) {
     if (drawFlashSelected) {
@@ -186,7 +188,8 @@ export function beginCabinetDrawSignals(options: {
   return { chanceWaitMs };
 }
 
-export function armFatalWinCabinetSignal() {
+// PRESENTATION ROLL: whether and where a Fatal win blacks the cabinet out.
+export function armFatalWinCabinetSignal(rng: Rng = defaultRng) {
   const points: CabinetProgressPoint[] = [
     "set",
     "release",
@@ -195,8 +198,8 @@ export function armFatalWinCabinetSignal() {
     "flip3",
   ];
   const blackoutPoint =
-    Math.random() < cabinetSignalConfig.fatalBlackout.chancePerWinningTurn
-      ? points[Math.floor(Math.random() * points.length)]
+    rng() < cabinetSignalConfig.fatalBlackout.chancePerWinningTurn
+      ? points[Math.floor(rng() * points.length)]
       : null;
   fatalPlan = { blackoutPoint, flashPlayed: false };
 }

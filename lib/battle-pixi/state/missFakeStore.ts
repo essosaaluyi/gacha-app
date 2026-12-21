@@ -9,6 +9,7 @@
 // The cuts are rendered per character. A kind with no cut for the active card
 // drops out of the roll, so cards without cuts only ever get the camera fakes.
 
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import { patchConfig, type MissFakeKind } from "@/lib/game-config/patchConfig";
 
 export type MissFakeCutKind = Exclude<MissFakeKind, "enemyCamera" | "allyCamera">;
@@ -41,12 +42,14 @@ let devForcedLine: boolean | null = null;
 let devForcedAtLever: boolean | null = null;
 
 /** Whether a camera fake shows its white line (dev pin wins over the roll). */
-export function rollMissFakeCameraLine(random: () => number = Math.random) {
+// PRESENTATION ROLL
+export function rollMissFakeCameraLine(random: Rng = defaultRng) {
   return devForcedLine ?? random() < patchConfig.missFake.cameraLineChance;
 }
 
 /** Whether a camera fake fires at lever-on rather than on the first flip. */
-export function rollMissFakeCameraAtLever(random: () => number = Math.random) {
+// PRESENTATION ROLL
+export function rollMissFakeCameraAtLever(random: Rng = defaultRng) {
   return devForcedAtLever ?? random() < patchConfig.missFake.cameraAtLeverChance;
 }
 
@@ -62,9 +65,10 @@ export function getMissFakeCut(character: string, kind: MissFakeCutKind) {
  * Rolls whether this plain miss plays a fake, and which. Returns null for no
  * fake. `character` is the active card's id ("" when none is in play).
  */
+// PRESENTATION ROLL
 export function rollMissFake(
   character: string,
-  random: () => number = Math.random
+  random: Rng = defaultRng
 ): MissFakeKind | null {
   const config = patchConfig.missFake;
   const forced = devForcedMissFake ?? patchConfig.debug.forceMissFake;

@@ -1,3 +1,5 @@
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
+
 let active = false;
 let pulseKey = 0;
 let pulseCount = 0;
@@ -21,8 +23,9 @@ export function getMagicCircleState() {
   };
 }
 
-export function startEmptyMagicCircleChance() {
-  if (Math.random() >= 0.2) {
+// PRESENTATION ROLL
+export function startEmptyMagicCircleChance(rng: Rng = defaultRng) {
+  if (rng() >= 0.2) {
     hideMagicCircle();
     return;
   }

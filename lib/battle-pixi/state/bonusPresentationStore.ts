@@ -1,3 +1,4 @@
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import { setBattlePresentationPhase } from "@/lib/battle-pixi/state/battlePresentationFlowStore";
 import type { BonusType } from "@/lib/battle-pixi/core/bonusTypeLottery";
 import { playSfx } from "@/lib/audio/sfxStore";
@@ -118,7 +119,8 @@ export function getBonusOpeningVideo() {
   return BONUS_OPENING_VIDEOS[bonusOpeningCover];
 }
 
-export function armBonusOpening(type: BonusType) {
+// PRESENTATION ROLL: the cover clip a super-max opening plays before the freeze.
+export function armBonusOpening(type: BonusType, rng: Rng = defaultRng) {
   bonusOpeningArmed = true;
   bonusOpeningType = type;
   bonusOpeningStage = "main";
@@ -126,7 +128,7 @@ export function armBonusOpening(type: BonusType) {
     type === "superMax"
       ? // The spec allows the freeze out of either opening, so the cover is
         // rolled on the same 6:3 shape the grades themselves use.
-        Math.random() < 6 / 9
+        rng() < 6 / 9
         ? "regular"
         : "super"
       : type;

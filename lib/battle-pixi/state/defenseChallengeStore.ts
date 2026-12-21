@@ -11,6 +11,7 @@
 // Purely visual: the winner was decided when the attack was drawn; the level
 // only leans on it (patchConfig.defenseChallenge.levelWeights).
 
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import { patchConfig } from "@/lib/game-config/patchConfig";
 import { devArmFakeoutPayoff, startAttackFakeout } from "@/lib/battle-pixi/state/attackFakeoutStore";
 import {
@@ -73,13 +74,15 @@ export function devPinDefenseWall(wall: DefenseWallKind | null) {
 }
 /** The wall for the next challenge (stone / glass / shield, even odds for now: the owner sets the
  *  odds later, 2026-12-18). */
-export function rollDefenseWall(): DefenseWallKind {
-  return devWall ?? DEFENSE_WALL_KINDS[Math.floor(Math.random() * DEFENSE_WALL_KINDS.length)];
+// PRESENTATION ROLL
+export function rollDefenseWall(rng: Rng = defaultRng): DefenseWallKind {
+  return devWall ?? DEFENSE_WALL_KINDS[Math.floor(rng() * DEFENSE_WALL_KINDS.length)];
 }
 
+// PRESENTATION ROLL: the challenge's level, from the already-decided shield outcome.
 export function rollDefenseChallengeLevel(
   success: boolean,
-  random: () => number = Math.random
+  random: Rng = defaultRng
 ): DefenseChallengeLevel {
   if (devForcedLevel) return devForcedLevel;
   const weights = success

@@ -9,7 +9,7 @@ import {
 } from "@/lib/battle-pixi/config/characterNames";
 import { PLAYER_CARD_BACK_IMAGE } from "@/lib/cards/cardAssets";
 import { playSfx } from "@/lib/audio/sfxStore";
-import { pickWeighted } from "@/lib/battle-pixi/core/rng";
+import { defaultRng, pickWeighted, type Rng } from "@/lib/battle-pixi/core/rng";
 
 export type AttackFakeoutInsertTone = "white" | "blue" | "red";
 export type AttackFakeoutInsertSide = "player" | "enemy";
@@ -237,38 +237,41 @@ function notify() {
 }
 
 function pickWeightedTone(
-  weights: Record<AttackFakeoutInsertTone, number>
+  weights: Record<AttackFakeoutInsertTone, number>,
+  rng: Rng
 ): AttackFakeoutInsertTone {
   const entries = Object.entries(weights) as [
     AttackFakeoutInsertTone,
     number,
   ][];
-  return pickWeighted(entries.map(([tone, weight]) => ({ tone, weight }))).tone;
+  return pickWeighted(entries.map(([tone, weight]) => ({ tone, weight })), rng).tone;
 }
 
-function getTone(predeterminedSuccess: boolean): AttackFakeoutInsertTone {
+// PRESENTATION ROLL: the insert's colour, weighted by the already-decided outcome.
+function getTone(predeterminedSuccess: boolean, rng: Rng = defaultRng): AttackFakeoutInsertTone {
   if (predeterminedSuccess) {
     return pickWeightedTone({
       white: 55,
       blue: 20,
       red: 25,
-    });
+    }, rng);
   }
 
   return pickWeightedTone({
     white: 60,
     blue: 30,
     red: 10,
-  });
+  }, rng);
 }
 
-function pickApprovedLine(subjectKey: string, phrases: readonly string[]) {
+// PRESENTATION ROLL: which approved dialogue line, never the same one twice in a row.
+function pickApprovedLine(subjectKey: string, phrases: readonly string[], rng: Rng = defaultRng) {
   if (phrases.length === 0) return "";
   if (phrases.length === 1) return phrases[0];
 
   const previous = lastPhraseBySubject.get(subjectKey);
   const available = phrases.filter((phrase) => phrase !== previous);
-  const line = available[Math.floor(Math.random() * available.length)];
+  const line = available[Math.floor(rng() * available.length)];
 
   lastPhraseBySubject.set(subjectKey, line);
   return line;

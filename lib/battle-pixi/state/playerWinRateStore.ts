@@ -1,3 +1,4 @@
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import { patchConfig } from "@/lib/game-config/patchConfig";
 
 export type PlayerWinRateSnapshot = {
@@ -8,11 +9,13 @@ export type PlayerWinRateSnapshot = {
 
 let variableRate: PlayerWinRateSnapshot | null = null;
 
-function rollInclusive(min: number, max: number) {
-  return min + Math.floor(Math.random() * (max - min + 1));
+function rollInclusive(min: number, max: number, rng: Rng) {
+  return min + Math.floor(rng() * (max - min + 1));
 }
 
-export function getPlayerWinRateForRound(cardId: string, round: number) {
+// RESULT ROLL, outside resolveTurn: a variable-rate card's win rate is rolled
+// once per card and round and cached; readTurnSnapshot reads it into the turn.
+export function getPlayerWinRateForRound(cardId: string, round: number, rng: Rng = defaultRng) {
   const fixedRate = patchConfig.playerWinRate.ratesByCard[cardId];
   if (fixedRate !== undefined) return fixedRate;
 
@@ -26,7 +29,7 @@ export function getPlayerWinRateForRound(cardId: string, round: number) {
   variableRate = {
     cardId,
     round,
-    rate: rollInclusive(range.min, range.max),
+    rate: rollInclusive(range.min, range.max, rng),
   };
 
   return variableRate.rate;

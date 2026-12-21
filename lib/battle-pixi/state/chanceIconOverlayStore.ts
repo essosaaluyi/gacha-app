@@ -1,3 +1,4 @@
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
 import { playSfx } from "@/lib/audio/sfxStore";
 
 let visible = false;
@@ -18,8 +19,9 @@ export function getChanceIconOverlayState() {
   };
 }
 
-export function rollChanceIconOverlay(hasChanceCard: boolean) {
-  if (!hasChanceCard || Math.random() >= 0.5) {
+// PRESENTATION ROLL
+export function rollChanceIconOverlay(hasChanceCard: boolean, rng: Rng = defaultRng) {
+  if (!hasChanceCard || rng() >= 0.5) {
     hideChanceIconOverlay();
     return;
   }
