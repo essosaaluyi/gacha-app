@@ -3,8 +3,13 @@ export type AttackAttemptResult = {
   rate: number;
 };
 
-export function rollAttackAttempt(rate: number): AttackAttemptResult {
-  const roll = Math.random() * 100;
+import { defaultRng, type Rng } from "@/lib/battle-pixi/core/rng";
+
+export function rollAttackAttempt(
+  rate: number,
+  rng: Rng = defaultRng
+): AttackAttemptResult {
+  const roll = rng() * 100;
 
   return {
     success: roll < rate,

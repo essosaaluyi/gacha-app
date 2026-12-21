@@ -9,6 +9,7 @@
 
 import { patchConfig } from "@/lib/game-config/patchConfig";
 import { playSfx } from "@/lib/audio/sfxStore";
+import { pickWeighted } from "@/lib/battle-pixi/core/rng";
 
 export type ChanceRevealCardColor = "blue" | "green" | "red";
 
@@ -119,15 +120,9 @@ export function rollChanceRevealColor(
     ? patchConfig.fakeout.chanceRevealColors.win
     : patchConfig.fakeout.chanceRevealColors.lose;
 
-  const total = COLORS.reduce((sum, c) => sum + weights[c], 0);
-  let roll = Math.random() * total;
-
-  for (const color of COLORS) {
-    roll -= weights[color];
-    if (roll <= 0) return color;
-  }
-
-  return "blue";
+  return pickWeighted(
+    COLORS.map((color) => ({ color, weight: weights[color] }))
+  ).color;
 }
 
 // ── State ──────────────────────────────────────────────────────────────────

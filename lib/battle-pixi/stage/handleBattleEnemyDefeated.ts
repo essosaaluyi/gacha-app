@@ -4,7 +4,7 @@ import { startBonusOpening } from "@/lib/battle-pixi/state/bonusModeStore";
 import { triggerEnemyDefeatPresentation } from "@/lib/battle-pixi/state/enemyDefeatPresentationStore";
 import { logEvent } from "@/lib/events/gameEventStore";
 import type { BonusType } from "@/lib/battle-pixi/core/bonusTypeLottery";
-import { drawBattleResult } from "@/lib/battle-pixi/core/resultLottery";
+import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
 import { getCurrentPlayerBattleCard } from "@/lib/battle-pixi/state/playerBattleCardStore";
 import {
   addBonusStock,
@@ -68,7 +68,7 @@ export function handleBattleEnemyDefeated({
   // the grade odds are unchanged. A super-max grade converts the classic
   // opening into the nested loop inside settleBonusGrade.
   terminateActiveBarBoost();
-  const openingHand = drawBattleResult({ barChance: "none" });
+  const openingHand = drawBattleResultForPlay({ barChance: "none" });
   const bonusType = settleBonusGrade(openingHand.cards.includes("Chance"));
   notifyBonusOpeningStarted();
   setBonusGameText("BONUS OPENING");

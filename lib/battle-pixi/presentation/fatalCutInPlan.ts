@@ -1,4 +1,5 @@
-import { drawBattleResult, type BattleResult } from "@/lib/battle-pixi/core/resultLottery";
+import type { BattleResult } from "@/lib/battle-pixi/core/resultLottery";
+import { drawBattleResultForPlay } from "@/lib/battle-pixi/devOverrideEnv";
 import { evaluateResult } from "@/lib/battle-pixi/core/evaluateResult";
 
 /**
@@ -107,7 +108,7 @@ export function fatalChildHitRate(cardId: string, tier: string, winRate: number)
   let children = 0;
   let hits = 0;
   for (let i = 0; i < HIT_RATE_SAMPLES; i += 1) {
-    const result = drawBattleResult({ barChance: "main" });
+    const result = drawBattleResultForPlay({ barChance: "main" });
     if (!isFatalChildRole(result)) continue;
     children += 1;
     hits += fatalHandHitChance(result, evaluateResult(result, tier, cardId, winRate));
