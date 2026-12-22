@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【原画選定待ち】SR2 Red Torn Dragon・開示原画の選定 v4 ／ ソラ（Codex）
+- `outputs/battle-bg-3d/sr2-card-reveal-art-v4/` に透過原画 `A.png`／`B.png` と `comparison.png`、生成指示。v2の色と若竜の印象を基準に頭と体格をv2／v3の中間へ。Aは軽めで顎をやや深く引き、Bは胸・腿にもう少し厚み。
+- 閉口、視線、全身を比較画像で目視。オーナーの原画選定後に配置とリグ。先行変更を含むpushと他担当ブランチ統合は保留。
+
 ### 【静止画確認待ち】Codex ／ STAR AEGIS v4 ／ main 2026-12-22
 - Git外 outputs/star-aegis-v4/aegis_model.py。縁の曲面法線を整え、羽の断面・溝を改修し、縁と羽には幅広い反射を使用。比較 compare.png（左v3、右v4案C）、本編角度 c/f140.png。15部品の自己交差・非多様体辺0、UV2枚あり。
 - 次はオーナーの静止画確認後。破片と動画は未確認。動画生成・本編反映なし。既存v3維持。未統合ブランチと先行コミットのpush保留。
