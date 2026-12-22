@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【初稿完了・試写待ち】SR2 Red Torn Dragon・カード開示 ／ ソラ（Codex） ／ 2026-12-22 ／ main
+- SR1 Necro Runnerの開示初稿はオーナー確認済み。SR2は現行 `public/images/cards/player/SR2/card.v2.webp`、承認済み背面待機v1と公式カットインから、画面右の敵を見据える斜め前の立ち絵を制作。札が開く前に低く構え、開示で翼を持ち上げる。
+- `outputs/battle-bg-3d/sr2-card-reveal-v1/` の `sr2-card-reveal.v1.blend`、GIF／MP4、`review.v1.png`。共通カメラとハズレ札、112コマ、21ボーン、両足の接地、GIF・MP4の再生用デコードを確認。オーナー試写待ち。本編・実機は未確認。先行変更を含むpushと他担当ブランチ統合は保留。
+
 ### 【完了・未push】1ターンの抽選を `resolveTurn` に集約（`claude/HANDOFF-resolveTurn.md` 手順0〜6） ／ Claude ／ 2026-12-21 ／ main（PC）
 - オーナー指示：PC の main で HANDOFF を実施。クラウドのブランチ `claude/sharp-johnson-hmran0` は古い main（94ba47f）が元なので**マージせず移植**した（ブランチはそのまま）。
 - コミット：`c5ec466`（手順0〜3：共通 Rng・抽選に rng 引数・開発用上書きを `core/devOverrides.ts` へ）、`08570af`（手順4：`core/turnResolver.ts`）、`01e1119`（手順5：`core/bonusTurnResolver.ts`）、`cc5fbd7`（手順6：演出の抽選に `// PRESENTATION ROLL`）。
