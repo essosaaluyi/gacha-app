@@ -172,11 +172,8 @@ function pickBattleResultWithoutBar(rng: Rng = defaultRng): BattleOutcome {
     rng
   ).result;
 }
-// Fisher–Yates. The old random-comparator sort favoured some
-// positions (e.g. an Attack hand's Reply sat in the middle slot 48% of the
-// time). The target slot is drawn independently and uniformly, so neither
-// shuffle changes the chance that a symbol lands on target -- only where the
-// symbols are shown.
+// Fisher–Yates. Only the BAR fake hand (BAR / BAR / EMPTY) is shuffled; every
+// configured hand keeps its order (see generateCardsFromResult).
 function shuffleCards(
   cards: readonly BattleCardSymbol[],
   rng: Rng = defaultRng
@@ -201,18 +198,14 @@ export function generateCardsFromResult(
   const patterns = visualPatternsByResult[result];
   const selectedPattern = pickWeighted(patterns, rng);
 
-  // Defense, Reply, Bar stay visually matched.
-  // Others are shuffled so Attack/Chance/Coin can land in random slots.
-  if (
-  result === "Defense" ||
-  result === "Reply" ||
-  result === "Bar" ||
-  result === "Empty"
-) {
+  // Every hand is shown exactly in the order game-config.xlsx gives it: the
+  // order is the designed "出目" the player learns to read, like a slot
+  // machine's reel stops. To change where a card lands, edit the pattern
+  // there; do not shuffle here. (Attack/Chance/Coin hands used to be shuffled,
+  // and the old sort-based shuffle leaned towards the middle slot by accident.)
+  // The target slot is drawn separately and uniformly, so the order never
+  // changes the chance that a symbol lands on target.
   return [...selectedPattern.cards];
-}
-
-return shuffleCards(selectedPattern.cards, rng);
 }
 
 // PRESENTATION ROLL: the BAR CHANCE colour, weighted by the outcome.

@@ -26,6 +26,7 @@
 - テスト：新規 `tools/test-turn-resolver.mjs`（7件）、`test-bonus-turn-resolver.mjs`（5件）、`test-battle-rng.mjs`（10件）は全て通過。その他は作業前と同じ結果。作業前から落ちているもの：battle-hand-confirm、battle-summon-session 4、bonus-opening-video 3、enemy-fatal 4、gacha-pack-reveal-consumers 1、offering-rates、player-battle-cards、two-step-draw 7、two-step-motion 2。`npx tsc --noEmit` は outputs/ 以外0件。変更したファイルの eslint はエラー0。
 - 未確認：`npm run build`（Turbopack）は共有の `.next` を触るので本体では実行していない。一時 worktree で `next build --webpack` を実行し、コンパイルと TypeScript は通過。ただし静的生成は worktree に `.env.local` が無く `/admin` で止まった（supabaseUrl）。`npm run lint` は設定エラー（react-hooks プラグイン）で全体が動かない（作業前から。`lib components app` の範囲ではエラー3件で、`BattleAtmosphere.tsx`・`BattleFxScene.js` の既存分）。復元（保留中の手札をリロードして戻す）はブラウザでは未実施。
 - 触っていない：`allySummonStore.ts` の抽選（槍・弓のチャットが作業中のため）。他の人の未コミット変更（BattlePixiStage の orbit-spin、Cabinet A ほか）はコミットに含めていない。
+- 追記（2026-12-22 オーナー決定）：手札の並びは全結果で game-config.xlsx のパターンの順のまま出す（シャッフルをやめた）。並びはプレイヤーが覚える「出目」として設計するもの。変えるときは xlsx のパターンを編集する。当たり枠は別に均等に引くので、確率は変わらない（200万回で Chance の当たり枠率 33.2%／67.3%、結果の割合も基準どおり）。BAR フェイク（BAR/BAR/EMPTY）だけは今もシャッフル。
 - 次の担当への依頼：①main は origin より大幅に先行（未push）。push はオーナー判断。②次の段階（Director 層）で、`PRESENTATION ROLL` の抽選を「結果ごとの出現率の表」にまとめる。③`allySummonStore` の抽選に印を付けるのは、槍・弓のチャットが終わってから。
 
 ### 【初稿完了・試写待ち】SR1 Necro Runner・開示初稿 ／ ソラ（Codex） ／ 2026-12-21 ／ main
