@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【静止画確認待ち】Codex ／ STAR AEGIS v4 ／ main 2026-12-22
+- Git外 outputs/star-aegis-v4/aegis_model.py。縁の曲面法線を整え、羽の断面・溝を改修し、縁と羽には幅広い反射を使用。比較 compare.png（左v3、右v4案C）、本編角度 c/f140.png。15部品の自己交差・非多様体辺0、UV2枚あり。
+- 次はオーナーの静止画確認後。破片と動画は未確認。動画生成・本編反映なし。既存v3維持。未統合ブランチと先行コミットのpush保留。
+
 ### 【素材更新完了・実機未確認】Codex ／ STAR AEGIS 反射と動画更新 ／ main 2026-12-22
 - outputs/star-aegis-v2/aegis_model.py の銀・金の発光帯を撤去。左右対称の環境画像をワールド空間の反射方向で読み、照明を受けるPrincipled材質に適用。AEGIS_GLOSS=0で無効。aegis_xz・aegis_yを維持。焼き込み済みの向きが反射に入るためaegis_yawの二重補正なし。AEGIS_YAW=0と判定時yaw 0.25、抽選・槍判定・オーラは変更なし。
 - Git外 outputs/star-aegis-v3/ にoriginal.py・render.sh・closed.ps1 spear（槍は二次分割後に面整理、弓は通常版。再描画時は箱状破片を要点検）・fx.ps1・encode.cjs・check.ps1。出現121は120を使用。DefenseChallengeCut.tsx と allySummonKinds.ts の盾だけ変更。publicの出現とポスターv3、槍・弓の割れと弾かれv2。
