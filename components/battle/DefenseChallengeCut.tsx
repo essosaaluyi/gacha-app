@@ -42,12 +42,12 @@ const VIDEO = {
   stone: "/videos/battle-assets/defense-summon-monolith-wall.v9.mp4",
   glass: "/videos/battle-assets/defense-summon-prism-veil.v1.mp4",
   // 2026-12-18: Codex's STAR AEGIS shield (card 1), a little smaller and hovering (WALLK 2.6, WALLZ -0.16)
-  shield: "/videos/battle-assets/defense-summon-star-aegis.v1.mp4",
+  shield: "/videos/battle-assets/defense-summon-star-aegis.v3.mp4",
 } as const;
 const POSTER = {
   stone: `${ART}/summon-monolith-poster.v9.webp`,
   glass: `${ART}/summon-prism-veil-poster.v1.webp`,
-  shield: `${ART}/summon-star-aegis-poster.v1.webp`,
+  shield: `${ART}/summon-star-aegis-poster.v3.webp`,
 } as const;
 // v6 (owner 2026-12-15): the title burns. Layers from tools/slotfx/build-title-fire-anim.cjs,
 // all on one 2120x860 canvas so they stack: a looping fire sprite sheet (4x4 frames; white =

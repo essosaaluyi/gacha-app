@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【素材更新完了・実機未確認】Codex ／ STAR AEGIS 反射と動画更新 ／ main 2026-12-22
+- outputs/star-aegis-v2/aegis_model.py の銀・金の発光帯を撤去。左右対称の環境画像をワールド空間の反射方向で読み、照明を受けるPrincipled材質に適用。AEGIS_GLOSS=0で無効。aegis_xz・aegis_yを維持。焼き込み済みの向きが反射に入るためaegis_yawの二重補正なし。AEGIS_YAW=0と判定時yaw 0.25、抽選・槍判定・オーラは変更なし。
+- Git外 outputs/star-aegis-v3/ にoriginal.py・render.sh・closed.ps1 spear（槍は二次分割後に面整理、弓は通常版。再描画時は箱状破片を要点検）・fx.ps1・encode.cjs・check.ps1。出現121は120を使用。DefenseChallengeCut.tsx と allySummonKinds.ts の盾だけ変更。publicの出現とポスターv3、槍・弓の割れと弾かれv2。
+- 左右の反射、ひびと破片、最終映像を抜粋確認。Blenderの影バッファ警告あり。20fps H.264 High yuv420p faststart、153/120/104コマ、全デコード確認。共有:3000からWindows WebKitのiPhone 13設定で新版5本＋比較用出現v2がended、WebP表示。型検査はoutputs除外で成功、全体はoutputs内の既存エラー。未確認はゲーム内通しとiPhone Safari実機。次担当は実機でインライン再生とポスターを確認。先行336件のpushと未統合ブランチは保留。
+
 ### 【再修正版・試写待ち】SR2 Red Torn Dragon・カード開示 v3 ／ ソラ（Codex）
 - 現行カードの原画で吻、眉、赤棘と鱗を照合して描き直し。閉じた口と引いた顎、眉の下から画面右を見る小さな目を採用。v2より頭を小さく見せ、胸・肩と腿の筋肉を増した。背面待機の折り翼と曲げた後脚を参照。
 - `outputs/battle-bg-3d/sr2-card-reveal-v3/` の同名 `.blend`、GIF／MP4、`review.v3.png`、`face-check.png`。共通カメラとハズレ札、21ボーン、全112コマの後ろ足接地、試写出力を確認。本編と実機は未確認、v1／v2保全。先行変更を含むpushと他担当ブランチ統合は保留。
