@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【原画確認待ち】SR2 Red Torn Dragon・カード原画の形状合わせ v6 ／ ソラ（Codex）
+- `outputs/battle-bg-3d/sr2-card-reveal-art-v6/` に透過 `A-card.v6.png`、全身比較 `comparison.v6.png`、カードとの部位比較 `details.v6.png`。閉口と後ろ脚の構えを基準に、細く下がる吻、弧を描く首、翼の節と棘、手と長く曲がる爪を修正。
+- 透過・全身・部位を目視確認。原画の確認待ち。リグ・本編は未実施。
+
 ### 【原画選定待ち】SSR2 背面絵柄・体格の修正 v8 ／ ソラ ／ 2026-12-28 ／ main
 - outputs/rigby2d/ssr2-blood-man-rear-art-v8/ に透過A/Bと比較。元の背面と採用カットインを基準に輪郭・陰影を柔らかくし、腕を細く、左手を下げ、左足と顔の向きも修正。右手は肩担ぎ。原画選定後にリグ。
 
