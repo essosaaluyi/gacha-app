@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【原画選定待ち】SR2 Red Torn Dragon・カードから新規原画3案 v7 ／ ソラ（Codex）
+- `outputs/battle-bg-3d/sr2-card-reveal-art-v7/` に透過 `A.png`、`B.png`、`C.png` と `comparison.v7.png`。現行 `public/images/cards/player/SR2/card.v2.webp` の絵だけを参照し、低く構えるA、翼を立てたB、着地の姿勢のCを新規生成。
+- 3案の全身と透過を確認。オーナーの原画選定待ち。リグ・本編は未実施。
+
 ### 【試写待ち】SSR2 承認A原画・赤インク背面リグ v4 ／ ソラ ／ 2026-12-28 ／ main
 - 承認Aから25ボーンと両脚IKを制作し、旧版の雫と背後のインクを新しい刀の動きに同期。outputs/rigby2d/ssr2-blood-man-rear-idle-v4/ に原本、全身／仮配置GIF、実行用JSON4.2。
 - 足元の固定、96コマ4秒と始終一致、メッシュ反転なし、JSON往復を確認。本編と実機未確認。次はオーナー試写。
