@@ -1606,6 +1606,7 @@ function FighterPresentation({
   const readyAlly = side === "player" && status === "ready";
   let rig: BattleRigId | undefined;
   if (readyAlly && basePreset === revealPresets.redTornDragon) rig = "sr2";
+  if (readyAlly && basePreset === revealPresets.bloodMan) rig = "ssr2";
   if (readyAlly && r1 && enableR1Rig) rig = "r1";
   return <SpawnActor side={side} name={name} cardImage={cardImage}
     preset={preset} persistent={customSummon || status === "ready"}

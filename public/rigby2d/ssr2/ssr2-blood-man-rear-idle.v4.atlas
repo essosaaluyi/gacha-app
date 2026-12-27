@@ -1,0 +1,393 @@
+ssr2-blood-man-rear-idle.v4.webp
+size: 2048, 2391
+filter: Linear, Linear
+body
+bounds: 2, 2, 347, 855
+left_arm
+bounds: 353, 2, 70, 248
+blade
+bounds: 427, 2, 388, 182
+ink036
+bounds: 819, 2, 186, 128
+ink037
+bounds: 1009, 2, 186, 128
+ink038
+bounds: 1199, 2, 187, 128
+ink039
+bounds: 1390, 2, 187, 128
+ink040
+bounds: 1581, 2, 187, 128
+ink041
+bounds: 1772, 2, 187, 128
+ink030
+bounds: 2, 861, 185, 127
+ink031
+bounds: 191, 861, 185, 127
+ink032
+bounds: 380, 861, 185, 127
+ink033
+bounds: 569, 861, 185, 127
+ink034
+bounds: 758, 861, 186, 127
+ink035
+bounds: 948, 861, 186, 127
+ink042
+bounds: 1138, 861, 187, 127
+ink043
+bounds: 1329, 861, 186, 127
+ink018
+bounds: 1519, 861, 175, 126
+ink024
+bounds: 1698, 861, 180, 126
+ink025
+bounds: 2, 992, 181, 126
+ink027
+bounds: 187, 992, 182, 126
+ink028
+bounds: 373, 992, 183, 126
+ink029
+bounds: 560, 992, 184, 126
+ink044
+bounds: 748, 992, 185, 126
+ink045
+bounds: 937, 992, 182, 126
+ink046
+bounds: 1123, 992, 176, 126
+ink010
+bounds: 1303, 992, 177, 125
+ink011
+bounds: 1484, 992, 167, 125
+ink012
+bounds: 1655, 992, 168, 125
+ink013
+bounds: 1827, 992, 170, 125
+ink014
+bounds: 2, 1122, 171, 125
+ink015
+bounds: 177, 1122, 172, 125
+ink016
+bounds: 353, 1122, 173, 125
+ink017
+bounds: 530, 1122, 173, 125
+ink019
+bounds: 707, 1122, 176, 125
+ink020
+bounds: 887, 1122, 176, 125
+ink021
+bounds: 1067, 1122, 177, 125
+ink022
+bounds: 1248, 1122, 178, 125
+ink023
+bounds: 1430, 1122, 179, 125
+ink026
+bounds: 1613, 1122, 182, 125
+ink009
+bounds: 1799, 1122, 177, 124
+ink047
+bounds: 2, 1251, 177, 124
+ink048
+bounds: 183, 1251, 178, 124
+ink003
+bounds: 365, 1251, 170, 123
+ink004
+bounds: 539, 1251, 172, 123
+ink005
+bounds: 715, 1251, 173, 123
+ink006
+bounds: 892, 1251, 174, 123
+ink007
+bounds: 1070, 1251, 175, 123
+ink008
+bounds: 1249, 1251, 176, 123
+ink049
+bounds: 1429, 1251, 177, 123
+ink051
+bounds: 1610, 1251, 177, 123
+ink052
+bounds: 1791, 1251, 178, 123
+ink069
+bounds: 2, 1379, 165, 123
+ink070
+bounds: 171, 1379, 165, 123
+ink071
+bounds: 340, 1379, 164, 123
+ink072
+bounds: 508, 1379, 164, 123
+ink073
+bounds: 676, 1379, 164, 123
+ink074
+bounds: 844, 1379, 164, 123
+ink075
+bounds: 1012, 1379, 164, 123
+ink076
+bounds: 1180, 1379, 164, 123
+ink079
+bounds: 1348, 1379, 164, 123
+ink080
+bounds: 1516, 1379, 165, 123
+ink081
+bounds: 1685, 1379, 164, 123
+ink082
+bounds: 1853, 1379, 167, 123
+ink087
+bounds: 2, 1506, 167, 123
+ink088
+bounds: 173, 1506, 168, 123
+ink002
+bounds: 345, 1506, 169, 122
+ink050
+bounds: 518, 1506, 177, 122
+ink053
+bounds: 699, 1506, 177, 122
+ink054
+bounds: 880, 1506, 177, 122
+ink055
+bounds: 1061, 1506, 177, 122
+ink056
+bounds: 1242, 1506, 176, 122
+ink060
+bounds: 1422, 1506, 165, 122
+ink062
+bounds: 1591, 1506, 165, 122
+ink064
+bounds: 1760, 1506, 165, 122
+ink065
+bounds: 2, 1633, 164, 122
+ink066
+bounds: 170, 1633, 164, 122
+ink067
+bounds: 338, 1633, 165, 122
+ink068
+bounds: 507, 1633, 165, 122
+ink077
+bounds: 676, 1633, 164, 122
+ink078
+bounds: 844, 1633, 164, 122
+ink083
+bounds: 1012, 1633, 165, 122
+ink084
+bounds: 1181, 1633, 165, 122
+ink085
+bounds: 1350, 1633, 167, 122
+ink086
+bounds: 1521, 1633, 167, 122
+ink089
+bounds: 1692, 1633, 168, 122
+ink090
+bounds: 1864, 1633, 167, 122
+ink091
+bounds: 2, 1759, 167, 122
+ink000
+bounds: 173, 1759, 165, 121
+ink001
+bounds: 342, 1759, 168, 121
+ink057
+bounds: 514, 1759, 175, 121
+ink059
+bounds: 693, 1759, 164, 121
+ink061
+bounds: 861, 1759, 165, 121
+ink063
+bounds: 1030, 1759, 165, 121
+ink092
+bounds: 1199, 1759, 168, 121
+ink093
+bounds: 1371, 1759, 167, 121
+ink058
+bounds: 1542, 1759, 164, 120
+ink094
+bounds: 1710, 1759, 164, 120
+ink095
+bounds: 1878, 1759, 165, 120
+liquid094
+bounds: 2, 1885, 130, 90
+liquid093
+bounds: 136, 1885, 130, 89
+liquid092
+bounds: 270, 1885, 130, 86
+liquid091
+bounds: 404, 1885, 130, 83
+liquid090
+bounds: 538, 1885, 130, 81
+liquid089
+bounds: 672, 1885, 129, 79
+liquid088
+bounds: 805, 1885, 129, 77
+liquid087
+bounds: 938, 1885, 129, 76
+liquid086
+bounds: 1071, 1885, 128, 74
+liquid013
+bounds: 1203, 1885, 135, 73
+liquid012
+bounds: 1342, 1885, 135, 72
+liquid085
+bounds: 1481, 1885, 128, 72
+liquid084
+bounds: 1613, 1885, 128, 70
+liquid002
+bounds: 1745, 1885, 135, 69
+liquid003
+bounds: 1884, 1885, 135, 69
+liquid004
+bounds: 2, 1979, 136, 69
+liquid005
+bounds: 142, 1979, 136, 69
+liquid006
+bounds: 282, 1979, 135, 69
+liquid007
+bounds: 421, 1979, 135, 69
+liquid008
+bounds: 560, 1979, 135, 69
+liquid009
+bounds: 699, 1979, 135, 69
+liquid010
+bounds: 838, 1979, 135, 69
+liquid011
+bounds: 977, 1979, 135, 69
+liquid083
+bounds: 1116, 1979, 127, 69
+liquid001
+bounds: 1247, 1979, 135, 68
+liquid014
+bounds: 1386, 1979, 134, 68
+liquid015
+bounds: 1524, 1979, 134, 68
+liquid016
+bounds: 1662, 1979, 134, 68
+liquid017
+bounds: 1800, 1979, 134, 68
+liquid082
+bounds: 2, 2052, 127, 68
+liquid000
+bounds: 133, 2052, 133, 67
+liquid018
+bounds: 270, 2052, 133, 67
+liquid019
+bounds: 407, 2052, 133, 67
+liquid020
+bounds: 544, 2052, 133, 67
+liquid021
+bounds: 681, 2052, 133, 67
+liquid022
+bounds: 818, 2052, 132, 67
+liquid081
+bounds: 954, 2052, 126, 66
+liquid080
+bounds: 1084, 2052, 126, 65
+liquid095
+bounds: 1214, 2052, 130, 65
+liquid043
+bounds: 1348, 2052, 130, 64
+liquid044
+bounds: 1482, 2052, 130, 64
+liquid045
+bounds: 1616, 2052, 130, 64
+liquid046
+bounds: 1750, 2052, 130, 64
+liquid047
+bounds: 1884, 2052, 130, 64
+liquid048
+bounds: 2, 2124, 131, 64
+liquid049
+bounds: 137, 2124, 131, 64
+liquid050
+bounds: 272, 2124, 131, 64
+liquid051
+bounds: 407, 2124, 130, 64
+liquid052
+bounds: 541, 2124, 130, 64
+liquid061
+bounds: 675, 2124, 128, 64
+liquid062
+bounds: 807, 2124, 127, 64
+liquid078
+bounds: 938, 2124, 125, 64
+liquid079
+bounds: 1067, 2124, 125, 64
+liquid038
+bounds: 1196, 2124, 129, 63
+liquid039
+bounds: 1329, 2124, 129, 63
+liquid040
+bounds: 1462, 2124, 129, 63
+liquid041
+bounds: 1595, 2124, 129, 63
+liquid042
+bounds: 1728, 2124, 129, 63
+liquid053
+bounds: 1861, 2124, 130, 63
+liquid054
+bounds: 2, 2192, 130, 63
+liquid055
+bounds: 136, 2192, 130, 63
+liquid056
+bounds: 270, 2192, 130, 63
+liquid057
+bounds: 404, 2192, 129, 63
+liquid058
+bounds: 537, 2192, 129, 63
+liquid059
+bounds: 670, 2192, 129, 63
+liquid077
+bounds: 803, 2192, 125, 63
+liquid023
+bounds: 932, 2192, 133, 62
+liquid024
+bounds: 1069, 2192, 133, 62
+liquid025
+bounds: 1206, 2192, 133, 62
+liquid026
+bounds: 1343, 2192, 132, 62
+liquid027
+bounds: 1479, 2192, 133, 62
+liquid028
+bounds: 1616, 2192, 133, 62
+liquid031
+bounds: 1753, 2192, 133, 62
+liquid032
+bounds: 1890, 2192, 134, 62
+liquid033
+bounds: 2, 2259, 134, 62
+liquid034
+bounds: 140, 2259, 134, 62
+liquid035
+bounds: 278, 2259, 135, 62
+liquid036
+bounds: 417, 2259, 135, 62
+liquid037
+bounds: 556, 2259, 128, 62
+liquid060
+bounds: 688, 2259, 128, 62
+liquid063
+bounds: 820, 2259, 127, 62
+liquid064
+bounds: 951, 2259, 126, 62
+liquid065
+bounds: 1081, 2259, 126, 62
+liquid066
+bounds: 1211, 2259, 126, 62
+liquid067
+bounds: 1341, 2259, 126, 62
+liquid068
+bounds: 1471, 2259, 125, 62
+liquid069
+bounds: 1600, 2259, 126, 62
+liquid070
+bounds: 1730, 2259, 125, 62
+liquid071
+bounds: 1859, 2259, 125, 62
+liquid072
+bounds: 2, 2325, 125, 62
+liquid073
+bounds: 131, 2325, 125, 62
+liquid074
+bounds: 260, 2325, 125, 62
+liquid075
+bounds: 389, 2325, 125, 62
+liquid076
+bounds: 518, 2325, 125, 62
+liquid029
+bounds: 647, 2325, 133, 61
+liquid030
+bounds: 784, 2325, 133, 61
