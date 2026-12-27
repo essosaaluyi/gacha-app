@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【SR2確定・SR4画角確認待ち】SR4 Night Crawler・カード開示初稿 ／ ソラ（Codex）
+- オーナーがSR2 C案の開示リグv9を確定。SR4は現行カードと背面v2の形を参照し、白い装甲、3つの赤いセンサー、ケーブルを備えた新規原画を正面寄りの斜めから制作。
+- `outputs/battle-bg-3d/sr4-card-reveal-v1/` の `night-crawler.v1.png`、`camera-check.v1.png`、`sr4-night-crawler.layout.v1.blend`。待機19・開示68を確認。顔と手前の爪は開示後も見える。左側の脚と突起の一部は札と重なる。画角確認待ち。リグ・本編は未実施。
+
 ### 【試写待ち】SSR3 右手の杖と背面の輪 v3 ／ ソラ ／ 2026-12-28 ／ main
 - outputs/rigby2d/ssr3-ghost-of-emperor-rear-idle-v3/ に新原画、比較、21ボーン原本、全身と仮配置GIF、JSON4.2。右手に杖、左腕を胴体前に隠し、大きな輪の下端を肩の後ろから背中上部に配置。
 - 96コマ4秒。始終画素一致、メッシュ反転なし、JSON往復確認。次はオーナー試写。
