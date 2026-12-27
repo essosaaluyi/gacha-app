@@ -1,5 +1,8 @@
 # Session Handoff
 
+### 【原画選定待ち】SSR2 背面絵柄・体格の修正 v8 ／ ソラ ／ 2026-12-28 ／ main
+- outputs/rigby2d/ssr2-blood-man-rear-art-v8/ に透過A/Bと比較。元の背面と採用カットインを基準に輪郭・陰影を柔らかくし、腕を細く、左手を下げ、左足と顔の向きも修正。右手は肩担ぎ。原画選定後にリグ。
+
 ### 【完了】Codex ／ STAR AEGIS v4 採用 ／ main
 - 承認済みの右縁・羽を採用。DefenseChallengeCut.tsx の出現・ポスターv4、allySummonKinds.ts の槍弓の盾割れ・弾かれv3とpublicの6素材。判定・確率・武器スクリプトは変更なし。弓は現行ARROW_RIM=1。
 - Git外 outputs/star-aegis-v4/release/ の render.ps1、guard.ps1 spear と bow、fx-guard.ps1 各武器、encode.cjs cut。二次分割後に元部品からはみ出す破片を検出した部分だけ一次分割形状を使用。出現121は120を使用、140の盾は承認画像と圧縮前画素一致。
@@ -3791,7 +3794,7 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **ORBITターン切替（2026-12-13）** /battle でドロップ即召喚、手元は未使用の味方だけ。7種同方向の回転・3枚回収後の再始動、照明格納とガラスの光路、19°のDRAWを反映。
 
-**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。SR4の位置は後日ワークステーションで調整、v2原画は保全。SSR1は現行0034の初稿を保全。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ のリグ内蔵版を保全し、同 v3/ にThree.js放電の独立HTMLと48fps動画を保存。試写待ち。SSR2は ssr2-blood-man-rear-art-v7/ でSR1の背面姿勢を基にした生成原画を確認中。選定後にリグを組む。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
+**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。SR4の位置は後日ワークステーションで調整、v2原画は保全。SSR1は現行0034の初稿を保全。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ のリグ内蔵版を保全し、同 v3/ にThree.js放電の独立HTMLと48fps動画を保存。試写待ち。SSR2は ssr2-blood-man-rear-art-v8/ で元の背面と採用カットインの絵柄に寄せたA/Bを選定中。選定後にリグを組む。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
 
 **味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。
 
