@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【リグ試写待ち】SR2 Red Torn Dragon・C案の開示リグ v9 ／ ソラ（Codex）
+- 承認済みC原画・v8画角に21ボーンを追加。胸と首で呼吸し、札で背を伸ばし翼を広げ、翼先は遅れて落ち着く。`outputs/battle-bg-3d/sr2-card-reveal-c-v9/` に `sr2-c-reveal.v9.blend`、GIF／MP4、`motion-review.v9.png`。
+- 全112コマで後ろ足の接地と可視メッシュを確認、5.6秒のGIFとMP4をデコード確認。オーナー試写待ち。本編・実機は未確認。
+
 ### 【試写待ち】SSR3 左手・後頭部の輪と絵柄修正 v2 ／ ソラ ／ 2026-12-28 ／ main
 - outputs/rigby2d/ssr3-ghost-of-emperor-rear-idle-v2/ に新原画、手と輪の比較、26ボーン原本、全身と仮配置GIF、JSON4.2。鎌を握る左手と後頭部側の輪を修正。外套に大きな陰影を使い、結晶の細部を鎌と輪に絞った。
 - 96コマ4秒。始終差1画素1階調、メッシュ反転なし、JSON往復確認。次はオーナー試写。
