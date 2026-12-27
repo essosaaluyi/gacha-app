@@ -79,8 +79,8 @@ export const ALLY_SUMMON_ART: Record<AllySummonKind, AllySummonArt> = {
         lose: `${VID}/ally-summon-spear-glass-bounce.v1.mp4`,
       },
       shield: {
-        win: `${VID}/ally-summon-spear-shield-break.v2.mp4`,
-        lose: `${VID}/ally-summon-spear-shield-bounce.v2.mp4`,
+        win: `${VID}/ally-summon-spear-shield-break.v3.mp4`,
+        lose: `${VID}/ally-summon-spear-shield-bounce.v3.mp4`,
       },
     },
     hitResultS: HIT_RESULT_S,
@@ -138,8 +138,8 @@ export const ALLY_SUMMON_ART: Record<AllySummonKind, AllySummonArt> = {
         lose: `${VID}/ally-summon-bow-glass-bounce.v1.mp4`,
       },
       shield: {
-        win: `${VID}/ally-summon-bow-shield-break.v2.mp4`,
-        lose: `${VID}/ally-summon-bow-shield-bounce.v2.mp4`,
+        win: `${VID}/ally-summon-bow-shield-break.v3.mp4`,
+        lose: `${VID}/ally-summon-bow-shield-bounce.v3.mp4`,
       },
     },
     hitResultS: HIT_RESULT_S,

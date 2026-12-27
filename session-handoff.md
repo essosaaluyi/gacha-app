@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】Codex ／ STAR AEGIS v4 採用 ／ main
+- 承認済みの右縁・羽を採用。DefenseChallengeCut.tsx の出現・ポスターv4、allySummonKinds.ts の槍弓の盾割れ・弾かれv3とpublicの6素材。判定・確率・武器スクリプトは変更なし。弓は現行ARROW_RIM=1。
+- Git外 outputs/star-aegis-v4/release/ の render.ps1、guard.ps1 spear と bow、fx-guard.ps1 各武器、encode.cjs cut。二次分割後に元部品からはみ出す破片を検出した部分だけ一次分割形状を使用。出現121は120を使用、140の盾は承認画像と圧縮前画素一致。
+- 5本の抜粋目視・全デコード・Windows WebKit iPhone 13設定でローカル再生完走、ポスター表示、outputs除外tsc成功。Blenderに影バッファ警告あり。次担当は共有プレビュー再開後のゲーム通しとiPhone Safari実機を確認（未確認）。他担当の未統合ブランチは保留。
+
 ### 【原画確認待ち】SSR2 SR1準拠の背面原画 v7 ／ ソラ ／ 2026-12-27 ／ main
 - outputs/rigby2d/ssr2-blood-man-rear-art-v7/ に Blood Man の透過原画と SR1 との比較。SR1背面待機を向き・足・左腕の基準とし、右手に肩担ぎの赤い刀を残す。左手は空。原画確認後にリグ化。
 
