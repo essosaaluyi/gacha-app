@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【原画確認待ち】SR2 Red Torn Dragon・A案のカード原画寄せ v5 ／ ソラ（Codex）
+- `outputs/battle-bg-3d/sr2-card-reveal-art-v5/` に透過原画 `A-card.v5.png`、現行カード・A案との `comparison.v5.png`、生成指示。A案の構えと体格を基に、吻、細かな白い鱗、深紅の棘、青緑の翼膜をカードに寄せた。
+- 全身と透過を確認。原画の確認待ち。リグ・本編は未実施。
+
 ### 【原画選定待ち】SR2 Red Torn Dragon・開示原画の選定 v4 ／ ソラ（Codex）
 - `outputs/battle-bg-3d/sr2-card-reveal-art-v4/` に透過原画 `A.png`／`B.png` と `comparison.png`、生成指示。v2の色と若竜の印象を基準に頭と体格をv2／v3の中間へ。Aは軽めで顎をやや深く引き、Bは胸・腿にもう少し厚み。
 - 閉口、視線、全身を比較画像で目視。オーナーの原画選定後に配置とリグ。先行変更を含むpushと他担当ブランチ統合は保留。
