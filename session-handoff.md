@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【画角確認待ち】SR2 Red Torn Dragon・C案の画角確認 v8 ／ ソラ（Codex）
+- オーナー選択のC案を共通カメラにそのまま配置。`outputs/battle-bg-3d/sr2-card-reveal-layout-v8/` の `camera-check.v8.png` に待機19・開示68の比較、`sr2-c-layout.v8.blend` に静止配置。
+- 待機で全身・後ろ足の接地、開示で顔と手が読めることを目視確認。目線は画面右、鼻先はやや下向き。札は画面左の翼と尾に重なる。リグ・通し動画・本編は未実施。
+
 ### 【原画選定待ち】SR2 Red Torn Dragon・カードから新規原画3案 v7 ／ ソラ（Codex）
 - `outputs/battle-bg-3d/sr2-card-reveal-art-v7/` に透過 `A.png`、`B.png`、`C.png` と `comparison.v7.png`。現行 `public/images/cards/player/SR2/card.v2.webp` の絵だけを参照し、低く構えるA、翼を立てたB、着地の姿勢のCを新規生成。
 - 3案の全身と透過を確認。オーナーの原画選定待ち。リグ・本編は未実施。
