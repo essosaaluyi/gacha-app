@@ -30,10 +30,11 @@
 /* The bow (owner 2026-12-17 "全文字同時に出てくる形、その分早くフェードアウト"): all the letters
    slam in together in one hit (a little slower, 0.18 s), the fire catches right after, and the
    title goes 1.5 s after that instead of 3 s. */
+/* v4 (owner 2026-12-22 "他の武器も同じ感じ"): the bow's title flies in and glows like the spear's
+   (rules below); it still goes after 1.5 s. */
 .cut[data-kind="bow"] {
-  --st: 0s;
-  --fly: 0.18s;
-  --ig: calc(var(--t) + 0.2s);
+  --fly: 0.75s;
+  --ig: calc(var(--t) + 0.55s);
   --hold: 1.5s;
 }
 
@@ -45,18 +46,18 @@
   --ig: calc(var(--t) + 0.55s);
 }
 
-.cut[data-kind="spear"] .title {
+.cut:is([data-kind="spear"], [data-kind="bow"]) .title {
   /* about the screen's centre: grown from there, the title is outside the frame (behind the camera) */
   transform-origin: 50% 38%;
   animation: flyIn var(--fly) var(--t) linear both;
 }
 
-.cut[data-kind="spear"] .glyph {
+.cut:is([data-kind="spear"], [data-kind="bow"]) .glyph {
   animation: none;
 }
 
-.cut[data-kind="spear"] .land,
-.cut[data-kind="spear"] .fireLoop {
+.cut:is([data-kind="spear"], [data-kind="bow"]) .land,
+.cut:is([data-kind="spear"], [data-kind="bow"]) .fireLoop {
   display: none;
 }
 
@@ -64,7 +65,7 @@
   display: none;
 }
 
-.cut[data-kind="spear"] .glow {
+.cut:is([data-kind="spear"], [data-kind="bow"]) .glow {
   display: block;
   position: absolute;
   inset: 0;
@@ -74,7 +75,7 @@
 
 /* the letters' silhouette in two blues, blurred together, breathing out of step with a slight sway:
    slow and organic, no hard rim */
-.cut[data-kind="spear"] .glow {
+.cut:is([data-kind="spear"], [data-kind="bow"]) .glow {
   filter: blur(1.1cqw);
 }
 

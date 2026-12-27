@@ -23,6 +23,17 @@
 ### 【原画選定待ち】SSR2 背面絵柄・体格の修正 v8 ／ ソラ ／ 2026-12-28 ／ main
 - outputs/rigby2d/ssr2-blood-man-rear-art-v8/ に透過A/Bと比較。元の背面と採用カットインを基準に輪郭・陰影を柔らかくし、腕を細く、左手を下げ、左足と顔の向きも修正。右手は肩担ぎ。原画選定後にリグ。
 
+### 【完了・オーナー承認・コミット済み】ガラスの割れの修正と弓・槍のガラス4本の描き直し ／ Claude（槍チャット） ／ 2026-12-28 ／ main
+- オーナー 12-28 許可。`outputs/glass-wall-v1/glass_patch.py`（ガラスだけ。旧版 `glass_patch.pre-clip.py`）：①かけらを元の板の範囲、細かい破片を元のかけらの範囲で切りそろえる（はみ出し 0）②Cell Fracture の種なし乱数を `random.seed(41)` で固定。以前は judge／win／lose が別々の実行で割れ方が違い、結果の瞬間にひびの形が変わっていた。今は全実行で58個・476個に一致。
+- 描画は `outputs/glass-wall-v1/clip/`（`all.sh`・`render.sh`、bow と spear）→ judge-fx → `ally-summon-bow-glass-{break,bounce}.v3.mp4`・`ally-summon-spear-glass-{break,bounce}.v2.mp4`（6.0／5.2 秒、時刻は変更なし）を public へ、`allySummonKinds.ts` のガラス4行を切り替え。弓は新しい光の矢（ARROW_RIM=1）。`enc-rim` の弓 v2 は重なりがあるので使わない。
+- 確認：4本のコマ一覧、outputs 除外の tsc エラーなし、ゲーム内の録画（弓×突破、槍×弾かれ。4fps のコマ送り）。未確認：弓×弾かれ・槍×突破のゲーム内、通常速度の再生、iPhone。未コミット。
+- 録画ツール `outputs/ally-summon-spear-v1/record-aura.mjs` に `WALL=glass|stone|shield` を追加。:3000 が止まっていたので共有プレビューを起動した。
+
+### 【調査完了】ガラスの壁が二重に見える ／ Claude（槍チャット） ／ 2026-12-27 ／ main
+- オーナー指摘「弓×ガラスで同じものが重なっている」→ 事実。割れ始め（IMPACT）から、板の後ろに白い板がはみ出す。弓の v1（ゲーム内）・v2（未反映）、槍の v1 すべてで確認。
+- 原因：`glass_patch.py` はガラスの部品（板・縁4本・芯・銀）を重ねたまま1つのメッシュにして割る。Cell Fracture の切り抜きが一部で失敗し、58個中13個のかけらが元の板より大きい塊のまま残る（厚み方向に最大 0.18、板の厚みは 0.25）。
+- 試し：かけらを元の板の範囲で切りそろえると重なりが消えた（40・74コマ目だけ描画。scratchpad の probe_clip.py）。本体のスクリプト・動画・ゲームは未変更。直す場合は弓・槍の4本を描き直し。
+
 ### 【完了】Codex ／ STAR AEGIS v4 採用 ／ main
 - 承認済みの右縁・羽を採用。DefenseChallengeCut.tsx の出現・ポスターv4、allySummonKinds.ts の槍弓の盾割れ・弾かれv3とpublicの6素材。判定・確率・武器スクリプトは変更なし。弓は現行ARROW_RIM=1。
 - Git外 outputs/star-aegis-v4/release/ の render.ps1、guard.ps1 spear と bow、fx-guard.ps1 各武器、encode.cjs cut。二次分割後に元部品からはみ出す破片を検出した部分だけ一次分割形状を使用。出現121は120を使用、140の盾は承認画像と圧縮前画素一致。
@@ -35,6 +46,25 @@
 - `outputs/battle-bg-3d/sr2-card-reveal-art-v5/` に透過原画 `A-card.v5.png`、現行カード・A案との `comparison.v5.png`、生成指示。A案の構えと体格を基に、吻、細かな白い鱗、深紅の棘、青緑の翼膜をカードに寄せた。
 - 全身と透過を確認。原画の確認待ち。リグ・本編は未実施。
 
+### 【取り下げ・槍チャットへ引き継ぎ】弓×ガラスの壁を新しい光の矢で描き直し ／ Claude（盾チャット） ／ 2026-12-23 ／ main
+- 12-28 取り下げ：割れた後に板より大きいかけらが残り、板が二重に見える不具合があった（槍チャットの指摘。盾チャットの確認では見落とし）。`enc-rim/` の v2 は使わない。直しと4本の描き直しは槍チャットが担当（上の記録）。盾は Codex の v4 が採用済み。
+- 槍チャットの依頼（オーナー 12-23 決定：武器の光を白い芯＋短く濃い青に統一、`arrow_judge.py` の ARROW_RIM=1 が既定）。`outputs/glass-wall-v1/glass_hit.sh bow` で描き直し（出力 `hit-glass-bow/`、旧コマは `hit-bow.prerim/`）→ judge-fx → `outputs/glass-wall-v1/enc-rim/ally-summon-bow-glass-{break,bounce}.v2.mp4`（6.0／5.2 秒、20fps H.264 High）。コマの一覧で新しい矢と割れ・弾かれを確認、GIF 送付。
+- 未実施：public へのコピーと `allySummonKinds.ts` の弓 glass を v2 へ（オーナー許可待ち）。ゲーム内・iPhone 未確認。未コミット。
+- 盾（ally-summon-bow-shield-*）は Codex の star-aegis-v3 パイプライン（v2 が組み込み済み、v4 モデルがオーナー確認待ち）なので描き直していない。v3 のまま描き直すか v4 を待つかはオーナー判断。
+
+### 【完了】R1対NME1・Seedance 2.6 用の単独カット・プロンプト集 ／ Claude ／ 2026-12-22 ／ main
+- 新規 `docs/battle-anim-r1-vs-enemy1-seedance26-prompts.md`。参考の X 動画（@alsomeme_）は Dare（trydare.com）の Anime Studio で作られていた。入力は Cinematic（mappa）プリセットと「goku saves reze scene」の1行だけ。中身のモデルは Seedance 系と推測（未確認）。
+- v2：オーナーの指示で Dare ではなく Dreamina の Seedance 2.6 で直接作る前提に書き換えた。素材の準備（R1・Elias の参照画像4枚と背景3枚、それぞれの画像生成プロンプト）、Dreamina での添付と @Image の役割、秒ごとに動きを書く形式の動画プロンプトを追加。Omni reference と First frame を同時に使えるかは未確認。
+- v2.1（12-23）：キャラの参照画像は新規に作らず、Codex が `r1-enemy1-duels-v2` で使ったものに変更。R1 は `D:\archive\…\R1\references\triplets-baby-dragon-character-sheet-complete-v4.png` と `destiny-title/r1.v3.webp`、Elias は `D:\archive\…\enemy1\character-sheet\mourning-talon-elias-character-sheet-v6-face-balanced.png` と `destiny-title/nme1.v2.webp`。背景3枚は未作成。画像の中身は Claude は見ていない（ファイル名と Codex のメモから判断）。
+- v2.2（12-23）：オーナーの指示で、全身が分かる素材として、バトル画面のキャラ（`battle-characters/r1-triplets-baby-dragon/idle.v2/0000.webp`、`battle-characters/enemy-one/idle.v2/0000.webp`）と元カード（オーナー決定で各 `card.v3.webp`）を参照画像に追加。背景は新規に作らず、今のバトル背景 `battle-assets/stage-cut-angle-field.v1.webp`（昼の草原）を使う。全プロンプトの舞台の描写を水没聖堂から草原に変更したので、Codex の絵コンテ（水没聖堂）とは舞台が違う。
+- v2.3（12-23）：オーナー指定で、R1 の全身はカード開始カットの正面 `outputs/battle-bg-3d/r1-reference-front-v1/r1-front-cutout.v1.png` と `isolated-full-body.png` を使う。Elias は `D:\archive` の正面・横・背面の v6 個別画像を追加。背景は `outputs/battle-bg-3d/cuts-v1/BG_Cam_Slide_f120.png`（真横の引き、887×444 と小さいので必要なら書き出し直す）。添付は R1 6枚・Elias 8枚、順番を表で固定。
+- 12-26：Dreamina（内蔵ブラウザ、オーナーのアカウント）で **R1-A2 を生成開始**（Seedance 2.6・Omni reference・16:9・720P・5秒・240 クレジット、オーナー承認済み）。添付は R1 だけの5枚（設定画 v4、正面の三つ子、1匹の全身、`card.v3`、背景）。タイトル画 `r1.v3.webp` は読めないフォルダのため、オーナー判断で外した。2.6 には 480p がない（最低 720P）。プロンプト集に反映済み。結果（1280×720・5.06秒、8コマを確認）：映ったのは R1 の3匹だけで、相手は映り込まず、左から右向き、デザインも合っていた。一方、絵が **3D CG 風**（つやのある陰影）で、背景も 3D レンダーのまま。衝撃波は薄い光のもやで弱い。原因は、参照画像の正面カット・背景が 3D レンダーだからと思われる（未検証）。次は、2D の絵柄にする再生成をするか、E1-H2 に進むかをオーナーが決める。
+- 近距離・遠距離の攻撃、被弾、回避、決着のクリップ17本と編集の並び（引き分け）を作った。1カット1キャラで、向きは Codex の絵コンテと同じ（R1 は左から右）。つなぎ目は白フラッシュ。他の敵に差し替えられるよう、中立色の版も用意した。Dreamina での生成は未実施で、Elias の外見は設定画の文字情報だけから書いた（画像は未確認）。本編の変更なし、未コミット。
+
+### 【完了】R1対NME1・Dreamina用遠距離戦絵コンテ ／ レン（Codex） ／ 2026-12-22 ／ main
+- outputs/storyboard/r1-nme1-seedance26-v1/index.html。元の「水天の残響」15コマを参照し、同陣営が続くコマを同じショットの動作にまとめて11ショットにした。人物カットは厳密に交互。元の攻守と引き分けを維持。
+- 元05・06を基に咆哮直前のR1・被弾直前のNME1をセル調の開始画に修正。各1672×941、リンク切れなし、出番順・開始画の人数と向きを確認。全編の絵柄修正とDreaminaでの動画生成は未実施。次はこの2枚を別々に試してから残りを揃える。本編変更なし。Claudeの未統合リファクタは保留。
+
 ### 【原画選定待ち】SR2 Red Torn Dragon・開示原画の選定 v4 ／ ソラ（Codex）
 - `outputs/battle-bg-3d/sr2-card-reveal-art-v4/` に透過原画 `A.png`／`B.png` と `comparison.png`、生成指示。v2の色と若竜の印象を基準に頭と体格をv2／v3の中間へ。Aは軽めで顎をやや深く引き、Bは胸・腿にもう少し厚み。
 - 閉口、視線、全身を比較画像で目視。オーナーの原画選定後に配置とリグ。先行変更を含むpushと他担当ブランチ統合は保留。
@@ -43,17 +73,17 @@
 - Git外 outputs/star-aegis-v4/aegis_model.py。縁の曲面法線を整え、羽の断面・溝を改修し、縁と羽には幅広い反射を使用。比較 compare.png（左v3、右v4案C）、本編角度 c/f140.png。15部品の自己交差・非多様体辺0、UV2枚あり。
 - 次はオーナーの静止画確認後。破片と動画は未確認。動画生成・本編反映なし。既存v3維持。未統合ブランチと先行コミットのpush保留。
 
-### 【素材更新完了・実機未確認】Codex ／ STAR AEGIS 反射と動画更新 ／ main 2026-12-22
-- outputs/star-aegis-v2/aegis_model.py の銀・金の発光帯を撤去。左右対称の環境画像をワールド空間の反射方向で読み、照明を受けるPrincipled材質に適用。AEGIS_GLOSS=0で無効。aegis_xz・aegis_yを維持。焼き込み済みの向きが反射に入るためaegis_yawの二重補正なし。AEGIS_YAW=0と判定時yaw 0.25、抽選・槍判定・オーラは変更なし。
-- Git外 outputs/star-aegis-v3/ にoriginal.py・render.sh・closed.ps1 spear（槍は二次分割後に面整理、弓は通常版。再描画時は箱状破片を要点検）・fx.ps1・encode.cjs・check.ps1。出現121は120を使用。DefenseChallengeCut.tsx と allySummonKinds.ts の盾だけ変更。publicの出現とポスターv3、槍・弓の割れと弾かれv2。
-- 左右の反射、ひびと破片、最終映像を抜粋確認。Blenderの影バッファ警告あり。20fps H.264 High yuv420p faststart、153/120/104コマ、全デコード確認。共有:3000からWindows WebKitのiPhone 13設定で新版5本＋比較用出現v2がended、WebP表示。型検査はoutputs除外で成功、全体はoutputs内の既存エラー。未確認はゲーム内通しとiPhone Safari実機。次担当は実機でインライン再生とポスターを確認。先行336件のpushと未統合ブランチは保留。
-
 ### 【再修正版・試写待ち】SR2 Red Torn Dragon・カード開示 v3 ／ ソラ（Codex）
 - 現行カードの原画で吻、眉、赤棘と鱗を照合して描き直し。閉じた口と引いた顎、眉の下から画面右を見る小さな目を採用。v2より頭を小さく見せ、胸・肩と腿の筋肉を増した。背面待機の折り翼と曲げた後脚を参照。
 - `outputs/battle-bg-3d/sr2-card-reveal-v3/` の同名 `.blend`、GIF／MP4、`review.v3.png`、`face-check.png`。共通カメラとハズレ札、21ボーン、全112コマの後ろ足接地、試写出力を確認。本編と実機は未確認、v1／v2保全。先行変更を含むpushと他担当ブランチ統合は保留。
 
 ### 【原画選定待ち】SSR2 A案・肩と胸郭の向き v6 ／ ソラ ／ 2026-12-22 ／ main
 - outputs/rigby2d/ssr2-blood-man-rear-art-v6/ にAの修正候補2枚と比較。首・顔は右向きのまま、胸郭を骨盤へ揃える。左肩と右肩の奥行きが読めるA2を推奨。原画決定後にリグ化。
+
+### 【素材更新完了・実機未確認】Codex ／ STAR AEGIS 反射と動画更新 ／ main 2026-12-22
+- outputs/star-aegis-v2/aegis_model.py の銀・金の発光帯を撤去。左右対称の環境画像をワールド空間の反射方向で読み、照明を受けるPrincipled材質に適用。AEGIS_GLOSS=0で無効。aegis_xz・aegis_yを維持。焼き込み済みの向きが反射に入るためaegis_yawの二重補正なし。AEGIS_YAW=0と判定時yaw 0.25、抽選・槍判定・オーラは変更なし。
+- Git外 outputs/star-aegis-v3/ にoriginal.py・render.sh・closed.ps1 spear（槍は二次分割後に面整理、弓は通常版。再描画時は箱状破片を要点検）・fx.ps1・encode.cjs・check.ps1。出現121は120を使用。DefenseChallengeCut.tsx と allySummonKinds.ts の盾だけ変更。publicの出現とポスターv3、槍・弓の割れと弾かれv2。
+- 左右の反射、ひびと破片、最終映像を抜粋確認。Blenderの影バッファ警告あり。20fps H.264 High yuv420p faststart、153/120/104コマ、全デコード確認。共有:3000からWindows WebKitのiPhone 13設定で新版5本＋比較用出現v2がended、WebP表示。型検査はoutputs除外で成功、全体はoutputs内の既存エラー。未確認はゲーム内通しとiPhone Safari実機。次担当は実機でインライン再生とポスターを確認。先行336件のpushと未統合ブランチは保留。
 
 ### 【原画選定待ち】SSR2 力強い背面原画 v5 ／ ソラ ／ 2026-12-22 ／ main
 - 左足重心の指定を外し、outputs/rigby2d/ssr2-blood-man-rear-art-v5/ に直立Aと低く構えるBを生成。同じ背景で比較、常時待機にはAを推奨。原画決定後にリグ化。
@@ -71,6 +101,22 @@
 ### 【初稿完了・試写待ち】SR2 Red Torn Dragon・カード開示 ／ ソラ（Codex） ／ 2026-12-22 ／ main
 - SR1 Necro Runnerの開示初稿はオーナー確認済み。SR2は現行 `public/images/cards/player/SR2/card.v2.webp`、承認済み背面待機v1と公式カットインから、画面右の敵を見据える斜め前の立ち絵を制作。札が開く前に低く構え、開示で翼を持ち上げる。
 - `outputs/battle-bg-3d/sr2-card-reveal-v1/` の `sr2-card-reveal.v1.blend`、GIF／MP4、`review.v1.png`。共通カメラとハズレ札、112コマ、21ボーン、両足の接地、GIF・MP4の再生用デコードを確認。オーナー試写待ち。本編・実機は未確認。先行変更を含むpushと他担当ブランチ統合は保留。
+
+### 【完了・未コミット・オーナー確認待ち】槍がカードから出る場面（v7：イラスト発光・白く光る槍・決め絵の着地） ／ Claude（槍カットのチャット） ／ 2026-12-21 ／ main
+- 中身（`outputs/ally-summon-spear-v1/emerge/emerge_v7.py`、render_spear_v2.py の上に重ねる）：84〜96コマでカードの絵が光り、97コマで白く光る槍が先端から飛び出し、2回転しながら回り込んで113コマで決めポーズに着地。着地で青白い輪2本と閃光が出て、115〜126コマで白が柄から穂先へ抜けて槍の色が出る。Codex の細い輪（Opening halo）は消した。明るい部分だけの光のにじみ（Glare）を追加。
+- 変更：`components/battle/allySummonKinds.ts`（槍の intro を `ally-summon-spear-intro.v7.mp4` に、`auraIn: [118,128]` を追加。弓は従来どおり）、`AllySummonCut.tsx`（`art.auraIn ?? AURA_IN`）、`spearAuraTrack.ts`（100〜112コマのみ変化）。新規素材 `public/videos/battle-assets/ally-summon-spear-intro.v7.mp4`。組み立ては `emerge/v7-assemble.cjs`（1〜77 frames_v4、78〜135 frames_v7、136〜140 frames_v6。135コマ目の v6 との差 0.09）。
+- 113コマ目以降の槍は v6 と同じなので、ループ・投てき・オーラのマスクはそのまま。
+- 確認：変更ファイルの型エラーなし。共有プレビュー（:3000）をヘッドレス録画（`rec-v7`、53コマで録画側が停止）で、光→飛び出し→着地→タイトルまで再生を確認。GIF `hit/spear-emerge.v7.gif`。未確認：実時間の再生、iPhone。
+- 追加（2026-12-22 オーナー「他の武器も同じ感じか確認」→「よいです」）：弓も同じ出方に（v4）。弓のチャット（盾担当）に連絡済み・了承済み。
+  - `outputs/ally-summon-bow-v1/emerge_bow_v4.py`（render_bow.py を読み込み、描画の直前に差し込む。元は編集しない）。弓は縦軸で2回転して着地、白は下の弦端から上へ抜ける。frames4（78〜135）・track4。組み立て seq4（1〜77・136〜140 は frames3。継ぎ目 0.78／135コマ目の差 0.48）。
+  - 新規 `public/videos/battle-assets/ally-summon-bow-intro.v4.mp4`。`allySummonKinds.ts` の bow：intro を v4 に、`auraIn: [118,128]`。`bowAuraTrack.ts` 再生成（100〜112コマのみ変化）。
+  - タイトル：`AllySummonCut.module.css` で槍の飛び込み・青い光・炎なしを弓にも適用（`.cut:is([data-kind="spear"], [data-kind="bow"])`）。弓の表示時間 1.5 秒はそのまま。元の CSS は scratchpad に退避。
+  - 確認：型エラーなし。共有プレビューで録画（`rec-bow-v4`、80コマ）、GIF `hit/bow-emerge.v4.gif`。:3000 が止まっていたため preview_start で立ち上げ直した。
+- 追加（2026-12-22 オーナー「弓の周りのオーラがでかすぎる」）：オーラの広がりを武器ごとに変えられるようにした。`SpearAura.tsx` に `spread`（uniform `uSpread`。揺れ幅と外側への広がり 1.55倍・1.9倍 をこの値で縮める。1 = 今までの槍）、`allySummonKinds.ts` に `auraSpread?`（弓は 0.4）、`AllySummonCut.tsx` で受け渡し。槍は変わらない。確認：型エラーなし、録画 `rec-bow-spread`（青・赤で弓にぴったり沿う）、GIF `hit/bow-aura-compact.gif`。:3000 がまた止まっていたので立ち上げ直した。未コミット。
+- 追加（2026-12-23 オーナー「もっと絞って。縁を真っ白で一番明るく、周りに濃い小さめのグロー。色をぼかしただけに見える」）：`SpearAura.tsx` に `rim`（uniform `uRim`）を追加。弓の形（マスクの r）の縁を 2.5px の範囲で真っ白に、その外 7〜26px に濃い色のグロー（ぼかしの広がりは使わない）。`allySummonKinds.ts` の弓に `auraRim: true`、`AllySummonCut.tsx` で受け渡し。槍は変わらない。変更前の SpearAura は scratchpad の `SpearAura.before-rim.tsx`。確認：型エラーなし、録画 `rec-bow-rim`、GIF `hit/bow-aura-rim.gif`。未コミット。
+- 追加（2026-12-23 オーナー「槍にも、武器全般に統一」）：`rim` を全武器の既定に（`SpearAura` の `rim = true`、弓の `auraRim` 行は削除。`auraRim: false` で旧表現）。弓は射る間もオーラを外さない `holdOnShot`（`allySummonKinds` の `auraHoldsOnShot: true`）。それまで弓は射る場面で uThrow により弓全体が色で塗られていた（録画で確認）。確認：型エラーなし、録画 `rec-spear-rim`・`rec-bow-shot`、GIF `hit/spear-aura-rim.gif`・`hit/bow-shot-rim.gif`。未コミット。
+  - 矢（オーナー決定：白い縁＋青いグロー固定、緑は残す）：射る動画は新規 `outputs/ally-summon-bow-v1/arrow_rim.py`（render_bow.py の矢の光だけ差し替え。芯は白、外側は加算ではなく覆う電気的な青の短いグロー）→ shots4 → `ally-summon-bow-shot.v4.mp4`。壁は `arrow_judge.py` に `ARROW_RIM`（既定 1＝新しい見た目、0＝旧。元は arrow_judge.before-rim.py）→ `hit7.sh` → `ally-summon-bow-wall-{break,bounce}.v3.mp4`。`allySummonKinds.ts` の弓の shot と stone を差し替え。ゲーム内録画 `rec-bow-arrow`（射る→壁→突破）、GIF `hit/bow-arrow-rim.gif`、型エラーなし。
+  - ガラス・盾の弓の動画は盾チャットが担当（arrow_judge.py を読むので再描画で新しい矢になる）。ガラスは描き直し中（v2 予定）、盾は Codex の v4 待ちかをオーナーに確認中。未コミット。
 
 ### 【完了・未push】1ターンの抽選を `resolveTurn` に集約（`claude/HANDOFF-resolveTurn.md` 手順0〜6） ／ Claude ／ 2026-12-21 ／ main（PC）
 - オーナー指示：PC の main で HANDOFF を実施。クラウドのブランチ `claude/sharp-johnson-hmran0` は古い main（94ba47f）が元なので**マージせず移植**した（ブランチはそのまま）。
@@ -186,7 +232,7 @@
 ### 【完了】UR3 六面図 ／ シン ／ main
 - public/images/cards/player/UR3/character-sheet/ に全体と方向別・顔PNGを保存。原画と6方向を目視確認。上下は透視図。ゲーム表示未確認、採用待ち。
 
-### 【作業中・オーナー確認待ち】盾の壁 STAR AEGIS：カード絵に忠実な 3D モデル v2 ／ Claude ／ 2026-12-18 ／ main
+### 【組み込み済み・Codex へ依頼あり】盾の壁 STAR AEGIS：カード絵に忠実な 3D モデル v2 ／ Claude ／ 2026-12-18 ／ main
 - オーナー：Codex の STAR AEGIS（カード1）の 3D モデルは「クオリティが低すぎて使い物にならない」、イラストに忠実なハイクオリティなモデルを。
 - 新規 `outputs/star-aegis-v2/aegis_model.py`（Git 管理外）：中央の稜線で折れた二面の盾、面取りした銀の縁・金の細線・ヘアライン鋼の面、銀枠のひし形と紺の四面、面の立った金の四芒星、3段の羽（左右）。Codex の v1 と同じ座標枠・部品は単一マテリアルの閉じた形（壁割れの部品ごと割りにそのまま使える）。Codex の .blend は読み込みのみ・保存しない。
 - `outputs/defense-challenge-v5/wall2x/front_wall6.py`：WALL=shield のとき v1 の部品を v2 に差し替え（`AEGIS=v1` で旧モデル）。槍・弓の割れ（wall_judge）もこの台本を通るので同じく v2 になる。控え `front_wall6.pre-aegis2.py`。
@@ -196,6 +242,24 @@
 - 書き出し（`outputs/star-aegis-v2/render_all.sh`、PCT 100、121 コマ目は 120 で差し替え）：`outputs/star-aegis-v2/enc/` に `defense-summon-star-aegis.v2.mp4`（7.65 秒）・`summon-star-aegis-poster.v2.webp`・`ally-summon-{spear,bow}-shield-{break,bounce}.v1.mp4`（6.0／5.2 秒）。コマの一覧で成功（粉々に散る）と失敗（ヒビが閉じ盾が残る）を確認。GIF `outputs/star-aegis-v2/gif/` をオーナーへ送付。
 - **未反映**：`public/` へのコピーが自動モードで止められたため、ゲームの素材はまだ旧モデル（出現 v1）で、盾の割れ動画は public に無い（`allySummonKinds.ts` は v1 の名前を参照済み）。オーナー許可後に enc の 6 ファイルを `public/videos/battle-assets/`・`public/images/battle-assets/defense-challenge/` にコピーし、`DefenseChallengeCut.tsx` の shield を v2 に変更、ゲーム内の通し録画。旧モデルの描画は `*.oldmodel`・`*.hullbug` に退避（outputs 内）。
 - 12-20 オーナー「まだテクスチャがバグっている、自己分析を」「ツヤが左右で違うのはなぜ」「置いた角度をコンクリートの壁と同じに」→ 分析 `outputs/star-aegis-v2/qa/self-analysis.md`。主なバグ：ヘアラインのノイズが画素より細く砂目になる、ツヤの帯が細く非対称で折れた左右の面の片側にしか入らない、割れの破片ごとに物体座標がずれて模様がつぎはぎ。角度は `front_wall6.py` で Star Aegis の空の親の余分な回転（−0.66）を 0 に（`AEGIS_YAW`）→ コンクリートと同じ −35.8° を測定で確認、140 コマ目の止め絵のみ。**enc の動画（上記 6 ファイル）は旧角度・旧テクスチャなので使わない**。テクスチャ修正と書き出し直しはオーナー確認待ち。
+- 12-20 オーナー「この順で直して」→ 修正済み（`aegis_model.py`、控え `aegis_model.v2c.py`）：①ヘアラインを約 150 本・2 段の細かさに、凹凸 0.8→0.3、ツヤの帯にノイズを掛けない ③模様は部品の元座標を UV 2 枚（`aegis_xz`・`aegis_y`）に保存して読む（セル分割は UV と色しか破片に写さないため。一般の属性は消えた）②ツヤの帯は稜線で鏡写し（盾の座標での映り込み、左はx反転）＋(|x|,z) の斜めの流れ、帯を太く 3 本 ⑥割れの破片は世界に焼き込まれるので、`glass_patch.py` が材質の `aegis_yaw` に盾の向き（0.25）を入れる（控え `glass_patch.pre-yaw.py`）⑦サファイアを 16 面のカット＋クリアコート＋向きで変わる青い内光に（割った体積も元と一致）、星の金を濃く ⑧裏に面取りした補強枠 ⑩縁の先端・上の角は、ずらした辺どうしの交点を通して鋭く。全部品で自己交差 0、割った体積が元と一致。
+- 書き出し直し（新しい角度）：`outputs/star-aegis-v2/enc2/` の 6 ファイル（出現 v2 7.65 秒・ポスター v2・槍/弓 × 割れ/弾かれ v1）。出現と割れで模様が一致、割れでつぎはぎ・箱なしをコマで確認。GIF `gif2/` 送付。**public へのコピー・ゲームへの組み込みは未実施**（自動モードで止められたため、オーナー許可待ち）。`enc/` は古いので使わない。
+- 12-21 オーナー「コピーして組み込んで」→ `enc2/` の 6 ファイルを public にコピー（出現 v2・ポスター v2 を `public/videos/battle-assets/`・`public/images/battle-assets/defense-challenge/`、槍/弓の割れ・弾かれ v1 を `public/videos/battle-assets/`）。`DefenseChallengeCut.tsx` の shield の VIDEO・POSTER を v2 に。6 本とも HTTP 200。ゲーム内の確認（ブラウザ枠、`__defenseWallPin("shield")`＋`__defenseChallengePreview(3,1,true)`、`__allySummonPreview("spear"|"bow",{wall:"shield"})`）：出現 v2・槍の割れ・弓の弾かれがすべて読み込み完了（readyState 4、エラーなし）、出現の画面を撮影 `outputs/star-aegis-v2/qa3/ingame-shield-v2.jpg`。ヘッドレスの通し録画（`record-cycle.mjs`）は 0 コマで失敗（キャビネットの配置が変わり、スクリプトのクリック位置が合っていない可能性。未調査）。槍の弾かれ・弓の割れは個別に未再生。未確認：iPhone。未コミット。旧 `defense-summon-star-aegis.v1.mp4`・`summon-star-aegis-poster.v1.webp` は public に残っていて未使用。
+- **次の担当への依頼（Codex）**：オーナー指示「Claude ができなかったところを Codex で直す」→ `docs/codex-request-star-aegis.md`。①ツヤを発光の帯から本物の映り込み（盾専用の左右対称のスタジオ環境画像）に（場の光と無関係に光る問題）②iPhone Safari で 6 本の再生確認 ③割れても模様を保つ UV 2 枚と `aegis_yaw` の仕組みは保つ。描き直しは版を上げる（出現 v3・割れ v2）。
+
+### 【試写完了・オーナー確認待ち】ボーナスのオープニング中に前のターンの表の3枚を逆回転 ／ Claude ／ 2026-12-20 ／ main
+- オーナー回答：「オープニングが流れるレバーの時点では、1ターン前の3枚が表で台にある。それをそのまま回す流れ」。
+- `components/battle/BattlePixiStage.tsx` の `collectThenDeal`：前の手が台にあり、オープニングが仕込まれている（`isBonusOpeningArmed()`）ときは、回収の前にオープニングを再生（`consumeArmedBonusPresentation()`）。回収はオープニング中は表示時計が止まるので待ち、終わってから従来どおり回収→配り（配り時の consume は既に消費済みで何もしない）。前の手が無い場合は従来どおり配り時に再生。
+- `OrbitTable.tsx`：回転は、回収待ち（`returning.elapsed === 0`）の表の3枚でも回る。止まる要求の後は新しく回し始めない（後の配りで札が少し回る不具合の防止）。`stopOrbitSpin()` は単純に stop を立てるだけに戻した。
+- 確認（/battle、開発用 `__orbitSpin.bonus("regular")` で仕込み）：1手目を3枚開く→仕込み→DRAW で、オープニング中に表の3枚が種類を変えながら逆回転、オープニングの最後の静止（DESTINY BONUS）でも回り続け、DRAW でオープニング終了→表で停止→回収→新しい手が裏で配られる（余計な回転なし）。型検査・eslint 通過。
+- 本当の流れでも確認（12-20、オーナー依頼「実機で確認用に」）：既存の開発用 URL `/battle?start=fatal&fatal-win=1`（R1 のフェイタル、勝ち確定）。今の本編ではボーナスは敵撃破（フェイタルの判定 DESTINY JUDGE）の後にオープニングが**自動で**流れる（`queueAutoBonusOpening`、レバーは不要）。そのとき撃破した手の3枚が表で台に残っていて、それが逆回転し、終わるとボーナスの手が配られることを AUTO で確認。この経路は回収待ちではなく「配り終わった台」の分岐で回る。`BattlePixiStage` の「レバー時にオープニング」の変更は、配りに仕込まれる経路（ボーナスの opening 段階・`?start=bonus`）だけに効く。
+- 未確認：superMax のフリーズ、iPhone、音。未コミット。
+
+### 【上の記録に統合】ボーナスのオープニング中にカードを逆回転（最初の配線） ／ Claude ／ 2026-12-20 ／ main
+- オーナー：「まずボーナスのオープニングが再生されるときにスピンを」。`OrbitTable.tsx` で演出の段階（`bonus_video`・理由 `bonus-opening-video`）を見て、始まったら `spinOrbitCards({ direction: -1, rps: 5 })`、終わったら `stopOrbitSpin()` を呼ぶように配線。開発用 `__orbitSpin.bonus("regular")` で次の DRAW にオープニングを仕込める。
+- **問題**：オープニングは DRAW の配り始めに再生され、その間ゲームは配りを止める（`presentationBlocked` に bonus_video が入っている）。そのためオープニング中はテーブルにカードが無く、回転は見えない（/battle で確認。台の下のリールが ATTACK/CHANCE/REPLY で止まっているだけ）。オーナーに方針を確認中：①ガラスの下のリールを逆回転させる ②オープニングの前にカードを配る（ゲームの進行の変更）③演出用にカードを台に出して回す。
+- `stopOrbitSpin()` は配り終わる前に呼ばれたら要求ごと消すよう修正（配り終わった瞬間にカードが少し回る不具合の防止）。
+- 共有の開発サーバー（3000）が止まっていたため、`.claude/launch.json` の gacha-app で起動し直した。
 
 ### 【完了・未使用の部品として本編に追加】ORBIT カード回転（呼び出し式） ／ Claude ／ 2026-12-20 ／ main
 - オーナー（2026-12-20）：回転は常時ではなく特定の条件で使う（例：プレイヤーに有利なとき一定確率で、めくりを1回転でなく3回転→次のドローが良いかもの示唆。ボーナス当選でオープニング映像中に実機のリール逆回転のように回す）。「まずアニメーションを作り、後で使えるように」。
@@ -3801,6 +3865,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**R1対NME1・Dreamina用遠距離戦絵コンテ（2026-12-22）** outputs/storyboard/r1-nme1-seedance26-v1/index.html に11ショット、指示、咆哮と被弾の開始画候補2枚。Dreamina未生成、次は2カットをつないで絵柄と方向を確認。
 
 **R1 対 Enemy1 遠近2本の絵コンテ再設計（2026-12-19）** 通し版は r1-enemy1-duels-v2/ の close.png・far.png と各MP4。片側ずつ交互に見せる構成を確認待ち。本編変更なし。
 

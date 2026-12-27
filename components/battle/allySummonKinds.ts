@@ -30,6 +30,8 @@ export type AllySummonArt = {
   shotCutS: number;
   /** The aura fades out over these clip frames. */
   auraOut: [number, number];
+  /** Intro frames over which the aura comes up (default: AllySummonCut's AURA_IN). */
+  auraIn?: [number, number];
   /** Per wall (owner 2026-12-17: stone or glass; outputs/glass-wall-v1 for the glass). */
   hit: Record<DefenseWallKind, { win: string; lose: string }>;
   /** The result (badge / dim) shows this long into the hit shot; the cut closes at hitEndS. */
@@ -43,6 +45,12 @@ export type AllySummonArt = {
   mask: string;
   auraTrack: AuraTrack;
   shotTrack: ShotTrack;
+  /** How far the aura reaches beyond the mask (default 1, the spear's). */
+  auraSpread?: number;
+  /** false: the old soft haze instead of the white outline and short dense glow (SpearAura rim). */
+  auraRim?: boolean;
+  /** The aura stays on the weapon through its shot clip (the bow, which does not leave). */
+  auraHoldsOnShot?: boolean;
 };
 
 const ART = "/images/battle-assets/ally-summon";
@@ -60,7 +68,7 @@ export const ALLY_SUMMON_ART: Record<AllySummonKind, AllySummonArt> = {
   // hit/wall_judge.py v4). Title "ANCIENT SPEAR!!" (build-title-fire-anim.cjs name=ancient-spear).
   spear: {
     label: "ANCIENT SPEAR!!",
-    intro: `${VID}/ally-summon-spear-intro.v6.mp4`,
+    intro: `${VID}/ally-summon-spear-intro.v7.mp4`,
     loop: `${VID}/ally-summon-spear-loop.v6.mp4`,
     poster: `${ART}/ally-summon-spear-poster.v1.webp`,
     shot: `${VID}/ally-summon-spear-throw.v2.mp4`,
@@ -69,14 +77,16 @@ export const ALLY_SUMMON_ART: Record<AllySummonKind, AllySummonArt> = {
     shotStepS: 0.25,
     shotCutS: 0.47,
     auraOut: [5, 8],
+    // v7 emergence: the spear lands white at frame 113 and the white burns off by 126.
+    auraIn: [118, 128],
     hit: {
       stone: {
         win: `${VID}/ally-summon-spear-wall-break.v6.mp4`,
         lose: `${VID}/ally-summon-spear-wall-bounce.v6.mp4`,
       },
       glass: {
-        win: `${VID}/ally-summon-spear-glass-break.v1.mp4`,
-        lose: `${VID}/ally-summon-spear-glass-bounce.v1.mp4`,
+        win: `${VID}/ally-summon-spear-glass-break.v2.mp4`,
+        lose: `${VID}/ally-summon-spear-glass-bounce.v2.mp4`,
       },
       shield: {
         win: `${VID}/ally-summon-spear-shield-break.v3.mp4`,
@@ -118,24 +128,26 @@ export const ALLY_SUMMON_ART: Record<AllySummonKind, AllySummonArt> = {
   // 一番近い"): the arrow turned 45° toward the viewer (render_v3.sh, AIM_YAW=-45).
   bow: {
     label: "ZENITH BOW!!",
-    intro: `${VID}/ally-summon-bow-intro.v3.mp4`,
+    intro: `${VID}/ally-summon-bow-intro.v4.mp4`,
     loop: `${VID}/ally-summon-bow-loop.v3.mp4`,
     poster: `${ART}/ally-summon-bow-poster.v1.webp`,
-    shot: `${VID}/ally-summon-bow-shot.v3.mp4`,
+    shot: `${VID}/ally-summon-bow-shot.v4.mp4`,
     shotClips: 20,
     shotClipS: 1.4,
     shotStepS: 0.25,
     // loosed on clip frame 19, out of the picture by frame 23
     shotCutS: 1.15,
     auraOut: [19, 23],
+    // v4 emergence (as the spear's v7): lands white at frame 113, the white burns off by 126.
+    auraIn: [118, 128],
     hit: {
       stone: {
-        win: `${VID}/ally-summon-bow-wall-break.v2.mp4`,
-        lose: `${VID}/ally-summon-bow-wall-bounce.v2.mp4`,
+        win: `${VID}/ally-summon-bow-wall-break.v3.mp4`,
+        lose: `${VID}/ally-summon-bow-wall-bounce.v3.mp4`,
       },
       glass: {
-        win: `${VID}/ally-summon-bow-glass-break.v1.mp4`,
-        lose: `${VID}/ally-summon-bow-glass-bounce.v1.mp4`,
+        win: `${VID}/ally-summon-bow-glass-break.v3.mp4`,
+        lose: `${VID}/ally-summon-bow-glass-bounce.v3.mp4`,
       },
       shield: {
         win: `${VID}/ally-summon-bow-shield-break.v3.mp4`,
@@ -163,5 +175,9 @@ export const ALLY_SUMMON_ART: Record<AllySummonKind, AllySummonArt> = {
     mask: `${ART}/bow-aura-mask.v3.webp`,
     auraTrack: BOW_AURA_TRACK,
     shotTrack: BOW_SHOT_TRACK,
+    // owner 2026-12-22 "弓の周りのオーラがでかすぎる": a tighter glow than the spear's
+    auraSpread: 0.4,
+    // owner 2026-12-23: the bow keeps its outline and glow while it draws, until the loose
+    auraHoldsOnShot: true,
   },
 };

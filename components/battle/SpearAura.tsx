@@ -53,6 +53,8 @@ uniform vec3 uColor;
 uniform float uThrow;
 uniform float uSplash;
 uniform vec2 uCen;
+uniform float uSpread;
+uniform float uRim;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -104,10 +106,11 @@ void main() {
   float fit = 1.0 - uThrow;
   float body = m.r * fit;
   float tt = t * 0.32;
-  vec2 wob = vec2(fbm(v * 0.005 + vec2(tt, 0.0)) - 0.5, fbm(v * 0.005 + vec2(3.1, tt * 0.8)) - 0.5) * 46.0 * turb;
+  vec2 wob = vec2(fbm(v * 0.005 + vec2(tt, 0.0)) - 0.5, fbm(v * 0.005 + vec2(3.1, tt * 0.8)) - 0.5) * 46.0 * turb * uSpread;
   vec2 r0 = toR(v + wob + vec2(0.0, 12.0));
-  float grown = maskR(uCen + (r0 - uCen) / 1.55).b;
-  float wide = maskR(uCen + (r0 - uCen) / 1.9).b;
+  // uSpread (per weapon, 1 = the spear): how far the glow reaches beyond the mask
+  float grown = maskR(uCen + (r0 - uCen) / (1.0 + 0.55 * uSpread)).b;
+  float wide = maskR(uCen + (r0 - uCen) / (1.0 + 0.9 * uSpread)).b;
   float env = max(max(maskR(r0).b, grown * 0.85), wide * 0.5);
   float layer = fbm(v * 0.011 + vec2(0.0, -tt * 0.7));
   float soft = smoothstep(0.02, 0.62, env);
@@ -135,6 +138,28 @@ void main() {
   float a = max(dens * 0.85, sp);
   // on the weapon itself only its inner glow: the aura stays around it, never over it
   a = mix(a, inner, smoothstep(0.1, 0.6, body));
+
+  // uRim (owner 2026-12-23, the bow): a crisp look instead of a soft colour haze. The weapon's
+  // outline is the brightest thing (pure white), and around it a dense, short glow of the colour.
+  float rimW = 0.0;
+  if (uRim > 0.5) {
+    vec2 r = toR(v);
+    vec2 rw = toR(v + wob * 0.12);
+    float nb = 0.0, mn = 1.0, g = 0.0;
+    for (int i = 0; i < 8; i++) {
+      float ang = float(i) * 0.7853982;
+      vec2 d = vec2(cos(ang), sin(ang));
+      float s1 = maskR(r + d * 2.5).r;
+      nb = max(nb, s1);
+      mn = min(mn, s1);
+      g += maskR(rw + d * 7.0).r * 0.4 + maskR(rw + d * 15.0).r * 0.35 + maskR(rw + d * 26.0).r * 0.25;
+    }
+    g /= 8.0;
+    rimW = clamp((nb - mn) * 1.6, 0.0, 1.0) * fit * (0.9 + 0.1 * flick);
+    float glow = smoothstep(0.0, 0.3, g) * (1.0 - body) * (0.8 + 0.2 * layer) * breath;
+    a = max(max(glow * 0.95, inner), sp);
+    a = max(a, rimW);
+  }
   a = clamp(a * (1.0 + uBurst * 0.4), 0.0, 1.0) * uAlpha;
 
   // colour: deep and saturated; the strands and the weapon's inside run brighter, a white only
@@ -143,6 +168,7 @@ void main() {
   vec3 col = mix(deep, uColor, clamp(layer * 0.7 + hi, 0.0, 1.0));
   col = mix(col, vec3(1.0), clamp(hi * 0.35 + uBurst * 0.5 + sp * 0.3, 0.0, 1.0));
   col = mix(col, mix(uColor, vec3(1.0), 0.35), clamp(inner * 1.6, 0.0, 1.0));
+  col = mix(col, vec3(1.0), rimW);
   // mostly covering (dense colour), a little additive on the bright strands
   gl_FragColor = vec4(min(col * a * (1.0 + hi * 0.3), vec3(1.0)), a * (0.92 - hi * 0.15));
 }
@@ -156,10 +182,18 @@ type Props = {
   mask?: string;
   track?: AuraTrack;
   shotTrack?: ShotTrack;
+  /** How far the glow reaches beyond the mask (1 = the spear's). */
+  spread?: number;
+  /** A white outline and a short dense colour glow (owner 2026-12-23: every weapon); false = the
+   *  old soft haze. */
+  rim?: boolean;
+  /** The weapon stays put while its shot clip plays (the bow): the aura keeps fitting it and
+   *  fades only with the driver's alpha (auraOut), instead of letting go within three frames. */
+  holdOnShot?: boolean;
 };
 
-export default function SpearAura({ className, driver, mask: maskSrc = MASK, track = SPEAR_AURA_TRACK, shotTrack = SPEAR_THROW_TRACK }: Props) {
-  const artRef = useRef({ maskSrc, track, shotTrack });
+export default function SpearAura({ className, driver, mask: maskSrc = MASK, track = SPEAR_AURA_TRACK, shotTrack = SPEAR_THROW_TRACK, spread = 1, rim = true, holdOnShot = false }: Props) {
+  const artRef = useRef({ maskSrc, track, shotTrack, spread, rim, holdOnShot });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const driverRef = useRef(driver);
 
@@ -216,6 +250,8 @@ export default function SpearAura({ className, driver, mask: maskSrc = MASK, tra
       uSplash: { value: 9 },
       uCen: { value: new THREE.Vector2(VIDEO_W / 2, VIDEO_H / 2) },
       uColor: { value: new THREE.Vector3(1, 1, 1) },
+      uSpread: { value: art.spread },
+      uRim: { value: art.rim ? 1 : 0 },
     };
     const material = new THREE.ShaderMaterial({
       uniforms,
@@ -278,13 +314,14 @@ export default function SpearAura({ className, driver, mask: maskSrc = MASK, tra
       uniforms.uM1.value.set(at(3), at(4), at(5));
       uniforms.uTime.value = d.time;
       // thrown, the aura (fitted to the hover pose) lets go of the spear within three frames
-      uniforms.uAlpha.value = d.throwClip !== undefined ? d.alpha * Math.max(0, 1 - d.frame / 3) : d.alpha;
+      const letGo = d.throwClip !== undefined && !art.holdOnShot;
+      uniforms.uAlpha.value = letGo ? d.alpha * Math.max(0, 1 - d.frame / 3) : d.alpha;
       uniforms.uShake.value = d.shake;
       uniforms.uBurst.value = d.burst;
       if (d.burst > lastBurst + 0.25) riseAt = d.time;
       lastBurst = d.burst;
       uniforms.uSplash.value = d.time - riseAt;
-      uniforms.uThrow.value = d.throwClip !== undefined ? 1 : 0;
+      uniforms.uThrow.value = letGo ? 1 : 0;
       uniforms.uColor.value.set(...d.color);
       renderer.render(scene, camera);
     };

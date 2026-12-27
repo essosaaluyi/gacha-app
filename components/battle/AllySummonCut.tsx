@@ -264,7 +264,8 @@ export default function AllySummonCut() {
     if (seq.phase === "hit" || seq.phase === "result") return null;
     let frame = 1 + intro.currentTime * FPS;
     if (looping && loop) frame = LOOP_FIRST + ((loop.currentTime * FPS) % LOOP_FRAMES);
-    let alpha = smooth((frame - AURA_IN[0]) / (AURA_IN[1] - AURA_IN[0]));
+    const auraIn = art.auraIn ?? AURA_IN;
+    let alpha = smooth((frame - auraIn[0]) / (auraIn[1] - auraIn[0]));
     let throwClip: number | undefined;
     const thrown = throwRef.current;
     if (seq.phase === "throw" && thrown) {
@@ -361,6 +362,9 @@ export default function AllySummonCut() {
               mask={art.mask}
               track={art.auraTrack}
               shotTrack={art.shotTrack}
+              spread={art.auraSpread}
+              rim={art.auraRim}
+              holdOnShot={art.auraHoldsOnShot}
             />
             {phase === "result" && cut.outcome === "lose" && (
               <div key={`dim-${cut.token}`} className={styles.dim} data-born={resultAt} />
