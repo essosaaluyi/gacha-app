@@ -1292,7 +1292,11 @@ function CharacterSequence({
       {rig && <BattleRigCanvas
         rig={rig}
         className="battle-spawn-character"
-        style={{ position: "absolute", inset: 0, pointerEvents: "none", filter: "none" }}
+        style={{
+          position: "absolute", inset: 0, pointerEvents: "none", filter: "none",
+          // Keep the hovering Emperor and the foot of the staff above the cabinet crop.
+          translate: rig === "ssr3" ? "0 -30%" : undefined,
+        }}
         onStatus={setRigStatus}
       />}
       {summoning && !preset.sequenceVideo && (
@@ -1607,6 +1611,7 @@ function FighterPresentation({
   let rig: BattleRigId | undefined;
   if (readyAlly && basePreset === revealPresets.redTornDragon) rig = "sr2";
   if (readyAlly && basePreset === revealPresets.bloodMan) rig = "ssr2";
+  if (readyAlly && basePreset === revealPresets.ghostOfEmperor) rig = "ssr3";
   if (readyAlly && r1 && enableR1Rig) rig = "r1";
   return <SpawnActor side={side} name={name} cardImage={cardImage}
     preset={preset} persistent={customSummon || status === "ready"}

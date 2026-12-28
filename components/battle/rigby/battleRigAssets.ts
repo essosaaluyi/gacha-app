@@ -10,6 +10,10 @@ export const BATTLE_RIGS = {
     asset: "/rigby2d/ssr2/ssr2-blood-man-rear-idle.v4",
     width: 312, height: 468, x: 156, y: 450,
   },
+  ssr3: {
+    asset: "/rigby2d/ssr3/ssr3-ghost-of-emperor-rear-idle.v6",
+    width: 406, height: 605, x: 168, y: 462,
+  },
 } as const;
 
 export type BattleRigId = keyof typeof BATTLE_RIGS;
