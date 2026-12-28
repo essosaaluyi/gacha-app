@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【雷付き試写待ち】SSR1 Great Thunder Dragon・低空開示の雷 v3 ／ ソラ（Codex）
+- Dreamina右下案から制作した低空ホバーv2の13ボーンを継承。`outputs/battle-bg-3d/ssr1-card-reveal-hover-v3/` の Blender 原本に9か所の雷の起点を追加。Three.jsで待機は間欠、開示では翼の付け根・胸・前脚へ金色の放電。
+- `preview.v3.html`（強さを調整）、`ssr1-hover-lightning.v3.blend`、GIF／MP4、`light-review.v3.png`。WebGL描画、112コマの動画デコード、開示と待機の見え方を確認。本編と実機は未確認。
+
 ### 【SSR3本編反映・SSR4試写待ち】背面待機 ／ ソラ ／ 2026-12-28 ／ main
 - SSR3承認v6を召喚完了後の待機へ反映。BattleSpawnScene.tsx、battleRigAssets.ts、public/rigby2d/ssr3/。グロー無し、ロスレスWebP。外套と杖先が収まるようリグを上へ移動。共有バトルでSSR3の再生、代替待機への切替、R1試写を確認。本番・iPhoneは未確認。
 - SSR4は新規背面原画から28ボーンの剣を構えた4秒待機。outputs/rigby2d/ssr4-white-sword-man-rear-idle-v1/ に原画、編集原本、全身／仮配置GIF、JSON4.2。足の制御固定・メッシュ反転なしを確認。本編未反映。次はオーナー試写。
