@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【試写待ち】SSR3 カード・カットイン準拠の絵柄 v6 ／ ソラ ／ 2026-12-28 ／ main
+- outputs/rigby2d/ssr3-ghost-of-emperor-rear-idle-v6/ にアニメ調の原画・比較・21ボーン原本・全身／仮配置GIF。背面ポーズと杖の向きはv5準拠、グロー無し。
+- 4秒96コマ、描画97コマで杖の軸、メッシュ反転なしとJSON往復を確認。次はオーナー試写。
+
 ### 【SR4確定・SSR1画角確認待ち】SSR1 Great Thunder Dragon・カード開示初稿 ／ ソラ（Codex）
 - オーナーがSR4 Night Crawlerの開示リグv2を確定。SSR1は現行カードと既存背面を参照し、金色の角、白い鱗、青緑の翼と開いた手を斜め前から描き起こした。
 - `outputs/battle-bg-3d/ssr1-card-reveal-v1/` の `camera-check.v1.png`、`great-thunder-dragon.v1.png`、`ssr1-great-thunder-dragon.layout.v1.blend`。待機19・開示68の静止画を確認。画角のオーナー確認待ち。リグ・本編は未実施。
@@ -3912,7 +3916,7 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **ORBITターン切替（2026-12-13）** /battle でドロップ即召喚、手元は未使用の味方だけ。7種同方向の回転・3枚回収後の再始動、照明格納とガラスの光路、19°のDRAWを反映。
 
-**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。SR4の位置は後日ワークステーションで調整、v2原画は保全。SSR1は現行0034の初稿を保全。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ のリグ内蔵版を保全し、同 v3/ にThree.js放電の独立HTMLと48fps動画を保存。試写待ち。SSR2承認v4の赤インク付き待機は本編反映・共有バトル確認済み。SSR3は ssr3-ghost-of-emperor-rear-idle-v5/ にグロー除去・杖の軸修正をした原画・4秒GIF・リグを保存。試写待ち。質感は次回。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
+**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。SR4の位置は後日ワークステーションで調整、v2原画は保全。SSR1は現行0034の初稿を保全。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ のリグ内蔵版を保全し、同 v3/ にThree.js放電の独立HTMLと48fps動画を保存。試写待ち。SSR2承認v4の赤インク付き待機は本編反映・共有バトル確認済み。SSR3は ssr3-ghost-of-emperor-rear-idle-v6/ にアニメ調でグロー無しの背面原画と4秒GIF・リグを保存。試写待ち。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
 
 **味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。
 
