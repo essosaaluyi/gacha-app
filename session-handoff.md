@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【SR4確定・SSR1画角確認待ち】SSR1 Great Thunder Dragon・カード開示初稿 ／ ソラ（Codex）
+- オーナーがSR4 Night Crawlerの開示リグv2を確定。SSR1は現行カードと既存背面を参照し、金色の角、白い鱗、青緑の翼と開いた手を斜め前から描き起こした。
+- `outputs/battle-bg-3d/ssr1-card-reveal-v1/` の `camera-check.v1.png`、`great-thunder-dragon.v1.png`、`ssr1-great-thunder-dragon.layout.v1.blend`。待機19・開示68の静止画を確認。画角のオーナー確認待ち。リグ・本編は未実施。
+
 ### 【リグ試写待ち】SR4 Night Crawler・開示リグ v2 ／ ソラ（Codex）
 - 承認済み画角に23ボーン。小刻みな関節・装甲の調整から、札が開くと前脚に体重を乗せて機体を前へ沈める。`outputs/battle-bg-3d/sr4-card-reveal-v2/` に `sr4-reveal.v2.blend`、GIF／MP4、`motion-review.v2.png`。
 - 全112コマで前脚の接地と可視メッシュの反転を確認し、5.6秒のGIF・MP4をデコード確認。オーナー試写待ち。本編・実機は未確認。
