@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【リグ試写待ち】SR4 Night Crawler・開示リグ v2 ／ ソラ（Codex）
+- 承認済み画角に23ボーン。小刻みな関節・装甲の調整から、札が開くと前脚に体重を乗せて機体を前へ沈める。`outputs/battle-bg-3d/sr4-card-reveal-v2/` に `sr4-reveal.v2.blend`、GIF／MP4、`motion-review.v2.png`。
+- 全112コマで前脚の接地と可視メッシュの反転を確認し、5.6秒のGIF・MP4をデコード確認。オーナー試写待ち。本編・実機は未確認。
+
 ### 【試写待ち】SSR3 杖の軸とグロー修正 v5 ／ ソラ ／ 2026-12-28 ／ main
 - outputs/rigby2d/ssr3-ghost-of-emperor-rear-idle-v5/ にグローのない透過原画と杖の拡大、右手を通る軸につないだリグ、全身・仮配置GIF。既存の絵肌は今回の対象外。
 - 全97描画コマで杖の直線からのずれ0.74px以下、始終一致、メッシュ反転なし。4秒。次はオーナー試写。
