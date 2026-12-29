@@ -1,5 +1,8 @@
 # Session Handoff
 
+### 【原画選定待ち】SSR4 Dreamina 背面4案 ／ ソラ ／ 2026-12-29 ／ main
+- Dreamina「白剣士背面ポーズ案」の4分割2枚を outputs/rigby2d/ssr4-white-sword-man-dreamina-poses-v2/ の dreamina-result-1.jpg、dreamina-result-2.jpg に保存。同所に指示文と参照2枚。両シートの右下はカメラが側面に寄る。オーナーの原画選定待ち。
+
 ### 【雷付き試写待ち】SSR1 Great Thunder Dragon・低空開示の雷 v3 ／ ソラ（Codex）
 - Dreamina右下案から制作した低空ホバーv2の13ボーンを継承。`outputs/battle-bg-3d/ssr1-card-reveal-hover-v3/` の Blender 原本に9か所の雷の起点を追加。Three.jsで待機は間欠、開示では翼の付け根・胸・前脚へ金色の放電。
 - `preview.v3.html`（強さを調整）、`ssr1-hover-lightning.v3.blend`、GIF／MP4、`light-review.v3.png`。WebGL描画、112コマの動画デコード、開示と待機の見え方を確認。本編と実機は未確認。
