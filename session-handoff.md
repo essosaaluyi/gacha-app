@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【SSR1確定・SSR2画角確認待ち】SSR2 Blood Man・カード開示初稿 ／ ソラ（Codex）
+- オーナーがSSR1 Great Thunder Dragonの雷付き1.5倍版v4を確認。SSR2は現行カードと承認済み背面待機v4を参照し、右を見据えて赤い刀を肩に担ぐ斜め前の原画を制作。
+- `outputs/battle-bg-3d/ssr2-card-reveal-v1/` に透過 `blood-man-sword.v1.png`、静止比較 `camera-check.v1.png`、`.blend`。待機19と開示68を確認。画角確認待ち。リグ・本編は未実施。
+
 ### 【完了・試写待ち】SSR4 Dreamina 2枚目右下・背面待機 v2 ／ ソラ ／ 2026-12-29 ／ main
 - オーナー採用の2枚目右下を `selected.png` に保存。低い前後の構えと両手の握りを基準に、背中の鎧が見えるよう少し背面側へ回し、剣先を補った単体透過原画 `source.png` を制作。
 - `outputs/rigby2d/ssr4-white-sword-man-rear-idle-v2/` に25ボーンの Rigby2D 編集原本、等身GIF、筐体相当の仮配置GIF、ランタイム用 JSON とアトラスを保存。
