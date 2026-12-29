@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】SR2をR4基準で左下へ微調整 ／ ソラ ／ 2026-12-29 ／ main
+- SR2待機の本編既定値を左右12→10%、上下24→32%、サイズ124%に調整。R4の足元の左右位置に寄せ、同一筐体で左約15px・下30px。足裏の高さまで完全に揃えた場合はSR2の胴が表示範囲外になるため、今回は顔と上半身が読める範囲で下げた。
+- `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に `sr2-red-torn-dragon-game-placement.v4.gif` と `r4-placement-comparison.v4.png`。既定値・保存値の読み込み、ESLint、96コマ・4秒、上左右の収まりを確認。実バトル・実機は未確認。
+
 ### 【完了】SR2の味方待機位置統一 ／ ソラ ／ 2026-12-29 ／ main
 - 筐体の同一フレームでR4・SR1の胴の中心を測り、その間の左手前の位置にSR2の胴を合わせた。SR2の既定値は左右4→12%、上下15→24%、サイズ124%。2本の脚の位置を見ながら、他の味方と同様に下半身が手前で見切れることを確認。
 - `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に `sr2-red-torn-dragon-game-placement.v3.gif` と `ally-placement-comparison.v3.png`。既定値の読み込み、保存値優先、対象ESLint、96コマの4秒ループと上左右の収まりを確認。実バトル通し・実機は未確認。
