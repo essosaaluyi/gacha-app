@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】SR2 Red Torn Dragonの試写比率修正 ／ ソラ ／ 2026-12-29 ／ main
+- 前回の試写は640×360のCanvas画像を枠の縦横に引き伸ばしていた。本編CSSは `object-fit: contain` と上中央配置。実CSSを読み込んだEdgeで、旧・新サイズとも正方形が等倍比率で描画されることを画素計測。
+- `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に正しい比率で `sr2-red-torn-dragon-game-size.v2.gif` と `size-comparison.v2.png` を作成。4秒・96コマ、上左右の収まりとループ端を確認。
+- 本編のSR2既定サイズ124%、左右4%を維持し、正しい表示比率で接地を揃えるため上下12→15%。既定値・保存値の優先と対象ESLintを確認。実バトルの通し・実機は未確認。
+
 ### 【完了】SOLAR CANNON の題字2色（通常＝銀に青の縁、当たり確定＝金）の決まり ／ Claude（盾チャット） ／ 2026-12-29 ／ main
 - オーナー決定：C（銀＋青の縁）を通常、B（金＋オレンジの縁）は当たり確定の時だけ。C は当たりでも外れでも出る。
 - `patchConfig.allySummonConfirmedTitle.winChance`（仮 0.25＝当たりの4回に1回）と、`allySummonStore.ts` の `confirmed`・`rollAllySummonConfirmed`。外れでは、開発用に指定しても必ず false。槍・弓は金の題字が無いので見た目は変わらない。
