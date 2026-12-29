@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】SR2の味方待機位置統一 ／ ソラ ／ 2026-12-29 ／ main
+- 筐体の同一フレームでR4・SR1の胴の中心を測り、その間の左手前の位置にSR2の胴を合わせた。SR2の既定値は左右4→12%、上下15→24%、サイズ124%。2本の脚の位置を見ながら、他の味方と同様に下半身が手前で見切れることを確認。
+- `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に `sr2-red-torn-dragon-game-placement.v3.gif` と `ally-placement-comparison.v3.png`。既定値の読み込み、保存値優先、対象ESLint、96コマの4秒ループと上左右の収まりを確認。実バトル通し・実機は未確認。
+
 ### 【完了】SR2 Red Torn Dragonの試写比率修正 ／ ソラ ／ 2026-12-29 ／ main
 - 前回の試写は640×360のCanvas画像を枠の縦横に引き伸ばしていた。本編CSSは `object-fit: contain` と上中央配置。実CSSを読み込んだEdgeで、旧・新サイズとも正方形が等倍比率で描画されることを画素計測。
 - `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に正しい比率で `sr2-red-torn-dragon-game-size.v2.gif` と `size-comparison.v2.png` を作成。4秒・96コマ、上左右の収まりとループ端を確認。
