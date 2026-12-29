@@ -299,6 +299,11 @@ export const patchConfig = {
     doubleStepChance: { win: 0.4, lose: 0.03 },
   },
 
+  // PROVISIONAL (owner 2026-12-29): SOLAR CANNON!! has two titles. The gold one means a
+  // CONFIRMED hit, so it is only ever rolled on a win (rollAllySummonConfirmed); every other
+  // showing, win or lose, gets the ordinary silver/blue one. The share of wins is adjustable.
+  allySummonConfirmedTitle: { winChance: 0.25 },
+
   // Treasure-chest bonus (owner 2026-12-13): each ordinary classic-bonus game
   // is the ally attacking a chest. The hand still decides what is inside
   // (bonusRewards: Attack 20 / Defense 30 / Reply 50 / Chance 100, unchanged);

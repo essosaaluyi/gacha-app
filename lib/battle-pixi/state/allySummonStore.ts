@@ -54,6 +54,9 @@ export type AllySummonState = {
   kind: AllySummonKind;
   outcome: AllySummonOutcome;
   wall: DefenseWallKind;
+  /** The gold "confirmed hit" title (owner 2026-12-29); never true on a loss. Only for a weapon
+   *  that has one (SOLAR CANNON!!); the spear and the bow ignore it. */
+  confirmed: boolean;
   /** Steps the aura rises on flips 1..3 (each 0, 1 or 2; the sum is the final level). */
   plan: [number, number, number];
   /** Table flips seen so far (0..3). */
@@ -81,6 +84,7 @@ let state: AllySummonState = {
   kind: "spear",
   outcome: "lose",
   wall: "stone",
+  confirmed: false,
   plan: [0, 0, 0],
   flips: 0,
   demo: false,
@@ -131,6 +135,14 @@ export function planAllySummonAura(
   return plan;
 }
 
+/** The gold title: a share of the wins, never a loss (it promises the hit). */
+export function rollAllySummonConfirmed(
+  outcome: AllySummonOutcome,
+  random: () => number = Math.random
+): boolean {
+  return outcome === "win" && random() < patchConfig.allySummonConfirmedTitle.winChance;
+}
+
 /** The aura level after `flips` table flips. */
 export function auraLevelAfter(plan: readonly number[], flips: number): number {
   return plan.slice(0, flips).reduce((sum, step) => sum + step, 0);
@@ -153,6 +165,8 @@ export type ShowAllySummonOptions = {
   wall?: DefenseWallKind;
   /** Fixes the rise (dev); otherwise rolled from the outcome. */
   plan?: [number, number, number];
+  /** Fixes the gold title (dev); a loss never gets it. */
+  confirmed?: boolean;
   demo?: boolean;
   hold?: boolean;
 };
@@ -167,6 +181,7 @@ export function showAllySummon(kind: AllySummonKind = "spear", options: ShowAlly
     kind,
     outcome,
     wall: options.wall ?? "stone",
+    confirmed: outcome === "win" && (options.confirmed ?? rollAllySummonConfirmed(outcome)),
     plan: options.plan ?? planAllySummonAura(outcome),
     flips: 0,
     demo: options.demo ?? false,

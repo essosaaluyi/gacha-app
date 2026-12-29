@@ -1,8 +1,31 @@
 # Session Handoff
 
+### 【完了】SOLAR CANNON の題字2色（通常＝銀に青の縁、当たり確定＝金）の決まり ／ Claude（盾チャット） ／ 2026-12-29 ／ main
+- オーナー決定：C（銀＋青の縁）を通常、B（金＋オレンジの縁）は当たり確定の時だけ。C は当たりでも外れでも出る。
+- `patchConfig.allySummonConfirmedTitle.winChance`（仮 0.25＝当たりの4回に1回）と、`allySummonStore.ts` の `confirmed`・`rollAllySummonConfirmed`。外れでは、開発用に指定しても必ず false。槍・弓は金の題字が無いので見た目は変わらない。
+- 素材（Git外 `outputs/solar-cannon-v1/title/`）：`solar-cannon-anim-title.v1.webp`（通常）、`solar-cannon-anim-title-confirmed.v1.webp`（確定）、試写 `solar-cannon-title-{blue,gold}.v1.gif`。
+- 確認：`node --test tools/test-ally-summon.mjs`（新規）4件合格、ESLint・tsc（アプリ側）エラーなし、試写の全コマ目視。`test-enemy-fatal.mjs` は4件失敗するが、この変更を戻したコピーでも同じ4件が失敗（`orbit is not defined`・`rollFatalCutIn is not defined` など。この変更とは無関係、未修正）。
+- 未確認：ゲーム内、iPhone。**大砲自体がまだゲームに無いため、金の題字もまだ出ない。** 組み込み時に `AllySummonCut.tsx` で `cut.confirmed` を見て題字と光の色（`.glow`・`.ignite`・`TitleTwinkle` の `tint`）を切り替える。オーナー「割合はこのまま、プッシュして」により、この決まりとテストだけをコミットして main へ push（素材は Git外のまま）。
+
+### 【オーナー決定：通常C・確定B】SOLAR CANNON の題字「SOLAR CANNON!!」 v1 ／ Claude（盾チャット） ／ 2026-12-29 ／ main
+- 壁の場面 v2 はオーナー了承（「タイトル文字に進んで」）。槍・弓と同じ作り方（pitch -34・TAPER 0.025・ARCH 0.6・黒縁14・PLATE_H 360、2120×560）。色は3案：A 銀の文字＋オレンジの縁（おすすめ）、B 金の文字＋オレンジの縁、C 銀の文字＋青の縁（槍・弓と同じ）。
+- 動きはゲームの `AllySummonCut.module.css` の弓の設定（画面の手前から飛んでくる、5.7秒、1.5秒後に消える）をそのまま使い、光の色だけオレンジにした試写。
+- 場所：Git外 `outputs/solar-cannon-v1/title/`。`build.cjs`（共有の `tools/slotfx` は読むだけ。オレンジの縁は `fx-amber.py`・`finish-amber.py` に写して変更）、`page.cjs`・`shoot.mjs`（試写）、`glyphs.json`（文字の切り口）、`solar-cannon-anim-title-amber.v1.webp`、`solar-cannon-title.v1.gif`、`solar-cannon-title-colors.v1.jpg`。
+- 確認：試写の全コマ目視。未確認：ゲーム内、iPhone。ゲーム・public は未変更、未コミット。組み込み時は `.glow`・`.ignite`・`.shine`・`TitleTwinkle` の `tint` をオレンジにする指定が要る。
+- 残り：色の決定 → 待機ループ・ゲーム用の短い溜め・組み込み。
+
 ### 【完了】SR2 Red Torn Dragonの待機サイズ調整 ／ ソラ ／ 2026-12-29 ／ main
 - `allyPresentation.ts` で本編のSR2待機既定サイズを110→124%、左右3→4%、上下11→12%に調整。足元の高さを保ち、翼端が左端に当たらないよう余白を確保。個別の保存値は引き続き優先。
 - `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に `sr2-red-torn-dragon-game-size.v1.gif`、`size-comparison.v1.png`、`size_preview.py`。既定値の読み込みとESLint、筐体合成の96コマ・4秒と上左右の余白、ループ端の一致を確認。本編の通し再生と実機は未確認。
+
+### 【オーナー了承】SOLAR CANNON のビームが壁に当たる場面 v2（6本） ／ Claude（盾チャット） ／ 2026-12-29 ／ main
+- オーナー指示「壁・盾・敵の位置を他の武器と統一」「ビームをもっと速く」。槍・弓の壁の場面（`wall_judge.py`＋`front_wall6.py`）と同じカメラに変更：壁・盾が左手前、敵とカードが中央右、ビームは左から。`HIT_AT`（`allySummonKinds.ts`）は槍・弓と同じ値で使える。
+- 速さ：衝突 0.7→0.3秒（画面に入ってから約0.1秒）。結果は3.35秒（槍・弓は3.75秒）、突破5.6秒・防がれる4.8秒。**組み込み時は大砲だけ `hitResultS`・`hitEndS` を約0.4秒早める。** 突き抜け・弾かれ・ビームの模様も速くした。
+- 突破後のビームは敵とカードの後ろを通って地平線まで抜ける。盾は Codex の STAR AEGIS v4 と `guard.py` の破片の直しを使用（読むだけ）。
+- 場所：Git外 `outputs/solar-cannon-v1/hit/`。`cannon_judge.py`（v1 は `cannon_judge.v1.py`）、`full2.sh`、`patch.sh`、`solar-cannon-{stone,glass,shield}-{break,bounce}.v2.mp4`、`-hit.v2.gif`。ゲーム・public は未変更、未コミット。
+- 確認：全コマ目視。未確認：100%描画（今は67%を拡大）、ゲーム内、iPhone。
+- 槍・弓の12本は作り直さず、大砲を槍・弓に合わせた。敵の壁カット v10（敵が左・壁が右）とは左右が逆のまま。
+- 残り：試写 → タイトル文字・待機ループ・ゲーム用の短い溜め・組み込み。
 
 ### 【完了・SSR4試写待ち】R1・SR1・SSR4の待機サイズ調整 ／ ソラ ／ 2026-12-29 ／ main
 - 本編の味方待機既定値を `lib/battle-pixi/presentation/allyPresentation.ts` で調整。R1はサイズ89→83%・上下11→12%、SR1はサイズ138→146%・上下18→17%。接地点の高さを維持し、SR1は杖が切れないよう左右6→7%。保存済みのワークステーション設定は引き続き優先。
@@ -37,9 +60,23 @@
 - Dreamina右下案から制作した低空ホバーv2の13ボーンを継承。`outputs/battle-bg-3d/ssr1-card-reveal-hover-v3/` の Blender 原本に9か所の雷の起点を追加。Three.jsで待機は間欠、開示では翼の付け根・胸・前脚へ金色の放電。
 - `preview.v3.html`（強さを調整）、`ssr1-hover-lightning.v3.blend`、GIF／MP4、`light-review.v3.png`。WebGL描画、112コマの動画デコード、開示と待機の見え方を確認。本編と実機は未確認。
 
+### 【v2に差し替え】SOLAR CANNON のビームが壁に当たる場面 v1（石・ガラス・盾 × 突破・防がれる＝6本） ／ Claude（盾チャット） ／ 2026-12-28 ／ main
+- 召喚 v1 はオーナー了承（「壁の場面に進んで」）。今の壁カット v10 と同じ「敵が左・壁が右」の構図。衝突0.7秒・約3秒の押し合い・結果3.75秒は槍・弓と同じ。突破6.0秒・防がれる5.2秒。
+- 変更：Git外 `outputs/solar-cannon-v1/hit/` だけ。`cannon_judge.py`（`wall_judge.py`・`front_wall7.py`・`glass_patch.py` を読むだけでメモリ上で組み替え）、`comp.cjs`、`fx.cjs`、`full.sh`。結果 `solar-cannon-{stone,glass,shield}-{break,bounce}.v1.mp4`（1776×888・20fps。元の描画は67%で拡大）と GIF。
+- 覚え書き：`HIT_AT`（`allySummonKinds.ts`）は古い構図の位置。新構図の当たる位置は各 `judge.json` の `hit`。石の割れ方は穴が出ない種を自動で選ぶ。敵の連番は121枚で、シーン121コマ目に絵がない（ピンクになる）ので F0=122。
+- 確認：全コマを目視。未確認：100%描画、ゲーム内、iPhone。
+- 残り：オーナーの試写 → タイトル文字・待機ループ・ゲーム用の短い溜め・組み込み。槍・弓の12本を新しい構図に合わせるかは未決のまま。
+
 ### 【SSR3本編反映・SSR4試写待ち】背面待機 ／ ソラ ／ 2026-12-28 ／ main
 - SSR3承認v6を召喚完了後の待機へ反映。BattleSpawnScene.tsx、battleRigAssets.ts、public/rigby2d/ssr3/。グロー無し、ロスレスWebP。外套と杖先が収まるようリグを上へ移動。共有バトルでSSR3の再生、代替待機への切替、R1試写を確認。本番・iPhoneは未確認。
 - SSR4は新規背面原画から28ボーンの剣を構えた4秒待機。outputs/rigby2d/ssr4-white-sword-man-rear-idle-v1/ に原画、編集原本、全身／仮配置GIF、JSON4.2。足の制御固定・メッシュ反転なしを確認。本編未反映。次はオーナー試写。
+
+### 【オーナー了承】SOLAR CANNON の召喚アニメーション v1 ／ Claude（盾チャット） ／ 2026-12-28 ／ main
+- 攻撃の大まかな版 v2 はオーナー了承（「召喚に進んで」）。槍 v7・弓 v4 と同じ流れと時刻：84–96 カードの絵が光る→97 白く光る砲台が飛び出す→113 着地（輪・火花・土ぼこり・画面の揺れ・砲身の沈み）→115–127 下から色が戻る→128 玉が光る。150コマ・20fps。
+- 場所：Git外 `outputs/solar-cannon-v1/summon/`。`emerge.py`（`fire/fire.py` の砲台の位置と光の部品を読み込む。Turn-02-R1.blend は読むだけ）、`comp.cjs`、`solar-cannon-summon.v1.mp4／gif`、召喚→攻撃を続けた `solar-cannon-summon-attack.v1.mp4／gif`。
+- 光の色は、攻撃に合わせて白い芯＋金色（槍・弓は白い芯＋青）。121コマ以降はカメラと砲台が攻撃の最初のコマと同じ（差は平均1/255、草の揺れ分）。
+- 確認：全コマ目視、つなぎ目の差を計測。未確認：実寸1776×888、iPhone、ゲーム内。待機ループは未作成。ゲーム・public は未変更、未コミット。
+- 次：オーナーの試写。その後に3種の壁への着弾、題字、待機ループ、組み込み。
 
 ### 【試写待ち】SSR3 カード・カットイン準拠の絵柄 v6 ／ ソラ ／ 2026-12-28 ／ main
 - outputs/rigby2d/ssr3-ghost-of-emperor-rear-idle-v6/ にアニメ調の原画・比較・21ボーン原本・全身／仮配置GIF。背面ポーズと杖の向きはv5準拠、グロー無し。
@@ -53,9 +90,22 @@
 - 承認済み画角に23ボーン。小刻みな関節・装甲の調整から、札が開くと前脚に体重を乗せて機体を前へ沈める。`outputs/battle-bg-3d/sr4-card-reveal-v2/` に `sr4-reveal.v2.blend`、GIF／MP4、`motion-review.v2.png`。
 - 全112コマで前脚の接地と可視メッシュの反転を確認し、5.6秒のGIF・MP4をデコード確認。オーナー試写待ち。本編・実機は未確認。
 
+### 【オーナー了承】SOLAR CANNON の攻撃アニメーション（大まかな版 v2） ／ Claude（盾チャット） ／ 2026-12-28 ／ main
+- オーナー指示：召喚より先に攻撃を Blender で大まかに作る。オレンジ〜黄色の光が筒の周りに吸い込まれる→砲台全体が発光→光りきったら黄色のビーム（これが飛び道具）。
+- 場所：Git外 `outputs/solar-cannon-v1/fire/`。`fire.py`（Turn-02-R1.blend を読むだけ。槍・弓と同じカメラ、砲台は弓の45°に近い40°で手前向き）、`comp.cjs`（合成）、`solar-cannon-fire-rough.v2.mp4／gif`。20fps、溜め約1.9秒→発射2.15秒→ビーム約0.8秒→冷める。
+- この場面の色処理（AgX）は鮮やかな黄色を出せない（`pal.py` で計測）。景色（a）と光（b、Standard・透過）を別々に描いて `comp.cjs` で重ねる。溜めの間は景色を最大46%暗くする。
+- 確認：全コマを目視（光の筋、発光、ビームの先頭と尾）。未確認：実寸1776×888、iPhone、ゲーム内。ゲーム・public は未変更、未コミット。弓の発射クリップは1.4秒なので、ゲームに入れるときは溜めの長さの調整が必要。
+- 次：オーナーの試写。その後に召喚、3種の壁への着弾、題字、組み込み。
+
 ### 【試写待ち】SSR3 杖の軸とグロー修正 v5 ／ ソラ ／ 2026-12-28 ／ main
 - outputs/rigby2d/ssr3-ghost-of-emperor-rear-idle-v5/ にグローのない透過原画と杖の拡大、右手を通る軸につないだリグ、全身・仮配置GIF。既存の絵肌は今回の対象外。
 - 全97描画コマで杖の直線からのずれ0.74px以下、始終一致、メッシュ反転なし。4秒。次はオーナー試写。
+
+### 【静止画確認待ち】3個目の武器 SOLAR CANNON の3Dモデル（カードの絵に忠実に新規） ／ Claude（盾チャット） ／ 2026-12-28 ／ main
+- オーナー指示「作り始めて」。元の絵は `C:\workspace\SummonStudio13\Cards\5-Solar-Cannon.png`。Codex の試作モデルは直さず新規に作る。Codex の .blend は読むだけ・保存しない。
+- 触るファイル：Git外 `outputs/solar-cannon-v1/` だけ。ゲームのコード・public は触らない。次はオーナーの静止画確認。
+- 作成済み：`cannon_model.py`（`build(parent)` が土台／砲身／玉を別グループで返す。玉の材質に `charge`、発射の溜め用）、`studio.py`（静止画・回転・形の検査）、`solar-cannon.v1.blend`、`final/`（front・card・side・back・vs.jpg・回転GIF）。土台の半径約1.08・床z=0・砲口は−y向き。Codex の枠（床z=−1、横幅±1.0）とは寸法が違うので、差し替え時に親の拡大と位置で合わせる。
+- 確認：103部品・約6.5万三角形、開いた面は玉の縁だけ（受け座に隠れる）。絵に無い反対側・裏（排気口）は補作。未確認：召喚カットの照明での見え方、動き、発射。金属の陰に細かい粒が少し残る（影のサンプル不足と推定）。
 
 ### 【試写待ち】SSR3 杖のとさかを敵へ v4 ／ ソラ ／ 2026-12-28 ／ main
 - outputs/rigby2d/ssr3-ghost-of-emperor-rear-idle-v4/ に敵側の画面右へ向けた杖の先端、原画、編集原本、全身／仮配置GIF、JSON4.2。胴体と柄はv3。杖先の余白に合わせて出力幅を812pxに拡張。
