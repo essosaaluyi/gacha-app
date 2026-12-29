@@ -25,7 +25,7 @@ export function defaultAllyPresentation(character: string, side: "player" | "ene
   if (side === "enemy") return { ...DEFAULT_ALLY_PRESENTATION, x: 0, y: 0, scale: character === "1" ? 118 : 100 };
   if (character === "R1") return { ...DEFAULT_ALLY_PRESENTATION, y: 12, scale: 83 };
   if (character === "R3") return { ...DEFAULT_ALLY_PRESENTATION, x: 1, y: 28, scale: 138 };
-  if (character === "SR2") return { ...DEFAULT_ALLY_PRESENTATION, x: 3, y: 11, scale: 110 };
+  if (character === "SR2") return { ...DEFAULT_ALLY_PRESENTATION, x: 4, y: 12, scale: 124 };
   // Back-view stills (2026-11-22): framed like R3, large in the lower-left foreground.
   if (character === "SR1") return { ...DEFAULT_ALLY_PRESENTATION, x: 7, y: 17, scale: 146 };
   if (character === "SR3") return { ...DEFAULT_ALLY_PRESENTATION, x: 3, y: 11, scale: 110 };

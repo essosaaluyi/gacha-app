@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了】SR2 Red Torn Dragonの待機サイズ調整 ／ ソラ ／ 2026-12-29 ／ main
+- `allyPresentation.ts` で本編のSR2待機既定サイズを110→124%、左右3→4%、上下11→12%に調整。足元の高さを保ち、翼端が左端に当たらないよう余白を確保。個別の保存値は引き続き優先。
+- `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v1/` に `sr2-red-torn-dragon-game-size.v1.gif`、`size-comparison.v1.png`、`size_preview.py`。既定値の読み込みとESLint、筐体合成の96コマ・4秒と上左右の余白、ループ端の一致を確認。本編の通し再生と実機は未確認。
+
 ### 【完了・SSR4試写待ち】R1・SR1・SSR4の待機サイズ調整 ／ ソラ ／ 2026-12-29 ／ main
 - 本編の味方待機既定値を `lib/battle-pixi/presentation/allyPresentation.ts` で調整。R1はサイズ89→83%・上下11→12%、SR1はサイズ138→146%・上下18→17%。接地点の高さを維持し、SR1は杖が切れないよう左右6→7%。保存済みのワークステーション設定は引き続き優先。
 - SSR4は色調整版から約20%拡大し、手前側の接地点と胴の横位置を基準に、拡大後SR1の頭の高さに揃えた。`outputs/rigby2d/ssr4-white-sword-man-rear-idle-v2/` に `ssr4-white-sword-man-rear-idle-game-sr1-size.v2.gif`、`ally-size-comparison.v2.png`、`ally_size_preview.py`。SSR4は本編未反映。
