@@ -1,5 +1,9 @@
 # Session Handoff
 
+### 【完了・試写待ち】SSR4 背面待機 v2の拡大・色調整 ／ ソラ ／ 2026-12-29 ／ main
+- 配置修正版の胴の横位置と手前足の接地点を基準に、キャラを8%拡大し、キャラの彩度を1.30倍に調整。鎧の白と金、髪の色を比較で確認。
+- `outputs/rigby2d/ssr4-white-sword-man-rear-idle-v2/` に `ssr4-white-sword-man-rear-idle-game-vivid.v2.gif`、`vivid-comparison.v2.png`、`vivid_preview.py`。96コマ・4秒、継ぎ目と背景・透過の保持を確認。本編未反映。
+
 ### 【完了・試写待ち】SSR4 背面待機 v2の配置修正 ／ ソラ ／ 2026-12-29 ／ main
 - 現行SSR4とR4の素材を、現行CSSと既定の味方配置で比較。以前の全身を収める仮の位置を改め、現行SSR4の胴の横位置と手前足の接地点に合わせた。筐体の実表示範囲では他の味方同様に足元が見切れる。
 - `outputs/rigby2d/ssr4-white-sword-man-rear-idle-v2/` の `placement_preview.py`、`ssr4-white-sword-man-rear-idle-game-placement.v2.gif`、`placement-comparison.v2.png`。新しい試写は配置のみを変更し、96コマ・4秒・継ぎ目・接地を確認。本編と実機は未確認。試写には既定値を使用。
@@ -3944,7 +3948,7 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **ORBITターン切替（2026-12-13）** /battle でドロップ即召喚、手元は未使用の味方だけ。7種同方向の回転・3枚回収後の再始動、照明格納とガラスの光路、19°のDRAWを反映。
 
-**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。SR4の位置は後日ワークステーションで調整、v2原画は保全。SSR1は現行0034の初稿を保全。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ のリグ内蔵版を保全し、同 v3/ にThree.js放電の独立HTMLと48fps動画を保存。試写待ち。SSR2承認v4の赤インク付き待機は本編反映・共有バトル確認済み。SSR3承認v6のグロー無し背面待機は本編反映・共有バトル確認済み。SSR4 White Sword Manは Dreamina 2枚目右下の構えをオーナーが採用。背面待機v2の原本と4秒GIFは `outputs/rigby2d/ssr4-white-sword-man-rear-idle-v2/`。筐体の試写は現行SSR4に配置を合わせた `*-game-placement.v2.gif` を参照。本編未反映。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
+**味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036を使ったv1を承認、召喚完了後のメイン待機に反映し共有バトルで確認。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。SR4の位置は後日ワークステーションで調整、v2原画は保全。SSR1は現行0034の初稿を保全。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ のリグ内蔵版を保全し、同 v3/ にThree.js放電の独立HTMLと48fps動画を保存。試写待ち。SSR2承認v4の赤インク付き待機は本編反映・共有バトル確認済み。SSR3承認v6のグロー無し背面待機は本編反映・共有バトル確認済み。SSR4 White Sword Manは Dreamina 2枚目右下の構えをオーナーが採用。背面待機v2の原本と4秒GIFは `outputs/rigby2d/ssr4-white-sword-man-rear-idle-v2/`。現行SSR4の配置を基準に8%拡大し、キャラの色を鮮やかにした最新試写は `*-game-vivid.v2.gif`。本編未反映。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
 
 **味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。
 
