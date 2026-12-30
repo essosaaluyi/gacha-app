@@ -1,3 +1,7 @@
+### 【原画試作・確認待ち】SSR2 Blood Man・初稿準拠の開示原画 Dreamina v5 ／ ソラ（Codex） ／ main
+- v4で顔・髪・鎧が変わったため採用せず、Dreaminaに保存済みの開示初稿1枚を参照に右腕と刀の修正を指定してSeedream 5.5で再生成。outputs/battle-bg-3d/ssr2-card-reveal-dreamina-v5/blood-man.dreamina.v5.png。
+- 向きと笑み、銀髪と黒い革鎧、顔を避けて画面左上に伸びる刃を目視。髪の毛束や革の陰影には再描画の差がある。採用と筐体・実機は未確認。次はオーナーの原画確認。
+
 ### 【制作完了・試写待ち】UR1 Mami 無風の背面待機リグ v2 ／ ソラ（Codex） ／ 2026-12-30 ／ main
 - 選定済みDreamina右上の輪郭を整え、肩と胸郭の呼吸・髪3段の遅れを制作。`outputs/rigby2d/ur1-mami-rear-idle-v2/` に編集原本、書出し、idle.gif、upper-body.gif、game.gif、R4・SR1・現行UR1との既定配置比較、制作資料。
 - Rigby2D検証済み。24fps・4秒、ループ端一致、足裏・裾下部固定。肩の上下は原寸約4〜5px。筐体は既定配置の合成試写。実バトル・実機は未確認。次はオーナー試写と本編反映判断。
