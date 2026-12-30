@@ -1609,6 +1609,7 @@ function FighterPresentation({
   if (status === "waiting" || status === "absent") return null;
   const readyAlly = side === "player" && status === "ready";
   let rig: BattleRigId | undefined;
+  if (readyAlly && basePreset === revealPresets.mami) rig = "ur1";
   if (readyAlly && basePreset === revealPresets.redTornDragon) rig = "sr2";
   if (readyAlly && basePreset === revealPresets.bloodMan) rig = "ssr2";
   if (readyAlly && basePreset === revealPresets.ghostOfEmperor) rig = "ssr3";
