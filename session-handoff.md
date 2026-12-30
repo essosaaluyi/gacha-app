@@ -1,3 +1,7 @@
+### 【原画4案・選定待ち】SSR2 Blood Man・Codex開示ポーズ4案 ／ ソラ（Codex） ／ main
+- Codex内蔵画像生成。左上と左下を優先し、開示試写フレームと原画を参照。視線をわずかに画面左へ戻す指示、左下の長剣化。outputs/battle-bg-3d/ssr2-card-reveal-four-poses-codex-v1/ に比較PNGとプロンプト。
+- 4コマ、体の右向き、左下の刀身が長くなったことを目視。背景・カードは試写フレームを参照した再描画で、実機と厳密な配置照合は未確認。小さい画面で視線差は控えめ。次はポーズ選定。
+
 ### 【原画4案・選定待ち】SSR2 Blood Man・開示ポーズ4案 ／ ソラ（Codex） ／ main
 - Dreamina Seedream 5.5でポーズを新規設計。outputs/battle-bg-3d/ssr2-card-reveal-four-poses-v1/blood-man.four-poses.v1.png。2×2で左上は堂々、右上は躍動、左下は余裕、右下は警戒。
 - 4コマの全身と画面右向きを目視。共通の低い画角と屋外闘技場を指定。背景は生成による再現で、実ステージや足元との厳密な位置合わせと筐体試写は未確認。次はポーズ選定。
