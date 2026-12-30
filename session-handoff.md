@@ -2,6 +2,10 @@
 - オーナーが右下の二刀を外へ開いた構えを選定。`outputs/rigby2d/ur2-double-striker-dreamina-poses-v1/double-striker-selected-bottom-right.png`（832×1132）。見出しを外し、両方の剣先と全身を確認。
 - 次は透過と待機リグの制作。筐体と実機は未確認。
 
+### 【制作完了・試写待ち】SSR2 Blood Man・左下採用の開示リグ v1 ／ ソラ（Codex） ／ main
+- Codex比較画の左下を既存の開示シーンへ。20ボーンと人物・長剣の独立メッシュで、右手に剣を追従。outputs/battle-bg-3d/ssr2-card-reveal-rig-v1/ に画像同梱のBlender原本・試写MP4・検証記録。
+- 全112フレームで足元固定、剣の追従、三角面の反転なしを確認。試写は20fps・5.6秒、最後の1秒は静止保持。カードが手前を通ると剣先が一部隠れる。実戦・実機と本編組み込みは未確認。次はオーナー試写。
+
 ### 【原画4案・選定待ち】UR2 Double Striker 背面待機 v1 ／ ソラ（Codex） ／ 2026-12-31 ／ main
 - 現行カード `public/images/cards/player/UR2/card.v3.webp` と待機 `public/images/battle-characters/double-striker/idle/0000.png` を添付し、Dreamina Seedream 5.5で1枚の2×2を生成。左上は二刀を下ろす、右上は片剣を立てる、左下は低く交差、右下は二刀を開く。
 - `outputs/rigby2d/ur2-double-striker-dreamina-poses-v1/double-striker-four-poses.dreamina.v1.png`。4案とも全身と二刀を確認。生成時に見出しが入り、左下のXは腰の手前に見える。筐体とリグは未確認。次はオーナーの原画選定。
