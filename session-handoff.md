@@ -1,3 +1,7 @@
+### 【原画4案・選定待ち】UR2 Double Striker 背面待機 v1 ／ ソラ（Codex） ／ 2026-12-31 ／ main
+- 現行カード `public/images/cards/player/UR2/card.v3.webp` と待機 `public/images/battle-characters/double-striker/idle/0000.png` を添付し、Dreamina Seedream 5.5で1枚の2×2を生成。左上は二刀を下ろす、右上は片剣を立てる、左下は低く交差、右下は二刀を開く。
+- `outputs/rigby2d/ur2-double-striker-dreamina-poses-v1/double-striker-four-poses.dreamina.v1.png`。4案とも全身と二刀を確認。生成時に見出しが入り、左下のXは腰の手前に見える。筐体とリグは未確認。次はオーナーの原画選定。
+
 ### 【本編反映完了】UR1 Mami 背面待機 v2 ／ ソラ（Codex） ／ 2026-12-30 ／ main
 - オーナーが一つ前の v2 を採用。UR1の召喚完了後に `public/rigby2d/ur1/ur1-mami-rear-idle.v2` を使用。既存のRigby2D経路と既定の味方配置を使用。ロスレスWebPの画素は元アトラスと一致。
 - 正規の共有バトル（`/battle?start=fatal&enemy=1&ally=UR1`）で召喚後のリグ表示と contain を確認。本番サイト、iPhone、通常進行の全手順は未確認。次はUR2の背面待機原画。
