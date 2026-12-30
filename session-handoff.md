@@ -1,3 +1,7 @@
+### 【原画4案・選定待ち】UR1 Mami 無風の背面待機ポーズ v2 ／ ソラ（Codex） ／ 2026-12-30 ／ main
+- v1右下の画風を参照してSeedream 5.5で1枚の2×2に生成。左上は片手を腰、右上は両腕を下ろす、左下は手を背中で重ねる、右下は足幅を広げた警戒姿勢。
+- `outputs/rigby2d/ur1-mami-rear-idle-dreamina-poses-v2/mami-four-poses.dreamina.v2.png`。上段と左下は髪が背中に沿う。右下のみ髪が横に流れ、顔が左向き。次は原画選定。筐体未確認、リグは原画選定後。
+
 ### 【原画4案・選定待ち】UR1 Mami 背面待機 ／ ソラ（Codex） ／ 2026-12-30 ／ main
 - オーナー指示でリグ作業の前に原画選定へ。承認済みの gpt.v2 背面画を参照し、Dreamina Seedream 5.5 で髪を自然に下ろしたスタイル4案を1枚に生成。
 - `outputs/rigby2d/ur1-mami-rear-idle-dreamina-poses-v1/mami-four-styles.dreamina.v1.png`（1664×2496、透過PNG、AIマークあり）。4案は全身・右向き。上段2案の描き分けは小さい。次は原画の選定、未確認は筐体への仮置き。
