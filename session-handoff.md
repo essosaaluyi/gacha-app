@@ -1,5 +1,10 @@
 # Session Handoff
 
+### 【完了】SR2 Red Torn Dragonの待機呼吸 v2 ／ ソラ ／ 2026-12-30 ／ main
+- 胸の移動・拡縮と腰の移動キーを外し、胴を小さく回転。翼と尾は小さく遅れて動く。腰から胸までの長さの変化は最大5.37→0.19px、両後ろ足は固定。原画・骨とメッシュ・筐体位置は継承。
+- `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v2/` に編集原本、筐体4秒GIF、`breath-comparison.v2.gif`、透過連番。 `battleRigAssets.ts` のSR2をv2へ。publicの版付きJSONとatlasは、同一のv1 WebPを読む。
+- Rigby2DのRTX 3060出力、96サンプルの4秒ループ、120Hzで三角形3,326件の反転0・IKと伸縮の計測を確認。Edgeで本編と同じPixiJS／Rigby2Dが版付きJSON・atlas・WebPを読み込み、動くことを確認。対象ESLint通過。共有バトル通し・実機は未確認。
+
 ### 【Dreamina原画確認待ち】SSR2 Blood Man・右肩と左10度 v3 ／ ソラ（Codex）
 - オーナー指定で本人の右肩（画面左）に刀を担ぎ、右拳・右肘を同じ側に。体・顔・視線を約10度左へと指定してDreamina Seedream 5.5で生成。出力は前版より正面寄り。
 - `outputs/battle-bg-3d/ssr2-card-reveal-dreamina-v3/` の `blood-man.dreamina.v3.png`（1664×2496、透過、左上にAIマーク）、`compare.v3.png`。角度は目視のみ。原画の採用確認待ち。
