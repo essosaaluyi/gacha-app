@@ -182,7 +182,7 @@ export default function GameInterruptCutIn({
     const startedAt = performance.now();
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const heldFrame = frame ?? (reduceMotion ? Math.floor(CUT_IN_FRAME_COUNT / 2) : undefined);
-    const portraitPlacement = placement ?? parseCutInPlacement(readCutInPlacement(asset));
+    const portraitPlacement = placement ?? parseCutInPlacement(asset, readCutInPlacement(asset));
 
     void preloadCutIn(asset).then((assets) => {
       if (cancelled) return;

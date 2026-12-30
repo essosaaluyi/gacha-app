@@ -10,12 +10,6 @@ type PreviousPoseCode = keyof typeof previousPoseFraming;
 export type PortraitCropEdges = { left?: number; top?: number; right?: number; bottom?: number };
 type PlayerCutInPortrait = { src: string; framing: number[]; cropEdges?: PortraitCropEdges };
 
-const ABANDONED_DOLL_CUT_IN: PlayerCutInPortrait = {
-  src: PREVIOUS_POSE_ROOT + "/ur3-counter.v1.webp",
-  framing: [0.48177, 0.4608, 732],
-  cropEdges: { bottom: 0.993 },
-};
-
 // Some original bust illustrations end in a straight cut. These are coordinates in the image.
 const croppedEdges: Partial<Record<PlayerCode, PortraitCropEdges>> = {
   R3: { top: 0.007, bottom: 0.943 },
@@ -35,7 +29,6 @@ const croppedEdges: Partial<Record<PlayerCode, PortraitCropEdges>> = {
 export function getPlayerCutInPortrait(asset: string): PlayerCutInPortrait | null {
   const code = currentCardFrontImage(asset).match(/^\/images\/cards\/player\/([^/]+)\//)?.[1];
   if (!code || !Object.hasOwn(framing, code)) return null;
-  if (code === "UR3") return ABANDONED_DOLL_CUT_IN;
   const filename = "/" + code.toLowerCase() + ".webp";
   const cropEdges = croppedEdges[code as PlayerCode];
   if (Object.hasOwn(previousPoseFraming, code)) {

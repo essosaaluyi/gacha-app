@@ -15,7 +15,7 @@ import {
   subscribeInterruptColors, type CutInColor,
 } from "@/lib/battle-pixi/presentation/cutInColor";
 import {
-  commitCutInPlacement, defaultCutInPlacement, emptyCutInPlacementSnapshot, parseCutInPlacement,
+  commitCutInPlacement, emptyCutInPlacementSnapshot, getDefaultCutInPlacement, parseCutInPlacement,
   readCutInPlacement, sameCutInPlacement, subscribeToCutInPlacement, type CutInPortraitPlacement,
 } from "@/lib/battle-pixi/presentation/cutInPortraitPlacement";
 import { currentPlayerCardImage } from "@/lib/cards/cardAssets";
@@ -65,7 +65,8 @@ export default function RosterCutInPreview() {
   const savedPlacement = useSyncExternalStore(
     subscribeToCutInPlacement, () => readCutInPlacement(image), emptyCutInPlacementSnapshot,
   );
-  const committedPlacement = useMemo(() => parseCutInPlacement(savedPlacement), [savedPlacement]);
+  const defaultPlacement = getDefaultCutInPlacement(image);
+  const committedPlacement = useMemo(() => parseCutInPlacement(image, savedPlacement), [image, savedPlacement]);
   const placement = placementDrafts[image] ?? committedPlacement;
   const placementDirty = !sameCutInPlacement(placement, committedPlacement);
   const imageReady = assetStatus?.key === image && assetStatus.ready;
@@ -254,10 +255,10 @@ export default function RosterCutInPreview() {
             key={image}
             placement={placement}
             dirty={placementDirty}
-            canReset={!sameCutInPlacement(placement, defaultCutInPlacement)}
+            canReset={!sameCutInPlacement(placement, defaultPlacement)}
             message={placementMessage}
             onChange={(field, value) => editPlacement({ ...placement, [field]: value })}
-            onReset={() => editPlacement(defaultCutInPlacement)}
+            onReset={() => editPlacement(defaultPlacement)}
             onCommit={savePlacement}
           />
           {!enemyMode && (

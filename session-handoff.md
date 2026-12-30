@@ -4,6 +4,11 @@
 
 # Session Handoff
 
+### 【完了】カットイン配置の確定とUR3右向き素材の復帰 ／ Codex ／ main
+- ワークステーションでコミット済みの味方15体の横・縦位置とサイズを、バトルとプレビューで共有する初期値に採用。敵13体は調整値なし。以後のブラウザー内の上書きと初期配置への復帰は使用可能。
+- UR3を旧右向きの portraits.v3/ur3.webp に戻し、確定倍率245%で旧構図になるよう基準幅を調整。対象は cutInPortraitPlacement.ts、premiumCutInPortraits.ts、legacyPoseCutInFraming.json、RosterCutInPreview.tsx、GameInterruptCutIn.tsx、EnemyFatalTease.tsx。
+- 正規共有プレビューで味方15体の値を照合し、右を向くUR3を目視。ストレージなしの初期値、旧カードパス、保存値の優先、敵の既定値、画像参照をNodeで確認し、対象lint通過。通常の実戦での各発火と実機は未確認。
+
 ### 【SR2 v2採用・次はUR1】背面待機リグ制作チャット移行 ／ ソラ ／ 2026-12-30 ／ main
 - オーナーがSR2 Red Torn Dragonの待機v2を採用。ゲーム参照の更新済み（`dd3362e`）。原本と4秒GIFは `outputs/rigby2d/sr2-red-torn-dragon-rear-idle-v2/`。本編と同じPixiJS／Rigby2Dで再生確認済み。実バトル通し・実機は未確認。
 - 次はUR1 Mamiの背面待機を新規チャットで制作。承認済み静止画 `outputs/idle-animation-review/pose-sheets/UR1-mami-confident-battle-idle.gpt.v2.png`、現行の `public/images/battle-characters/mami/`、カードを照合する。筐体画角で他の味方と配置を比較し、元の縦横比を維持。上半身の伸縮と接地のずれを避け、Rigby2D原本と4秒GIFを試写する。
@@ -4027,6 +4032,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**カットイン配置の確定とUR3素材** 味方15体のコミット済み配置をゲーム共通の初期値へ反映。UR3に旧右向きの portraits.v3/ur3.webp を採用し、共有プレビューで照合。
 
 **R1対NME1・Dreamina用遠距離戦絵コンテ（2026-12-22）** outputs/storyboard/r1-nme1-seedance26-v1/index.html に11ショット、指示、咆哮と被弾の開始画候補2枚。Dreamina未生成、次は2カットをつないで絵柄と方向を確認。
 

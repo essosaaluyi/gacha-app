@@ -25,7 +25,7 @@ export default function EnemyFatalTease({ active, stage, stops, enemyImage, enem
   if (!active) return null;
   const visible = stops > 0 || stage === "warning";
   const portrait = getEnemyCutInPortrait(enemyImage);
-  const { x, y, scale } = placement ?? parseCutInPlacement(savedPlacement);
+  const { x, y, scale } = placement ?? parseCutInPlacement(enemyImage, savedPlacement);
   const portraitStyle = {
     "--portrait-x": `${x / 19.2}cqw`, "--portrait-y": `${y / 10.8}cqh`, "--portrait-zoom": scale / 100,
   } as CSSProperties;
