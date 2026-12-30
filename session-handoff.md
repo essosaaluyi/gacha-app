@@ -1,3 +1,7 @@
+### 【原画採用】UR2 Double Striker 背面待機 v1・右下 ／ ソラ（Codex） ／ 2026-12-31 ／ main
+- オーナーが右下の二刀を外へ開いた構えを選定。`outputs/rigby2d/ur2-double-striker-dreamina-poses-v1/double-striker-selected-bottom-right.png`（832×1132）。見出しを外し、両方の剣先と全身を確認。
+- 次は透過と待機リグの制作。筐体と実機は未確認。
+
 ### 【原画4案・選定待ち】UR2 Double Striker 背面待機 v1 ／ ソラ（Codex） ／ 2026-12-31 ／ main
 - 現行カード `public/images/cards/player/UR2/card.v3.webp` と待機 `public/images/battle-characters/double-striker/idle/0000.png` を添付し、Dreamina Seedream 5.5で1枚の2×2を生成。左上は二刀を下ろす、右上は片剣を立てる、左下は低く交差、右下は二刀を開く。
 - `outputs/rigby2d/ur2-double-striker-dreamina-poses-v1/double-striker-four-poses.dreamina.v1.png`。4案とも全身と二刀を確認。生成時に見出しが入り、左下のXは腰の手前に見える。筐体とリグは未確認。次はオーナーの原画選定。
