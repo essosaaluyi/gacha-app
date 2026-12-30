@@ -6,6 +6,10 @@
 - オーナー指示でリグ作業の前に原画選定へ。承認済みの gpt.v2 背面画を参照し、Dreamina Seedream 5.5 で髪を自然に下ろしたスタイル4案を1枚に生成。
 - `outputs/rigby2d/ur1-mami-rear-idle-dreamina-poses-v1/mami-four-styles.dreamina.v1.png`（1664×2496、透過PNG、AIマークあり）。4案は全身・右向き。上段2案の描き分けは小さい。次は原画の選定、未確認は筐体への仮置き。
 
+### 【原画試作・確認待ち】SSR2 Blood Man・開示原画 Dreamina v4 ／ ソラ（Codex） ／ 2026-12-30 ／ main
+- Pinterest参考①・③と初稿を貼り付けで添付し、Seedream 5.5で1枚生成。outputs/battle-bg-3d/ssr2-card-reveal-dreamina-v4/blood-man.dreamina.v4.png（1664×2496、RGBA、AIマークあり）。Dreaminaセッションは workspace=23036266611204。
+- 全身と右肘の形を目視。刀身が画面右へ伸びて顔に重なり、初稿の口元も読み取りにくい。採用・ゲーム内試写は未確認。次は原画の確認。
+
 ### 【制作完了・試写待ち】UR1 Mami 背面待機 v1 ／ ソラ ／ 2026-12-30 ／ main
 - outputs/rigby2d/ur1-mami-rear-idle-v1/ に承認画gpt.v2から編集原本・images・JSON・全身idle.gif・筐体game.gif・refs.png・full.png・cabinet.png。右向き、髪と裾に遅れ。R4・SR1・現行と既定位置でcontain比較（UR1 3/11/89）。
 - Rigby2Dで1024×1536透過、24fps、4秒。開始と4秒が一致、ブーツ・腰帯中央固定、両GIF96枚4000ms確認。メッシュの.skel出力非対応。実バトル・実機未確認。次はオーナー試写、承認まで本編変更なし。カード開示は別担当。
