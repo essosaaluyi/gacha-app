@@ -6,6 +6,10 @@ export const BATTLE_RIGS = {
     asset: "/rigby2d/ur1/ur1-mami-rear-idle.v2",
     width: 416, height: 612, x: 208, y: 606,
   },
+  ur2: {
+    asset: "/rigby2d/ur2/ur2-double-striker-rear-idle.v3",
+    width: 360, height: 263, x: 180, y: 250,
+  },
   sr2: {
     asset: "/rigby2d/sr2/sr2-red-torn-dragon-rear-idle.v2",
     width: 640, height: 360, x: 264.5, y: 250,

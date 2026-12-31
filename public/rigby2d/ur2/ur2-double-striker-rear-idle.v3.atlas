@@ -1,0 +1,7 @@
+ur2-double-striker-rear-idle.v3.webp
+size: 1024, 1024
+filter: Linear, Linear
+card-sigil
+bounds: 724, 2, 220, 220
+double-striker
+bounds: 2, 2, 720, 526
