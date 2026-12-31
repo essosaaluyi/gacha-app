@@ -18,6 +18,15 @@ export type MissFakeCutKind = Exclude<MissFakeKind, "enemyCamera" | "allyCamera"
 // and holds there (`holdAt`, seconds) until the third flip opens it.
 export type MissFakeCut = { src: string; holdAt: number };
 
+// SSR2 can also play in the original continuous-cut player while the
+// two-part card-open upgrade is being integrated separately.
+const BLOOD_MAN_EMPTY_CUT = {
+  src: "/videos/battle-assets/card-open-ssr2-empty-full.v1.mp4",
+  holdAt: 2.45,
+  set: "/videos/battle-assets/card-open-ssr2-set.v2.mp4",
+  open: "/videos/battle-assets/card-open-ssr2-empty.v2.mp4",
+};
+
 // Versioned files (public/ is cached immutably): never overwrite, bump the name.
 const CUTS: Record<string, Partial<Record<MissFakeCutKind, MissFakeCut>>> = {
   R1: {
@@ -58,6 +67,7 @@ export function isMissFakeCut(kind: MissFakeKind): kind is MissFakeCutKind {
 }
 
 export function getMissFakeCut(character: string, kind: MissFakeCutKind) {
+  if (character === "SSR2" && kind === "cardOpenEmpty") return BLOOD_MAN_EMPTY_CUT;
   return CUTS[character]?.[kind] ?? null;
 }
 
