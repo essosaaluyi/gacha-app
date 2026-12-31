@@ -1,3 +1,7 @@
+### 【開示初稿・確認待ち】SSR3 Ghost of Emperor・カード開示 ／ ソラ（Codex） ／ main
+- SSR2の青赤再生を確認し、共通処理をmainへ反映後に着手。既存カードと採用済み背面v6を参照してCodexで正面斜めからの浮遊原画を制作。outputs/battle-bg-3d/ssr3-card-reveal-v1/ に透過PNG、生成指示、共通カメラの仮置き静止画。
+- 1024×1536のアルファと、仮置きで青い外套・背後の輪・右手の三日月杖を目視。次は原画と画角の確認。リグ・実バトル・実機は未確認。
+
 ### 【原画採用】UR2 Double Striker GPT原画 v3・左上 ／ ソラ（Codex） ／ 2026-12-31 ／ main
 - オーナーが肘を伸ばして二刀を開いた左上を採用。枠線を外し `outputs/rigby2d/ur2-double-striker-gpt-poses-v3/double-striker-selected-top-left.png`（720×525）に原寸で保存。
 - 全身と左右の剣先、カメラと背中の間にある魔法陣を目視。次はキャラと魔法陣を別レイヤーに分けてリグ制作。透過・筐体未確認。
