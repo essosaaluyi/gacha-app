@@ -1,3 +1,7 @@
+### 【本編反映完了】SSR3 Ghost of Emperor・カード開示の本編反映 ／ ソラ（Codex） ／ main
+- 承認リグの静かな浮遊と開示反応を共通処理に登録。変更は `lib/battle-pixi/state/missFakeStore.ts`、`public/videos/battle-assets/card-open-ssr3-*.v2.mp4` 4本、本記録。20fps H.264で伏せ2.50秒・開示各3.15秒。筐体用に上下の表示位置を調整。
+- 共有バトルの開発用操作（Edge）でハズレ・CHANCE青・CHANCE赤の伏せ→解除→開示→終了を確認。早期解除、MP4全フレームのデコード、対象lintを確認。記録画像と制作原本は `outputs/battle-bg-3d/ssr3-card-reveal-rig-v1/`。通常抽選の全ルート、iPhone実機は未確認。次はSSR4 White Sword Manの開示原画。
+
 ### 【UR2承認・UR3原画選定待ち】UR3 Broken Doll GPT背面待機 v1 ／ ソラ（Codex） ／ 2027-01-01 ／ main
 - UR2の回転魔法陣つき待機にオーナーから好評価。反映コミット `99195fd` は origin/main に含まれる。次へ進み、UR3は承認済み背面キャラシートを意匠基準に、カード・現行待機・以前の構えも参照。
 - `outputs/rigby2d/ur3-broken-doll-gpt-poses-v1/broken-doll-four-poses.gpt.v1.png` にGPT原画4案。左上は片膝が抜ける故障感、右上は直立、左下は踏み出しかけ、右下は手を持ち上げる警戒。左上は片方の踵が浮く。4案の背面配線と全身を目視。次は選定。透過・リグ・筐体は未確認。

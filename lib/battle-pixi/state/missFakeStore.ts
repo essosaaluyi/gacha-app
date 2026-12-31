@@ -29,7 +29,7 @@ const cardOpenCut = (character: string, face: string): MissFakeCut => {
 };
 
 /** Characters whose blank / blue CHANCE / red CHANCE cuts are all rendered. */
-const CARD_OPEN_CHARACTERS = ["R1", "R4", "SR1", "SR2", "SR3", "SR4", "SSR2"];
+const CARD_OPEN_CHARACTERS = ["R1", "R4", "SR1", "SR2", "SR3", "SR4", "SSR2", "SSR3"];
 
 // Not rendered yet: cardOpenShatter (set → shattered at once), cardOpenNoCard
 // (no card is even set), cardOpenWeaponShatter (weapon → shattered on landing).
