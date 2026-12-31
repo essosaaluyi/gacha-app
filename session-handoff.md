@@ -1,3 +1,7 @@
+### 【制作完了・試写待ち】SSR3 Ghost of Emperor・静かな浮遊の開示リグ v1 ／ ソラ（Codex） ／ main
+- 承認済み原画・共通カメラ・仮置きの高さを継承。16ボーンで静かな浮遊、札開示時の小さな頭・杖の反応、遅れて収まる外套。outputs/battle-bg-3d/ssr3-card-reveal-rig-v1/ に原画同梱Blender原本と4.3秒MP4。
+- 112フレームで中心の上下移動約3.6px・頭約0.9度・杖の剛性と握り固定・面反転無しを確認。試写は確認用に開示前後を10fpsで出力し目視とデコード済み。本編・実機は未確認。次はオーナー試写。
+
 ### 【本編反映完了】UR2 Double Striker 背面待機 v3 ／ ソラ（Codex） ／ 2026-12-31 ／ main
 - 採用済みGPT原画v3左上のキャラを透過し、二刀と呼吸をリグ化。背中の鎧の手前に独立した水色の魔法陣を描画し、12秒で一周。呼吸は4秒、足元固定、12秒のループ端は透過レンダーで一致。`outputs/rigby2d/ur2-double-striker-rear-idle-v3/` に編集原本と全身・筐体GIF。
 - BattleSpawnScene.tsx、battleRigAssets.ts、public/rigby2d/ur2/ を反映。既定配置のまま正規共有バトル `/battle?start=fatal&enemy=1&ally=UR2` で召喚完了後の表示と魔法陣の動きを確認。公開サイト・iPhoneは未確認。
