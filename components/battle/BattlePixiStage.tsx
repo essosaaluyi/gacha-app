@@ -236,6 +236,7 @@ import {
   isMissFakeCutPlayingIn,
   isMissFakeCutShowing,
   releaseMissFakeCut,
+  rollChanceOpenCut,
   rollMissFake,
   rollMissFakeCameraAtLever,
   rollMissFakeCameraLine,
@@ -2113,6 +2114,17 @@ export default function BattlePixiStage({
           hideDefenseChallenge();
           pendingFakeoutDialogue = null;
 
+          // Dialogue game: player insert on flip 1, enemy insert on flip 3.
+          const armFakeoutDialogue = () => {
+            pendingFakeoutDialogue = {
+              card: getCurrentPlayerBattleCard(),
+              enemy: getCurrentEnemy(),
+              predeterminedSuccess: fakeoutTurn.predeterminedSuccess,
+              playerShown: false,
+              enemyShown: false,
+            };
+          };
+
           if (fakeoutTurn.isPayoffGame) {
             // Payoff game (owner 2026-12-14): the enemy's defense challenge cut
             // replaces the electricity struggle. It starts below, once the
@@ -2139,16 +2151,23 @@ export default function BattlePixiStage({
               hideMagicCircle();
 
               showFakeoutChanceReveal(crvCast.character, crvCast.cardColor);
+            } else {
+              // The card-open cut turning to CHANCE; a card without one gets
+              // the dialogue, so the game is never empty.
+              const cut = currentBattleResult.barChance ? null : rollChanceOpenCut(
+                crvCard?.name ?? "",
+                fakeoutTurn.predeterminedSuccess
+              );
+              if (cut) {
+                hideChanceIconOverlay();
+                hideMagicCircle();
+                showMissFakeCut(cut);
+              } else {
+                armFakeoutDialogue();
+              }
             }
           } else {
-            // Dialogue game: player insert on flip 1, enemy insert on flip 3.
-            pendingFakeoutDialogue = {
-              card: getCurrentPlayerBattleCard(),
-              enemy: getCurrentEnemy(),
-              predeterminedSuccess: fakeoutTurn.predeterminedSuccess,
-              playerShown: false,
-              enemyShown: false,
-            };
+            armFakeoutDialogue();
           }
 
           if (CARD_FSM_DEBUG) {
@@ -2437,6 +2456,20 @@ export default function BattlePixiStage({
               clearAttackFakeoutInserts();
               hideFakeoutChanceReveal();
               startAttackFakeout(attackAttemptSuccess);
+
+              // The same cut a miss plays, opening to CHANCE instead: until the
+              // third flip the player cannot tell which it is.
+              if (!currentBattleResult.barChance && chance(patchConfig.fakeout.chanceOpenOnAttempt)) {
+                const cut = rollChanceOpenCut(
+                  getCurrentPlayerBattleCard()?.name ?? "",
+                  attackAttemptSuccess
+                );
+                if (cut) {
+                  hideChanceIconOverlay();
+                  hideMagicCircle();
+                  showMissFakeCut(cut);
+                }
+              }
 
               if (BATTLE_LOG_DEBUG) {
                 addBattleLog(

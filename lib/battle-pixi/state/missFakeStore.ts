@@ -14,34 +14,32 @@ import { patchConfig, type MissFakeKind } from "@/lib/game-config/patchConfig";
 
 export type MissFakeCutKind = Exclude<MissFakeKind, "enemyCamera" | "allyCamera">;
 
-// A cut starts at lever-on with the camera panning in, sets the card face down,
-// and holds there (`holdAt`, seconds) until the third flip opens it.
-export type MissFakeCut = { src: string; holdAt: number };
+// A cut is two videos. `set` starts at lever-on with the camera panning in and
+// ends with the card face down; `open` waits on that same frame and plays from
+// the third flip. Split so that a busy page can never run past the hold and show
+// the card's face early. `chance` marks a card that opens to CHANCE.
+export type MissFakeCut = { set: string; open: string; chance?: boolean };
 
-// SSR2 can also play in the original continuous-cut player while the
-// two-part card-open upgrade is being integrated separately.
-const BLOOD_MAN_EMPTY_CUT = {
-  src: "/videos/battle-assets/card-open-ssr2-empty-full.v1.mp4",
-  holdAt: 2.45,
-  set: "/videos/battle-assets/card-open-ssr2-set.v2.mp4",
-  open: "/videos/battle-assets/card-open-ssr2-empty.v2.mp4",
-};
-
+// All cuts share Codex's camera and card (112 frames at 20fps, split at 50):
+// the card stands up face-up from frame 53 and flashes on 66.
 // Versioned files (public/ is cached immutably): never overwrite, bump the name.
-const CUTS: Record<string, Partial<Record<MissFakeCutKind, MissFakeCut>>> = {
-  R1: {
-    // Codex r1-card-pan-v2: 112 frames at 20fps. The pan lands on frame 19,
-    // the card lies face down from frame 41, stands up face-up from frame 53
-    // (the reveal) and flashes on 66. Held on frame 50 (2.45s), still face down.
-    cardOpenEmpty: {
-      src: "/videos/battle-assets/r1-card-open-empty-pan.v2.mp4",
-      holdAt: 2.45,
-    },
-    // Not rendered yet: cardOpenShatter (set → shattered at once),
-    // cardOpenNoCard (no card is even set), cardOpenWeaponShatter
-    // (weapon → shattered on landing).
-  },
+const cardOpenCut = (character: string, face: string): MissFakeCut => {
+  const base = `/videos/battle-assets/card-open-${character.toLowerCase()}`;
+  return { set: `${base}-set.v2.mp4`, open: `${base}-${face}.v2.mp4` };
 };
+
+/** Characters whose blank / blue CHANCE / red CHANCE cuts are all rendered. */
+const CARD_OPEN_CHARACTERS = ["R1", "R4", "SR1", "SR2", "SR3", "SR4", "SSR2"];
+
+// Not rendered yet: cardOpenShatter (set → shattered at once), cardOpenNoCard
+// (no card is even set), cardOpenWeaponShatter (weapon → shattered on landing).
+const CUTS: Record<string, Partial<Record<MissFakeCutKind, MissFakeCut>>> =
+  Object.fromEntries(
+    CARD_OPEN_CHARACTERS.map((name) => [
+      name,
+      { cardOpenEmpty: cardOpenCut(name, "empty") },
+    ])
+  );
 
 // Dev console pin (`__missFakeForce("enemyCamera")`, `__missFakeForce(null)`).
 // A camera pin can also fix the white line and the timing:
@@ -67,8 +65,25 @@ export function isMissFakeCut(kind: MissFakeKind): kind is MissFakeCutKind {
 }
 
 export function getMissFakeCut(character: string, kind: MissFakeCutKind) {
-  if (character === "SSR2" && kind === "cardOpenEmpty") return BLOOD_MAN_EMPTY_CUT;
   return CUTS[character]?.[kind] ?? null;
+}
+
+/**
+ * The same cut opening to a CHANCE card, or null when the character has none.
+ * Colour is an expectancy (patchConfig.fakeout.chanceRevealColors); there is no
+ * green card, so the roll is between blue and red only.
+ */
+// PRESENTATION ROLL
+export function rollChanceOpenCut(
+  character: string,
+  predeterminedSuccess: boolean,
+  random: Rng = defaultRng
+): MissFakeCut | null {
+  if (!CARD_OPEN_CHARACTERS.includes(character)) return null;
+  const { blue, red } =
+    patchConfig.fakeout.chanceRevealColors[predeterminedSuccess ? "win" : "lose"];
+  const color = random() * (blue + red) < red ? "red" : "blue";
+  return { ...cardOpenCut(character, `chance-${color}`), chance: true };
 }
 
 /**
@@ -129,15 +144,15 @@ export function showMissFakeCut(cut: MissFakeCut) {
   notify();
 }
 
-export function hideMissFakeCut() {
-  if (!state.cut) return;
+export function hideMissFakeCut(key?: number) {
+  if (!state.cut || (key !== undefined && state.key !== key)) return;
   state = { ...state, cut: null };
   notify();
 }
 
-/** The video reached its hold point: the card sits face down. */
-export function markMissFakeCutHeld() {
-  if (!state.cut || state.phase !== "playing") return;
+/** The `set` video ended: the card sits face down. */
+export function markMissFakeCutHeld(key?: number) {
+  if (!state.cut || state.phase !== "playing" || (key !== undefined && state.key !== key)) return;
   state = { ...state, phase: "held" };
   notify();
 }
@@ -184,13 +199,18 @@ export function subscribeMissFakeCut(listener: () => void) {
 if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") {
   (
     window as Window & {
-      __missFakeCutPreview?: (kind?: MissFakeCutKind, character?: string) => string;
+      __missFakeCutPreview?: (
+        kind?: MissFakeCutKind | "chance-blue" | "chance-red",
+        character?: string
+      ) => string;
     }
   ).__missFakeCutPreview = (kind = "cardOpenEmpty", character = "R1") => {
-    const cut = getMissFakeCut(character, kind);
+    const cut = kind === "chance-blue" || kind === "chance-red"
+      ? rollChanceOpenCut(character, kind === "chance-red", () => kind === "chance-red" ? 0 : 0.999)
+      : getMissFakeCut(character, kind);
     if (!cut) return `no cut for ${character} / ${kind}`;
     showMissFakeCut(cut);
-    return `playing ${cut.src} (release with __missFakeCutRelease())`;
+    return `playing ${cut.open} (release with __missFakeCutRelease())`;
   };
   (
     window as Window & { __missFakeCutRelease?: () => string }

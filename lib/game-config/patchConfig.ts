@@ -136,6 +136,9 @@ export const patchConfig = {
       { presentation: "dialogue" as FakeoutPresentation, weight: 50 },
       { presentation: "chanceReveal" as FakeoutPresentation, weight: 50 },
     ],
+    // Share of games that start an attack attempt which show it as the
+    // card-open cut turning to CHANCE. PROVISIONAL (2026-12-28).
+    chanceOpenOnAttempt: 0.5,
     chanceRevealColors: {
       win: { blue: 10, green: 30, red: 60 },
       lose: { blue: 65, green: 30, red: 5 },

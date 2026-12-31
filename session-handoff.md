@@ -2,6 +2,10 @@
 - オーナーが肘を伸ばして二刀を開いた左上を採用。枠線を外し `outputs/rigby2d/ur2-double-striker-gpt-poses-v3/double-striker-selected-top-left.png`（720×525）に原寸で保存。
 - 全身と左右の剣先、カメラと背中の間にある魔法陣を目視。次はキャラと魔法陣を別レイヤーに分けてリグ制作。透過・筐体未確認。
 
+### 【本編反映】札開示CHANCE青・赤の共通処理とSSR2確認 ／ ソラ（Codex） ／ main
+- オーナー承認。Claudeの分割再生・抽選済みの結果を示す青赤演出を切り出し、R1・R4・SR1〜SR4・SSR2に登録。既存素材24本を共有、SSR2素材4本は反映済み。SFXを開示動画の再生位置に同期。ハズレ演出の暫定頻度変更・壁・武器・リール等は今回の共有に含めない。
+- 正規共有バトルの開発用操作でSSR2青・赤・空札が伏せ→解除→開示→終了、早期解除も確認。素材28本デコード、対象lint、今回の変更を載せた追跡ファイルのみの型検査0件。実機・通常抽選の全ルートは未確認。次はSSR3 Ghost of Emperorの開示原画試作。
+
 ### 【奥行き修正・原画選定待ち】UR2 Double Striker GPT原画 v3 ／ ソラ（Codex） ／ 2026-12-31 ／ main
 - 背面カメラ、魔法陣、背中の順で重なるよう修正。GPT内で単体の `double-striker-sigil-depth-study.png` を先に確認し、前回4ポーズに展開。
 - `outputs/rigby2d/ur2-double-striker-gpt-poses-v3/double-striker-four-poses.gpt.v3.png`。4案とも弧が背中の鎧を横切って連続すること、全身と二刀を目視。陣は背中の少し左。次は原画選定。透過・リグ・筐体は未確認。
