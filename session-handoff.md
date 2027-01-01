@@ -1,3 +1,7 @@
+### 【作り直し試写・確認待ち】UR1 Mami・既存人型を使った開示原画の作り直し v4 ／ ソラ（Codex） ／ main
+- 旧稿は採用せずリセット。 `ssr4-card-reveal-v2/white-sword-man.reveal.v2.png` の承認済み姿勢と共通画角を下敷きに、マミの採用済み待機静止画 `UR1-mami-confident-battle-idle.gpt.v2.png` と現行カードで描き直し。
+- 透過原画と共通カメラの静止画は `outputs/battle-bg-3d/ur1-card-reveal-v4/`。1024×1536 RGBA、脚の前後差、手先、全身の収まりを確認。次は原画の確認。リグ・本編は未確認。
+
 ### 【修正試写・確認待ち】UR1 Mami・腰と両脚の向き修正 v3 ／ ソラ（Codex） ／ main
 - 前稿は手前の足が正面、奥の足が右を向いていた。ProkoとLife Drawing Academyの立ち姿資料を参照し、骨盤から膝・つま先まで右斜めに向け、足の前後差と裾の回り込みを修正。
 - 透過原画（1024×1536 RGBA）、姿勢ガイド、共通画角の静止画は `outputs/battle-bg-3d/ur1-card-reveal-v3/`。両つま先の向き、手先、全身の収まりを目視。次は原画の確認。リグ・本編は未確認。
@@ -4223,7 +4227,7 @@ Updated: 2026-11-09 (Asia/Tokyo)
 
 **味方の背面待機リグ・承認済み（2026-12-13）** 「背面待機リグ制作」チャットを全味方の専用窓口に指定。R4 Young Knight v4（0042）と SR1 Necro Runner v1（0030）をオーナー承認。原本と4秒GIFは `outputs/rigby2d/r4-young-knight-rear-idle-v4/` と `outputs/rigby2d/sr1-necro-runner-rear-idle-v1/`。SR3 Vigilante背面v1は保全。SR1の制作版v2（`outputs/rigby2d/sr1-necro-runner-rear-idle-v2/`）を試写後、オーナーが次にSR2を指定。SR2は現行0036の姿勢を基にしたv2の待機呼吸をオーナー承認。本編参照更新済み。UR1 Mamiはオーナー選定の v2 を本編の召喚後待機に反映し、共有バトルで表示確認。UR2 Double StrikerはGPT原画v3左上を本編の召喚後待機に反映。背面カメラ側の魔法陣が12秒で一周。 UR3 Abandoned Dollは現行意匠の背面待機原画v2をオーナー承認。`outputs/rigby2d/ur3-broken-doll-gpt-poses-v2/abandoned-doll-rear-idle.gpt.v2.png` を次のリグ制作に使用。SR4 Night Crawlerは現行0000から背面初稿を制作し、`outputs/rigby2d/sr4-night-crawler-rear-idle-v1/` に原本と4秒GIFを保存。SR4 v1は斜め正面で背面不採用。SR4の位置は後日ワークステーションで調整、v2原画は保全。SSR1は現行0034の初稿を保全。outputs/rigby2d/ssr1-great-thunder-dragon-rear-idle-v2/ のリグ内蔵版を保全し、同 v3/ にThree.js放電の独立HTMLと48fps動画を保存。試写待ち。SSR2承認v4の赤インク付き待機は本編反映・共有バトル確認済み。SSR3承認v6のグロー無し背面待機は本編反映・共有バトル確認済み。SSR4 White Sword Manは Dreamina 2枚目右下の構えをオーナーが採用。背面待機v2の原本と4秒GIFは `outputs/rigby2d/ssr4-white-sword-man-rear-idle-v2/`。現行SSR4の配置を基準に8%拡大し、キャラの色を鮮やかにした色調整試写は `*-game-vivid.v2.gif`。最新はSR1と頭の高さを合わせた `*-game-sr1-size.v2.gif`。本編未反映。SR3は背面待機v2を outputs/rigby2d/sr3-vigilante-rear-idle-v2/ に保存、4秒GIF試写待ち。
 
-**味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。 SSR3 Ghost of Emperorは静かな浮遊の承認リグでハズレ・CHANCE青・CHANCE赤が本編反映済み（ba95f8c、共有Edge確認）。SSR4 White Sword Manは足裏と姿勢の修正v2が承認済み。同原画・共通カメラの開示リグを `outputs/battle-bg-3d/ssr4-card-reveal-rig-v1/` に保存。開示リグのみ完成、次はオーナー確認。 UR1 Mamiは骨盤・膝・両足の向きを右斜めにそろえた開示原画v3を `outputs/battle-bg-3d/ur1-card-reveal-v3/` に保存。原画と共通画角の確認待ち。
+**味方のカード開示（2026-12-13）** Vigilanteの開示はオーナー確認済み。R4のハズレ開示初稿は敵向きで両手を一度握り直す構成で `outputs/battle-bg-3d/r4-card-reveal-v1/` に保存。R4開示の作り直しは「カード開示カット制作」チャットが担当。 SSR3 Ghost of Emperorは静かな浮遊の承認リグでハズレ・CHANCE青・CHANCE赤が本編反映済み（ba95f8c、共有Edge確認）。SSR4 White Sword Manは足裏と姿勢の修正v2が承認済み。同原画・共通カメラの開示リグを `outputs/battle-bg-3d/ssr4-card-reveal-rig-v1/` に保存。開示リグのみ完成、次はオーナー確認。 UR1 Mamiは旧稿をリセット。承認済みSSR4の開示原画を立ち姿の下敷きに、採用済みマミ立ち絵と現行カードで原画v4を作り直した。 `outputs/battle-bg-3d/ur1-card-reveal-v4/` の共通画角で確認待ち。
 
 **カットインの見切れ・UR3旧版（2026-12-13）** 味方15体は全開時の帯に立ち絵の輪郭が収まるよう位置・倍率を調整。UR3の採用素材は反撃初版 ur3-counter.v1.webp。共有プレビューとSSR1実戦で確認し、比較画像は outputs/character-art/cut-in-framing-v4/。
 
