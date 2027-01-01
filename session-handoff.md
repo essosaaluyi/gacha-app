@@ -1,3 +1,7 @@
+### 【配色試作・確認待ち】Enemy 2 Rift Stalker 右下・紫／青緑／古金 ／ ソラ（Codex） ／ 2027-01-01 ／ main
+- オーナー好評の右下を基に、紫の外装、青緑のマント裏地と腰布、くすんだ金の留め具・ベルト・爪関節で試作。片手を胸に添える構えと片側マントを維持。
+- `outputs/rigby2d/enemy2-rift-stalker-front-v3/rift-stalker-violet-teal-brass.v3.png`（1536×1024、RGB）、`palette-comparison.png` に元案比較。次は色の確認。筐体・透過・リグは未確認。
+
 ### 【完了・オーナー承認・main へ push】ガチャ最初の演出の作り直し「封印の門」 ／ Claude（槍チャット） ／ 2027-01-01 ／ main
 - **本編反映**：`/gacha` は動画5本＋旧3D開封をやめ、`components/gacha/SealOpening.tsx`（描画は `components/gacha/seal-opening/`、Three.js）1本で門→パック→カードまで続く。抽選の型は `lib/gacha/openingPlan.ts`、割合は従来どおり設定表（`revealLogic.ts`）。カードの抽選と保存順は変更なし。見せる順だけ最高レアを最後にする。
 - オーナー指摘の修正：カードは真上へ抜け、パックが下へ退場してから配る。めくる時は手前に出して束と交差しない。最初の1枚が開いた瞬間から傾け操作ができ、束ごと傾く。
