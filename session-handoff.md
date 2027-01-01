@@ -1,3 +1,8 @@
+### 【デザイン・ポーズ4案／選定待ち】Enemy 2 Rift Stalker v2 ／ ソラ（Codex） ／ 2027-01-01 ／ main
+- 初稿のデザインと立ち姿を再検討。原カードと完成済みEnemy 1を参照し、GPTで左上の片脚重心・細身コート、右上の前傾・短い外套、左下の両手を開く・分割ローブ、右下の片手を胸に添える・片側マントの4案。
+- `outputs/rigby2d/enemy2-rift-stalker-front-v2/rift-stalker-four-designs.gpt.v2.png`（1536×1024、RGB）。全身と接地を目視。下段は正面寄り。筐体とリグは未確認。次は原画選定。
+- ポーズ資料は Proko（https://www.proko.com/course-lesson/how-to-draw-balanced-poses/）の支持脚と Animation Mentor（https://www.animationmentor.com/blog/tutorial-building-appealing-character-poses-for-animation/）の手と体の間の余白を反映。オーナー指定で今後も毎回先に調査する。
+
 ### 【修正試写・確認待ち】UR1 Mami・下半身の修正 v2 ／ ソラ（Codex） ／ main
 - 画面右の太ももの張りを抑え、左右の太ももから膝へのつながりと白い裾の重なりを修正。原画・生成指示・共通カメラの仮置きは `outputs/battle-bg-3d/ur1-card-reveal-v2/`。
 - 1024×1536 RGBAと初稿との上半身の輪郭一致を確認。共通画角で左右の脚の読みやすさ、足裏の接地、手先と全身の収まりを目視。次はオーナー確認。リグ・本編は未確認。
@@ -4164,6 +4169,8 @@ Updated: 2026-11-09 (Asia/Tokyo)
 ## Current brief
 
 ### Shared Claude / Codex restart — 2026-11-09 (read this first)
+
+**キャラクターのポーズ制作** オーナー指示で毎回、生成・描き直しの前にネット上の作画やアニメーション資料を調べ、重心、接地、向き、シルエットなどから今回に関わる点を制作へ反映する。参照元と適用した点を記録する。
 
 **カットイン配置の確定とUR3素材** 味方15体のコミット済み配置をゲーム共通の初期値へ反映。UR3に旧右向きの portraits.v3/ur3.webp を採用し、共有プレビューで照合。
 
