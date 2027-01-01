@@ -1,3 +1,7 @@
+### 【全身ラフから4案を再制作・確認待ち】Enemy 2 Rift Stalker v8 ／ ソラ（Codex） ／ 2027-01-01 ／ main
+- 前稿は手の違いが主で体幹と足幅が似ていたため、生成前にAnimation MentorのシルエットとProkoの重心を調査し、`outputs/rigby2d/enemy2-rift-stalker-front-v8/pose-blocking.png` で4姿勢を設計。
+- `rift-stalker-distinct-four-poses.v8.png` の左上を狭い足幅で腕組み、右上を広い足幅で低い前傾、左下を両腕を開く直立、右下を帽子と腰に手を置いたひねりに描き分け。左上・左下は正面寄り。透過・筐体・リグ未確認。
+
 ### 【開示初稿・確認待ち】UR2 Double Striker・カード開示原画 v1 ／ ソラ（Codex） ／ main
 - 現行カード・カットインの顔と採用済み背面待機の二刀・鎧を照合。承認済みSSR4の足元と共通画角を土台に、二刀を腰の高さから左右へ開いた立ち姿。透過原画と共通画角の仮置きは `outputs/battle-bg-3d/ur2-card-reveal-v1/`。
 - 1024×1536 RGBAと、両剣先・足元・全身の収まりを目視。魔法陣の重ね方、リグ、本編は未確認。次はオーナーの原画確認。
