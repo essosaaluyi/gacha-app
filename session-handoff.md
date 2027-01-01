@@ -1,3 +1,7 @@
+### 【配色試作・確認待ち】Enemy 2 Rift Stalker 紫／深紅／古金 ／ ソラ（Codex） ／ 2027-01-01 ／ main
+- 好評の右下ベース。青緑案のマント裏地と腰布を深紅に変更し、紫の表地・紫の片目・古金の金具と構えを維持。
+- `outputs/rigby2d/enemy2-rift-stalker-front-v4/rift-stalker-violet-crimson-brass.v4.png`（1536×1024、RGB）、`palette-comparison.png` に青緑との比較。次は色の確認。透過・筐体・リグは未確認。
+
 ### 【配色試作・確認待ち】Enemy 2 Rift Stalker 右下・紫／青緑／古金 ／ ソラ（Codex） ／ 2027-01-01 ／ main
 - オーナー好評の右下を基に、紫の外装、青緑のマント裏地と腰布、くすんだ金の留め具・ベルト・爪関節で試作。片手を胸に添える構えと片側マントを維持。
 - `outputs/rigby2d/enemy2-rift-stalker-front-v3/rift-stalker-violet-teal-brass.v3.png`（1536×1024、RGB）、`palette-comparison.png` に元案比較。次は色の確認。筐体・透過・リグは未確認。
