@@ -5,7 +5,6 @@ import RevealLoading from "@/components/gacha/RevealLoading";
 import PullSelection from "@/components/gacha/PullSelection";
 import ResultGrid from "@/components/gacha/ResultGrid";
 import CardFrame from "@/components/gacha/CardFrame";
-import RevealPlayer from "@/components/gacha/RevealPlayer";
 import dynamic from "next/dynamic";
 import TopBar from "@/components/TopBar";
 import SoftDialog from "@/components/site/SoftDialog";
@@ -17,7 +16,7 @@ import { supabase } from "@/lib/supabase";
 import ResultActions from "@/components/gacha/ResultActions";
 import { type Card, pullMany } from "@/lib/gacha/pullLogic";
 import { chooseRevealPlan } from "@/lib/gacha/revealLogic";
-import { preloadChosenRevealVideos, preloadRevealVideos } from "@/lib/gacha/revealPreload";
+import { planOpening, type OpeningPlan } from "@/lib/gacha/openingPlan";
 import {
   saveGuestResults,
   saveUserResults,
@@ -34,9 +33,11 @@ import {
 // absent. These are the only hardcoded prices left: the pack labels and the
 // confirm dialog both read the fetched values below.
 const FALLBACK_PULL_COSTS = { single: 100, ten: 1000 };
-const PackReveal3D = dynamic(() => import("@/components/gacha/PackReveal3D"), {
+// One scene from the gates to the cards in hand; the save still happens in the
+// middle of it, when the pack comes back.
+const SealOpening = dynamic(() => import("@/components/gacha/SealOpening"), {
   ssr: false,
-  loading: () => <p role="status">Loading pack...</p>,
+  loading: () => <RevealLoading />,
 });
 
 export default function GachaPage() {
@@ -46,7 +47,7 @@ export default function GachaPage() {
   const [message, setMessage] = useState("");
   const [isRevealing, setIsRevealing] = useState(false);
   const [pullCount, setPullCount] = useState(5);
-  const [revealVideo, setRevealVideo] = useState("/videos/standard.v2.mp4");
+  const [openingPlan, setOpeningPlan] = useState<OpeningPlan | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [, setPoints] = useState<number>(0);
   const [, setEmail] = useState<string | null>(null);
@@ -64,10 +65,6 @@ export default function GachaPage() {
   const pullInFlightRef = useRef(false);
   const revealFinishedRef = useRef(false);
 
-  const [freezeActive, setFreezeActive] = useState(false);
-  const [freezeTriggered, setFreezeTriggered] = useState(false);
-  const [freezeTime, setFreezeTime] = useState<number | null>(null);
-  const [mainRevealStopped, setMainRevealStopped] = useState(false);
   const [packActive, setPackActive] = useState(false);
   const [packFinished, setPackFinished] = useState(false);
   const [saveSettled, setSaveSettled] = useState(false);
@@ -105,13 +102,19 @@ export default function GachaPage() {
   }
 
   useEffect(() => {
-    preloadRevealVideos();
+    // The 3D code is fetched while the player is still looking at the pack.
+    const warm = window.setTimeout(() => {
+      void import("@/components/gacha/seal-opening/scene").catch(() => {});
+    }, 1200);
 
     const timer = window.setTimeout(() => {
       void loadUserData();
     }, 0);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(warm);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   // Unified wallet: mirror the shared balance into this page's display.
@@ -208,25 +211,8 @@ export default function GachaPage() {
   
     const revealPlan = await chooseRevealPlan(pulled);
 
-    const hasUR = pulled.some((card) => card.rarity === "UR");
-    
-
-    const freezeChanceHit = hasUR && Math.random() * 100 < revealPlan.freezeChance;
-
-    if (freezeChanceHit) {
-      const randomFreezeTime = 6 + Math.random() * 10;
-      setFreezeTime(randomFreezeTime);
-    } else {
-      setFreezeTime(null);
-    }
-
-    preloadChosenRevealVideos(revealPlan.video, freezeChanceHit);
-
-    setFreezeTriggered(false);
     revealFinishedRef.current = false;
-    setFreezeActive(false);
-    setMainRevealStopped(false);
-    setRevealVideo(revealPlan.video);
+    setOpeningPlan(planOpening(pulled, revealPlan));
     setPullCount(count);
     setPendingResults(pulled);
     setResults([]);
@@ -242,11 +228,9 @@ export default function GachaPage() {
 
     setIsRevealing(false);
     setPackActive(true);
-    setFreezeActive(false);
-    setMainRevealStopped(false);
     setResults([]);
 
-    // Persist the committed draw at the same video-end boundary as before.
+    // Persist the committed draw at the same boundary as before, the end of the gates.
     // Pack completion is presentation-only, including repeated/stale callbacks.
     const isCurrentRun = () => mountedRef.current && pullRun === pullRunRef.current;
     try {
@@ -304,23 +288,8 @@ export default function GachaPage() {
           <RevealLoading />
         )}
 
-        <RevealPlayer
-  isRevealing={isRevealing}
-  revealVideo={revealVideo}
-  freezeActive={freezeActive}
-  freezeTriggered={freezeTriggered}
-  freezeTime={freezeTime}
-  mainRevealStopped={mainRevealStopped}
-
-  setFreezeTriggered={setFreezeTriggered}
-  setFreezeActive={setFreezeActive}
-  setMainRevealStopped={setMainRevealStopped}
-
-  finishReveal={finishReveal}
-/>
-
-        {packActive && !packFinished && (
-          <PackReveal3D key={pullRun} cards={pendingResults} onComplete={finishPack} packImage="/images/pack-isolated-legends-v1-r01.png" />
+        {(isRevealing || packActive) && !packFinished && openingPlan && (
+          <SealOpening key={pullRun} cards={pendingResults} plan={openingPlan} onOpened={finishReveal} onComplete={finishPack} />
         )}
 
         {packFinished && !saveSettled && (

@@ -64,7 +64,7 @@ function createPage({ member = false, ten = 1000, single = 100, canPay = true } 
     react,
     "next/dynamic": { __esModule: true, default: () => {
       const component = emptyComponent.bind(null);
-      components.set("@/components/gacha/PackReveal3D", { default: component });
+      components.set("@/components/gacha/SealOpening", { default: component });
       return component;
     } },
     "next/navigation": { useRouter: () => ({ push: url => routes.push(url) }) },
@@ -79,8 +79,7 @@ function createPage({ member = false, ten = 1000, single = 100, canPay = true } 
       getWalletState: () => ({ points: 10000 }), initializeWallet: async () => {},
       subscribeWallet: () => () => {}, spendPoints: async cost => { charges.push(cost); return canPay; },
     },
-    "@/lib/gacha/revealLogic": { chooseRevealPlan: async () => ({ video: "/test.mp4", freezeChance: 0 }) },
-    "@/lib/gacha/revealPreload": { preloadRevealVideos() {}, preloadChosenRevealVideos() {} },
+    "@/lib/gacha/revealLogic": { chooseRevealPlan: async () => ({ video: "/videos/standard.v2.mp4", freezeChance: 0 }) },
     "@/lib/gacha/saveResults": {
       saveGuestResults: async cards => guestSaves.push(cards),
       saveUserResults: async (...args) => memberSaves.push(args),
@@ -146,12 +145,12 @@ for (const count of [5]) test(`${count}-pull confirmation, charge, actual result
   await Promise.all([confirm.props.onClick(), confirm.props.onClick()]);
   page.render();
   assert.deepEqual(page.charges, [cost]);
-  const reveal = page.component("RevealPlayer");
-  assert.equal(reveal.props.isRevealing, true);
-  await Promise.all([reveal.props.finishReveal(), reveal.props.finishReveal()]);
+  const reveal = page.component("SealOpening");
+  assert.equal(reveal.props.plan.film.end, 21.88);
+  await Promise.all([reveal.props.onOpened(), reveal.props.onOpened()]);
   page.render();
   assert.equal(page.component("ResultGrid"), undefined);
-  page.component("PackReveal3D").props.onComplete();
+  page.component("SealOpening").props.onComplete();
   page.render();
   assert.equal(page.component("ResultGrid").props.results.length, count);
   assert.equal(page.guestSaves.length, 1);

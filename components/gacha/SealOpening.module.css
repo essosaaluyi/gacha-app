@@ -1,0 +1,33 @@
+/* The gacha opening: one canvas from the gates to the cards in hand. */
+.root { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #000; color: #fff8e9; isolation: isolate; }
+:global(body):has(.root) { overflow: hidden; }
+:global(body):has(.root) :global(.global-bgm-player) { visibility: hidden; }
+.stage { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: -6px; }
+.stage[data-ready="true"] { cursor: grab; }
+.stage[data-ready="true"]:active { cursor: grabbing; }
+.stage:focus-visible { outline: 2px solid #e7ce88; }
+.canvas { position: absolute; inset: 0; }
+.canvas canvas { display: block; width: 100%; height: 100%; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; letter-spacing: .22em; color: #ddcfac; }
+.count { position: absolute; top: max(24px, env(safe-area-inset-top)); right: max(28px, env(safe-area-inset-right)); font-size: 12px; letter-spacing: .25em; color: #f3e6c3; text-shadow: 0 1px 6px #000; }
+.foot { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 12px; padding: 40px 20px max(20px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent, #000a 55%); pointer-events: none; }
+.foot button { pointer-events: auto; }
+.name { min-height: 50px; text-shadow: 0 1px 8px #000; }
+.name b { display: block; font-size: clamp(16px, 2.2vw, 21px); line-height: 1.4; }
+.name em { font-style: normal; margin-right: 8px; color: #dbe6ff; }
+.name em[data-rarity="SR"] { color: #6fb8ff; }
+.name em[data-rarity="SSR"] { color: #ffc547; }
+.name em[data-rarity="UR"] { color: #f3b6ff; }
+.name span { display: block; margin-top: 5px; font-size: 11px; letter-spacing: .06em; color: #d5d9df; }
+.controls { display: flex; gap: 14px; }
+.controls button, .skip { min-height: 44px; padding: 11px 24px; border: 1px solid #ddc58688; border-radius: 999px; background: #241e13e6; color: #ffedbc; font-size: 13px; cursor: pointer; }
+.controls button:hover:enabled { background: #3a301a; }
+.controls button:disabled { opacity: .4; cursor: default; }
+.controls button.quiet, .skip { border-color: #ffffff30; background: #0009; color: #dde1e6; font-size: 11px; padding-inline: 18px; }
+.skip { position: absolute; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); }
+.arrive { animation: arrive .45s ease-out both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+@media (max-height: 500px) { .name { min-height: 0; } .name span { display: none; } .foot { gap: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .arrive { animation: none; } }
+.freeze { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; visibility: hidden; }
+.freeze[data-on="true"] { visibility: visible; }

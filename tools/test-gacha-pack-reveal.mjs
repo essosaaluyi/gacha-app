@@ -22,15 +22,15 @@ async function start(page, count) {
   const confirm = page.yes();
   await Promise.all([confirm.props.onClick(), confirm.props.onClick()]);
   page.render();
-  return page.component("RevealPlayer").props.finishReveal;
+  return page.component("SealOpening")?.props.onOpened;
 }
 
-for (const count of [5]) test(`${count} cards: video -> pack -> simultaneous fronts, one payment/draw/save, same order`, async () => {
+for (const count of [5]) test(`${count} cards: gates -> pack -> simultaneous fronts, one payment/draw/save, same order`, async () => {
   const page = createPage();
   const finishVideo = await start(page, count);
   await Promise.all([finishVideo(), finishVideo()]);
   page.render();
-  const pack = page.component("PackReveal3D");
+  const pack = page.component("SealOpening");
   assert.equal(pack.props.cards, page.pulled);
   assert.equal(page.component("ResultGrid"), undefined);
   assert.equal(page.component("ResultActions"), undefined);
@@ -70,7 +70,7 @@ for (const count of [5]) test(`${count} cards: video -> pack -> simultaneous fro
   pack.props.onComplete();
   await finishVideo();
   page.render();
-  assert.equal(page.component("RevealPlayer").props.isRevealing, true);
+  assert.ok(page.component("SealOpening"));
   assert.equal(page.component("ResultGrid"), undefined);
   assert.equal(page.draws, 2);
   assert.equal(page.guestSaves.length, 1);
@@ -84,7 +84,7 @@ for (const boundary of ["auth", "save"]) test(`pack finishes while ${boundary} p
   const saving = finishVideo();
   await page.settle();
   assert.equal(page.component("PullSelection"), undefined);
-  page.component("PackReveal3D").props.onComplete();
+  page.component("SealOpening").props.onComplete();
   page.render();
   assert.equal(page.component("ResultGrid"), undefined);
   assert.equal(page.component("ResultActions"), undefined);
@@ -103,7 +103,7 @@ test("navigation during pending save: save completes once, stale callbacks canno
   page.pauseSave(wait.promise);
   const saving = finishVideo();
   await page.settle();
-  const finishPack = page.component("PackReveal3D").props.onComplete;
+  const finishPack = page.component("SealOpening").props.onComplete;
   page.unmount();
   finishPack();
   wait.resolve();
@@ -132,6 +132,7 @@ test("member 5 gate, auth change gate, insufficient funds remain before draw", a
   assert.equal(changed.draws, 0);
   const poor = createPage({ canPay: false });
   await start(poor, 5);
+  assert.equal(poor.component("SealOpening"), undefined);
   assert.equal(poor.draws, 0);
   assert.equal(poor.guestSaves.length, 0);
 });
@@ -228,7 +229,7 @@ for (const preview of [false, true]) test(`${preview ? "preview" : "real gacha"}
     await finishVideo();
     page.render();
   }
-  page.component("PackReveal3D").props.onComplete();
+  page.component("SealOpening").props.onComplete();
   page.render();
   const grid = page.component("ResultGrid");
   for (const name of ["R1", "R2", "SR1", "SSR1", "UR1", "UR2", "UR3", "OTHER"]) {
@@ -338,7 +339,7 @@ function createPage({ member = false, ten = 1000, single = 100, canPay = true, p
     react,
     'next/dynamic': { __esModule: true, default: () => {
       const component = emptyComponent.bind(null);
-      components.set('@/components/gacha/PackReveal3D', { default: component });
+      components.set('@/components/gacha/SealOpening', { default: component });
       return component;
     } },
     '@/lib/gacha/pullLogic': { pullMany: count => { draws++; pulled = committed.slice(0, count); return pulled; } },
@@ -354,8 +355,7 @@ function createPage({ member = false, ten = 1000, single = 100, canPay = true, p
       getWalletState: () => ({ points: 10000 }), initializeWallet: async () => {},
       subscribeWallet: () => () => {}, spendPoints: async cost => { charges.push(cost); return canPay; },
     },
-    "@/lib/gacha/revealLogic": { chooseRevealPlan: async () => ({ video: "/test.mp4", freezeChance: 0 }) },
-    "@/lib/gacha/revealPreload": { preloadRevealVideos() {}, preloadChosenRevealVideos() {} },
+    "@/lib/gacha/revealLogic": { chooseRevealPlan: async () => ({ video: "/videos/standard.v2.mp4", freezeChance: 0 }) },
     "@/lib/gacha/saveResults": {
       saveGuestResults: async cards => { guestSaves.push(cards); if (saveWait) await saveWait; },
       saveUserResults: async (...args) => memberSaves.push(args),
