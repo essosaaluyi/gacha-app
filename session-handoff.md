@@ -1,3 +1,8 @@
+### 【深紅維持・肩修正4案／選定待ち】Enemy 2 Rift Stalker v5 ／ ソラ（Codex） ／ 2027-01-01 ／ main
+- オーナー好評の深紅を維持し、元カードと最初の右下案へ意匠を寄せ直した。画面右肩の張り出しをなくし、肩先から外套が落ちる輪郭で4案。左上は胸に手、右上は静かな直立、左下は前傾の警戒、右下は帽子に手を添える。
+- `outputs/rigby2d/enemy2-rift-stalker-front-v5/rift-stalker-crimson-four-poses.v5.png`。4案とも肩の輪郭・頭からブーツまでを目視。筐体・透過・リグは未確認。次は原画選定。
+- 生成前にProkoの肩の作画（https://www.proko.com/course-lesson/inventing-the-shoulder-muscles）とAnimation Mentorの身振り（https://www.animationmentor.com/blog/tutorial-animating-emotion-through-body-language/）を調査。肩・腕の連続、手の高さと重心の違いを反映。
+
 ### 【作り直し試写・確認待ち】UR1 Mami・既存人型を使った開示原画の作り直し v4 ／ ソラ（Codex） ／ main
 - 旧稿は採用せずリセット。 `ssr4-card-reveal-v2/white-sword-man.reveal.v2.png` の承認済み姿勢と共通画角を下敷きに、マミの採用済み待機静止画 `UR1-mami-confident-battle-idle.gpt.v2.png` と現行カードで描き直し。
 - 透過原画と共通カメラの静止画は `outputs/battle-bg-3d/ur1-card-reveal-v4/`。1024×1536 RGBA、脚の前後差、手先、全身の収まりを確認。次は原画の確認。リグ・本編は未確認。
