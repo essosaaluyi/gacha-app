@@ -1,3 +1,8 @@
+### 【カード準拠の原画4案・確認待ち】Enemy 2 Rift Stalker v6 ／ ソラ（Codex） ／ 2027-01-01 ／ main
+- v5はカードと意匠が違い、体が細長くポーズも不採用。元カードを衣装・顔の基準、現行待機を下半身の補助としてGPT内で刷新。折れた帽子、裂けた藍黒の外套、紫の結晶、長い鉤爪と水色の裂け目、裏地の深紅を反映。
+- `outputs/rigby2d/enemy2-rift-stalker-front-v6/rift-stalker-card-design-four-poses.v6.png`（1448×1086、RGB）。前脚荷重、後脚荷重、両脚で低く構える、片肩を下げて前傾の4案。元絵より体格を詰め、画面右肩の板状の突起は廃止。左上の鉤爪は手前の遠近で大きい。筐体・透過・リグ未確認。
+- 生成前にProko（https://www.proko.com/course-lesson/how-to-draw-gesture-step-by-step/）、Animation Mentor（https://www.animationmentor.com/blog/tutorial-building-appealing-character-poses-for-animation/）を調査。足から胴への動きの軸と、重心を変えたシルエットに適用。
+
 ### 【深紅維持・肩修正4案／選定待ち】Enemy 2 Rift Stalker v5 ／ ソラ（Codex） ／ 2027-01-01 ／ main
 - オーナー好評の深紅を維持し、元カードと最初の右下案へ意匠を寄せ直した。画面右肩の張り出しをなくし、肩先から外套が落ちる輪郭で4案。左上は胸に手、右上は静かな直立、左下は前傾の警戒、右下は帽子に手を添える。
 - `outputs/rigby2d/enemy2-rift-stalker-front-v5/rift-stalker-crimson-four-poses.v5.png`。4案とも肩の輪郭・頭からブーツまでを目視。筐体・透過・リグは未確認。次は原画選定。
