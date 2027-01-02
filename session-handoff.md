@@ -1,3 +1,7 @@
+### 【昼の色調整と正面待機リグ完成・試写】Enemy 3 Voidscale Tyrant v1 ／ ソラ（Codex） ／ main
+- 承認済み下段中央の大型原画をRigby2Dで4秒待機にした。胸の呼吸、翼の付け根から膜端への遅れ、尾の4関節の遅れを実装。Animation Mentorの大型ドラゴンの重さと翼の動き、Spineの衣装と接地の例を参考にした。昼用に青い反射色と右上からの縁光を足した。
+- `outputs/rigby2d/enemy3-voidscale-tyrant-front-idle-rig-v1/` にテクスチャ内蔵の編集原本、全身と筐体比較の4秒GIF、昼用透過WebP連番96枚を保存。Rigby2Dで97コマを描画し、足先の画素固定、ループ端一致、胸・左右の翼・尾の変位を確認。エネミー1比1.93倍で筐体最小上余白約6.6px。Rigby2Dの色はレンダーに反映し、ゲームには補正済み連番を使う。本編・実機は未確認。
+
 ### 【原画承認・開示リグ完成】R3 Dragon Raider・髪と帯の開示リグ v1 ／ ソラ（Codex） ／ main
 - オーナーがv5原画を承認。33ボーンで静かな呼吸を入れ、髪4系統と腰帯2本が根元から先へわずかに遅れてなびく。原画同梱の原本は `outputs/battle-bg-3d/r3-card-reveal-rig-v1/dragon-raider.reveal-rig.v1.blend`。
 - 112フレームで両足の接地と面反転なしを確認。髪と帯の先は原画上で最大約11px。承認原画ロスレスWebPは `public/images/battle-assets/card-open/r3-character.v5.webp`。味方15体の開示素材制作は完了、本編への接続は別途。
